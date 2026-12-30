@@ -26,5 +26,14 @@ def main(folder):
     one('1,000 edges more along one side', e.compact([[e.SQUARE], [line]]), 0, e.round_(total, a), 0, e.near(e.F(total, 1000)), a, 78_005 * MILLION, 135 * 10 ** 8, e.KX, e.KY)
     k = 200_000; line = [e.SQUARE[0], e.SQUARE[1]] * k; total = p + 2 * k * side
     one('400,000 edges, the area stored', e.compact([[e.SQUARE], [line]], a, e.STORED), 0, e.round_(total, a), 0, e.near(e.F(total, 1000)), a, 78_005 * MILLION, 135 * 10 ** 8, e.KX, e.KY)
+    l, K, HA = e.lake(1, 0), e.K, 10 ** 8; within, beyond = e.way(('78.001', '13.505'), ('78.002', '13.505')), e.way(('78.02', '13.505'), ('78.03', '13.505')); part = lambda *v: v * (MILLION // len(v))
+    one('1,000,000 polygons, all but the last without a part', e.named(e.HOME, [[]] * (MILLION - 1) + [l]), *e.tells(1, 0, [MILLION], [0] * (MILLION - 1) + [K])); one('a polygon more', e.named(e.HOME, [[]] * MILLION + [l]), e.SIZE)
+    w = [1 + i % 9 for i in range(100_000)]; big = e.rect(78, '13.5', '78.1', '13.51'); first = sorted(range(1, len(w) + 1), key=lambda i: (-w[i - 1], i)); lakes = [e.lake(i, 0) for i in range(1, 10)]
+    one('100,000 polygons, all of them named', e.named(big, [lakes[i - 1] for i in w], top=MILLION), *e.tells(len(w), 0, first, [i * K for i in w]))
+    one('1,000,000 ridges', e.named(e.HOME, [], part(within, beyond)), *e.tells(0, 0, [], [], part(1, 0))); one('a ridge more', e.named(e.HOME, [], [[]] * (MILLION + 1)), e.SIZE)
+    p = [e.at('78.005', '13.505'), e.at('78.02', '13.505'), M, e.at('78.014', '13.505')]; one('200,000 places with a margin', e.named(e.HOME, [], (), p * (MILLION // 20), margin=e.WIDE), *e.tells(0, 0, [], [], (), (1, 0, 'M', 1) * (MILLION // 20)))
+    n = 2_000; x, y = 78 * D, e.deg('13.5'); s = D // 100; r = [(x + s * i // n, y) for i in range(n)] + [(x + s, y + s * i // n) for i in range(n)] + [(x + s - s * i // n, y + s) for i in range(n)] + [(x, y + s - s * i // n) for i in range(n)]
+    # The margin takes the place of the outline to the west of it, half a thousandth of a degree wide.
+    one('a polygon beside a ring of 8,000 corners with a margin', e.named([[r]], [e.lake(1, e.F(-1, 1000))], [within, beyond], [(x - 5 * 10 ** 11, y + s // 2), (x - 5 * 10 ** 11 - 1, y + s // 2)], margin=5 * 10 ** 11, turns=1, least=1), *e.tells(1, 0, [1], [e.F(K, 2)], [1, 0], [1, 0]))
     print(f'{done - bad} of {done} large questions as they should be'); return bad
 if __name__ == '__main__': sys.exit(main(sys.argv[1]) > 0)

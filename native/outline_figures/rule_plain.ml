@@ -10,7 +10,8 @@ let[@def] why_refused (q : question) : t =
   match q with
   | Towns s -> refused_as (Towns_plain.towns_words_bad s) (Towns_plain.towns_too_much s) (Towns_plain.towns_out_of_range s) false
   | Round b -> refused_as (Round_plain.basin_words_bad b) (Round_plain.basin_too_much b) (Round_plain.basin_out_of_range b) (Round_plain.without_scales b)
-let[@def] figures_right (q : question) (a : t option list) : bool = match q with Towns s -> Towns_plain.towns_told s a | Round b -> Round_plain.basin_told b a
+  | Named n -> refused_as (Named_plain.named_words_bad n) (Named_plain.named_too_much n) (Named_plain.named_out_of_range n) false
+let[@def] figures_right (q : question) (a : t option list) : bool = match q with Towns s -> Towns_plain.towns_told s a | Round b -> Round_plain.basin_told b a | Named n -> Named_plain.named_told n a
 let[@def] right_for (q : question) (a : t option list) : bool =
   let why = why_refused q in
   if 0Z < why then alone a why else match a with [] -> false | z :: a -> (match z with None -> false | Some z -> z = 0Z) && figures_right q a

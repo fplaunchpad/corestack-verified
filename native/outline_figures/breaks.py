@@ -3,19 +3,23 @@ BOTH: in the definition. A proof in a file behind it has to fail.
 CODE: in round_code.ml, which is code alone. Its own proof has to fail.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
-ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, but answer_laws.ml or length_laws.ml, which
+ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, but answer_laws.ml, length_laws.ml or item_laws.ml, which
 say what the answers have in common, and readers.ml of build.sh may refuse it. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and an example that was
 worked out by hand has to find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off.
 READER: in the definition, in the second statement and in the proofs alike, and the proofs of all files hold with it. A law for a reader in readers.ml has to refuse it, with a counterexample, and it has
 to be the law that is named with the mistake. words.ml, older.ml and letters.ml follow the text of the definitions: they are left out, as if whoever makes the mistake had changed their equations too.
+HIDDEN: for section 4, in the definition and in the second statement alike, inside a word that a law for a reader names. The files between are on trust. The law that is named with the mistake has to
+be false for a question that is worked out by hand.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that is emptied, so that build.sh has to need it, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 LEAN: in pi_spec.ml, or in the statements and proofs of lean/. lean/check.py has to refuse it. These run at the end, one at a time, with one copy of Mathlib (3 GB).
+WIDE: the same for wide_spec.ml and lean/wide, with lean/wide/check.py. The mistakes in wide_spec.ml are asked as ALIKE too, where an answer by hand has to find them.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as JOBS says. Each text to change has to be in its file exactly once,
-or the run stops before it begins, and so do two names that make one folder. That a proof fails does not show that the law is false. Where the solver ended without
-an answer, no law has refused the change: the line says GAVE UP, and this is not as it should be."""
+or the run stops before it begins, and so do two names that make one folder. That a proof fails does not show that the law is false, as a step may only lack a hint.
+So for BOTH, CODE, LOOSE, HIDDEN and the ALIKE ones of section 4 in named_spec.ml the changed files are compiled on trust as well, and a statement of the contract has to be false for a question that is
+worked out by hand: see "The contract as a program". Where the solver ended without an answer, no law has refused the change: the line says GAVE UP, and this is not as it should be."""
 import itertools, os, pathlib, re, shutil, subprocess, sys, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/outline_figures'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'
@@ -30,7 +34,7 @@ SOURCE = {x: native / f'{f}.ml' if '/' in f else here / f'{f}.ml' for x, f in PL
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}; READERS = built / 'readers.ml'; WRITTEN = {'readers': READERS.read_text() if READERS.exists() else ''}  # readers.ml is written by build.sh
 def of(file): return lambda a, b: [(file, a, b)]
 def every(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-t, tp, b, bp, f, r, pr, c, u = map(of, ('towns_spec', 'towns_plain', 'round_spec', 'round_plain', 'asked_form', 'reading', 'rule_plain', 'round_code', 'question_spec'))
+t, tp, b, bp, f, r, pr, c, u, n, np, nc, w, wc = map(of, ('towns_spec', 'towns_plain', 'round_spec', 'round_plain', 'asked_form', 'reading', 'rule_plain', 'round_code', 'question_spec', 'named_spec', 'named_plain', 'named_code', 'wide_spec', 'wide_code'))
 tl, al, bl, ll, rl = map(of, ('towns_laws', 'answer_laws', 'round_laws', 'length_laws', 'readers'))
 AX = '(3Z * s.In_zones.Outline_spec.a * c.Area_spec.x)'; AY = '(3Z * s.In_zones.Outline_spec.a * c.Area_spec.y)'
 FITS = '(2Z * k - 1Z) * (2Z * k - 1Z) * a * 1_000_000Z * (pi_low () + 1Z)'
@@ -90,7 +94,8 @@ ALIKE = {
  'compactness, only the first part': b('| p :: s -> part_length kx ky p + land_length kx ky s', '| p :: _ -> part_length kx ky p') + bp('| p :: s -> length_of_parts kx ky s + length_of_rings kx ky p', '| p :: _ -> length_of_rings kx ky p'),
  'compactness, 100 parts, rings and corners at most': b('100_000_000Z < land_size q.rim', '100Z < land_size q.rim') + bp('100_000_000Z < Land_plain.things_of q.rim', '100Z < Land_plain.things_of q.rim'), 'compactness, four corners at least': b('  else if 100_000_000Z < land_size q.rim then 12Z', '  else if land_size q.rim < 6Z || 100_000_000Z < land_size q.rim then 12Z') + bp('= 100_000_000Z < Land_plain.things_of q.rim', '= Land_plain.things_of q.rim < 6Z || 100_000_000Z < Land_plain.things_of q.rim'),
  'compactness, a stored area is 1 at least': b('in_ 0Z v 100_000', 'in_ 1Z v 100_000') + bp('outside 0Z v 100_000', 'outside 1Z v 100_000') + every('round_laws', ('range_is 0Z v 100_000', 'range_is 1Z v 100_000')), 'compactness, a stored area up to 10^13': b('v 100_000_000_000_000Z', 'v 10_000_000_000_000Z') + bp('v 100_000_000_000_000Z', 'v 10_000_000_000_000Z') + every('round_laws', ('range_is 0Z v 100_000_000_000_000Z', 'range_is 0Z v 10_000_000_000_000Z')), 'compactness, a missing area is out of the range': b('match v with None -> true | Some v -> in_', 'match v with None -> false | Some v -> in_') + bp('match q.stored with None -> false | Some v -> outside', 'match q.stored with None -> true | Some v -> outside'),
- 'section 3 is written as 4': f('Word (Some 3Z)', 'Word (Some 4Z)') + r('if s = 3Z then basin_read', 'if s = 4Z then basin_read') + r('Word (Some 3Z) :: m ===', 'Word (Some 4Z) :: m ===')}
+ 'section 3 is written as 5': f('Word (Some 3Z)', 'Word (Some 5Z)') + r('if s = 3Z then basin_read', 'if s = 5Z then basin_read') + r('Word (Some 3Z) :: m ===', 'Word (Some 5Z) :: m ==='),
+ 'section 4 is written as 5': f('Word (Some 4Z)', 'Word (Some 5Z)') + r('if s = 4Z then named_read', 'if s = 5Z then named_read') + r('Word (Some 4Z) :: m ===', 'Word (Some 5Z) :: m ===')}
 # {1 What only the laws for a reader find}  Each is the law of readers.ml that refuses the mistake, and the mistake: in the definition, in the second statement, in the proofs, which hold with it, and,
 # where a lemma of readers.ml has to be told of it, there. An outer ring that counts for nothing in the sums of a region: [outer_seen] is the part that is left.
 def region_seen(more, when):
@@ -194,6 +199,70 @@ READER = {'an outer ring of more than 2,000,000 corners adds nothing to the regi
  'two places one behind the other and more than 340 degrees apart are out of range': ('far_place', t('let[@def] rec places_fit', AWAY + 'let[@def] rec places_fit') + t('Some c -> is_place c) && places_fit r', 'Some c -> is_place c) && not (away p r) && places_fit r') + tp('some_place_far r || (match p', 'some_place_far r || away p r || (match p'))}
 # What stands in model.py, and what a mistake has in its place.
 SUM = 'for p in o:\n        for i, r in enumerate(p):'; EDGES = 'for part in o for r in part for a, b in edges(r))'; ANY = 'c = middle([p for o in region for p in o]); out = []'; D_ = "d = tuple((v > m) - (v < m) for v, m in zip(p, c))"; ROUND = 'if a is None else [None, 5] if a == 0 else [compactness(p, a), 0]'
+# {1 Section 4}
+LIMITS = 'if not (in_ 0Z q.margin 10_000_000_000_000Z && in_ 1Z q.round 64Z && in_ 0Z q.order 1Z && in_ 1Z q.least 100_000_000_000_000_000Z && in_ 0Z q.top 1_000_000Z && in_ 1Z q.unit_ 1_000_000_000Z) then 11Z'
+NAMED_BOTH = {
+ 'named, the smaller one first': n('= g.amount * f.over < f.amount * g.over', '= f.amount * g.over < g.amount * f.over'), 'named, of two equal ones the later first': n('else f.place < g.place ||', 'else g.place < f.place ||'), 'named, the list is by area too': n('if order <> 1Z && larger f g then true\n  else if order <> 1Z && larger g f then false', 'if larger f g then true\n  else if larger g f then false'),
+ 'named, exactly the least is not large': n('least * f.Area_spec.d <= f.Area_spec.n', 'least * f.Area_spec.d < f.Area_spec.n'), 'named, the least in units of 2': n('least * f.Area_spec.d <= f.Area_spec.n', 'least * f.Area_spec.d <= 2Z * f.Area_spec.n'), 'named, the places from 0': n('(large q.least 1Z areas)', '(large q.least 0Z areas)') + nc('(large q.least 1Z areas)', '(large q.least 0Z areas)'),
+ 'named, cut is asked for the list': n('q.order = 0Z && is_cut', 'q.order = 1Z && is_cut'), 'named, cut for the list too': n('q.order = 0Z && is_cut', 'is_cut'), 'named, cut one further': n('if n = 1Z then (match r', 'if n = 2Z then (match r'), 'named, cut when they differ': n('not (larger f g) && not (larger g f)', '(larger f g || larger g f)'), 'named, one more': n('first_out q.top q.unit_', 'first_out (q.top + 1Z) q.unit_'),
+ 'named, a half down': n('(2Z * a + b) / (2Z * b)', '(2Z * a + b - 1Z) / (2Z * b)'), 'named, the unit is not used': n('near f.amount (f.over * unit_)', 'near f.amount f.over'), 'named, all are said to be named': n('Some (smaller q.top (how_many sorted))', 'Some (how_many sorted)'), 'named, the areas behind the ridges': n('(areas_out areas (ridges_out g q.ridges (places_out g q.places)))', '(ridges_out g q.ridges (areas_out areas (places_out g q.places)))'),
+ 'named, a ridge that is not in is 1': n('Some (one_if (Wide_spec.line_in g w))', 'Some (one_if (not (Wide_spec.line_in g w)))'), 'named, a place that is not there is 0': n('None -> Cell_spec.missing 4Z', 'None -> Cell_spec.known 0Z'), 'named, a place that is not there has the reason 5': n('None -> Cell_spec.missing 4Z', 'None -> Cell_spec.missing 5Z'),
+ 'named, no margin': n('Wide_spec.region_of q.margin', 'Wide_spec.region_of 0Z'), 'named, always a quarter circle in 16': n('q.margin q.round q.region', 'q.margin 16Z q.region'), 'named, the area without the first polygon': n('| o :: r -> area_of g o :: areas_of g r', '| _ :: r -> areas_of g r'),
+ 'named, a margin below 0': n('in_ 0Z q.margin', 'in_ (-1Z) q.margin'), 'named, a margin above the range': n('q.margin 10_000_000_000_000Z', 'q.margin 10_000_000_000_001Z'), 'named, round 0': n('in_ 1Z q.round', 'in_ 0Z q.round'), 'named, round 65': n('q.round 64Z', 'q.round 65Z'), 'named, an order of 2': n('q.order 1Z', 'q.order 2Z'), 'named, a least of 0': n('in_ 1Z q.least', 'in_ 0Z q.least'),
+ 'named, a top below 0': n('in_ 0Z q.top', 'in_ (-1Z) q.top'), 'named, a top above the range': n('q.top 1_000_000Z', 'q.top 1_000_001Z'), 'named, a unit of 0': n('in_ 1Z q.unit_', 'in_ 0Z q.unit_'), 'named, 1,000,001 polygons': n('1_000_000Z < many q.polygons', '1_000_001Z < many q.polygons'), 'named, 1,000,001 ridges': n('1_000_000Z < many q.ridges', '1_000_001Z < many q.ridges'),
+ 'named, 1,000,001 places': n('1_000_000Z < many q.places', '1_000_001Z < many q.places'), 'named, a ridge counts itself': n('part_size w + ridges_size r', '1Z + part_size w + ridges_size r'), 'named, the outline is not counted': n('land_size q.region + Towns_spec', 'Towns_spec'), 'named, the margin may leave the map': n('land_wide q.margin q.region', 'land_wide 0Z q.region'),
+ 'named, the ridges are not looked at': n(' && ridges_fit q.ridges', ''), 'named, the polygons are not looked at': n('Towns_spec.region_fits q.polygons && ', ''), 'named, the places are not looked at in the range': n(' && Towns_spec.places_fit q.places)', ')'), 'named, the margin counts on two sides': n(' && is_place { Area_spec.x = c.Area_spec.x + m; y = c.Area_spec.y + m }', ''),
+}
+NAMED_CODE = {'named, the quick areas are the other way round': nc('in f :: quick_areas g r', 'in quick_areas g r'), 'named, the quick order is the other one': nc('Named_sorting.quick q.order', 'Named_sorting.quick (1Z - q.order)'), 'named, the quick area of nothing': nc('(Areas_spec.units ()) o) in', '(Areas_spec.units ()) []) in')}
+NAMED_SAME = {'named, one_if the other way round': n('if b then 1Z else 0Z', 'if not b then 0Z else 1Z'), 'named, the smaller one': n('if a < b then a else b', 'if b <= a then b else a')}
+NAMED_LOOSE = {
+ 'named, any place': np(' && v = flag (Wide_spec.place_in (wide q) c)', ''), 'named, any reason of a place': np('None -> why = 4Z', 'None -> true'), 'named, any ridge': np('v = flag (Wide_spec.line_in (wide q) w) && ', ''), 'named, any area': np('(let f = ground_in q o in is_nearest f.Area_spec.n f.Area_spec.d v) && areas_told', 'areas_told'),
+ 'named, any rank': np(' && front_count q f p 1Z q.polygons = j - 1Z', ''), 'named, a small one may be named': np('is_large q o && front_count', 'front_count'), 'named, any area of a named one': np(' && is_nearest f.Area_spec.n f.Area_spec.d v && is_nearest', ' && is_nearest'), 'named, any unit': np(' && is_nearest f.Area_spec.n (f.Area_spec.d * q.unit_) w', ''),
+ 'named, any cut': np('cut = flag (is_cut_at q last) && ', ''), 'named, any count': np('n = large_count q q.polygons && ', ''), 'named, any number of named ones': np('(if n < q.top then k = n else k = q.top) && ', ''), 'named, equal ones in any order': np('(mine = his && i < p)', 'false'), 'named, more behind the places': np('| [] -> (match a with [] -> true | _ :: _ -> false)', '| [] -> true'),
+}
+def both(a, b_, *laws):
+    """In the definition, in the second statement and, where the proof that there is one answer names the same thing, there too."""
+    return n(*a) + np(*b_) + every('named_laws', *laws)
+def limit(old, new): return both((old, new), (old, new), (old, new))
+def told_as(why, a, b_): return n(LIMITS, LIMITS + f' else if {a} then {why}') + np('let[@def] named_words_bad (q : named) : bool =\n ', f'let[@def] named_words_bad (q : named) : bool =\n  {b_} ||')
+WIDE_PARTS = 'let[@def] rec parts_up (n : t) (o : corner list list list) : corner list list list = match o with [] -> [] | p :: s -> if n <= 0Z then [] else p :: parts_up (n - 1Z) s\n'
+WIDE_RINGS = 'let[@def] rec rings_up (n : t) (p : corner list list) : corner list list = match p with [] -> [] | r :: s -> if n <= 0Z then [] else r :: rings_up (n - 1Z) s\n'
+REGION = 'let[@def] region_of (m : t) (n : t) (o : corner list list list) : widened =\n'
+# What wide_spec.ml says is meant by both statements, so no law of Vox refuses these. lean/wide has to refuse them too: they are asked there again, as LEAN.
+WIDE = {
+ 'wide, the last edge of a ring has no margin': w('[] -> hem_of m a first :: rest', '[] -> rest'), 'wide, holes have no margin': w('ring_hems m a a more (part_hems m later rest)', 'ring_hems m a a more rest'), 'wide, later parts have no margin': w('| p :: later -> part_hems m p (all_hems m later)', '| p :: _ -> part_hems m p []'),
+ 'wide, a small margin is none': w('hems = (if 0Z < m then', 'hems = (if 1_000Z < m then'), 'wide, the border of the margin is out': w('0Z <= w.start && all_granted later', '0Z < w.start && all_granted later'), 'wide, a line that only touches is in': w('[] -> low.n * high.d < high.n * low.d', '[] -> low.n * high.d <= high.n * low.d'),
+ 'wide, a line of no length is in': w('no (p.x = q.x && p.y = q.y) && ', ''), 'wide, only the first edge of a line counts': w('edge_in g p q || way_in g later', 'edge_in g p q'), 'wide, only the first piece of a line counts': w('way_in g w || line_in g later', 'way_in g w'), 'wide, a place in two parts is out': w('(touches g.wing_box (Box (c.x, c.x, c.y, c.y)) && odd_hits g.wing_edges c.x c.y 1Z) || in_wing later c', 'if touches g.wing_box (Box (c.x, c.x, c.y, c.y)) && odd_hits g.wing_edges c.x c.y 1Z then no (in_wing later c) else in_wing later c'),
+ 'wide, holes are filled for a place': w('if hits e x y d then no (odd_hits later x y d)', 'if hits e x y d then true'), 'wide, a line across is in when its middle is': w('(sorted (turns l p q [ { above = 1Z; below = 1Z; of_part = 0Z } ]))', '[ { above = 1Z; below = 1Z; of_part = 0Z } ]'), 'wide, the box of a piece is too small': w('least a.x b.x - m', 'least a.x b.x'),
+ 'wide, a quarter circle in 16 at most': w('round_it = (if 0Z < m then rim m n', 'round_it = (if 0Z < m then rim m (least n 16Z)'), 'wide, the first 50 parts alone': w(REGION, WIDE_PARTS + REGION + '  let o = parts_up 50Z o in\n'), 'wide, 50 pieces of a line at most': w('let[@def] rec line_in (g : widened) (l : corner list list) : bool = match l with [] -> false | w :: later -> way_in g w || line_in g later',
+   WIDE_RINGS + 'let[@def] rec some_way_in (g : widened) (l : corner list list) : bool = match l with [] -> false | w :: later -> way_in g w || some_way_in g later\nlet[@def] line_in (g : widened) (l : corner list list) : bool = some_way_in g (rings_up 50Z l)'),
+ 'wide, the margin of the first 50 parts alone': w(REGION, WIDE_PARTS + REGION) + w('then all_hems m o else', 'then all_hems m (parts_up 50Z o) else'), 'wide, a part of more than 100 rings has a margin around 100 of them': w('| p :: later -> part_hems m p (all_hems m later)', '| p :: later -> part_hems m (rings_up 100Z p) (all_hems m later)') + w('let[@def] rec all_hems', WIDE_RINGS + 'let[@def] rec all_hems'),
+}
+NAMED_ALIKE = WIDE | {
+ 'named, the least is not large': both(('least * f.Area_spec.d <= f.Area_spec.n', 'least * f.Area_spec.d < f.Area_spec.n'), ('q.least * f.Area_spec.d <= f.Area_spec.n', 'q.least * f.Area_spec.d < f.Area_spec.n'), ('least_ * x.Area_spec.d <= x.Area_spec.n', 'least_ * x.Area_spec.d < x.Area_spec.n')), 'named, the unit is not divided by': both(('(f.over * unit_)', 'f.over'), ('(f.Area_spec.d * q.unit_) w', 'f.Area_spec.d w'), ('near f.amount (f.over * q.unit_)', 'near f.amount f.over'), ('nearest_is h.Area_spec.n (h.Area_spec.d * q.unit_) w', 'nearest_is h.Area_spec.n h.Area_spec.d w')),
+ 'named, always no cut': both(('one_if (q.order = 0Z && is_cut q.top sorted)', '0Z'), ('cut = flag (is_cut_at q last)', 'cut = 0Z'), ('one_if (q.order = 0Z && is_cut q.top s)', '0Z')), 'named, a place that is not there, reason 5': both(('missing 4Z', 'missing 5Z'), ('why = 4Z', 'why = 5Z'), ('missing_def 4Z', 'missing_def 5Z')),
+ 'named, 100 polygons at most': both(('1_000_000Z < many q.polygons', '100Z < many q.polygons'), ('1_000_000Z < Towns_plain.watersheds_in q.polygons', '100Z < Towns_plain.watersheds_in q.polygons')), 'named, 100 ridges at most': both(('1_000_000Z < many q.ridges', '100Z < many q.ridges'), ('1_000_000Z < ridges_in q.ridges', '100Z < ridges_in q.ridges')),
+ 'named, 100 places at most': both(('1_000_000Z < many q.places', '100Z < many q.places'), ('1_000_000Z < Towns_plain.places_in q.places', '100Z < Towns_plain.places_in q.places')), 'named, 2,000 things at most': both(('100_000_000Z < land_size', '2_000Z < land_size'), ('100_000_000Z < Land_plain', '2_000Z < Land_plain')),
+ 'named, a top of 100 at most': limit('0Z q.top 1_000_000Z', '0Z q.top 100Z'), 'named, a top of 1 at least': limit('0Z q.top 1_000_000Z', '1Z q.top 1_000_000Z'), 'named, round 63 at most': limit('1Z q.round 64Z', '1Z q.round 63Z'), 'named, a margin of 0 is refused': limit('0Z q.margin 10_000_000_000_000Z', '1Z q.margin 10_000_000_000_000Z'),
+ 'named, the largest margin is refused': limit('0Z q.margin 10_000_000_000_000Z', '0Z q.margin 9_999_999_999_999Z'), 'named, the largest unit is refused': limit('1Z q.unit_ 1_000_000_000Z', '1Z q.unit_ 999_999_999Z'), 'named, the largest least is refused': limit('1Z q.least 100_000_000_000_000_000Z', '1Z q.least 99_999_999_999_999_999Z'),
+ 'named, a question without a polygon is refused': told_as('11Z', 'many q.polygons = 0Z', 'Towns_plain.watersheds_in q.polygons = 0Z'), 'named, an empty outline is refused': told_as('11Z', '(match q.region with [] -> true | _ -> false)', '(match q.region with [] -> true | _ -> false)'), 'named, a margin with round 1 is refused': told_as('11Z', '0Z < q.margin && q.round = 1Z', '0Z < q.margin && q.round = 1Z'),
+ 'named, the margin is not looked at for the border': both(('land_wide q.margin q.region', 'land_wide 0Z q.region'), ('land_near_border q.margin q.region', 'land_near_border 0Z q.region'), ('land_near q.margin q.region', 'land_near 0Z q.region')), 'named, no large ones by area is refused': told_as('11Z', '1_000_000_000_000Z < q.least && q.order = 0Z', '1_000_000_000_000Z < q.least && q.order = 0Z'),
+}
+# In a word that the laws for a reader of section 4 name, in the definition and in the second statement alike. The law that has to be false for a question stands in front.
+FAR = '180_000_000_000_000_000Z'
+HIDDEN = {
+ 'a polygon of more than 50 parts has no area': ('ground_in_full', n('(Areas_spec.units ()) o)', '(Areas_spec.units ()) (if 50Z < many o then [] else o))') + np('(Areas_plain.hundredth ()) o)', '(Areas_plain.hundredth ()) (if 50Z < many o then [] else o))')),
+ 'of two equal areas the later one is in front': ('those_in_front', n('else f.place < g.place ||', 'else (if order <> 1Z then g.place < f.place else f.place < g.place) ||') + np('(mine = his && i < p)', '(mine = his && p < i)')),
+ 'a very large polygon is not large': ('large_ones_counted', n('<= f.Area_spec.n then { amount', '<= f.Area_spec.n && f.Area_spec.n < 100_000_000_000_000Z * f.Area_spec.d then { amount') + np('q.least * f.Area_spec.d <= f.Area_spec.n', 'q.least * f.Area_spec.d <= f.Area_spec.n && f.Area_spec.n < 100_000_000_000_000Z * f.Area_spec.d')),
+ 'a polygon behind the 60th cuts nothing off': ('equal_ones_behind', n('g :: _ -> not (larger f g)', 'g :: _ -> g.place <= 60Z && not (larger f g)') + np('in p < i && is_large', 'in p < i && i <= 60Z && is_large')),
+ 'a ridge itself counts too': ('ridges_counted', n('part_size w + ridges_size r', '1Z + part_size w + ridges_size r') + np('Land_plain.things_of_part w - 1Z', 'Land_plain.things_of_part w')),
+ 'a margin that ends at 180 degrees east is out of range': ('outline_near_the_border', n('is_place { Area_spec.x = c.Area_spec.x + m; y = c.Area_spec.y + m }', f'is_place {{ Area_spec.x = c.Area_spec.x + m; y = c.Area_spec.y + m }} && c.Area_spec.x + m < {FAR}') + np(f'{FAR} - m < c.Area_spec.x', f'{FAR} - m <= c.Area_spec.x')),
+ 'the margin of a hole is not looked at for the border': ('outline_near_the_border', n('r :: s -> ring_wide m r && part_wide m s', 'r :: _ -> ring_wide m r') + np('r :: s -> part_near_border m s || some_near_border m r', 'r :: _ -> some_near_border m r')),
+ 'a ridge of more than 40 parts is out of range': ('ridge_is_far_when', n('part_fits w && ridges_fit r', 'many w <= 40Z && part_fits w && ridges_fit r') + np('some_ridge_far r || Land_plain.part_far w', 'some_ridge_far r || 40Z < many w || Land_plain.part_far w')),
+ 'a margin outside its range is said to be too much': ('which_refusal', n('in_ 0Z q.margin 10_000_000_000_000Z && ', '') + n('else if 1_000_000Z < many q.polygons', 'else if not (in_ 0Z q.margin 10_000_000_000_000Z) || 1_000_000Z < many q.polygons') + np('outside 0Z q.margin 10_000_000_000_000Z || ', '') + np('  1_000_000Z < Towns_plain.watersheds_in q.polygons', '  outside 0Z q.margin 10_000_000_000_000Z || 1_000_000Z < Towns_plain.watersheds_in q.polygons')),
+ 'a 0 stands behind the places': ('nothing_behind', n('match l with [] -> [] | p :: r -> Cell_spec.put (place', 'match l with [] -> [ Some 0Z ] | p :: r -> Cell_spec.put (place') + np('| [] -> (match a with [] -> true | _ :: _ -> false)', '| [] -> (match a with Some z :: [] -> z = 0Z | _ -> false)')),
+}
+BOTH |= NAMED_BOTH; CODE |= NAMED_CODE; SAME |= NAMED_SAME; LOOSE |= NAMED_LOOSE; ALIKE |= NAMED_ALIKE
 MODEL = {'the first ring of the outline alone is no hole': (SUM, SUM.replace('enumerate(p)', 'enumerate(p, p is not o[0])')), 'the hole of a later part is not taken away': (SUM, SUM.replace('enumerate(p)', 'enumerate(p if p is o[0] else p[:1])')), 'a part has 16 holes at most': (SUM, SUM.replace('enumerate(p)', 'enumerate(p[:17])')), 'an outline has 40 parts at most': (SUM, SUM.replace('in o:', 'in o[:40]:')), 'a ring has 40 corners at most': (SUM + '\n            c = [(a, b, a[0] * b[1] - b[0] * a[1]) for a, b in edges(r)]', SUM + '\n            c = [(a, b, a[0] * b[1] - b[0] * a[1]) for a, b in edges(r[:40])]'),
  'the turn of a ring counts': ('g = (s > 0) - (s < 0)', 'g = 1'), 'an area below 100 square units is none': ('return None if A <= 0', 'return None if A <= 200'), 'a hole of more than half is none': ('g = -g if i else g', 'g = -g if i and 2 * abs(s) < A else 0 if i else g'),
  'the watersheds after the 16th are left out': (ANY, ANY.replace('in region for', 'in region[:16] for')), 'an empty watershed ends the list': (ANY, ANY.replace('in region for p', 'in (region[:region.index([])] if [] in region else region) for p')), 'the same watershed counts once': (ANY, ANY.replace('for o in region', 'for i, o in enumerate(region) if o not in region[:i]')), 'the same part counts once': (ANY, "l = [p for o in region for p in o]; c = middle([p for i, p in enumerate(l) if p not in l[:i]]); out = []"), 'the largest watershed alone': (ANY, 'c = middle(max(region, key=lambda o: (lambda m: 0 if m is None else 1)(middle(o)))); out = []'),
@@ -204,6 +273,19 @@ MODEL = {'the first ring of the outline alone is no hole': (SUM, SUM.replace('en
  'compactness, a number of 0 is none': ('[compactness(p, a), 0]', '([None, 5] if compactness(p, a) == 0 else [compactness(p, a), 0])'), 'compactness, rounded down': ('return max((k for k in (r // 2, r // 2 + 1) if k > 0 and fits(k)), default=0)', 'return r // 2'), 'compactness, 200 is 199': ('return max((k for k in (r // 2, r // 2 + 1) if k > 0 and fits(k)), default=0)', 'return min(199, max((k for k in (r // 2, r // 2 + 1) if k > 0 and fits(k)), default=0))'), 'compactness, the mm are rounded down': ('nearest(F(p, 1000)), a, east', 'p // 1000, a, east'), 'compactness, an area below 100 is none': ('[None, 5] if a == 0', '[None, 5] if a < 100'), 'compactness, the box of 2 degrees is that of the first part': ('corners = [c for p in o for', 'corners = [c for p in o[:1] for'), 'compactness, the box of 2 degrees is that of the outer rings': ('corners = [c for p in o for r in p', 'corners = [c for p in o for r in p[:1]'), 'compactness, two degrees are too wide': ('> 2 * DEGREE', '>= 2 * DEGREE'),
  'compactness, overlaps count twice': ('            if odd: wide += x2 - x', '            wide += len(odd) * (x2 - x)'), 'compactness, pi of 3.1416': ('PI = 3141592653589793', 'PI = 3141600000000000'), 'an axis of 2': ('not 0 <= axis <= 1', 'not 0 <= axis <= 2'), 'compactness, 1,000,000 at most': ('if k > 0 and fits(k)), default=0)', 'if 0 < k <= 10 ** 6 and fits(k)), default=0)'), 'the size of the region is seen first': ("refuse(ARGUMENT, not 0 <= axis <= 1)\n", "refuse(SIZE, not region); refuse(ARGUMENT, not 0 <= axis <= 1)\n")}
 run = of('run')
+LINES = 'any(edge_in(o, w, a, b) for part in l for a, b in zip(part, part[1:]))'; EDGES = '[hull([(x + a, y + b) for x, y in d for a, b in e]) for p in o for r in p for e in edges(r)]'; START = 'w = pieces(margin, turns, o); areas'
+NAMED_MODEL = {
+ 'named, the first 16 polygons alone': (START, 'polygons = polygons[:16]; ' + START), 'named, the area of the first 50 parts of a polygon': ('[shared(p, o, w) for p in polygons]', '[shared(p[:50], o, w) for p in polygons]'), 'named, a polygon loses its holes when it has more than 60': ('[shared(p, o, w) for p in polygons]', '[shared([r[:1] if len(r) > 60 else r for r in p], o, w) for p in polygons]'),
+ 'named, the first 50 parts of the outline': (START, 'o = o[:50]; ' + START), 'named, 50 rings of a part of the outline': (START, 'o = [p[:50] for p in o]; ' + START), 'named, 100 corners of a ring of the outline': (START, 'o = [[r[:100] for r in p] for p in o]; ' + START), 'named, 50 parts of a ridge': (LINES, LINES.replace('in l for', 'in l[:50] for')), 'named, 50 corners of a ridge': (LINES, LINES.replace('part[1:]', 'part[1:50]')),
+ 'named, the last edge of a ridge comes back to the first': (LINES, LINES.replace('part[1:]', 'part[1:] + part[:1]')), 'named, 100 ridges': ('for l in ridges)', 'for i, l in enumerate(ridges) if i < 100)'), 'named, 100 places': ('for p in places for v', 'for p in places[:100] for v'), 'named, a margin around the first 50 parts': (EDGES, EDGES.replace('for p in o', 'for p in o[:50]')), 'named, a margin around the outer rings alone': (EDGES, EDGES.replace('for r in p', 'for r in p[:1]')),
+ 'named, a margin inside holes is not drawn when there are more than 20': (EDGES, EDGES.replace('for r in p', 'for r in (p if len(p) < 20 else p[:1])')), 'named, an edge of no length has no margin': (EDGES, EDGES.replace('for e in edges(r)', 'for e in edges(r) if e[0] != e[1]')), 'named, the same polygon is named once': ('if a >= least]', 'if a >= least and polygons[i] not in polygons[:i]]'), 'named, a polygon without an area ends the list': ('if a >= least]', 'if a >= least and all(areas[:i])]'),
+ 'named, at most 100 are named': ('large[:top], large[top:]', 'large[:min(top, 100)], large[min(top, 100):]'), 'named, the rounded area is compared with the least': ('if a >= least]', 'if nearest(a) >= least]'), 'named, the unit divides the rounded area': ('nearest(areas[i] / unit)', 'nearest(F(nearest(areas[i]), unit))'), 'named, equal when they are equal in whole cm2': ('areas[first[-1]] == areas[left[0]]', 'nearest(areas[first[-1]]) == nearest(areas[left[0]])'),
+ 'named, order by the rounded area': ('key=lambda i: -areas[i]', 'key=lambda i: -nearest(areas[i])'), 'named, cut when it is within one unit': ('areas[first[-1]] == areas[left[0]]', 'nearest(areas[first[-1]] / unit) == nearest(areas[left[0]] / unit)'), 'named, the margin has its corners not rounded up': ('nearest(F(2 * m * n * j, n * n + j * j))', 'math.floor(F(2 * m * n * j, n * n + j * j))'),
+ 'named, a quarter circle has one step less': ('for j in range(n)]; return hull', 'for j in range(max(1, n - 1))]; return hull'), 'named, the border of the margin is out': ('(x, y)) >= 0 for', '(x, y)) > 0 for'), 'named, a line in a part and not in the margin': ('any(in_wide(o, wings,', 'any(in_wide(o, [],'), 'named, a line in the margin alone': ('any(in_wide(o, wings,', 'any(in_wide([], wings,'),
+ 'named, all of a line has to be in': ('return any(in_wide(o, wings,', 'return all(in_wide(o, wings,'), 'named, a line that is in at its middle': ('cuts = {F(0), F(1)}', 'return in_wide(o, wings, F(a[0] + b[0], 2), F(a[1] + b[1], 2)); cuts = {F(0), F(1)}'), 'named, two parts take each other away': ('any(in_part(p, x, y) for p in o)', 'sum(in_part(p, x, y) for p in o) % 2 == 1'),
+ 'named, 8 steps at the most': (START, 'turns = min(turns, 8); ' + START), 'named, a margin of 1,000 at least': (START, 'margin = margin if margin >= 1000 else 0; ' + START), 'named, a blank place ends the list': ('for p in places for v', 'for p in (places[:places.index(None)] if None in places else places) for v'),
+}
+MODEL |= NAMED_MODEL
 RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
  'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->'), 'a full disk is not seen': run('close_out ch;', 'close_out_noerr ch;'), 'the last line is left out': run('Buffer.add_char b (Char.chr v)) t; go later in', 'Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 100_000 then go later in')}
 D = 'native/outline_figures/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'; EXTRA = '\nlet[@def] extra (b : t) : bool = b = 0Z\n'
@@ -211,14 +293,141 @@ BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS
  **{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in ('towns_laws', 'round_laws', 'answer_laws')}, 'a law that is not total': (D + 'answer_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'answer_laws'), 'a false law': (D + 'length_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('rule_laws', 'question_right'), ('reading', 'question_back'), ('answer_laws', 'side_compares'), ('answer_laws', 'shared_out'), ('answer_laws', 'order_told'), ('answer_laws', 'rectangle_side'), ('length_laws', 'corner_told'), ('length_laws', 'told'), ('length_laws', 'stored_larger'), ('round_laws', 'round_is'))},
  'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('towns_plain', 'round_plain', 'answer_plain')}, 'a word is hidden': (D + 'length_laws.ml', '\nlet (squared @ total) (u : unit) : unit = ()\n', 'hides that of'), 'a type with a condition': (D + 'towns_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'a constant that runs': (D + 'length_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
- 'a module in a file': (D + 'towns_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'another file is opened by a let': (D + 'towns_laws.ml', '\nlet (f @ total) (u : unit) : unit = let open Plain in ()\n', 'opens something else'), 'the bounds of pi are other ones': (D + 'pi_spec.ml', '\n', 'lean/check.py has passed has changed'), 'a statement for Lean is another one': (D + 'lean/Asked.lean', '\n', 'lean/check.py has passed has changed'),
+ 'a module in a file': (D + 'towns_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'another file is opened by a let': (D + 'towns_laws.ml', '\nlet (f @ total) (u : unit) : unit = let open Plain in ()\n', 'opens something else'), 'the bounds of pi are other ones': (D + 'pi_spec.ml', '\n', 'lean/check.py or lean/wide/check.py has passed has changed'), 'a statement for Lean is another one': (D + 'lean/Asked.lean', '\n', 'lean/check.py or lean/wide/check.py has passed has changed'),
  **{f'{x} is changed': (f'native/{x}.ml', '\n', 'a file has changed') for x in ('recharge/stream_spec', 'shape_chains_2/body_plain', 'shape_chains/areas_spec', 'watershed_texts/side_spec', 'zones/outline_spec')}, 'order.txt is shorter': (D + 'order.txt', ('answer_laws\n', ''), 'order.txt has other files'), 'a prefix is left out': (D + 'order.txt', ('In_places:places/site_spec\n', 'places/site_spec\n'), 'order.txt has other files'),
  'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'a file for a group': (D + 'in_places.ml', '', 'does not know: in_places.ml'), 'a file of lean more': (D + 'lean/More.lean', '', 'does not know: More.lean'), 'the real numbers are changed': (LIBRARY + '/vox_real.ml', '\n', 'the real numbers of Vox have changed'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'not the known compiler'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
+NAMED_BUILD = {**{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in ('named_laws', 'named_sorting', 'item_laws')}, 'a step on trust in wide_code': (D + 'wide_code.ml', TRUST, 'wide_code'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('named_plain', 'item_plain')},
+ **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('named_laws', 'named_are'), ('named_laws', 'named_refusal_is'), ('item_laws', 'named_reply'), ('item_laws', 'named_where'), ('item_laws', 'cut_told'), ('item_laws', 'area_alone'), ('item_laws', 'round_alike'))},
+ 'what Lean has passed is changed': (D + 'wide_spec.ml', '\n', 'lean/wide/check.py has passed has changed'), 'a statement of lean/wide is another one': (D + 'lean/wide/Asked.lean', '\n', 'lean/wide/check.py has passed has changed'), 'a file of lean/wide more': (D + 'lean/wide/More.lean', '', 'does not know: More.lean'),
+ 'a second type with a condition': (D + 'named_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), **{f'another {x} of the second program': (f'reference/{x}.py', '\n', f'second program is another one: reference/{x}.py') for x in ('named_features/made_up', 'named_features/named_features')}}
+BUILD |= NAMED_BUILD
 CIRCLE = 'lean/Circle.lean'
 LEAN = {'the lower bound of pi is above it': ('pi_spec.ml', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_280Z', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_281Z'), 'the number fits with the lower bound': ('pi_spec.ml', '* pi_high () <=', '* pi_low () <='), 'the next one is not looked at': ('pi_spec.ml', ' && 100Z * p * p * pi_unit () < (2Z * k + 1Z)', ' && 0Z < (2Z * k + 1Z)'),
  'the area is in square metres': ('pi_spec.ml', 'a * 1_000_000Z * pi_high', 'a * 1_000Z * pi_high'), 'the perimeter is of another circle': ('lean/Asked.lean', '(10000 * (2 *', '(10000 * (3 *'), 'an axiom': (CIRCLE, 'theorem waves_sum', 'axiom waves_sum_'), 'a proof is left out': (CIRCLE, 'have g := pi_gt_d20; have l := pi_lt_d20', 'sorry'), 'a name of the program is defined again': (CIRCLE, None, '\ndef Vox.pi_low : Int := 3\n')}
 
+WIDE_LEAN = {**{n: ('wide_spec.ml', x) for n, x in WIDE.items()},
+ 'wide, the point set has no margin': ('lean/wide/Asked.lean', [('(Shapes.shape o) \u2228 0 < m', '(Shapes.shape o) \u2227 0 < m')]), 'wide, an axiom': ('lean/wide/Results.lean', [(None, '\naxiom more : False\n')]), 'wide, a proof is left out': ('lean/wide/Results.lean', [(None, '\ntheorem more : False := by sorry\n')]),
+ 'wide, a name of the program is defined again': ('lean/wide/Results.lean', [(None, '\ndef Vox.place_in : Int := 3\n')])}
+# {1 The contract as a program}  A proof that fails shows only that a step is missing. So the statements of the contract are made into tests: for a law of (x : {x : t | C}) with the statement P the
+# test is P for given values. Asked are the questions that are worked out by hand, short ones first, with the changed definition. A statement that is false for one of them has no proof, with any hint.
+# [right_for_it] is that of contract.ml, that the answer is right by the second statement. The others are all laws of readers.ml from "Section 4" on. Of a long list the first two and the last two are asked.
+LONGEST = 40_000  # characters of a question
+DRIVER = r"""
+let number_of (s : string) : t = let n = String.length s in let rec go i (v : t) = if Stdlib.( >= ) i n then v else go (Stdlib.( + ) i 1) (v * 10Z + Bigint.of_int (Stdlib.( - ) (Char.code s.[i]) 48)) in if Char.equal s.[0] '-' then 0Z - go 1 0Z else go 0 0Z
+let is_whole s = let n = String.length s in let from = if Stdlib.( > ) n 1 && Char.equal s.[0] '-' then 1 else 0 in let rec go i = Stdlib.( >= ) i n || (Stdlib.( >= ) (Char.code s.[i]) 48 && Stdlib.( <= ) (Char.code s.[i]) 57 && go (Stdlib.( + ) i 1)) in go from
+let words s = List.map (fun w -> if String.equal w "M" then Word_spec.Word None else if is_whole w then Word_spec.Word (Some (number_of w)) else Word_spec.Odd) (List.filter (fun w -> not (String.equal w "")) (String.split_on_char ' ' s))
+let line = ref 0
+(* All statements, or the one that is named behind the questions. *)
+let alone = if Stdlib.( > ) (Array.length Sys.argv) 3 then Some Sys.argv.(3) else None
+let asks name (b : unit -> bool) = if (match alone with None -> true | Some n -> String.equal n name) && not (b ()) then begin Printf.printf "FALSE %s line %d\n" name !line; exit 1 end
+let some l = let n = List.length l in if Stdlib.( <= ) n 5 then l else [ List.nth l 0; List.nth l 1; List.nth l (Stdlib.( - ) n 2); List.nth l (Stdlib.( - ) n 1) ]
+(* Each thing of a list with its number and with those behind it. *)
+let along l = let rec go (i : t) l = match l with [] -> [] | x :: r -> (i, x, r) :: go (i + 1Z) r in some (go 1Z l)
+let upto (low : t) (high : t) : t list = if high < low then [] else if high - low < 5Z then (let rec go i = if high < i then [] else i :: go (i + 1Z) in go low) else [ low; low + 1Z; high - 1Z; high ]
+let named (q : Named_spec.named) =
+  let a = Question_spec.reply (Asked_form.asked (Asked_form.Named q)) in let polygons = q.Named_spec.polygons in let numbers = upto 1Z (Land_spec.many polygons) in
+  asks "features_are_given_when" (fun () -> features_are_given_when q); asks "which_refusal" (fun () -> which_refusal q); asks "nothing_behind" (fun () -> nothing_behind q);
+  List.iter (fun (i, v, b) -> asks "value_by_number" (fun () -> value_by_number (i - 1Z) v b); asks "value_by_number" (fun () -> value_by_number 0Z v b)) (along a);
+  let square = { Area_spec.x = 0Z; y = 0Z } in
+  List.iter (fun (_, o, l) -> List.iter (fun (_, w, m) -> List.iter (fun (_, p, r) -> List.iter (fun i -> asks "found_by_number" (fun () -> found_by_number i o l w m p r)) [ 1Z; 2Z; 3Z; 101Z ])
+    (match along q.Named_spec.places with [] -> [ (1Z, None, []) ] | l -> l)) (match along q.Named_spec.ridges with [] -> [ (1Z, [], []) ] | l -> l)) (match along polygons with [] -> [ (1Z, [], []) ] | l -> l);
+  let corners r (f : Area_spec.corner -> Land_spec.ring -> unit) = match along r with [] -> f square [] | l -> List.iter (fun (_, c, s) -> f c s) l in
+  let rings p f = match along p with [] -> corners [] (fun c s -> f c s []) | l -> List.iter (fun (_, r, s) -> corners r (fun c b -> f c b s)) l in
+  List.iter (fun o -> List.iter (fun (_, p, s) -> (match p with [] -> () | r :: more -> asks "things_of_a_part" (fun () -> things_of_a_part r more s)); rings p (fun c r h -> asks "outline_near_the_border" (fun () -> outline_near_the_border q.Named_spec.margin c r h s))) (along o)) (q.Named_spec.region :: some polygons);
+  List.iter (fun (_, w, l) -> asks "ridges_counted" (fun () -> ridges_counted w l); rings w (fun c r h -> asks "ridge_is_far_when" (fun () -> ridge_is_far_when c r h l))) (along q.Named_spec.ridges);
+  List.iter (fun (_, o, _) -> asks "ground_in_full" (fun () -> ground_in_full q o)) (along polygons);
+  List.iter (fun (i, o, l) -> asks "large_ones_counted" (fun () -> large_ones_counted q o l);
+    List.iter (fun p -> match Named_plain.polygon_at p polygons with None -> () | Some x -> let f = Named_plain.ground_in q x in asks "those_in_front" (fun () -> those_in_front q f p i o l); asks "equal_ones_behind" (fun () -> equal_ones_behind q f p i o l)) numbers) (along polygons);
+  asks "the_numbers_in_front" (fun () -> the_numbers_in_front q); List.iter (fun j -> asks "each_named_one" (fun () -> each_named_one q j)) (upto 1Z (Item_plain.named_count q));
+  let last = List.rev (some polygons) in let r = { q with Named_spec.polygons = last; ridges = []; least = 1Z; top = 1Z } in
+  List.iter (fun i -> match Named_plain.polygon_at i polygons with None -> () | Some o ->
+    asks "none_is_skipped" (fun () -> none_is_skipped q i o); asks "area_of_each_polygon" (fun () -> area_of_each_polygon q i o); asks "area_in_the_wide_outline" (fun () -> area_in_the_wide_outline q i o);
+    List.iter (fun j -> match Named_plain.polygon_at j last with Some m when m =~= o -> asks "each_polygon_alone" (fun () -> each_polygon_alone q r i j o) | _ -> ()) (upto 1Z (Land_spec.many last));
+    List.iter (fun j -> asks "a_polygon_more" (fun () -> a_polygon_more q i o polygons j)) numbers) numbers;
+  List.iter (fun i -> match Item_plain.ridge_at i q.Named_spec.ridges with None -> () | Some w -> asks "each_ridge" (fun () -> each_ridge q i w)) (upto 1Z (Land_spec.many q.Named_spec.ridges));
+  List.iter (fun i -> match Answer_plain.place_at i q.Named_spec.places with None -> () | Some p -> asks "each_place" (fun () -> each_place q i p)) (upto 1Z (Land_spec.many q.Named_spec.places));
+  if q.Named_spec.margin = 0Z then List.iter (fun n -> asks "round_without_a_margin" (fun () -> round_without_a_margin q n)) [ 1Z; 64Z ]
+(* Another answer that the second statement accepts too: one value is another one, one is lost, one is there twice, two change places, or one stands behind. *)
+let others (a : t option list) : t option list list =
+  let n = List.length a in let at i f = List.concat (List.mapi (fun j v -> if Stdlib.( = ) i j then f v else [ v ]) a) in let places = some (List.init n (fun i -> i)) @ List.init (Stdlib.min n 12) (fun i -> i) in
+  let one i = List.map (fun w -> at i (fun _ -> [ w ])) (None :: List.concat_map (fun (d : t) -> match List.nth a i with None -> [ Some d ] | Some v -> [ Some d; Some (v + d); Some (v - d) ]) [ 0Z; 1Z; 2Z; 4Z; 5Z; 11Z; 12Z; 13Z; 14Z ]) in
+  (a @ [ None ]) :: (a @ [ Some 0Z ]) :: List.concat_map (fun i -> at i (fun _ -> []) :: at i (fun v -> [ v; v ]) :: (if Stdlib.( < ) (Stdlib.( + ) i 1) n then [ List.mapi (fun j v -> if Stdlib.( = ) j i then List.nth a (Stdlib.( + ) i 1) else if Stdlib.( = ) j (Stdlib.( + ) i 1) then List.nth a i else v) a ] else []) @ one i) places
+(* Another polygon with its own two areas in the place of one that is named. *)
+let other_polygons (q : Asked_form.question) (a : t option list) : t option list list =
+  match q with
+  | Asked_form.Named q when Stdlib.( <= ) 7 (List.length a) ->
+    List.concat_map (fun p -> match Named_plain.polygon_at p q.Named_spec.polygons with
+      | None -> []
+      | Some o -> let g = Named_plain.ground_in q o in let near d = (2Z * g.Area_spec.n + d) / (2Z * d) in let three = [ Some p; Some (near g.Area_spec.d); Some (near (g.Area_spec.d * q.Named_spec.unit_)) ] in
+        List.map (fun j -> List.mapi (fun i v -> let k = Stdlib.( - ) i (Stdlib.( + ) 4 (Stdlib.( * ) 3 j)) in if Stdlib.( && ) (Stdlib.( <= ) 0 k) (Stdlib.( < ) k 3) then List.nth three k else v) a)
+          (List.filter (fun j -> Bigint.( < ) (Bigint.of_int j) (Item_plain.named_count q)) [ 0; 1; 2 ])) (upto 1Z (Land_spec.many q.Named_spec.polygons))
+  | _ -> []
+let one what s =
+  incr line; let l = words s in match Reading.question_in l with Asked_form.Nothing -> () | Asked_form.Question q ->
+    let a = Question_spec.reply l in
+    if String.equal what "right" then asks "right_for_it" (fun () -> Rule_plain.right_for q a)
+    else if String.equal what "other" then List.iter (fun b -> asks "no_other_for_it" (fun () -> b =~= a || not (Rule_plain.right_for q b))) (other_polygons q a @ others a)
+    else match q with Asked_form.Named q -> named q | _ -> ()
+(* The limits of lengths, at the last number that is allowed and at the first that is not. The outlines of a list are one and the same in memory. 98 corners, their ring and its part are 100 things.
+   Only the first value of the answer is compared, which says whether the question is refused and why. *)
+let copies n x = let rec go i l = if Stdlib.( = ) i 0 then l else go (Stdlib.( - ) i 1) (x :: l) in go n []
+let large () =
+  let million = 1_000_000 in let more = 1_000_001 in let corner = { Area_spec.x = 0Z; y = 0Z } in let ring = copies 98 corner in let hundred : Land_spec.outline = [ [ ring ] ] in
+  let towns region places = Asked_form.Towns { Towns_spec.axis = 1Z; region; places } in let round rim = Asked_form.Round { Round_spec.area = 1Z; rim; stored = None } in
+  let named region polygons ridges places = Asked_form.Named { Named_spec.margin = 0Z; round = 16Z; order = 0Z; least = 1Z; top = 5Z; unit_ = 1Z; region; polygons; ridges; places } in
+  List.iter (fun (name, q) -> if not (Question_spec.refusal q = Rule_plain.why_refused q) then begin Printf.printf "FALSE right_for_it large %s\n" name; exit 1 end)
+    [ ("1,000,000 watersheds", towns (copies million []) []); ("1,000,001 watersheds", towns (copies more []) []); ("1,000,000 places", towns [ hundred ] (copies million None)); ("1,000,001 places", towns [ hundred ] (copies more None));
+      ("1,000,000 polygons", named [] (copies million []) [] []); ("1,000,001 polygons", named [] (copies more []) [] []); ("1,000,000 ridges", named [] [] (copies million []) []); ("1,000,001 ridges", named [] [] (copies more []) []);
+      ("1,000,000 places of section 4", named [] [] [] (copies million None)); ("1,000,001 places of section 4", named [] [] [] (copies more None));
+      ("100,000,000 things and a place", towns (copies million hundred) [ None ]); ("100,000,001 things", towns ([ [ ring ]; [] ] :: copies (Stdlib.( - ) million 1) hundred) []);
+      ("100,000,000 things, a ridge and a place", named [] (copies million hundred) [ [] ] [ None ]); ("100,000,001 things with the outline", named [ [] ] (copies million hundred) [] []); ("100,000,001 things with a ridge", named [] (copies million hundred) [ [ [] ] ] []);
+      ("100,000,000 things in one outline", round (copies million [ ring ])); ("100,000,001 things in one outline", round ([] :: copies million [ ring ])) ]; print_endline "all hold for the limits of lengths"
+let () = if String.equal Sys.argv.(1) "large" then (large (); exit 0)
+let () = List.iter (one Sys.argv.(1)) (In_channel.with_open_bin Sys.argv.(2) In_channel.input_lines); Printf.printf "all hold for %d questions\n" !line
+"""
+def closing(s, i):
+    """The place behind the bracket that closes the one at [i]."""
+    depth = 0
+    for j in range(i, len(s)):
+        depth += (s[j] in '({[') - (s[j] in ')}]')
+        if not depth: return j + 1
+def tests(readers):
+    """The laws of readers.ml from "Section 4" on as functions to bool, behind the words that they use."""
+    bare = lambda s: re.sub(r'\(\*.*?\*\)', '', s, flags=re.S).replace('===', '=~='); whole = bare(readers); out = []; asked = []
+    word = whole.index('let[@def transparent] beyond'); out.append(whole[word:whole.index('\nlet ', word)].replace('[@def transparent]', '')); s = bare(readers[readers.index('(* {1 Section 4}'):])
+    for m in re.finditer(r'^let(?: rec)? \((\w+) @ total\) ', s, re.M):
+        i = m.end(); args = []
+        while s[i] == '(':
+            j = closing(s, i); name, kind = s[i + 1:j - 1].split(' : ', 1); r = re.match(r'\{\w+ : (.*?) \|', kind, re.S); args.append(f'({name} : {r[1] if r else kind})'); i = j + len(s[j:]) - len(s[j:].lstrip())
+        i = s.index('{', i); j = closing(s, i); assert s[i:].startswith('{u : unit |'), m[1]; out.append(f'let {m[1]} {" ".join(args)} : bool = {s[i + 11:j - 1]}'); asked.append(m[1])
+    lost = [n for n in asked if f'asks "{n}"' not in DRIVER]
+    if lost or len(asked) < 20: sys.exit(f'laws of readers.ml that are not asked: {lost}')
+    return 'open Bigint\nlet ( =~= ) a b = Stdlib.( = ) (Stdlib.compare a b) 0\n' + '\n'.join(out) + '\n' + DRIVER
+def by_hand_lines():
+    sys.path.insert(0, str(here)); sys.dont_write_bytecode = True; import examples
+    return sorted({l for *_, q, a in examples.by_hand() if len(l := ' '.join('M' if v is None else str(v) for v in q)) <= LONGEST}, key=lambda l: (len(l), l))
+def program(dir):
+    """The tests as a program, with the files that are compiled in [dir]."""
+    d = dir / 'held'; d.mkdir(); (d / 'held.ml').write_text(tests((dir / 'readers.ml').read_text() if (dir / 'readers.ml').exists() else WRITTEN['readers'])); (d / 'lines').write_text('\n'.join(ASKED))
+    r = subprocess.run([voxc, '-O3', '-w', '-a', '-smt-assume-verified', '-I', '..', '-c', 'held.ml'], cwd=d, capture_output=True, text=True, timeout=600)
+    if r.returncode: return f'held.ml: {r.stderr[:900]}'
+    r = subprocess.run([voxc, '-O3', '-w', '-a', '-I', '..', *[f'../i{g[1:]}.cmx' for g in GROUPS], *[f'../{x}.cmx' for x in ALL[:ALL.index('text_laws')] if (dir / f'{x}.cmx').exists()], 'held.cmx', '-o', 'held'], cwd=d, capture_output=True, text=True)
+    return f'link: {r.stderr[:900]}' if r.returncode else None
+def false_statement(dir, what, *alone):
+    """The first statement that is false for a question that is worked out by hand. [what] is right, other or named: see [one] of the driver, or large: see there. With [alone], the name of one of them, only this one is asked."""
+    if not (dir / 'held/held').exists() and (r := program(dir)): return False, r
+    try: r = subprocess.run(['/bin/sh', '-c', 'ulimit -t 1800; exec "$@"', 'sh', dir / 'held/held', what, dir / 'held/lines', *alone], capture_output=True, text=True, timeout=3600)  # the system ends it also when this script is gone
+    except subprocess.TimeoutExpired: return False, 'NO STATEMENT IS FALSE in an hour'
+    if r.returncode < 0: return False, 'NO STATEMENT IS FALSE in 30 minutes of processor time'
+    if m := re.match(r'FALSE (\w+) large (.*)', r.stdout): return True, f'{m[1]} is false for {m[2]}'
+    m = re.match(r'FALSE (\w+) line (\d+)', r.stdout); return bool(m), f'{m[1]} is false for {ASKED[int(m[2]) - 1][:60]}' if m else f'NO STATEMENT IS FALSE: {r.stdout.strip()[:100]} {r.stderr[:200]}'
+
+# These show in no question that is short enough to be written: see [large] of the driver.
+LENGTHS = {'1,000,001 watersheds', '1,000,001 places', 'the places count too', 'the size of a region is not looked at', 'compactness, the size is not looked at', 'named, 1,000,001 polygons', 'named, 1,000,001 ridges', 'named, 1,000,001 places', 'named, a ridge counts itself', 'named, the outline is not counted'}
+# For these no statement was seen to be false, only a proof that fails with a counterexample. The two of CODE are other ways to the same answers.
+UNSEEN = {'compactness, a bound of pi is 1 too low': 'NO FALSE STATEMENT IS KNOWN: no figure is that near to a half', 'compactness, the first step is half': 'NO FALSE STATEMENT IS KNOWN: it needs an outline of about 45,000,000 corners',
+ 'the area of twice the outline': 'NO ANSWER CHANGES: twice the same parts cover the same points', 'no answer without a centre is an empty 0': 'NO ANSWER CHANGES: such a question is refused before'}
 def altered(name, changes):
     """The changed texts."""
     texts = {}
@@ -237,20 +446,29 @@ def copied(dir, texts):
             if f.exists() and (x not in again or end in ('ml', 'mli')): shutil.copy2(f, dir)
     for x, t in texts.items(): (dir / f'{x}.ml').write_text(t)
     return again
-def compiled(dir, files):
+def compiled(dir, files, trust=()):
     for x in files:
-        more = ['-w', '-49', '-no-alias-deps', '-open', GROUP[x], '-o', f'{x}.cmx'] if x in GROUP else []
+        trusted = trust if '/' not in PLACE.get(x, x) else ()  # the files of other folders are compiled as they were, or they would not fit those that are not compiled again
+        more = [*trusted, '-w', '-49', '-no-alias-deps', '-open', GROUP[x], '-o', f'{x}.cmx'] if x in GROUP else [*trusted]
         r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True, timeout=600)
         if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
 PROOF = ('could not be proved', 'decrease', 'ermination')
 def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
 def proof(kind, name, changes):
-    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again); shutil.rmtree(dir)
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again); wrong, which = False, ''
+    if r and kind != 'SAME':  # the same with the proofs on trust
+        s = compiled(dir, again, ('-smt-assume-verified',))
+        if s: which = f'on trust, {s}'
+        elif name in UNSEEN: wrong, which = True, UNSEEN[name]
+        elif kind == 'CODE': shutil.copy2(built / 'run.ml', dir); l = link(dir); u = test(dir, 'examples', '0') if not l.returncode else l; wrong = u.returncode == 1 and 'Traceback' not in u.stderr; which = f"by hand: {(u.stdout or u.stderr).strip().split(chr(10))[0][:80]}"
+        elif kind == 'LOOSE': wrong, which = false_statement(dir, 'other')
+        else: wrong, which = false_statement(dir, 'large' if name in LENGTHS else 'right')
+    shutil.rmtree(dir)
     if kind == 'SAME': return r is None, 'accepted' if r is None else f'REJECTED {r}'
     if r is None: return False, 'NOT REJECTED'
     x, line, why = r
     if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
-    return any(k in why for k in PROOF) and (x.endswith('_laws') or x in ('round_code', 'index', 'reading')), f'Vox, {x} line {line}: {why[:80]}'
+    good = any(k in why for k in PROOF) and (x.endswith('_laws') or x in ('round_code', 'named_sorting', 'named_code', 'index', 'reading')); return good and wrong, f'Vox, {x} line {line}: {why[:60]}; {which}'
 def modelled(kind, name, change):
     dir = folder(kind, name); t = (here / 'model.py').read_text()
     if t.count(change[0]) != 1: sys.exit(f'{name}: {t.count(change[0])} times in model.py: {change[0][:80]}')
@@ -258,21 +476,28 @@ def modelled(kind, name, change):
     r = subprocess.run([sys.executable, '-B', '-c', 'import examples, model\nl = [f"{g} {n}" for g, n, q, a in examples.by_hand() if model.outline_figures(q) != a]\nprint(len(l), l[:1])'], cwd=dir, capture_output=True, text=True, timeout=600); shutil.rmtree(dir)
     return r.returncode == 0 and not r.stdout.startswith('0 '), f'by hand: {(r.stdout or r.stderr[-200:]).strip()[:110]}'
 def link(dir):
-    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'i{g[1:]}.cmx' for g in GROUPS], *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')] if x not in ('answer_laws', 'length_laws') or (dir / f'{x}.cmx').exists()], 'run.ml', '-o', 'outline_figures'], cwd=dir, capture_output=True, text=True)
+    return subprocess.run([voxc, '-O3', '-w', '-a', *[f'i{g[1:]}.cmx' for g in GROUPS], *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')] if x not in ('answer_laws', 'length_laws', 'item_laws') or (dir / f'{x}.cmx').exists()], 'run.ml', '-o', 'outline_figures'], cwd=dir, capture_output=True, text=True)
 def test(dir, name, *more): return subprocess.run([sys.executable, '-I', '-B', here / f'{name}.py', dir, *more], capture_output=True, text=True, timeout=1800, env=os.environ | {'FIRST': '1'})
 def alike(kind, name, changes):
     dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
     refused = []
-    while r and r[0] in ('answer_laws', 'length_laws') and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
+    while r and r[0] in ('answer_laws', 'length_laws', 'item_laws') and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
     for x in ('words', 'readers'):
         shutil.copy2(built / f'{x}.ml', dir); s = compiled(dir, [x])
-        if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
+        if s and gave_up(s[2]):  # what readers.ml says is told and not asked for, so there it is no more than no refusal
+            if x == 'readers': said.append(f'the solver GAVE UP in readers.ml line {s[1]}'); continue
+            shutil.rmtree(dir); return False, f'GAVE UP: {s}'
         if s and any(k in s[2] for k in PROOF): said.append(f'{x}.ml line {s[1]} fails')
-    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; false, which = false_statement(dir, 'named') if name in NAMED_ALIKE and name not in WIDE else (True, ''); shutil.rmtree(dir)
     found = (t.stdout or t.stderr).strip().split(chr(10))[0]
-    return any(x.startswith('words') for x in said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+    return false and any(x.startswith('words') for x in said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}{which and '; '}{which}'
+def hidden(kind, name, change):
+    law, changes = change; dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again, ('-smt-assume-verified',))
+    if r: shutil.rmtree(dir); return False, f'{r}'
+    false, which = false_statement(dir, 'named', law); shutil.copy2(READERS, dir); s = compiled(dir, ['readers']); shutil.rmtree(dir)
+    return false, f"{which}; readers.ml {f'line {s[1]}: {s[2][:70]}' if s else 'holds with the lemmas on trust'}"
 def reader(kind, name, change):
     law, changes = change; dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it before readers.ml: {r}'
@@ -291,7 +516,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/outline_figures', 'reference/outline_figures', 'reference/shape_chains', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/outline_figures', 'reference/outline_figures', 'reference/named_features', 'reference/shape_chains', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -318,20 +543,30 @@ def lean(kind, name, change):
     file, a, b = change; dir = folder(kind, name); f = here / file; t = f.read_text(); (dir / f.name).write_text(t.replace(a, b) if a else t + b)
     r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'{f.name}={dir / f.name}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
     why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/check.py: {why.replace(str(dir), "")[:130]}'
+def wide_lean(kind, name, change):
+    """The same for wide_spec.ml and lean/wide, which has its own copy of Mathlib."""
+    file, pairs = change; dir = folder(kind, name); f = here / file; t = f.read_text()
+    if file == 'wide_spec.ml': t = altered(name, pairs)['wide_spec']
+    else:
+        for a, b in pairs: t = t.replace(a, b) if a else t + b
+    (dir / f.name).write_text(t); r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/wide/check.py', 'keep', f'{f.name}={dir / f.name}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
+    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/wide/check.py: {why.replace(str(dir), "")[:130]}'
+ASKED = by_hand_lines()
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('HIDDEN', HIDDEN, hidden), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('WIDE', WIDE_LEAN, wide_lean))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
     work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
-        elif f_ is reader: altered(n, x[1])
+        elif f_ in (reader, hidden): altered(n, x[1])
+        elif f_ is wide_lean: altered(n, x[1]) if x[0] == 'wide_spec.ml' else [sys.exit(f'{n}: not once in {x[0]}') for a, _ in x[1] if a and (here / x[0]).read_text().count(a) != 1]
         elif f_ is lean and x[1] and (here / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][:80]}')
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
-    count = {}; wrong = 0; last = [x for x in work if x[0] is lean]; work = [x for x in work if x[0] is not lean]
+    count = {}; wrong = 0; last = [x for x in work if x[0] in (lean, wide_lean)]; work = [x for x in work if x not in last]
     with ThreadPoolExecutor(int(os.environ.get('JOBS', '2'))) as pool:
-        for (_, k, n, _), (good, why) in itertools.chain(zip(work, pool.map(lambda x: x[0](*x[1:]), work)), ((x, lean(*x[1:])) for x in last)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
-    shutil.rmtree(built / 'breaks', ignore_errors=True); shutil.rmtree(built / 'mathlib', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
+        for (_, k, n, _), (good, why) in itertools.chain(zip(work, pool.map(lambda x: x[0](*x[1:]), work)), ((x, x[0](*x[1:])) for x in last)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
+    shutil.rmtree(built / 'breaks', ignore_errors=True); shutil.rmtree(built / 'mathlib', ignore_errors=True); shutil.rmtree(built / 'mathlib_wide', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)

@@ -1,13 +1,15 @@
-# On which side of a region a town lies, and how compact a watershed is, each in one question
+# On which side of a region a town lies, how compact a watershed is, and which waters, forests and places are named, each in one question
 
-The [rule](../../experiments/coverage/chains/rule_3.md) in Vox: sections 2 and 3, with sections 1, 7 and 8. The steps were proved before, and a caller carried the numbers from one to the next. Here one question takes the stored outlines and gives the final figures.
+The [rule](../../experiments/coverage/chains/rule_3.md) in Vox: sections 2, 3 and 4, with sections 1, 7 and 8. The steps were proved before, and a caller carried the numbers from one to the next. Here one question takes the stored outlines and gives the final figures.
 
 - **Section 2**: the sums of an outline and its centre are those of [native/zones](../zones/README.md), and the nine sides those of [native/watershed_texts](../watershed_texts/README.md).
 - **Section 3**: the centre and the scales are those of [native/shape_chains_2](../shape_chains_2/README.md) and native/zones, and the drawn area is that of [native/overlaps](../overlaps/README.md) with the quicker code of [native/shape_chains](../shape_chains/README.md). The length of an edge is that of [native/recharge](../recharge/README.md), as native/sites, which the rule names, has none in Vox.
+- **Section 4**: the outline with its margin is new, in [wide_spec.ml](wide_spec.ml), and Lean proves that it is the set of points of the rule. The area of a strip of latitude is that of native/overlaps.
 
 ```
-native/outline_figures/build.sh                     # proves everything, links the program and tests it, about 4 min
+native/outline_figures/build.sh                     # proves everything, links the program and tests it, about 8 min
 python3 -I native/outline_figures/lean/check.py     # the bounds of pi in Lean, with 3 GB of disk for Mathlib, about 2 min
+python3 -I native/outline_figures/lean/wide/check.py   # the outline with its margin in Lean, the same disk, about 4 min
 python3 -I native/outline_figures/breaks.py         # deliberate mistakes, two at a time
 ```
 
@@ -16,7 +18,9 @@ python3 -I native/outline_figures/breaks.py         # deliberate mistakes, two a
 | 295, the side of a region on which a town lies | 2 | in full. Inputs: the outlines of the watersheds, the places, `axis` | the centre is that of the whole region without a margin, and each place has a side, also one outside |
 | 309, compactness of a watershed | 3 | in full. Inputs: the outline, the stored area or `M`, `area` | lengths are taken with the scales of the ellipsoid at the centre, and not in EPSG:3857, where they are too large ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). The area can be that of the outline |
 
-Sections 4 and 6 of the rule, the wider outline with the named waters and the repaired outline, can come into this folder: each is a kind of question more in [asked_form.ml](asked_form.ml) and [rule_plain.ml](rule_plain.ml).
+| 296, the waters, forests, lines and places that are named | 4 | in full. Inputs: the outline, the polygons, the lines, the places, `margin`, `round`, `order`, `least`, `top`, `unit` |
+
+Section 6 of the rule, the repaired outline, can come into this folder: it is a kind of question more in [asked_form.ml](asked_form.ml) and [rule_plain.ml](rule_plain.ml).
 
 ## Input and output
 
@@ -26,12 +30,14 @@ Sections 4 and 6 of the rule, the wider outline with the named waters and the re
 |---|---|
 | question | `2 axis`, the list of the watersheds, each an outline, the list of the places, each `x y` or `M` |
 | question | `3 area`, the outline, the stored area in cm² or `M` |
+| question | `4 margin round order least top unit`, the outline, the list of the polygons, each an outline, the list of the lines, each a list of parts of corners `x y`, the list of the places, each `x y` or `M` |
 | an outline | a list of parts, each a list of rings, the first the outer one, each a list of corners `x y`. The last corner is joined to the first |
 
 | Answer | |
 |---|---|
 | `0`, section 2 | for each place its side and a reason; then the centre in 10^-9 degree, or `M M` |
 | `0`, section 3 | the compactness in hundredths and a reason; the perimeter in mm; the area that was used, in cm² or `M`; the centre in 10^-9 degree, `kx` and `ky` in mm |
+| `0`, section 4 | the number of large polygons; `cut`; the number of chosen ones; for each of these its place in the list from 1, its area in cm² and in `unit`; the area of each polygon in cm²; for each line 1 or 0; for each place 1 or 0 and a reason |
 | else | alone: `2` no question, `11` *Argument*, `12` *Size*, `13` *Range*, `14` *Centre* |
 
 A side is 0 centre, 1 north, 2 north east, 3 east, 4 south east, 5 south, 6 south west, 7 west, 8 north west. A reason is 0 known, 4 blank, 5 no answer; beside 4 and 5 stands `M`.
@@ -40,6 +46,10 @@ A side is 0 centre, 1 north, 2 north east, 3 east, 4 south east, 5 south, 6 sout
 |---|---|---|---|
 | `axis` | 0 `centre`: a place at the very longitude or latitude of the centre is at the centre. 1 `single`: it is north, east, south or west | 0 | 1 |
 | `area` | 0 `stored`: the area that is handed over. 1 `drawn`: that of the outline | 0 | 1 |
+| `margin` | how far around the outline counts too, 0 to 10^13 units of 10^-15 degree | 5 · 10^12 for the tehsil, 0 for the polygons and lines of a watershed | 0 where the text says "within" |
+| `round` | the corners in a quarter of the circle, 1 to 64 | 16 | 16 |
+| `order` | 0 `area`: the largest first, and of equal ones the earlier in the list. 1 `list`: in the order of the list | 0 for waters in the text on a watershed, 1 in that on the tehsil and for forests | 0 |
+| `least`, `top`, `unit` | the least area of a large polygon, 1 to 10^17 cm²; how many are chosen, 0 to 1,000,000; the unit of the second area, 1 to 10^9 cm² | 1 ha, 5 or all, a tenth of a hectare; one forest | |
 
 **What a caller has to know.**
 
@@ -50,6 +60,11 @@ A side is 0 centre, 1 north, 2 north east, 3 east, 4 south east, 5 south, 6 sout
 - For the compactness the CoRE Stack code takes the first of several lines with one `uid`, and when the stored area is missing or 0 it gives no perimeter either. Here the caller chooses the outline, and the perimeter is given in any case.
 - The edges of holes count in the perimeter, and a side that two parts share counts twice.
 - With `drawn` the stored area is not used, but one out of its range is refused. A drawn area has no limit; a stored one goes to 10^14 cm².
+- **What lies on the border.** An outline has its west and its south side and not the other two. The margin has its whole border: what lies exactly `margin` away to the east, north, west or south is in. In other directions the margin is a shape with 4 · `round` corners at most and ends a little earlier.
+- The margin lies around every edge, those of holes too, so a hole becomes smaller or is filled. A polygon that lies in two pieces of the region is one, with the sum.
+- A line is in when a piece of it with a length is, so a line that only touches is not. One on the border of the margin is in. A line of one corner is not in.
+- `least` is compared with the exact area. A polygon can show 100,000,000 cm² and not be large with a `least` of 100,000,000.
+- The lengths of rivers within an outline are entry 294.
 - A compactness of 0 is a figure: the area is large for the perimeter.
 
 Example 2.1 of the rule with three of its places, and example 3.1:
@@ -75,9 +90,11 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | outline to scales | the code of native/zones | the numbers nearest to the two formulas. Both take the cosine and the formulas of `real_spec.ml` |
 | edges to a perimeter | ring by ring, from corner to corner | each corner is paired with the one that follows it. Both take the length of one edge from native/recharge |
 | area to figure | the sum of native/overlaps, rounded | the number nearest to that sum |
+| outline to the outline with a margin | [wide_spec.ml](wide_spec.ml): for each edge the smallest convex shape around the margin at its two ends | none in Vox: Lean proves that a place, a line and an area are judged by the points of the rule |
+| areas to the chosen polygons | the large ones are put in order, and the first `top` are taken | nothing is put in order: a polygon has the number j when it is large and j - 1 large ones are in front of it |
 | perimeter and area to compactness | a search by halves with one bound of pi | the number fits with the larger bound, and the next one does not with the smaller |
 
-**For a reader** (`readers.ml` in build.sh). These laws are about the values that the program gives for the line of a question, for lists of any length. The first three rows say when a question is refused, and the others something about one that is not.
+**For a reader** (`readers.ml` in build.sh). These laws are about the values that the program gives for the line of a question, for lists of any length. The first three rows, and `features_are_given_when`, say when a question is refused, and the others something about one that is not.
 
 | Law | |
 |---|---|
@@ -101,6 +118,26 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | `root_is`, `written_is_read`, `read_is_written` | the root in the second statement is the largest whole number whose square is not above the number. A question is read from a line exactly when the line is the one that is written for it |
 | `met_towns`, `met_basins`, `met_round`, `met_shared` | there are questions that are not refused for each `axis`, each number of watersheds and of places that the rule allows, and for each `area` and each stored area; and a compactness for each perimeter and area |
 
+Of section 4, where `Wide_spec.region_of` is the whole outline with its margin:
+
+| Law | |
+|---|---|
+| `features_are_given_when` | a question is answered exactly when the six arguments, the lengths of the three lists, the 100,000,000 parts, rings and corners and the range of each corner and place are as named there. A corner of the outline has to be in range by the margin on each side |
+| `which_refusal` | which refusal is given, and that it is given alone: 11 when an argument is outside its range, else 12 when there is too much of something, else 13 when something is out of range, and a 0 at the front exactly when none of these holds |
+| `ridges_counted`, `things_of_a_part`, `outline_near_the_border`, `ridge_is_far_when` | the words for these limits, down to comparisons of numbers. Those for the polygons and the places are the ones of section 2 |
+| `area_in_the_wide_outline`, `area_of_each_polygon` | the area of polygon i is the number nearest to the one that wide_spec.ml finds for the whole polygon in the whole outline with its margin, a half up |
+| `each_named_one` | the number j of the chosen ones is a polygon of `least` or more, with j - 1 such ones in front of it, and its two areas are the nearest numbers to the exact one |
+| `none_is_skipped` | a polygon of `least` or more with r - 1 such ones in front of it is chosen as number r when r is at most `top`, wherever it stands in a list of any length |
+| `ground_in_full`, `large_ones_counted`, `those_in_front`, `equal_ones_behind`, `found_by_number`, `value_by_number` | the words that these laws and the next one name, each taken apart for a list with one thing more: the exact area, what is large, what is in front with each `order`, which equal ones are behind, and what the number of a thing is. So no cap and no polygon that is skipped can hide in a word |
+| `the_numbers_in_front` | the number of large ones, how many are chosen, and `cut` |
+| `each_ridge`, `each_place` | 1 when it is in the outline with its margin, by `line_in` and `place_in` of wide_spec.ml, else 0. `M` is blank |
+| `each_polygon_alone` | the area of a polygon does not depend on the other polygons, on its place in the list or on what else is asked. For a line and a place this follows from `each_ridge` and `each_place` |
+| `a_polygon_more` | one polygon more, at any place of the list, adds itself to the number of large ones when it is large |
+| `nothing_behind` | how many values an answer has: 4, three for each chosen one, one for each polygon and each line, and two for each place |
+| `round_without_a_margin` | without a margin `round` changes nothing |
+
+**The margin, in Lean** ([lean/wide/Asked.lean](lean/wide/Asked.lean)), over the real numbers and for the text of wide_spec.ml: a place is in exactly when it is one of the points of the rule (`place_right`); a line exactly when a piece of one of its edges with a length above 0 is (`line_right`); the area is that of the points that are in both (`area_right`), where each strip of 0.01 degree has the ground of native/overlaps. A larger margin takes no point away and makes no area smaller, and no area is above that of the whole polygon (`larger_margin`, `larger_margin_area`). What is the whole margin away to one of the four sides is in (`whole_margin`). Without a margin the points are those of the outline, and the area is the one of native/overlaps (`no_margin`, `no_margin_area`). build.sh does not run Lean: it holds the checksums of the files for which `lean/wide/check.py` has passed.
+
 The next laws are about words of the second statement and not about an answer. They reach it through `side_of_a_place`, which has the three totals of the region, and through `what_is_compact`, which has the length of the outline.
 
 | Law | |
@@ -115,7 +152,7 @@ The next laws are about words of the second statement and not about an answer. T
 
 **Pi.** The compactness never stays open. `round_laws.ml` proves in Vox that no perimeter which an outline can have lies between the two bounds of pi with 85 places, for every area from 1 on. The proof uses the size of the perimeter only, at most 4 · 10^19 thousandths of a mm, so it holds for a drawn area of any size. [lean/Asked.lean](lean/Asked.lean) says over the real numbers what [pi_spec.ml](pi_spec.ml) means, and Lean proves it: pi lies between the two bounds, and the number is the largest that the rule allows with the true pi. It is also the perimeter over that of the circle with the same area, in hundredths and rounded. `word_of_lean` in readers.ml joins the two. build.sh does not run Lean: it holds the checksums of the files for which `lean/check.py` has passed.
 
-**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format and of the second statement, 238 in all, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml`, `older.ml` and `letters.ml` have an equation for each word of the format and of the second statement, 352 in all, and `marks.py` holds each against the text of its definition, sign by sign.
 
 ## Kinds of holes
 
@@ -131,6 +168,7 @@ The next laws are about words of the second statement and not about an answer. T
 **Not said**
 
 - That the drawn area is the area of the points in the outline. Both statements share the sum of native/overlaps, and the proofs about that sum are there, in Lean. `area_that_is_drawn` says which sum it is, and that nothing of the outline is left out before it. For a sum below 0 or without a denominator, which the proofs there exclude, `area_without_a_sum` says only that the area would be 0. build.sh holds the checksum of the definition of that sum, and does not know whether `lean/` of native/overlaps has passed for this text. So the contract here says neither that the areas of parts that lie apart add up, nor that a hole takes its area away. Answers by hand have both, also for a hole in a later part.
+- For section 4 the geometry is proved in Lean and the rest in Vox. The two meet in the text of wide_spec.ml: Lean has the translation of [lean/wide/translate.py](lean/wide/translate.py), which is read and not proved.
 - That the scales have to do with the true cosine and with pi. native/zones has that.
 - That the centre is the middle of the area in the sense of geometry. `side_of_a_rectangle` says it for a rectangle, and answers by hand for regions of many.
 - What a part or a hole more does to the compactness. It moves the centre and with it the scales, so the laws are about the totals and about the perimeter with given scales.
@@ -144,7 +182,11 @@ The next laws are about words of the second statement and not about an answer. T
 - *A centre beyond the ranges* is asked of the rounded centre in section 3. So is the latitude of the scales. The sides of section 2 are those of the exact centre.
 - *An area of 0* is no answer, also when a drawn one is 0 only after its rounding. Then the rest of the answer is given.
 
-The first of these was asked and settled in the rule.
+- *A ring of one corner* has an edge from there to there, so in section 4 the margin lies around it.
+- *Range* of the outline in section 4 is asked of each corner with the margin added and taken away.
+- *A line* counts in the 100,000,000 by its parts and corners, and not itself. The pieces of the margin do not count.
+
+The first of these was asked and settled in the rule, and so were `cut` with `top` 0 and the pieces of the margin.
 
 ## Large inputs
 
@@ -159,8 +201,16 @@ On an arm64 Mac with 24 GB, one question in a file:
 | the compactness with 400,000 edges, the area stored | 25 s | 0.2 GB |
 | the compactness with the area drawn: a staircase of 8,000 corners | 0.5 s | 17 MB |
 | the same with a ragged outline of 1,000 corners | 4 s | 48 MB |
+| 100,000 polygons, all of them chosen and put in order | 13 s | 0.2 GB |
+| 1,000,000 lines | 8 s | 1 GB |
+| 1,000,000 places, with a margin around four edges | 72 s | 0.5 GB |
+| one polygon beside a ring of 1,000, 4,000 and 16,000 corners, with a margin | 0.1 s, 1.3 s and 42 s | 15 to 170 MB |
+| the 2,676 waters of Chintamani in its 125 parts, `margin` 0 | 1.3 s | |
+| the same with 5 · 10^12 and `round` 16 | 13 s | |
 
 **A drawn area can be slow.** When many edges reach over the same latitudes, the time grows with a high power of their number: a zigzag of 1,000 corners, all of whose edges cross the same strip, was stopped after 100 s. The borders of watersheds, which are staircases, are quick.
+
+**A margin costs more** when very many of its pieces lie near one polygon: the time grows a little faster than with the square of their number. A polygon beside a ring of 100,000 corners was stopped after some minutes.
 
 **Section 2 with one long ring.** On x86_64 Linux, on a machine with other work:
 
@@ -175,12 +225,14 @@ The time grows faster than the length. The limit of 100,000,000 parts, rings and
 
 ## Tested
 
-- `examples.py`: 712 questions with answers worked out by hand, among them each example of sections 2 and 3 and 7.1 to 7.4, and 4,800 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, watersheds, parts, holes, corners and places, there is one with many, in which the first, a middle one or the last decides. Places one unit beside the exact centre show where it is. Two outlines are 2 by 2 degrees, with drawn areas of about 4.9 · 10^14 cm². Lists of 60 to 200 parts, holes, watersheds and places and rings of 5,000 corners are asked with a drawn area too, and centres and sides at 180 degrees east. Refusals are asked two at a time.
-- [every_change.py](../every_change.py) makes each small change of `model.py`, 1,075. 89 are found by no answer by hand, and of 21 more nothing is known, as they ran longer than ten times the time of `model.py`. 22 are in the two lines with the limits of lengths: `long_lines.py` has the last number of places that is allowed and the first that is not, and the same for the watersheds; nothing reaches the limit of 100,000,000. The others were read, not proved harmless. Most change no answer: they add a place to cut where none is needed, or change digits of pi and of the ellipsoid that no figure shows.
-- `effects.py`: each number of 34 questions is changed alone. Each has an effect on an answer but the counts and those that the file names.
-- `against_reference.py`: questions of [reference/outline_figures](../../reference/outline_figures), which another author wrote from the words of the rule alone. 5,000 of each kind were asked, with the seeds 11 and 21, and none differs. The build asks 500 of each kind. build.sh has the checksums of the files of that program, and when one is missing its last line says that nothing was compared.
+- `examples.py`: 1,661 questions with answers worked out by hand, among them each example of sections 2, 3 and 4 and 7.1 to 7.7, and 4,800 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, watersheds, parts, holes, corners and places, there is one with many, in which the first, a middle one or the last decides. Places one unit beside the exact centre show where it is. Two outlines are 2 by 2 degrees, with drawn areas of about 4.9 · 10^14 cm². Lists of 60 to 200 parts, holes, watersheds and places and rings of 5,000 corners are asked with a drawn area too, and centres and sides at 180 degrees east. For section 4 there are lists of 101 polygons, 60 lines and 400 places, outlines, polygons and lines of 101 parts or holes, a margin around each of 101 parts and in each of 101 holes, and places and lines at the very border of the margin and one unit beyond, for four values of `round`. Places and lines are asked at edges that go neither along a parallel nor along a meridian, and lines that end just before the outline. Refusals are asked two at a time.
+- [every_change.py](../every_change.py) makes each small change of `model.py`, 1,594. 137 are found by no answer by hand, and of 11 more nothing is known, as they needed more than ten times the time of `model.py`, or 2 GB. 40 of the 137 are in the three lines with the limits of lengths: `long_lines.py` has the last number of places that is allowed and the first that is not, and the same for the watersheds; nothing reaches the limit of 100,000,000. The others were read, not proved harmless. Most change no answer: they add a place to cut where none is needed, compare with a box that is too large, keep a corner in the middle of a straight side, or change digits of pi and of the ellipsoid that no figure shows.
+- `effects.py`: each number of 40 questions is changed alone. Each has an effect on an answer but the counts and those that the file names.
+- `against_reference.py`: questions of [reference/outline_figures](../../reference/outline_figures), which another author wrote from the words of the rule alone. 5,000 of each kind were asked, with the seeds 11 and 21, and none differs. For section 4 the questions are those of [reference/named_features](../../reference/named_features), by yet another program: 5,000 with each of the seeds 31 and 47, no question in common, and none differs. None of them is refused with *Size*. The build asks 500 of each kind. build.sh has the checksums of the files of these programs, and when one is missing its last line says that nothing was compared.
 - `runner_test.py` and `long_lines.py`: files, exit codes, bytes, and long lists. Each wait has a limit.
-- `breaks.py`: 236 deliberate mistakes. 43 are in the definition alone, 5 in the quicker code, 24 make the second statement weaker, 41 are made in both statements alike, many of them a condition that the rule does not have, such as a cap or a least number; 7 more are made alike in the proofs too, so that nothing but a law for a reader refuses them; 46 are in `model.py`, 6 in `run.ml`, 56 in what build.sh relies on, and 8 in what Lean checks. Each is refused, and the reason is said. The three with another compiler, solver or interpreter need the known ones, so they are not run with `OTHER_VOX`. 4 harmless changes are accepted. One more mistake is not in the list, as the solver gives no answer about it: a compactness k that need not fit, but only nearly.
+- `breaks.py`: 416 deliberate mistakes. 83 are in the definition alone, 8 in the quicker code, 37 make the second statement weaker, 80 are made in both statements alike, many of them a condition that the rule does not have, such as a cap or a least number; 7 more are made alike in the proofs too, so that nothing but a law for a reader refuses them; 10 are made in both statements inside a word that the laws of section 4 name; 80 are in `model.py`, 6 in `run.ml`, 75 in what build.sh relies on, and 30 in what Lean checks. Each is refused, and the reason is said.
+- **A proof that fails is not enough**, as a step may only lack a hint. So `breaks.py` makes the statements of the contract into a program, that the answer is right by the second statement and all laws of section 4 for a reader, and asks it for the questions that are worked out by hand, short ones first. A mistake in the definition counts only when a statement is false for one of them. One in the second statement counts only when it lets a second answer pass, and one in the quicker code only when an answer by hand finds it. Without a mistake all statements hold for all 1,578 of these questions with at most 40,000 characters, and at the limits. That a second answer passes was looked for with changes of one or two values, and of a whole polygon that is named, for the questions of at most 2,000 characters. The limits of 1,000,000 and 100,000,000 are asked with lists whose outlines are one and the same in memory, and there only the first value of the answer is compared. For two of the mistakes no false statement is known, only a proof that fails with a counterexample: a bound of pi that is 1 too low in its last digit, and a search that begins with half the first step, which needs an outline of about 45,000,000 corners. Two of the changes in the quicker code change no answer; Vox refuses them because the code has to be equal to the definition for every outline. For the mistakes made alike in sections 2 and 3 the test is that an equation in `words.ml` fails and an answer by hand finds them, and for the 7 that a law for a reader fails. The mistakes in wide_spec.ml are asked twice: no law of Vox refuses them, as both statements use its words, but Lean does, and an answer by hand finds each.
+- Also in `breaks.py`: the three with another compiler, solver or interpreter need the known ones, so they are not run with `OTHER_VOX`. 6 harmless changes are accepted. For one mistake, an edge of 1 km at most, the solver gives no answer about a law for a reader; an equation and an answer by hand refuse it. One more mistake is not in the list, as the solver gives no answer about it: a compactness k that need not fit, but only nearly.
 
 ## Reused
 

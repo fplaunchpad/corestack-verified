@@ -1,4 +1,4 @@
-"""Sections 2 and 3 of the rule once more, in Python, written from its words and not from the Vox files. It is a second program to test against and no proof.
+"""Sections 2, 3 and 4 of the rule once more, in Python, written from its words and not from the Vox files. It is a second program to test against and no proof.
 outline_figures(q) takes the numbers of a line, None for M, and gives the numbers of its answer."""
 import decimal, functools, math
 from fractions import Fraction as F
@@ -104,6 +104,51 @@ def compact(drawn, o, stored):
     p = sum(length(a, b, kx, ky) for part in o for r in part for a, b in edges(r)); a = nearest(area(o)) if drawn else stored
     return [*([None, 4] if a is None else [None, 5] if a == 0 else [compactness(p, a), 0]), nearest(F(p, 1000)), a, east, north, kx, ky]
 
+# {1 Section 4}
+def rim(m, n):
+    """The smallest convex shape that holds the corners of the margin, against the clock."""
+    l = [(nearest(F(m * (n * n - j * j), n * n + j * j)), nearest(F(2 * m * n * j, n * n + j * j))) for j in range(n)]; return hull([c for x, y in l for c in ((x, y), (-y, x), (-x, -y), (y, -x))])
+def turn(a, b, c): return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+def hull(l):
+    l = sorted(set(l)); out = []
+    if len(l) < 3: return l
+    for way in (l, l[::-1]):
+        part = []
+        for c in way:
+            while len(part) > 1 and turn(part[-2], part[-1], c) <= 0: part.pop()
+            part.append(c)
+        out += part[:-1]
+    return out
+def box_of(l): x, y = zip(*l); return min(x), min(y), max(x), max(y)
+def meet(a, b): return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
+def pieces(m, n, o):
+    if not m: return []
+    d = rim(m, n); return [hull([(x + a, y + b) for x, y in d for a, b in e]) for p in o for r in p for e in edges(r)]
+def in_part(p, x, y): return sum(1 for r in p for a, b in edges(r) if (a[1] <= y) != (b[1] <= y) and x < a[0] + (y - a[1]) * F(b[0] - a[0], b[1] - a[1])) % 2 == 1
+def in_piece(h, x, y): return all(turn(a, b, (x, y)) >= 0 for a, b in edges(h))
+def in_wide(o, wings, x, y): return any(in_part(p, x, y) for p in o) or any(in_piece(h, x, y) for h in wings)
+def edge_in(o, wings, a, b):
+    """The way from a to b is cut where it meets the line of an edge. Between two cuts nothing changes, so the middle speaks for all."""
+    if a == b: return False
+    here = box_of([a, b]); wings = [h for h in wings if meet(here, box_of(h))]; cuts = {F(0), F(1)}; u = b[0] - a[0], b[1] - a[1]
+    for c, d in [e for p in o for r in p for e in edges(r)] + [e for h in wings for e in edges(h)]:
+        v = d[0] - c[0], d[1] - c[1]; w = u[0] * v[1] - u[1] * v[0]
+        if w: t = F((c[0] - a[0]) * v[1] - (c[1] - a[1]) * v[0], w); 0 < t < 1 and cuts.add(t)
+        for s in (c, d):
+            if u[1]: t = F(s[1] - a[1], u[1]); 0 < t < 1 and cuts.add(t)
+    cuts = sorted(cuts); return any(in_wide(o, wings, a[0] + t * u[0], a[1] + t * u[1]) for t in ((s + e) / 2 for s, e in zip(cuts, cuts[1:])))
+def shared(p, o, wings):
+    """What two shapes have in common: both areas less the area of the points that are in one of them."""
+    c = [c for part in p for r in part for c in r]
+    if not c: return F(0)
+    here = box_of(c); w = [q for q in o if any(q) and meet(here, box_of([c for r in q for c in r]))] + [[h] for h in wings if meet(here, box_of(h))]; return area(p) + area(w) - area(p + w) if w else F(0)
+def named(margin, turns, order, least, top, unit, o, polygons, ridges, places):
+    w = pieces(margin, turns, o); areas = [shared(p, o, w) for p in polygons]; large = [i for i, a in enumerate(areas) if a >= least]
+    if order == 0: large.sort(key=lambda i: -areas[i])
+    first, left = large[:top], large[top:]; cut = order == 0 and bool(first) and bool(left) and areas[first[-1]] == areas[left[0]]
+    return [len(large), int(cut), len(first), *(v for i in first for v in (i + 1, nearest(areas[i]), nearest(areas[i] / unit))), *map(nearest, areas),
+            *(int(any(edge_in(o, w, a, b) for part in l for a, b in zip(part, part[1:]))) for l in ridges), *(v for p in places for v in ((None, 4) if p is None else (int(in_wide(o, w, *p)), 0)))]
+
 def answer(q):
     w = Words(q); kind = w.number()
     if kind == 2:
@@ -112,6 +157,12 @@ def answer(q):
     if kind == 3:
         drawn = w.number(); o = w.outline(); stored = w.value(); w.end(); refuse(ARGUMENT, not 0 <= drawn <= 1); refuse(SIZE, things(o) > 10 ** 8)
         refuse(RANGE, far(o) or stored is not None and not 0 <= stored <= 10 ** 14); return [0, *compact(drawn, o, stored)]
+    if kind == 4:
+        margin, turns, order, least, top, unit = (w.number() for _ in range(6)); o = w.outline(); polygons = w.many(w.outline); ridges = w.outline(); places = w.many(w.place); w.end()
+        refuse(ARGUMENT, not (0 <= margin <= 10 ** 13 and 1 <= turns <= 64 and 0 <= order <= 1 and 1 <= least <= 10 ** 17 and 0 <= top <= 10 ** 6 and 1 <= unit <= 10 ** 9))
+        refuse(SIZE, max(len(polygons), len(ridges), len(places)) > 10 ** 6 or things(o) + sum(map(things, polygons)) + things(ridges) - len(ridges) > 10 ** 8)
+        refuse(RANGE, any(off((x + a, y + b)) for p in o for r in p for x, y in r for a in (-margin, margin) for b in (-margin, margin)) or any(map(far, polygons)) or far(ridges) or any(p is not None and off(p) for p in places))
+        return [0, *named(margin, turns, order, least, top, unit, o, polygons, ridges, places)]
     raise NoQuestion
 def outline_figures(q):
     try: return answer(q)

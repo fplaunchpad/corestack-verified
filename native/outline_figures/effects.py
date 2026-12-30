@@ -18,11 +18,19 @@ def towns(r, axis):
 def basins(r, area):
     """The numbers of the outline show in the length, and with `drawn` in the area. The stored area is one with which the compactness is near a change."""
     o = [p for l in shapes(r, D // 100, 78 * D, 27 * D // 2) for p in l]; return e.compact(o, r.randint(10 ** 13, 10 ** 14), area)
+def features(r, order):
+    """The first polygon lies around the outline and its margin, so each corner of the outline shows in its area. `least` is near the smallest area, and `top` is 2 of 3. The ridges go past the
+    corners of the outline, so that each of their corners can bring an edge in. The places are near the border of the margin."""
+    k = 10 ** 12; j = lambda v: v * k + r.randint(-9, 9) * k // 20; at = lambda *l: [(78 * D + j(x), 27 * D // 2 + j(y)) for x, y in l]; m = 2 * k + r.randint(0, k)
+    o = [[at((0, 0), (20, 0), (20, 20), (0, 20)), at((6, 6), (14, 6), (10, 14))], [at((30, 0), (40, 0), (35, 9))]]; polygons = [[[at((-9, -9), (49, -9), (49, 29), (-9, 29))]], [[at((-6, 5), (4, 6), (-4, 15))]], [[at((15, 5), (25, 4), (26, 16), (14, 15))]]]
+    ridges = [[at((-12, 4), (12, -20), (50, -1))], [at((14, 34), (37, 14)), at((-14, 16), (6, 36), (38, 14))]]; places = [at((-2, 10))[0], at((21, 3))[0], M, at((41, 1))[0], at((10, 10))[0]]
+    q = lambda least: e.named(o, polygons, ridges, places, m, r_, order, least, 2, r.randint(900, 1100)); r_ = r.randint(3, 9); a = e.model.outline_figures(q(1)); areas = a[4 + 3 * a[3]:][:3]; return q(min(areas) - r.randint(0, 1))
 def kinds():
     r = random.Random(4)
     for axis in (0, 1): yield f'section 2, axis {axis}', [towns(r, axis) for _ in range(KIND)]
     for axis in (0, 1): yield f'section 2, on the axes, axis {axis}', [e.sides([e.rect(0, 0, 10, 10)], [e.at(5, "5.5"), e.at("5.5", 5), e.at(5, 5)], axis)]
     for area in (0, 1): yield f'section 3, area {area}', [basins(r, area) for _ in range(KIND)]
+    for order in (0, 1): yield f'section 4, order {order}', [features(r, order) for _ in range(3)]
 def counts(q):
     """The places of the first word and of the counts, found by reading the question."""
     at = [0]; i = 2
@@ -32,10 +40,13 @@ def counts(q):
         for _ in range(n):
             at.append(i); k = q[i]; i += 1
             for _ in range(k): at.append(i); i += 1 + 2 * q[i]
+    def outlines():
+        nonlocal i
+        at.append(i); n = q[i]; i += 1
+        for _ in range(n): outline()
     if q[0] == 3: outline(); return at
-    at.append(i); n = q[i]; i += 1
-    for _ in range(n): outline()
-    return at + [i]
+    if q[0] == 4: i = 7; outline(); outlines(); outline(); return at + [i]
+    outlines(); return at + [i]
 def changed(base):
     for i, v in enumerate(base):
         if v is not M:

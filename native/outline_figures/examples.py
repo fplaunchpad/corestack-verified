@@ -213,6 +213,167 @@ def scales():
     case('a centre where no position is', compact([[box(0, 0, 1, 1), box('1', 0, '1.999999', 1)]]), CENTRE); case('a centre north of 60 degrees', compact([[box(0, 59, 1, 60), box(0, 58, 1, '58.9')]]), CENTRE); case('a centre east of 180 degrees', compact([[box(179, 0, 180, 1), box(178, 0, '178.9', 1)]]), CENTRE)
     case('a centre in the south', compact([[box(10, '-13.505', '10.01', '-13.495')]]), *full(p5 := 2 * long_('0.01', 0) + 2 * long_(0, '0.01'), 11_977_709_245, '10.005', '-13.5', k=113)); assert p5 == 4_377_965_760
 
+# {1 Section 4}
+AREA, LIST = 0, 1; HA, TENTH = 10 ** 8, 10 ** 7; WIDE = 5 * 10 ** 12; K = NORTH  # a thousandth of a degree wide and a hundredth high, from 13.5 on
+HOME = rect(78, '13.5', '78.01', '13.51')
+def named(o, polygons, ridges=(), places=(), margin=0, turns=16, order=AREA, least=HA, top=5, unit=TENTH):
+    return [4, margin, turns, order, least, top, unit, *put(o), len(polygons), *flat(map(put, polygons)), *put(ridges), len(places), *(v for p in places for v in ([M] if p is M else p))]
+def tells(large, cut, first, areas, ridges=(), places=(), unit=TENTH):
+    """[first] are the numbers of the named ones, and [areas] the exact area of each polygon. 'M' stands for a place that is not there."""
+    return [0, large, cut, len(first), *(v for i in first for v in (i, near(areas[i - 1]), near(F(areas[i - 1]) / unit))), *map(near, areas), *ridges, *(v for p in places for v in ((M, 4) if p == 'M' else (p, 0)))]
+def lake(w, x, h='0.01'):
+    """A rectangle at 78 + x, [w] thousandths of a degree wide, on the parallel of 13.5 degrees."""
+    return rect(F(78) + F(x), '13.5', F(78) + F(x) + F(w) / 1000, F('13.5') + F(h))
+def way(*l): return [[at(x, y) for x, y in l]]
+
+def named_words():
+    """The examples of section 4 by their numbers in the rule."""
+    global group; group = 'of the rule, section 4'; three = [rect('78.009', '13.5', '78.011', '13.51'), rect('78.01', '13.51', '78.02', '13.52'), rect('78.0042', '13.5', '78.0052', '13.51')]; q = lambda **k: named(HOME, k.pop('polygons', three), **k); a = [K, 0, K]; b = [2 * K, 2_347_431_776, K]
+    case('4.1', q(), *tells(2, 0, [1, 3], a)); assert near(F(K, TENTH)) == 120; case('4.1, `top` 1', q(top=1), *tells(2, 1, [1], a)); case('4.1, `list`', q(order=LIST), *tells(2, 0, [1, 3], a)); case('4.1, `list` and `top` 1', q(order=LIST, top=1), *tells(2, 0, [1], a))
+    case('4.2', q(margin=WIDE), *tells(3, 0, [1, 2, 3], [near(v) for v in b])); case('4.2, `round` 1', q(margin=WIDE, turns=1), *tells(3, 0, [1, 2, 3], [2 * K, 1_497_121_891, K]))
+    case('4.3', named([*HOME, *rect('78.03', '13.5', '78.04', '13.51')], [rect('78.004', '13.5', '78.036', '13.51')]), *tells(1, 0, [1], [12 * K])); two = [[[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]] for w in (83_490_123_192, 83_490_123_193)]
+    case('4.4', q(polygons=two), *tells(1, 0, [2], [HA, HA])); x = deg('78.015'); p = [at(78, '13.505'), at('78.01', '13.505'), (x, deg('13.505')), (x + 1, deg('13.505')), at('78.0135', '13.5135'), M]
+    for name, k, v in (('margin 0', {}, (1, 0, 0, 0, 0, 'M')), ('wide', dict(margin=WIDE), (1, 1, 1, 0, 1, 'M')), ('wide, `round` 1', dict(margin=WIDE, turns=1), (1, 1, 1, 0, 0, 'M'))): case(f'4.5, {name}', q(polygons=[], places=p, **k), *tells(0, 0, [], [], (), v))
+    r = [way(('77.99', '13.505'), ('78.02', '13.505')), way(('78.01', '13.5'), ('78.01', '13.51')), way(('78.012', '13.5'), ('78.012', '13.51')) + way((78, '13.505')), way(('78.015', '13.505'), ('78.02', '13.505'))]
+    case('4.6', q(polygons=[], ridges=r), *tells(0, 0, [], [], (1, 0, 0, 0))); case('4.6, wide', q(polygons=[], ridges=r, margin=WIDE), *tells(0, 0, [], [], (1, 1, 1, 0)))
+    case('4.7', q(polygons=[three[1]] * 9999 + three[:1]), *tells(1, 0, [10_000], [0] * 9999 + [K]))
+    for name, o in (('no part', []), ('no ring', [[]]), ('an empty ring', [[[]]])):
+        case(f'4.8, {name}', named(o, [], margin=WIDE), *tells(0, 0, [], [])); case(f'4.8, {name}, and one of each', named(o, three, r, p, margin=WIDE), *tells(0, 0, [], [0] * 3, (0,) * 4, (0,) * 5 + ('M',)))
+    # An outline of one corner has an edge from there to there, and its margin is D.
+    c = [[[at(78, '13.5')]]]; t = D // 1000; l = [(5, 0), (3, 4), (0, 5), (-4, 3), (-5, 0), (-3, -4), (0, -5), (4, -3)]; at_ = lambda m, dx=0, dy=0: (78 * D + m[0] * t + dx, deg('13.5') + m[1] * t + dy); sign = lambda v: (v > 0) - (v < 0)
+    case('4.9', named(c, [], (), [at_(m) for m in l], WIDE, 2), *tells(0, 0, [], [], (), [1] * 8)); case('4.9, a unit farther out', named(c, [], (), [at_(m, sign(m[0]), sign(m[1])) for m in l], WIDE, 2), *tells(0, 0, [], [], (), [0] * 8))
+    mids = [((a[0] + b[0]) * t // 2, (a[1] + b[1]) * t // 2) for a, b in zip(l, l[1:] + l[:1])]; case('4.9, the middle of each side', named(c, [], (), [(78 * D + x, deg('13.5') + y) for x, y in mids], WIDE, 2), *tells(0, 0, [], [], (), [1] * 8))
+    case('4.9, a unit off the middle of each side', named(c, [], (), [(78 * D + x + sign(x), deg('13.5') + y + sign(y)) for x, y in mids], WIDE, 2), *tells(0, 0, [], [], (), [0] * 8))
+    case('7.5', q(margin=10 ** 13 + 1), ARGUMENT); case('7.6', q(least=0), ARGUMENT); north = rect(78, 59, 79, 60); case('7.7', named(north, [], margin=1), RANGE); case('7.7, margin 0', named(north, []), 0, 0, 0, 0)
+
+def named_lists():
+    """Lists of many polygons, ridges and places. The areas are products of a width and K."""
+    global group; group = 'lists of section 4'; big = rect(78, '13.5', '78.1', '13.51')
+    for n in (0, 1, 2, 3, 7, 60, 101):
+        widths = [1 + i * i * 7 % 23 for i in range(n)]; a = [w * K for w in widths]; polygons = [lake(w, F(i, 2000)) for i, w in enumerate(widths)]
+        for least in (1, 9 * K, 9 * K + 1, 23 * K):
+            for order in (AREA, LIST):
+                large = sorted((i + 1 for i in range(n) if a[i] >= least), key=lambda i: (-a[i - 1] if order == AREA else 0, i)); m = len(large)
+                for top in sorted({0, 1, 2, 5, max(0, m - 1), m, m + 1, 10 ** 6}): case(f'{n} polygons, {m} large, `top` {top}, order {order}', named(big, polygons, least=least, top=top, order=order), *tells(m, int(order == AREA and 0 < top < m and a[large[top - 1] - 1] == a[large[top] - 1]), large[:top], a))
+    # The largest one at each end and in the middle, and all of one size.
+    for n in (3, 41):
+        for k in (0, n // 2, n - 1): l = [lake(2 if i != k else 9, F(i, 1000)) for i in range(n)]; a = [2 * K if i != k else 9 * K for i in range(n)]; case(f'{n} polygons, number {k + 1} is the largest', named(big, l, top=1), *tells(n, 0, [k + 1], a)); case(f'{n} polygons, number {k + 1} is the only large one', named(big, l, least=9 * K, top=3), *tells(1, 0, [k + 1], a))
+        case(f'{n} of one size', named(big, [lake(2, F(i, 1000)) for i in range(n)], top=2), *tells(n, 1, [1, 2], [2 * K] * n))
+    k = 83_490_123_192  # so many units wide one is just below 1 ha
+    fine = lambda w: [[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]]; of = lambda w: F(w * K, 10 ** 12); case('areas that differ by less than a cm2', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=2), *tells(4, 0, [2, 4], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
+    case('the last of them is left out for one of its size', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=1), *tells(4, 1, [2], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
+    for unit in (1, 2 * K // 3, 2 * K // 3 + 1, 10 ** 9): case(f'`unit` {unit}', named(big, [lake(1, 0)], unit=unit), *tells(1, 0, [1], [K], unit=unit))
+    for w, v in ((10 ** 12 // K // 2, 0), (10 ** 12 // K // 2 + 1, 1)): assert near(of(w)) == v; case(f'{w} units wide', named(big, [fine(w)], least=1), *tells(0, 0, [], [of(w)]))
+    case('the largest `least`', named(big, [lake(9, 0)], least=10 ** 17), *tells(0, 0, [], [9 * K])); case('the largest `round`', named(HOME, [lake(1, '0.0101')], turns=64, margin=WIDE), *tells(1, 0, [1], [K])); case('the largest margin', named(HOME, [lake(1, '0.0189')], turns=1, margin=10 ** 13), *tells(1, 0, [1], [K]))
+    inside, outside = way(('78.001', '13.505'), ('78.002', '13.505')), way(('78.02', '13.505'), ('78.03', '13.505')); r = [int(i * i % 7 in (1, 2)) for i in range(60)]; case('60 ridges', named(HOME, [], [inside if v else outside for v in r]), *tells(0, 0, [], [], r))
+    spots = [(1, 0, 'M')[i * i % 11 % 3] for i in range(400)]; case('400 places', named(HOME, [], (), [M if v == 'M' else at('78.005' if v else '78.02', '13.505') for v in spots]), *tells(0, 0, [], [], (), spots)); case('one of each', named(HOME, [lake(1, 0)], [inside], [at('78.005', '13.505')]), *tells(1, 0, [1], [K], [1], [1]))
+    case('M in front, between and behind', named(HOME, [lake(1, 0)], [outside, inside], [M, at('78.005', '13.505'), M, at('78.02', '13.505'), M]), *tells(1, 0, [1], [K], [0, 1], ['M', 1, 'M', 0, 'M']))
+
+def named_shapes():
+    """Outlines, polygons and ridges with many parts and holes, and what the margin does at each of their edges."""
+    global group; group = 'shapes of section 4'; B = lambda w, e, s='13.5', n='13.51': box(F(78) + F(w), F(s), F(78) + F(e), F(n)); step = lambda i: F(i, 250)
+    for n in (3, 17, 101):
+        for k in {0, n // 2, n - 1}:
+            whole = rect('77.99', '13.5', '78.5', '13.51'); wide = [[B(step(i), step(i) + (F('0.003') if i == k else F('0.001')))] for i in range(n)]; row = [1] * n; row[k] = 3; s = sum(row)
+            case(f'an outline of {n} parts, number {k + 1} is wide', named(wide, [whole, [[B(step(k), step(k) + F('0.004'))]]]), *tells(2, 0, [1, 2], [s * K, 3 * K])); case(f'a polygon of {n} parts, number {k + 1} is wide', named(whole, [wide]), *tells(1, 0, [1], [s * K]))
+            case(f'both of {n} parts, number {k + 1} is wide', named(wide, [wide]), *tells(1, 0, [1], [s * K])); l = [w[0] for w in wide]; around_ = B('-0.01', '0.5'); case(f'an outline with {n} holes, number {k + 1} is wide', named([[around_, *l]], [whole]), *tells(1, 0, [1], [(510 - s) * K]))
+            case(f'a polygon with {n} holes, number {k + 1} is wide', named(whole, [[[around_, *l]]]), *tells(1, 0, [1], [(510 - s) * K])); far_ = rect(90, 10, 91, 11)[0]; holed = [[B(step(i), step(i) + F('0.003')), *([B(step(i) + F('0.001'), step(i) + F('0.002'))] if i == k else [])] for i in range(n)]
+            case(f'{n} parts, a hole in number {k + 1}', named(holed, [whole, [[B(step(k), step(k) + F('0.003'))]]]), *tells(2, 0, [1, 2], [(3 * n - 1) * K, 2 * K])); at_ = [at(F(78) + step(i) + F('0.0015'), '13.505') for i in range(n)]
+            case(f'{n} parts, a hole in number {k + 1}, places', named(holed, [], (), at_), *tells(0, 0, [], [], (), [int(i != k) for i in range(n)])); over = [way((F(78) + step(i) + F('0.0012'), '13.505'), (F(78) + step(i) + F('0.0018'), '13.506')) for i in range(n)]
+            case(f'{n} parts, a hole in number {k + 1}, ridges', named(holed, [], over), *tells(0, 0, [], [], [int(i != k) for i in range(n)])); case(f'one place in part {k + 1} of {n} parts', named([[p[0]] if i == k else far_ for i, p in enumerate(holed)], [], (), [at_[k]]), *tells(0, 0, [], [], (), [1]))
+            line = [(F(79) + F(i, 100), '13.505') for i in range(n + 1)]; line[k] = (F('78.005'), '13.505'); case(f'a ridge of {n} edges that comes in at corner {k + 1}', named(HOME, [], [way(*line)]), *tells(0, 0, [], [], [1]))
+            parts = [way((F(79) + i, 13), (F(79) + i, 14))[0] for i in range(n)]; case(f'a ridge of {n} parts, all outside', named(HOME, [], [parts]), *tells(0, 0, [], [], [0])); parts[k] = way(('78.005', 13), ('78.005', 14))[0]; case(f'a ridge of {n} parts, number {k + 1} inside', named(HOME, [], [parts]), *tells(0, 0, [], [], [1]))
+    # Overlapping parts count once. A polygon in two pieces of the region is one.
+    case('two parts that overlap', named([*HOME, *rect('78.005', '13.5', '78.015', '13.51')], [rect(78, '13.5', '78.02', '13.51')]), *tells(1, 0, [1], [15 * K])); case('a polygon whose parts overlap', named(HOME, [[*HOME, *HOME, *rect('78.005', '13.5', '78.015', '13.51')]]), *tells(1, 0, [1], [10 * K]))
+    # The margin inside a hole: one of 0.004 degree each way loses 0.001 on every side, and one of 0.002 is gone.
+    m = 10 ** 12; hole = lambda a, b: [[*HOME[0], box(F(78) + F(a), F('13.5') + F(a), F(78) + F(b), F('13.5') + F(b))]]; inner = rect('78.003', '13.503', '78.007', '13.507')
+    case('a hole with a margin', named(hole('0.003', '0.007'), [inner], (), [at('78.004', '13.505'), (deg('78.004') + 1, deg('13.505')), at('78.005', '13.505'), at('78.006', '13.504'), (deg('78.006') - 1, deg('13.504') + 1)], margin=m, turns=1), *tells(1, 0, [1], [F(12, 10) * K], (), [1, 0, 0, 1, 0]))
+    case('a hole that the margin fills', named(hole('0.004', '0.006'), [inner], [way(('78.0045', '13.505'), ('78.0055', '13.505'))], [at('78.005', '13.505')], margin=m, turns=1), *tells(1, 0, [1], [F(16, 10) * K], [1], [1])); case('the same without one', named(hole('0.004', '0.006'), [inner], [way(('78.0045', '13.505'), ('78.0055', '13.505'))], [at('78.005', '13.505')]), *tells(1, 0, [1], [F(12, 10) * K], [0], [0]))
+    # What lies `margin` away is in, on every side, and a unit more is out. Beside the middle of a side, and beside a corner only along the two directions.
+    west, east, south, north = 78 * D, deg('78.01'), deg('13.5'), deg('13.51'); mid = deg('78.005'), deg('13.505')
+    for m in (1, 2, 10 ** 6, WIDE, 10 ** 13):
+        for n in (1, 2, 16, 64):
+            side = lambda d: [(west - d, mid[1]), (east + d, mid[1]), (mid[0], south - d), (mid[0], north + d), (west - d, south), (west, south - d), (east + d, north), (east, north + d)]
+            along = lambda d: [[[(west - d, south), (west - d, north)]], [[(east + d, south), (east + d, north)]], [[(west, south - d), (east, south - d)]], [[(west, north + d), (east, north + d)]]]
+            case(f'margin {m}, `round` {n}, at its end', named(HOME, [], along(m), side(m), m, n), *tells(0, 0, [], [], [1] * 4, [1] * 8)); case(f'margin {m}, `round` {n}, a unit beyond', named(HOME, [], along(m + 1), side(m + 1), m, n), *tells(0, 0, [], [], [0] * 4, [0] * 8))
+            tip = [[(west - m - 5, mid[1]), (west - m, mid[1])]]; case(f'margin {m}, `round` {n}, a ridge that touches it, and one that goes in a unit', named(HOME, [], [tip, [[tip[0][0], (west - m + 1, mid[1])]]], (), m, n), *tells(0, 0, [], [], [0, 1]))
+    # Without a margin the west and the south side are in, the east and the north side are not.
+    case('the four sides, margin 0', named(HOME, [], [[[(west, south), (west, north)]], [[(west, south), (east, south)]], [[(east, south), (east, north)]], [[(west, north), (east, north)]], [[(west, south)]], [[]], [], [[(mid[0], mid[1])] * 2]], [(west, mid[1]), (mid[0], south), (east, mid[1]), (mid[0], north)]), *tells(0, 0, [], [], [1, 1, 0, 0, 0, 0, 0, 0], [1, 1, 0, 0]))
+    far_ = [[r[::-1] for r in p] for p in HOME]; case('rings the other way round', named(far_, [far_], (), [at('78.0149', '13.505')], WIDE), *tells(1, 0, [1], [10 * K], (), [1])); case('polygons without an area', named(HOME, [[], [[]], [[[]]], [[ring(('78.005', '13.505'))]], [[ring(('78.001', '13.505'), ('78.005', '13.505'))]]], least=1), *tells(0, 0, [], [0] * 5))
+    case('an outline that is a line, with a margin', named([[ring((78, '13.5'), (78, '13.51'))]], [rect('77.99', '13.5', '78.01', '13.51')], margin=10 ** 12), *tells(1, 0, [1], [2 * K]))
+    # Many edges that go all the way from the south to the north: a comb of 120 thin teeth, half of each a triangle.
+    teeth = [c for i in range(120) for c in ((F(78) + F(i, 10_000), F('13.51')), (F(78) + F(2 * i + 1, 20_000), F('13.5')))]; comb = [[ring((78, '13.51'), *teeth[1:], (F('78.012'), F('13.51')))]]; case('a comb of 120 teeth', named(rect(77, '13.5', 79, '13.51'), [comb]), *tells(1, 0, [1], [6 * K])); case('an outline that is a comb', named(comb, [rect(77, '13.5', 79, '13.51')]), *tells(1, 0, [1], [6 * K]))
+    # Six strips of latitude, and the ends of the range.
+    k = cells(); case('six strips with a margin', named(rect('77.9995', '-0.02', '78.0005', '0.02'), [rect('77.9998', '-0.025', '78.0002', '0.025')], margin=WIDE, turns=1), *tells(1, 0, [1], [2 * 10 ** 5 * F('0.0004') * (F(k[0] + k[1], 100) + F(k[2], 200))])); ends = [(180 * D, 60 * D), (-180 * D, -60 * D), (0, 0)]; world = rect(-180, -60, 180, 60)
+    case('the whole range', named(world, [HOME], [[ends[:2]]], ends), *tells(1, 0, [1], [10 * K], [1], [0, 1, 1])); inside = [[[(x * (180 * D - 7), y * (60 * D - 7)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]]]; case('a margin up to the ends of the range', named(inside, [HOME], [], ends, 7), *tells(1, 0, [1], [10 * K], (), [0, 0, 1]))
+
+def named_rare():
+    """What only a special place shows: an overlap, the margin of the last of many parts and holes, a line that is not closed, and what is rounded once."""
+    global group; group = 'special places of section 4'; mid = deg('13.505'); big = rect(78, '13.5', '78.1', '13.51'); step = lambda i: F(78) + F(i, 250); B = lambda i, w: box(step(i), F('13.5'), step(i) + F(w), F('13.51')); T = D // 1000
+    two = [*HOME, *rect('78.005', '13.5', '78.015', '13.51')]; case('a place and a line in two parts at once', named(two, [], [way(('78.006', '13.505'), ('78.007', '13.505'))], [at('78.007', '13.505'), at('78.012', '13.505'), at('78.016', '13.505')]), *tells(0, 0, [], [], [1], [1, 1, 0]))
+    case('a line around the outline is not closed', named(HOME, [], [way(('77.99', '13.505'), ('77.99', '13.6'), ('78.02', '13.505')), way(('77.99', '13.505'), ('77.99', '13.6'), ('78.02', '13.505'), ('77.99', '13.505'))]), *tells(0, 0, [], [], [0, 1]))
+    for n in (3, 101):
+        x = [deg(step(i)) for i in range(n)]; case(f'{n} parts, the margin of each', named([[B(i, '0.001')] for i in range(n)], [], (), [(v + 2 * T, mid) for v in x] + [(v + 2 * T + 1, mid) for v in x], margin=T), *tells(0, 0, [], [], (), [1] * n + [0] * n))
+        ringed = [[box(F('77.99'), F('13.49'), F('78.5'), F('13.52')), *(B(i, '0.002') for i in range(n))]]
+        case(f'{n} holes, the margin in each', named(ringed, [], (), [(v + T // 2, mid) for v in x] + [(v + T // 2 + 1, mid) for v in x], margin=T // 2), *tells(0, 0, [], [], (), [1] * n + [0] * n))
+    # The only one of the size of the first is far behind it. And a polygon of 150 degrees in one strip of latitude: 1.8 * 10^14 cm2.
+    for n in (70, 101): widths = [2 if i in (0, n - 1) else 1 for i in range(n)]; case(f'the last of {n} has the size of the first', named(big, [lake(w, F(i, 2000)) for i, w in enumerate(widths)], least=1, top=1), *tells(n, 1, [1], [w * K for w in widths]))
+    case('150 degrees wide', named(rect(10, '13.5', 170, '13.51'), [rect(15, '13.5', 165, '13.51'), lake(1, 0)], top=1), *tells(2, 0, [1], [150_000 * K, K]))
+    # 12,190 units wide it has 14.6 cm2: 15, and one times 10 cm2, where 15 would give two.
+    w = 12_190; v = F(w * K, 10 ** 12); assert (near(v), near(v / 10), near(F(15, 10))) == (15, 1, 2); case('both areas come from the exact one', named(big, [[[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]]], least=1, unit=10), 0, 1, 0, 1, 1, 15, 1, 15)
+    # With a margin of 1 and `round` 2 the second corner is (0.6, 0.8), which is (1, 1): a square. With `round` 1 there is none between the four sides.
+    c = 78 * D, deg('13.5'); corners = [(c[0] + x, c[1] + y) for x in (-1, 1) for y in (-1, 1)]
+    # The second of the corners of a quarter circle for `round` 64: with one step less it is out.
+    m = D // 1000; x, y = near(F(m * (64 ** 2 - 1), 64 ** 2 + 1)), near(F(2 * m * 64, 64 ** 2 + 1))
+    for n, want in ((64, 1), (63, 0), (16, 0)): case(f'the second corner of `round` 64 with `round` {n}', named([[[c]]], [], (), [(c[0] + u, c[1] + v) for u, v in ((x, y), (-y, x), (-x, -y), (y, -x))], m, n), *tells(0, 0, [], [], (), [want] * 4))
+    for n, want in ((1, 0), (2, 1)): case(f'a margin of one unit, `round` {n}', named([[[c]]], [], (), corners, 1, n), *tells(0, 0, [], [], (), [want] * 4))
+
+def named_slants():
+    """Places and lines at an edge that is neither along a parallel nor along a meridian. The place where a parallel meets it is worked out from the slope. A west side is in, an east side is not."""
+    global group; group = 'slanted edges of section 4'; to = lambda y, a, b: way((a, y), (b, y)); beside = lambda x, y: [(deg(x) + i, deg(y)) for i in (-1, 0, 1)]
+    falls = [[ring((78, '13.5'), ('78.01', '13.5'), (78, '13.51'))]]; rises = [[ring((78, '13.5'), ('78.02', '13.5'), ('78.02', '13.51'))]]; below = [[ring((78, '13.51'), ('78.02', '13.5'), ('78.02', '13.51'))]]; holed = [[box(F('77.99'), F('13.49'), F('78.05'), F('13.52')), rises[0][0]]]
+    for name, o, l, want in (('one that falls', falls, (('78.0075', '13.5025'), ('78.005', '13.505'), ('78.0025', '13.5075')), (1, 0, 0)), ('one that rises', rises, (('78.005', '13.5025'), ('78.01', '13.505'), ('78.015', '13.5075')), (0, 1, 1)),
+                             ('one on the south side', below, (('78.015', '13.5025'), ('78.01', '13.505'), ('78.005', '13.5075')), (0, 1, 1)), ('one of a hole', holed, (('78.005', '13.5025'), ('78.01', '13.505'), ('78.015', '13.5075')), (1, 0, 0))):
+        for o_, turn in ((o, ''), ([[r[::-1] for r in p] for p in o], ', the other way round')): case(f'{name}, places{turn}', named(o_, [], (), [c for x, y in l for c in beside(x, y)]), *tells(0, 0, [], [], (), want * 3))
+    for name, o, l, want in (('one that falls', falls, [to('13.5025', '78.007', '78.02'), to('13.5025', '78.0075', '78.02'), to('13.5075', '78.0024', '78.3'), to('13.5075', '78.0025', '78.3'), way(('78.004', '13.504'), ('78.03', '13.53')), way(('78.005', '13.505'), ('78.03', '13.53')), way(('78.009', '13.5'), ('78.02', '13.52'))], (1, 0, 1, 0, 1, 0, 1)),
+                             ('one that rises', rises, [to('13.5025', '77.9', '78.0051'), to('13.5025', '77.9', '78.005'), to('13.5075', '77.9', '78.0151'), to('13.5075', '77.9', '78.015'), way(('77.99', '13.515'), ('78.0101', '13.50495')), way(('77.99', '13.515'), ('78.01', '13.505'))], (1, 0, 1, 0, 1, 0)),
+                             ('one on the south side', below, [to('13.5025', '77.9', '78.0151'), to('13.5025', '77.9', '78.015'), to('13.5075', '77.9', '78.0051'), to('13.5075', '77.9', '78.005')], (1, 0, 1, 0)),
+                             ('one of a hole', holed, [to('13.5025', '78.0049', '78.0199'), to('13.5025', '78.005', '78.0199'), to('13.5075', '78.0149', '78.0199'), to('13.5075', '78.015', '78.0199')], (1, 0, 1, 0))):
+        case(f'{name}, lines', named(o, [], l), *tells(0, 0, [], [], want)); case(f'{name}, lines from their other end', named(o, [], [[r[::-1] for r in p] for p in l]), *tells(0, 0, [], [], want))
+    # A line that would go in if it went on.
+    short = [(('78.005', '13.49'), ('78.005', '13.499')), (('78.005', '13.52'), ('78.005', '13.511')), (('77.99', '13.504'), ('77.999', '13.505')), (('78.02', '13.506'), ('78.011', '13.505')), (('77.99', '13.49'), ('77.999', '13.499'))]
+    case('lines that end before the outline', named(HOME, [], [way(*l) for l in short]), *tells(0, 0, [], [], [0] * 5)); case('the same from their other end', named(HOME, [], [way(*l[::-1]) for l in short]), *tells(0, 0, [], [], [0] * 5))
+
+def named_refusals():
+    """The ends of each number of section 4, two faults in one question, and lines that are no question."""
+    global group; group = 'refusals of section 4'; one = lambda **k: named(k.pop('o', HOME), k.pop('polygons', [lake(1, 0)]), k.pop('ridges', ()), k.pop('places', ()), **k); far_ = 181 * D, 0
+    for name, low, high in (('margin', 0, 10 ** 13), ('turns', 1, 64), ('order', 0, 1), ('least', 1, 10 ** 17), ('top', 0, 10 ** 6), ('unit', 1, 10 ** 9)):
+        for v in (low - 1, high + 1, -10 ** 30, 10 ** 30): case(f'{name} {v}', one(**{name: v}), ARGUMENT)
+        for v in (low, high): case(f'{name} {v}', one(**{name: v}), *tells(*((0, 0, []) if name == 'least' and v == high else (1, 0, []) if name == 'top' and v == low else (1, 0, [1])), [K], unit=v if name == 'unit' else TENTH))
+    for x, y in ((180, 0), (-180, 0), (0, 60), (0, -60)):
+        c = deg(x), deg(y); d = c[0] + (x > 0) - (x < 0), c[1] + (y > 0) - (y < 0); fine = 0, 1, 0, 1, 1, K, 120, K
+        for name, q in (('a corner', lambda c, m: one(o=[*HOME, [[c]]], margin=m)), ('the last corner of a hole of the last of 41 parts', lambda c, m: one(o=HOME + [[[(0, 0)]]] * 39 + [[[], [(0, 0)] * 40 + [c]]], margin=m))):
+            case(f'{name} at the end, {x} {y}', q(c, 0), *fine); case(f'{name} beyond, {x} {y}', q(d, 0), RANGE); case(f'{name} at the end with a margin, {x} {y}', q(c, 1), RANGE); inner = c[0] - 9 * ((x > 0) - (x < 0)), c[1] - 9 * ((y > 0) - (y < 0)); case(f'{name} the margin away, {x} {y}', q(inner, 9), *fine); case(f'{name} a unit nearer than the margin, {x} {y}', q(inner, 10), RANGE)
+        for name, k in (('a polygon', dict(polygons=[lake(1, 0), [[[d]]]])), ('a hole of the last of 41 polygons', dict(polygons=[lake(1, 0)] * 40 + [[[[], [(0, 0), d]]]])), ('a ridge', dict(ridges=[[[(0, 0)]], [[], [(0, 0), d]]])), ('a place', dict(places=[M] * 40 + [d]))): case(f'section 4, {name} beyond, {x} {y}', one(**k), RANGE)
+        case(f'section 4, each at the end with a margin, {x} {y}', one(polygons=[[[[c]]]], ridges=[[[c, c]]], places=[c], margin=WIDE), 0, 0, 0, 0, 0, 0, 0, 0)
+    A = [dict(margin=-1), dict(margin=10 ** 13 + 1), dict(turns=0), dict(turns=65), dict(order=2), dict(least=0), dict(top=-1), dict(unit=0)]; R = [dict(o=[[[far_]]]), dict(polygons=[[[[far_]]]]), dict(ridges=[[[far_]]]), dict(places=[far_])]
+    for i, l in enumerate((A, R)):
+        for m in (A, R)[i:]:
+            for u in l:
+                for z in m:
+                    if u is z or not set(u) & set(z): case(f'section 4, {u} and {z}', one(**z | u), (ARGUMENT, RANGE)[i])
+    case('an outline with 2,100 corners at one place more', one(o=[*HOME, [[(0, 0)] * 2100]]), *tells(1, 0, [1], [K]))
+    more = 10 ** 6 + 1; S = [dict(polygons=[[]] * more), dict(ridges=[[]] * more), dict(places=[M] * more)]
+    for u in S:
+        case(f'1,000,001 {next(iter(u))}', one(**u), SIZE); case(f'1,000,001 {next(iter(u))} and `least` 0', one(**u, least=0), ARGUMENT); case(f'1,000,001 {next(iter(u))} and a corner beyond', one(**u, o=R[0]['o']), SIZE)
+    q = named([*HOME, [[]]], [lake(1, 0), []], [way((78, 13), (78, 14))], [at(0, 0), M]); s = sides([rect(0, 0, 10, 10)], [M])
+    for name, x in (('4 alone', [4]), ('as section 2', [2, *q[1:]]), ('as section 3', [3, *q[1:]]), ('as section 5', [5, *q[1:]]), ('section 2 as 4', [4, *s[1:]]), ('one more', q + [0]), ('one more M', q + [M])): case(name, x, NOTHING)
+    for i in range(1, len(q)): case(f'section 4, {i} words', q[:i], NOTHING)
+    for i in range(len(q) - 1): case(f'section 4, M at {i}', q[:i] + [M] + q[i + 1:], NOTHING)
+    head = 7; counts = [head, head + 1, head + 2, head + 11, head + 12, head + 13]; assert q[head] == 2 and q[head + 13] == 2, q[:24]
+    for i in counts:
+        for v in (q[i] - 1, q[i] + 1, -1, 2 ** 64 + q[i]): case(f'section 4, {v} as the count at {i}', q[:i] + [v] + q[i + 1:], NOTHING)
+
 def refusals():
     """The ends of each range, two faults in one question, and lines that are no question."""
     global group; group = 'refusals'; ok = rect(0, 0, 10, 10); fine = ans([2], FIVE, FIVE); p = at(8, 7); thing = lambda **k: sides(k.get('r', [ok]), k.get('p', [p]), k.get('axis', 1))
@@ -239,7 +400,7 @@ def refusals():
                     if u is z or not set(u) & set(z): case(f'section 3, {u} and {z}', compact(**dict(o=[[SQUARE]]) | z | u), (ARGUMENT, RANGE, CENTRE)[i])
     case('a corner beyond, and no centre', compact(beyond), RANGE)
     q = sides([ok, [[box(0, 0, 1, 1)], []]], [p, M]); s = compact([[SQUARE, []], []], 5, STORED)
-    for name, x in (('nothing', []), ('M', [M]), ('2 alone', [2]), ('3 alone', [3]), ('as section 1', [1, *q[1:]]), ('as section 4', [4, *s[1:]]), ('M in front', [M, *q[1:]]), ('section 2 as 3', [3, *q[1:]]), ('section 3 as 2', [2, *s[1:]]), ('one more', q + [0]), ('one more M', q + [M]), ('one more in section 3', s + [0]), ('one more M in section 3', s + [M])): case(name, x, NOTHING)
+    for name, x in (('nothing', []), ('M', [M]), ('2 alone', [2]), ('3 alone', [3]), ('as section 1', [1, *q[1:]]), ('as section 5', [5, *s[1:]]), ('M in front', [M, *q[1:]]), ('section 2 as 3', [3, *q[1:]]), ('section 3 as 2', [2, *s[1:]]), ('one more', q + [0]), ('one more M', q + [M]), ('one more in section 3', s + [0]), ('one more M in section 3', s + [M])): case(name, x, NOTHING)
     for name, x in (('section 2', q), ('section 3', s)):
         for i in range(1, len(x)): case(f'{name}, {i} words', x[:i], NOTHING)
         for i in range(len(x) - 1): case(f'{name}, M at {i}', x[:i] + [M] + x[i + 1:], NOTHING)
@@ -261,6 +422,11 @@ def by_chance(count, seed):
             region = [shape() for _ in range(pick((1, 1, 2, 3, 7)))]; c = model.middle([p for o in region for p in o]); near_ = [(round(c[0]) + r.randint(-1, 1), round(c[1]) + r.randint(-1, 1)) for _ in range(3)] if c and abs(c[0]) < 170 * D and abs(c[1]) < 58 * D else []
             q = sides(region, [pick((M, corner(), corner(), *near_)) for _ in range(pick((0, 1, 3, 9)))], pick((0, 1)))
         else: q = compact(shape() + shape(), pick((M, 0, 1, r.randint(1, 10 ** 14), r.randint(1, 10 ** 7), 10 ** 14)), pick((0, 1)))
+        if i % 40 == 0:
+            g = s * 1000 if s < 10 else s; m = pick((0, 1, g, g // 2, 3 * g // 7, 2 * g)); at_ = lambda: (x0 + r.randint(-6, 6) * g // 2, y0 + r.randint(-6, 6) * g // 2)
+            polygons = [shape() if s >= 10 else [[[(x0 + 1000 * (x - x0), y0 + 1000 * (y - y0)) for x, y in h] for h in p] for p in shape()] for _ in range(pick((0, 1, 2, 4)))]; polygons += polygons[:pick((0, 1, 2))]; o = shape() + shape(); a = model.outline_figures(named(o, polygons, least=1, top=0))[4:]; big = [v for v in a if v > 0]
+            q = named(o, polygons, [[[at_() for _ in range(pick((0, 1, 2, 3)))] for _ in range(pick((0, 1, 2)))] for _ in range(pick((0, 1, 3)))], [pick((M, at_(), at_())) for _ in range(pick((0, 1, 5)))],
+                      min(m, 10 ** 13), pick((1, 1, 2, 3)), pick((0, 0, 1)), max(1, pick((1, 1, *big, *(v + 1 for v in big)))), pick((0, 1, 1, 2, 5)), pick((1, TENTH, 7)))
         case(str(i), q, *model.outline_figures(q))
         if i % 5 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, 3, 10 ** 18)); case(f'{i} with a change', q, *model.outline_figures(q))
 
@@ -296,7 +462,7 @@ def shapes_again():
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'outline_figures'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); rare(); shapes_again(); return asked
+def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); rare(); shapes_again(); named_words(); named_lists(); named_shapes(); named_rare(); named_slants(); named_refusals(); return asked
 def all_cases(count=4000, seed=1): by_hand(); by_chance(count, seed); return asked
 def main(folder, count=4000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
