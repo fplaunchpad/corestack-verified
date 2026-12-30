@@ -1,0 +1,15 @@
+--- a/native/spei/examples.py	2026-12-30 05:43:18
++++ b/native/spei/examples.py	2026-12-30 05:43:18
+@@ -26,6 +26,12 @@
+     part('23, three years', ask(januaries([0, 0, 1, 0]), until=2003), first([no(2)] * 3, 3))
+     v = januaries(ONE); v[12] = M; part('24', ask(v), {(1, 12): (M, 1, 0, 4), (3, 4): (M, 1, 0, 4), (12, 0): (M, 1, 0, 3), (12, 1): (M, 2, 0, 3)})
+     part('25, a = 1', ask(januaries(ONE), a=1, far=8), first([-1, -1, 0, 1, 1], 5)); part('25, far = 1', ask(januaries(ONE), a=1, far=1), first([-1, -1, 0, 1, 1], 5)); part('25, no years', ask(januaries(ONE), since=2050, until=2060), first([no(2)] * 5, 0))
++    # Where two readings of the words are near. The last half year is in the reference, a `from` above 9,000 is a year, and too few sums come before equal ones.
++    part('one sum, of the last half year', ask([0] * 18, first=9000, since=9001, until=9001), {(1, 0): (M, 2, 0, 1), (1, 5): (M, 2, 0, 1), (1, 6): (M, 2, 0, 0), (3, 1): (M, 2, 0, 1), (12, 0): (M, 2, 0, 1)})
++    # A missing sum comes before equal ones, and before all but one that are equal.
++    part('missing beside equal sums', ask(januaries([M, 0, 0, 0, 0, 0])), {(1, 0): (M, 1, 0, 4), (1, 12): (M, 3, 0, 4)}); part('missing beside all but one', ask(januaries([M, 0, 0, 0, 7, 0])), {(1, 0): (M, 1, 0, 4), (1, 12): (M, 4, 0, 4)})
++    # The 12 months to June 2002 begin before 2002, and the sum is in a reference from 2002 on.
++    part('a sum that begins before the reference', ask(januaries(ONE), since=2002), first([-107, -37, 37, 107, -37], 4, 0, 1, 12))
+     z = [0] * 24
+     for name, q, w in (('24 months', ask(z), 11), ('6 months', ask([0] * 6), 11), ('first 0', ask([0] * 18, first=0), 12), ('from above to', ask([0] * 18, since=5, until=4), 12), ('10^9 + 1', ask([0] * 17 + [G + 1]), 13), ('least 3', ask([0] * 18, least=3), 14), ('b = 0', ask([0] * 18, b=0), 15), ('far 801', ask([0] * 18, far=801), 16)): case('26, ' + name, q, w)
+ def close():
