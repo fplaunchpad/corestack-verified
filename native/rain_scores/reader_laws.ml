@@ -1,5 +1,5 @@
 (* What a reader expects of the two answers, in plain comparisons, for lists of any length that is not refused. The laws speak of the answer to a question. The three
-   that compare two scores rest on what Lean proves about the index, which stands as an argument here, as in one_laws.ml. *)
+   that compare two scores, and the one that asks for each cell alone, rest on what Lean proves about the index, which stands as an argument here, as in one_laws.ml. *)
 open Bigint
 open Word_spec
 open Asked_spec
@@ -110,6 +110,22 @@ let (weight_behind @ total) (q : {q : cells_asked | is_asked (Area q)}) :
     {u : unit | let a = Question_spec.answer (Area q) in let all = weight_sum q.each.cells in 0Z <= weight_in a && weight_in a <= all
       && (match value_in a with Some _ -> reason_in a = 0Z && 1Z <= weight_in a && (not q.all_needed || weight_in a = all) && not (undecided_in (marks_in a)) | None -> reason_in a = 3Z || (reason_in a = 1Z && weight_in a = 0Z) || (reason_in a = 2Z && q.all_needed && weight_in a < all))} =
   let a = Question_spec.answer (Area q) in area_is q; is_measured_def q.each; says_area_def q a; marks_in_def a; value_in_def a; reason_in_def a; weight_in_def a; weights_within q q.each.days q.each.cells 0Z (marks_in a)
+(* Which reason an area has, exactly when: 3 when some cell has the reason 5, else 1 when no cell has a score, else 2 when each has to have one and some cell has none. *)
+let (area_reasons_are @ total) (q : {q : cells_asked | is_asked (Area q)}) :
+    {u : unit | let a = Question_spec.answer (Area q) in let why = reason_in a in let k = weight_in a in let all = weight_sum q.each.cells in let left_open = undecided_in (marks_in a) in
+      (why = 3Z) === left_open && (why = 1Z) === (not left_open && k = 0Z) && (why = 2Z) === (not left_open && 1Z <= k && q.all_needed && k < all) && (why = 0Z) === (not left_open && 1Z <= k && (not q.all_needed || k = all))} =
+  let a = Question_spec.answer (Area q) in area_is q; weight_behind q; says_area_def q a; marks_in_def a; reason_in_def a; value_in_def a; weight_in_def a
+(* The mean from the scores and the weights as they are: the sum of weight times score, divided by the sum of the weights of the cells with a score. Twice this quotient, in
+   steps of the answer, is from 2 m - 1 on and below 2 m + 1, so that a half goes up. *)
+let[@def] rec sum_of_points (cells : t list) (l : t option list) : t = match cells, l with w :: c, v :: _ :: r -> (match v with Some v -> w * v | None -> 0Z) + sum_of_points c r | _ -> 0Z
+let[@def] rec sum_with_score (cells : t list) (l : t option list) : t = match cells, l with w :: c, v :: _ :: r -> (match v with Some _ -> w | None -> 0Z) + sum_with_score c r | _ -> 0Z
+let rec (sums_are @ total) (cells : t list) (l : t option list) : {u : unit | sum_of_points cells l = weighed_scores cells l && sum_with_score cells l = weight_told cells l} =
+  sum_of_points_def cells l; sum_with_score_def cells l; weighed_scores_def cells l; weight_told_def cells l; match cells, l with _ :: c, _ :: _ :: r -> sums_are c r | _ -> ()
+let (mean_is @ total) (q : {q : cells_asked | is_asked (Area q)}) :
+    {u : unit | let a = Question_spec.answer (Area q) in let s = sum_of_points q.each.cells (marks_in a) * q.each.rain_scale.a in let k = sum_with_score q.each.cells (marks_in a) in let g = k * q.fine * q.each.rain_scale.b in
+      weight_in a = k && (match value_in a with Some m -> 2Z * (m * g) - g <= 2Z * s && 2Z * s < 2Z * (m * g) + g | None -> true)} =
+  let a = Question_spec.answer (Area q) in let cells = q.each.cells in let l = marks_in a in area_is q; says_area_def q a; marks_in_def a; value_in_def a; weight_in_def a; sums_are cells l;
+  match value_in a with Some m -> is_nearest_def (weighed_scores cells l * q.each.rain_scale.a) (weight_told cells l * q.fine * q.each.rain_scale.b) m | None -> ()
 (* With each score from [low] to [high] the mean is at most half of 1 / [b] outside, times the scale: rounding does no more. *)
 let[@def] rec marks_between (l : t option list) (low : t) (high : t) : bool = match l with v :: _ :: r -> (match v with Some v -> low <= v && v <= high | None -> true) && marks_between r low high | _ -> true
 let (one_between @ total) (w : {w : t | 0Z <= w}) (low : t) (v : {v : t | low <= v}) (high : {h : t | v <= h}) (k : t) : {u : unit | low * w <= v * w && v * w <= high * w && low * (k + w) = low * k + low * w && high * (k + w) = high * k + high * w} =
@@ -130,3 +146,33 @@ let (mean_between @ total) (q : {q : cells_asked | is_asked (Area q)}) (low : t)
     let _ : {u : unit | low * k * sa = k * (low * sa) && high * k * sa = k * (high * sa)} = () in let _ : {u : unit | m * (k * g) = k * (m * g)} = () in
     let _ : {u : unit | k * (2Z * low * sa) = 2Z * (k * (low * sa)) && k * (2Z * high * sa) = 2Z * (k * (high * sa))} = () in let _ : {u : unit | k * ((2Z * m + 1Z) * g) = 2Z * (k * (m * g)) + k * g && k * ((2Z * m - 1Z) * g) = 2Z * (k * (m * g)) - k * g} = () in
     cut_weight k (2Z * low * sa) ((2Z * m + 1Z) * g); cut_weight k ((2Z * m - 1Z) * g) (2Z * high * sa)
+
+(* {1 Each cell alone}  The score and the reason of a cell are those that the program gives to the question of section 2 about this cell only, with the weight 1 and the
+   scale [fine] / 1. That question is not refused when the one about the area is not. *)
+
+let[@def] same_alone (q : cells_asked) (i : t) (v : t option) (why : t) : bool =
+  let a = Question_spec.answer (Score (Plain_cells.cell_asked q q.each.days i)) in (match v, value_in a with Some v, Some k -> v = k | None, None -> true | _ -> false) && why = reason_in a
+let[@def] rec each_alone (q : cells_asked) (cells : t list) (i : t) (l : t option list) : bool =
+  match cells, l with [], [] -> true | _ :: c, v :: Some why :: r -> same_alone q i v why && each_alone q c (i + 1Z) r | _ -> false
+let rec (as_many_days @ total) (i : t) (l : day_rain list) : {u : unit | amount_of (Plain_cells.only_cell i l) = amount_of l} =
+  let m = Plain_cells.only_cell i l in Plain_cells.only_cell_def i l; amount_of_def l; amount_of_def m; match l with [] -> () | _ :: r -> as_many_days i r
+let (no_check_holds @ total) (r : rain_asked) :
+    {u : unit | (Common_plain.first_reason (rain_checks r) = 0Z)
+      === (match rain_checks r with [ a; b; c; d; e; f; g ] -> not (a.Common_plain.holds_ || b.Common_plain.holds_ || c.Common_plain.holds_ || d.Common_plain.holds_ || e.Common_plain.holds_ || f.Common_plain.holds_ || g.Common_plain.holds_) | _ -> false)} =
+  rain_checks_def r;
+  match rain_checks r with
+  | [ a; b; c; d; e; f; g ] ->
+    Common_plain.first_reason_def [ a; b; c; d; e; f; g ]; Common_plain.first_reason_def [ b; c; d; e; f; g ]; Common_plain.first_reason_def [ c; d; e; f; g ]; Common_plain.first_reason_def [ d; e; f; g ]; Common_plain.first_reason_def [ e; f; g ]; Common_plain.first_reason_def [ f; g ]; Common_plain.first_reason_def [ g ]; Common_plain.first_reason_def []
+  | _ -> ()
+let (cell_is_asked @ total) (q : {q : cells_asked | is_asked (Area q)}) (i : t) : {u : unit | is_asked (Score (Plain_cells.cell_asked q q.each.days i))} =
+  let days = q.each.days in let r = Plain_cells.cell_asked q days i in is_asked_def (Score r); is_asked_def (Area q); Plain_limits.checks_for_def (Score r); limits_are (Area q); Limits_spec.refusal_of_def (Area q); rain_refused q.each; area_is q;
+  is_measured_def q.each; Area_laws.cell_measured q days i; is_measured_def r; is_sound_rain_def r; no_check_holds q.each; no_check_holds r; rain_checks_def q.each; rain_checks_def r; Plain_cells.cell_asked_def q days i; as_many_days i days; Cells_laws.cell_sound q days i;
+  amount_of_def [ 1Z ]; amount_of_def ([] : t list); off_def 1Z 1Z 1_000Z; off_def 1Z (amount_of r.past) 200Z; bad_scale_def r.rain_scale; off_def 1Z q.fine 1_000_000_000Z; off_def 1Z 1Z 1_000_000_000Z; starts_are (-1Z) (days_in r.days)
+let rec (alone_from @ total) (lean : One_laws.from_lean) (q : {q : cells_asked | is_asked (Area q)}) (cells : t list) (i : t) (l : {l : t option list | cells_told q q.each.days cells i l}) : {u : unit | each_alone q cells i l} =
+  let days = q.each.days in cells_told_def q days cells i l; each_alone_def q cells i l;
+  match cells, l with
+  | _ :: c, v :: Some why :: r ->
+    let p = Plain_cells.cell_asked q days i in let a = Question_spec.answer (Score p) in cell_is_asked q i; score_is p; One_laws.told_one lean p v why (value_in a) (reason_in a); same_alone_def q i v why; alone_from lean q c (i + 1Z) r
+  | _ -> ()
+let (cells_are_alone @ total) (lean : One_laws.from_lean) (q : {q : cells_asked | is_asked (Area q)}) : {u : unit | each_alone q q.each.cells 0Z (marks_in (Question_spec.answer (Area q)))} =
+  cells_have_theirs q; alone_from lean q q.each.cells 0Z (marks_in (Question_spec.answer (Area q)))

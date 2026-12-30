@@ -51,13 +51,13 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 85403dd990214556fdfef5972ac767cf6612c854392001ea18b7512e9369b03c rain_scores/marks.py
 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
-66c0d5b5d54ecdc5d2fc91669c9d9c36b95d937b151832b68e5a069aa4fe41ce rain_scores/examples.py
+f0ebc9bc8f394b7f4cea348d9b24f70681abd0f18c2526d63c63e8aad76c03fc rain_scores/examples.py
 1ec2356d3d78ec7905ee7bc500a51da34b42c0c6dea08cbf17473e486e93b1e6 rain_scores/effects.py
 83b68eb9aeb18c15e412cbc743a116aa0f701677cae055e3bff0d9a428d0afc1 rain_scores/wide.py
 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
 26ad0d3c30807a0f2db2af3b36b98917606bbfcec1ab99986131bb1b096a96ea rain_scores/runner_test.py
 39ee3373578426a13567976c949c559c0daffcf6c31c6e644fb6d1b5186b95b0 rain_scores/long_lines.py
-b832990392e4ce5f5b7f6d00acc0731f5614d58fa1451ab02702e86d4ffd20a0 rain_scores/breaks.py
+5249d79c3596494101915bbc69f3cb67a4359987e2011b23da400c66b9abe3db rain_scores/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -278,6 +278,21 @@ let (mean_between @ total) (q : {q : Asked_spec.cells_asked | Reader_laws.is_ask
       match Reader_laws.value_in (Question_spec.answer (Asking_spec.Area q)) with
       | Some m -> Bigint.( < ) (Bigint.( * ) (Bigint.( * ) 2Z low) a) (Bigint.( * ) (Bigint.( + ) (Bigint.( * ) 2Z m) 1Z) g) && Bigint.( <= ) (Bigint.( * ) (Bigint.( - ) (Bigint.( * ) 2Z m) 1Z) g) (Bigint.( * ) (Bigint.( * ) 2Z high) a)
       | None -> true} = Reader_laws.mean_between q low high
+(* Which reason an area has, exactly when: 3 when some cell has the reason 5, else 1 when no weight has a score, else 2 when each cell has to have one and some weight has none. *)
+let (area_reasons_are @ total) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (Asking_spec.Area q)}) :
+    {u : unit | let a = Question_spec.answer (Asking_spec.Area q) in let why = Reader_laws.reason_in a in let k = Reader_laws.weight_in a in let all = Reader_laws.weight_sum q.Asked_spec.each.Asked_spec.cells in let left_open = Plain_area.undecided_in (Reader_laws.marks_in a) in
+      (why = 3Z) === left_open && (why = 1Z) === (not left_open && k = 0Z) && (why = 2Z) === (not left_open && Bigint.( <= ) 1Z k && q.Asked_spec.all_needed && Bigint.( < ) k all)
+      && (why = 0Z) === (not left_open && Bigint.( <= ) 1Z k && (not q.Asked_spec.all_needed || k = all))} = Reader_laws.area_reasons_are q
+(* K and the mean, from the scores and the weights as sums: with S the sum of weight times score, and K that of the weights of the cells with a score, the mean m is a whole number
+   with m - 1/2 <= S a / (K fine b) < m + 1/2. *)
+let (mean_is @ total) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (Asking_spec.Area q)}) :
+    {u : unit | let a = Question_spec.answer (Asking_spec.Area q) in let cells = q.Asked_spec.each.Asked_spec.cells in let scale = q.Asked_spec.each.Asked_spec.rain_scale in
+      let s = Bigint.( * ) (Reader_laws.sum_of_points cells (Reader_laws.marks_in a)) scale.Asked_spec.a in let k = Reader_laws.sum_with_score cells (Reader_laws.marks_in a) in let g = Bigint.( * ) (Bigint.( * ) k q.Asked_spec.fine) scale.Asked_spec.b in
+      Reader_laws.weight_in a = k
+      && (match Reader_laws.value_in a with Some m -> Bigint.( <= ) (Bigint.( - ) (Bigint.( * ) 2Z (Bigint.( * ) m g)) g) (Bigint.( * ) 2Z s) && Bigint.( < ) (Bigint.( * ) 2Z s) (Bigint.( + ) (Bigint.( * ) 2Z (Bigint.( * ) m g)) g) | None -> true)} = Reader_laws.mean_is q
+(* The score and the reason of each cell are those that the program gives to the question of section 2 about this cell alone, with the weight 1 and the scale fine / 1. *)
+let (cells_are_alone @ total) (lean : One_laws.from_lean) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (Asking_spec.Area q)}) :
+    {u : unit | Reader_laws.each_alone q q.Asked_spec.each.Asked_spec.cells 0Z (Reader_laws.marks_in (Question_spec.answer (Asking_spec.Area q)))} = Reader_laws.cells_are_alone lean q
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the places of the numbers and the order of the refusals are
 # here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of
@@ -469,6 +484,10 @@ let (reader_laws_days_times @ total) (c : t) (l : Asked_spec.day_rain list) : {o
 let (reader_laws_rain_times @ total) (c : t) (r : Asked_spec.rain_asked) : {ok : unit | Reader_laws.rain_times c r === ({ r with days = Reader_laws.days_times c r.Asked_spec.days })} = Reader_laws.rain_times_def c r
 let (reader_laws_weight_sum @ total) (l : t list) : {ok : unit | Reader_laws.weight_sum l === (match l with [] -> 0Z | w :: r -> w + Reader_laws.weight_sum r)} = Reader_laws.weight_sum_def l
 let (reader_laws_marks_between @ total) (l : t option list) (low : t) (high : t) : {ok : unit | Reader_laws.marks_between l low high === (match l with v :: _ :: r -> (match v with Some v -> low <= v && v <= high | None -> true) && Reader_laws.marks_between r low high | _ -> true)} = Reader_laws.marks_between_def l low high
+let (reader_laws_sum_of_points @ total) (cells : t list) (l : t option list) : {ok : unit | Reader_laws.sum_of_points cells l === (match cells, l with w :: c, v :: _ :: r -> (match v with Some v -> w * v | None -> 0Z) + Reader_laws.sum_of_points c r | _ -> 0Z)} = Reader_laws.sum_of_points_def cells l
+let (reader_laws_sum_with_score @ total) (cells : t list) (l : t option list) : {ok : unit | Reader_laws.sum_with_score cells l === (match cells, l with w :: c, v :: _ :: r -> (match v with Some _ -> w | None -> 0Z) + Reader_laws.sum_with_score c r | _ -> 0Z)} = Reader_laws.sum_with_score_def cells l
+let (reader_laws_same_alone @ total) (q : Asked_spec.cells_asked) (i : t) (v : t option) (why : t) : {ok : unit | Reader_laws.same_alone q i v why === (let a = Question_spec.answer (Asking_spec.Score (Plain_cells.cell_asked q q.Asked_spec.each.Asked_spec.days i)) in (match v, Reader_laws.value_in a with Some v, Some k -> v = k | None, None -> true | _ -> false) && why = Reader_laws.reason_in a)} = Reader_laws.same_alone_def q i v why
+let (reader_laws_each_alone @ total) (q : Asked_spec.cells_asked) (cells : t list) (i : t) (l : t option list) : {ok : unit | Reader_laws.each_alone q cells i l === (match cells, l with [], [] -> true | _ :: c, v :: Some why :: r -> Reader_laws.same_alone q i v why && Reader_laws.each_alone q c (i + 1Z) r | _ -> false)} = Reader_laws.each_alone_def q cells i l
 END
 # The same for the characters: how a line is cut into words, what a word means, and how a value has to be written.
 cat > build/rain_scores/letters.ml <<'END'

@@ -2,6 +2,19 @@
 
 `gamma` of [rule 7, section 2](../../experiments/coverage/images/rule_7.md), which is the SPI, and the mean of these scores over the cells of an area, [rule 10, section 5](../../experiments/coverage/images/rule_10.md). From the bytes of a file with the rain of each day or window to the bytes of the figures. This is calculation 57. The rain is an input, and nothing here says that it is right. The other way of section 2, `deviation`, is in [native/image_scores](../image_scores/README.md).
 
+**Left to the caller**, and not checked here:
+
+- which windows are asked for, and the calendar behind them. A day is a number, and a window is from one number to another;
+- the weight of each cell, which is the number of pixels of the area in it;
+- the choice of the weeks after the onset of the monsoon;
+- the rain in whole thousandths of a mm.
+
+**Three differences to the code of CoRE Stack** for one question:
+
+- A half goes up here, and to the even number there, for a cell and for the mean.
+- A shape above 10,001 gives reason 5 here as soon as it rains in the window, and the rule allows it above 10,000. The code gives a score there. In an area one such cell takes the mean away, with reason 3, and the scores of the other cells stay in the answer.
+- Equal wet totals have no score here. The code means the same, but its test is made with floating-point numbers and lets some of these through, as the row `flat` in section 2 of rule 7 says.
+
 ```
 native/rain_scores/build.sh                     # proves everything but the real functions, links the program and tests it
 python3 -I native/rain_scores/lean/check.py     # the gamma and the normal distribution, in Lean with Mathlib, 2 min, and 3 GB of disk for a while
@@ -42,8 +55,8 @@ How often this happened:
 | Questions | Scores asked | Left open | |
 |---|---|---|---|
 | real rain, [real.py](real.py) | 1,440 | **0** | and 0 of 240 areas |
-| `examples.py`, with shapes of all sizes | 705 | 59 | 6 of them at an edge, by a scale that was made for it; all others have a shape above 10,001 |
-| `against_reference.py`, 6,000 questions | 8,779 | 871 | the second program: 0. 108 of them have a shape up to 10,000, and there H is at an edge by a scale that the maker chose |
+| `examples.py`, with shapes of all sizes | 706 | 59 | 6 of them at an edge, by a scale that was made for it; all others have a shape above 10,001 |
+| `against_reference.py`, 6,000 questions | 8,668 | 902 | the second program: 0. 119 of them have a shape up to 10,000, and there H is at an edge by a scale that the maker chose |
 
 The real rain is that of CHIRPS at one cell of each of six places in India, in July of 1981 to 2024, as [stored](../../experiments/coverage/images/runs/6/found.json) for rule 7. Asked are 3 to 30 July and each of its four weeks, for the seasons 2001 to 2024 against all years before. The shapes are from 1.05 to 25.6. Six cells are no estimate for India.
 
@@ -81,7 +94,7 @@ The real rain is that of CHIRPS at one cell of each of six places in India, in J
 | the area | a list of answers, and three sums of it | the values of the answer, cell by cell |
 | refusals | what is in its range | what is outside |
 
-**One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal. This law and three of the next ones take one sentence from Lean, and have it as an argument.
+**One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal. This law and four of the next ones each take one sentence from Lean, and have it as an argument.
 
 **For a reader**, in plain comparisons, and for lists of each length that is not refused:
 
@@ -92,8 +105,11 @@ The real rain is that of CHIRPS at one cell of each of six places in India, in J
 | `more_rain` | the same past totals and at least as much rain in the window: the score is not smaller | `is_more` |
 | `one_dry_year` | one dry past year more: the score is not smaller, of a wet window and of a dry one | `is_dry` |
 | `common_factor` | all rains times the same whole number: the same score | `is_times` |
-| `cells_have_theirs` | the values of a cell are those of section 2 for this cell alone | |
-| `weight_behind` | K is at most the weight of all cells, with `short` = none a mean has all of it, and none is given when a cell has reason 5 | |
+| `cells_are_alone` | the score and the reason of a cell are those that the program gives to the question of section 2 about this cell alone, with the weight 1 and the scale `fine` / 1 | `is_one` |
+| `cells_have_theirs` | they are also right by the second statement for that question | |
+| `area_reasons_are` | which reason an area has, exactly when: 3 when some cell has reason 5, else 1 when K is 0, else 2 when `short` is none and K is less than the weight of all cells, else 0 | |
+| `mean_is` | with S the sum of weight · score, K is the sum of the weights of the cells with a score, and the mean m has m - 1/2 ≤ S · `a` / (K · `fine` · `b`) < m + 1/2 | |
+| `weight_behind` | K is from 0 to the weight of all cells. A mean has a K of 1 or more, all of the weight with `short` = none, and no cell with reason 5. Without a mean the reason is 3, or 1 with K = 0, or 2 with `short` = none and a K below all of the weight | |
 | `mean_between` | the mean is between the smallest and the largest score, but for the rounding | |
 
 The laws of the rain ask that both questions have a score. If one of the two is left open or refused, they say nothing.
@@ -120,7 +136,7 @@ The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 `premises.ml` has questions that are not refused and have none of the reasons 1 to 4: one with any rain in the window, the same with a dry year more, with twice the rain, and as an area. What is given for them is a score or reason 5. That it is a score is seen by running the program and is no law.
 
-`words.ml` and `letters.ml` have an equation for each of the 233 words of the format, of the second statement and of the laws, and `marks.py` holds each against the text of its definition. The equations were written by a script from the definitions. `marks.py` is that of native/spei with one change: a law of Lean may be a type.
+`words.ml` and `letters.ml` have an equation for each of the 237 words of the format, of the second statement and of the laws, and `marks.py` holds each against the text of its definition. The equations were written by a script from the definitions. `marks.py` is that of native/spei with one change: a law of Lean may be a type.
 
 ## Trusted
 
@@ -130,22 +146,22 @@ Nothing here says that the rule is right, or that both statements read it right.
 
 ## Tested only
 
-- `examples.py`: 427 questions with answers written by hand, and 1,166 more, answered by `model.py`: the rule once more with 50 digits, by the same author. By hand are the examples of the rule, 197 dry years with 3 wet ones, 200 years of which the last or the first decides, 1,000 cells of which the last decides, both ends of each range, each two refusals at once for both questions, and scales that put an edge 10^-10 beside H.
+- `examples.py`: 440 questions with answers written by hand, and 1,166 more, answered by `model.py`: the rule once more with 50 digits, by the same author. By hand are the examples of the rule, 197 dry years with 3 wet ones, 200 years of which the last or the first decides, 1,000 cells of which the last decides, weights in the millions, scales for the cells of 1, 37, 100, 500 and 1,000, both ends of each range, each two refusals at once for both questions, and scales that put an edge 10^-10 beside H.
 - `effects.py` changes each of 168 words of four questions alone. Each leads to another answer, but for `spread` and `flat`.
 - `wide.py` proves and builds the program with a slack that is 10^11 times as wide. Reason 5 then comes exactly where H is so near to an edge by `model.py`. This is how the way to reason 5 and to reason 3 of an area is tested. No proof of Vox has the slack in it. Lean holds it from below, and `answer_right` from above.
 - `real.py`: the 1,440 scores and 240 areas above, compared with `model.py`.
 - `lean/check.py` works out the translated definitions for 14 examples and for 300 made-up questions with the answers of the program: the index is an answer and its neighbours are none.
-- `long_lines.py`: 84,005 days, 200 past windows of 366 days, and 1,000 cells with 200 years.
+- `long_lines.py`: a score of 84,005 days with 200 past windows of 366 days, a score of 1,000 cells, an area of 1,000 cells with 200 years, and the smallest shape. The right answers there come from `model.py`, by the same author, and not from a calculation by hand. By hand, in `examples.py`, are simpler questions of the same size: 84,005 days, and 1,000 cells of which the last decides or which have no rain with 200 past windows.
 - `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack.
-- `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_scores/README.md), which another author wrote from the words of the rule. 2,000 questions with each of the seeds 6, 7 and 8: none of the 6,000 differs, but for reason 5, which is taken as right only where the rule allows it. **For an area this is done in two steps**, as that program has only the mean of section 2b, for `deviation`. It is asked for the score of each cell alone. Then it gets the scores of the proved program as a question of section 2b with the same scores, and its mean, reason and K are compared: 2,565 areas, 1,654 of them with a mean. Reason 3 of an area, which section 2b does not have, is worked out in `against_reference.py` only, by the author of the proof.
-- `every_change.py rain_scores` of [native](../every_change.py) makes 718 small changes in `model.py` and looks whether an answer by hand finds them. 74 are not found. 35 of them move the precision of its series, or the end of a range where a series is cut, or the shapes from which it gives up. 18 are in the search for the index: they begin it further out, take an edge that is exactly H, or change the note of the nearest edge. 19 alter no answer that we could think of, as another condition holds there too. Two are the limit of 84,005 days, which `long_lines.py` asks for.
-- `breaks.py` plants 139 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_scores/README.md), which another author wrote from the words of the rule. 2,000 questions with each of the seeds 10, 11 and 12: none of the 6,000 differs, but for reason 5, which is taken as right only where the rule allows it. **For an area this is done in two steps**, as that program has only the mean of section 2b, for `deviation`. It is asked for the score of each cell alone. Then it gets the scores of the proved program as a question of section 2b with the same scores, and its mean, reason and K are compared: 2,527 areas, 1,638 of them with a mean. Reason 3 of an area, which section 2b does not have, is worked out in `against_reference.py` only, by the author of the proof.
+- `every_change.py rain_scores` of [native](../every_change.py) makes 718 small changes in `model.py` and looks whether an answer by hand finds them. 72 are not found. 35 of them move the precision of its series, or the end of a range where a series is cut, or the shapes from which it gives up. 18 are in the search for the index: they begin it further out, take an edge that is exactly H, or change the note of the nearest edge. 19 alter no answer that we could think of, as another condition holds there too. 9 more took longer than 18 s and were stopped, so no answer has refused them. All 9 are in the halving of the search, which then does not get shorter.
+- `breaks.py` plants 148 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
 | in the definition, which is the code | 31 | a proof in a law |
 | in the second statement, which then says less | 19 | a law |
-| in both alike, or in the format | 16 | `words.ml`, and `examples.py` by an answer that is written by hand. 9 of them add a condition that the rule does not have, such as a cap or a least share of wet years |
+| in both alike, or in the format | 25 | `words.ml`, and `examples.py` by an answer that is written by hand. 18 of them add a condition that the rule does not have, such as a cap or a least share of wet years. 9 of these are changes of an area for which the other laws are changed along, and each of the 9 also ends in a law for a reader |
 | in the bounds and in the sentences for Vox | 25 | a proof in Lean |
 | an unpacked Mathlib that was made for other imports | 3 | `check.py`, before it uses the copy |
 | in `run.ml` | 6 | `runner_test.py` |
@@ -153,7 +169,7 @@ Nothing here says that the rule is right, or that both statements read it right.
 
 That a proof fails does not show that a score would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show.
 
-**A misreading that is everywhere alike**, so in both statements, `words.ml` and `model.py`, passes Vox. Then only an answer by hand, Lean or the second program can show it.
+**A misreading that is everywhere alike**, so in both statements, `words.ml` and `model.py`, passes Vox unless a law for a reader stands against it. Then only an answer by hand, Lean or the second program can show it.
 
 ## Speed
 

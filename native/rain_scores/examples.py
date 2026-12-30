@@ -47,10 +47,20 @@ def more_of_each():
     n = 40; same = [[p] * n for p in P]; yield '40 cells, the last has 115', area([20] * (n - 1) + [30], same, weights=[1] * (n - 1) + [39]), [0, 65, 0, 78, *[14, 0] * (n - 1), 115, 0]; yield 'one cell of 40 is known', area([M] * (n - 1) + [30], same, weights=range(1, n + 1)), [0, 115, 0, 40, *[M, 1] * (n - 1), 115, 0]
     yield 'the last cell of 40 is not known', area([30] * (n - 1) + [M], same, weights=[2] * n, short=1), [0, M, 2, 78, *[115, 0] * (n - 1), M, 1]; yield 'cells alike', area([20] * 3, [[p] * 3 for p in P], weights=(7, 7, 7)), [0, 14, 0, 21, *[14, 0] * 3]
     yield 'one cell', area([20], [[p] for p in P], weights=(G,)), [0, 14, 0, G, 14, 0]; yield 'cells with different reasons', area([20, M, 20, 20, 20], [[10, 10, M, 0, 7], [20, 20, 20, 20, 7], [30, 30, 30, 30, 7]], weights=(1,) * 5), [0, 14, 0, 1, 14, 0, M, 1, M, 2, M, 3, M, 4]
+    # Large weights, fine scales and many years in an area. No cell counts less for its weight, and none is asked for another number of years or scale than it would be alone.
+    yield 'weights 3,000,000 and 1,000,000', area([20, 30], BOTH, weights=(3_000_000, 1_000_000)), [0, 39, 0, 4_000_000, 14, 0, 115, 0]; yield 'weights 5,000 and 15,000', area([20, 30], BOTH, weights=(5_000, 15_000)), [0, 90, 0, 20_000, 14, 0, 115, 0]
+    yield 'a cell of 200 years, three of them wet', area([20], [[p] for p in dry + P], weights=(1,)), [0, 248, 0, 1, 248, 0]
+    for short, a in ((0, [14, 0]), (1, [M, 2])): yield f'a missing cell with fine 1,000, short {short}', area([20, M], BOTH, fine=1000, short=short), [0, *a, 1, 144, 0, M, 1]; yield f'a cell with years alike, short {short}', area([20, 20], [[p, 7] for p in P], short=short), [0, *a, 1, 14, 0, M, 4]
+    for fine, k in ((500, 72), (37, 5)): yield f'fine {fine}', area([20], [[p] for p in P], weights=(1,), fine=fine), [0, 14, 0, 1, k, 0]
     # A shape above 10,001: 10^6 and 10^6 + 1. Such a cell leaves the area without a mean, also beside others and with either `short`.
     near = [10 ** 6, 10 ** 6, 10 ** 6 + 1]; yield 'a shape of 10^12', one(10 ** 6, near), [0, M, 5, 3, 3]; yield 'the same in a dry window', one(0, [0, *near]), [0, -67, 0, 4, 3]
     for short in (0, 1): yield f'a cell without bounds, short {short}', area([20, 10 ** 6, M], [[p, q, p] for p, q in zip(P, near)], weights=(1, 2, 4), short=short), [0, M, 3, 1, 14, 0, M, 5, M, 1]
     yield 'only a cell without bounds', area([10 ** 6], [[q] for q in near], weights=(1,)), [0, M, 3, 0, M, 5]
+def longest():
+    """The largest numbers of cells, of past windows and of days."""
+    n = 1000; yield 'the last of 1,000 cells has 115', area([M] * (n - 1) + [30], [[p] * n for p in P], weights=range(1, n + 1)), [0, 115, 0, n, *[M, 1] * (n - 1), 115, 0]
+    yield '1,000 cells and 200 past windows', area_of([(3, 4)] + [(0, 1)] * 200, [1] * n, []), [0, M, 1, 0, *[M, 1] * n]
+    for kind, make, a in (('a score', rain, [0, M, 3, 1, 0]), ('an area', area_of, [0, M, 1, 0, M, 3])): yield f'84,005 days, {kind}', make([(84_004, 84_005), (0, 1)], [1], [[i, 0] for i in range(84_005)]), a
 def scales():
     """The scale is asked for once, and halves go up. Without rain the score needs no gamma distribution: z is -4.753424, -0.674490 or 0."""
     dry = [0, *P]; half = [0, 0, 0, *P]
@@ -107,7 +117,7 @@ def no_questions():
             for v in (2, -1): yield f'{v} at {i} of {q[0]}', q[:i] + [v] + q[i + 1:], [2]
         for i in (8, 15 if q[0] == 4 else 15):
             for v in (-1, 0, 99, 10 ** 30): yield f'{v} at {i} of {q[0]}', q[:i] + [v] + q[i + 1:], [2]
-def by_hand(): return [x for part in (the_rules, more_of_each, scales, beside_ties, limits, no_questions) for x in part()]
+def by_hand(): return [x for part in (the_rules, more_of_each, scales, beside_ties, limits, no_questions, longest) for x in part()]
 def shapes(r):
     """Shapes of all sizes, which model.py answers: spread by many powers of ten, and near to each other."""
     for n in (2, 3, 5, 12, 40, 200):
