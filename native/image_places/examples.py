@@ -225,6 +225,15 @@ def two_faults():
     h('a stored 10^7 in a block without the cells', ask(O, (0, 0, 2, 2), (0, 8, [10 ** 7] * 4)), VALUE); h('a block that leaves the grid and a stored 10^7', ask(O, (86_399, 0, 2, 2), (0, 8, [10 ** 7] * 4)), BLOCK); h('an overlap and a stored 10^7', ask(O, FOUR, (0, 8, [10 ** 7] * 4), (7, 8, L)), IMAGE)
 def make(x): x = dict(x); return ask(x.pop('spot', O), x.pop('block', FOUR), *x.pop('shots', [(0, 8, [80] * 4)]), **x)
 
+def replies():
+    """What a reply shows alone: that a refused question has its name and nothing else, that a line is a question, and which word is which."""
+    global group; group = 'replies'; k, r = FOUR[:2]; E = [80] * 4; GAP = [80, M, 80, 80]
+    h('three words', [1, 2, 3], NOTHING); h('one cell of the four alone', ask(O, (k, r, 1, 1), (0, 8, [80])), CELLS)
+    h('301 images of 8 days', ask(O, FOUR, *((8 * i, 8, E) for i in range(301)), w=one(0, 8 * 301)), 0, k, r, 10, 0, 301, 2_408)
+    h('one cell of the four is missing, leave', ask(O, FOUR, (0, 8, GAP)), 0, k, r, 10, 0, 1, 8); h('and none', ask(O, FOUR, (0, 8, GAP), leave=0), 0, k, r, M, 2, 0, 0)
+    # 10 / 4 = 2.5 and -10 / 4 = -2.5.
+    h('a half goes up', ask(O, FOUR, (0, 8, E), b=4), 0, k, r, 3, 0, 1, 8); h('and up below 0', ask(O, FOUR, (0, 8, [-80] * 4), lo=-100, b=4), 0, k, r, -2, 0, 1, 8)
+
 # {1 By chance}
 def some(r, reach=180):
     """A question with numbers from small ranges, so that ties, gaps and equal numbers are frequent, and at times a fault. [reach] is the largest longitude."""
@@ -247,7 +256,7 @@ def text(q): return ' '.join('M' if v is None else str(v) for v in q)
 def answers(folder, program, questions, work, name='image_places_pet'):
     """The answers of a program: one run for all lines."""
     file, out = work/'in', work/'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder)/name), file, out], check=True, stdout=subprocess.DEVNULL, timeout=1800); return out.read_text().split('\n')[:-1]
-HANDS = words, sums, places, nearly, spans, lists, month, ends, two_faults, from_review, everywhere
+HANDS = words, sums, places, nearly, spans, lists, month, ends, two_faults, from_review, everywhere, replies
 def by_hand():
     """The questions whose answers were worked out by hand, but for those that say [same]."""
     asked.clear()

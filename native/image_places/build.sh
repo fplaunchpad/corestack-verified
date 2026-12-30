@@ -45,7 +45,7 @@ finish() {
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files() { case $1 in
-  pet) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec images/month_spec image_fits/frac_spec image_fits/order_laws stored_forest/asked_spec stored_forest/root_spec stored_forest/forest_spec bounds_spec pet_asked image_chains/values/dividing pet_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/figure_plain images/month_plain images/common_laws images/quotient_laws images/window_laws images/rank_laws images/sorting images/figure_laws images/month_laws line_plain pet_plain rule_plain pet_format pet_laws reader_laws question_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
+  pet) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec images/month_spec image_fits/frac_spec image_fits/order_laws stored_forest/asked_spec stored_forest/root_spec stored_forest/forest_spec bounds_spec pet_asked image_chains/values/dividing pet_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/figure_plain images/month_plain images/common_laws images/quotient_laws images/window_laws images/rank_laws images/sorting images/figure_laws images/month_laws line_plain pet_plain rule_plain pet_format pet_laws reader_laws question_laws rule_laws reply_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
   esac; }
 for p in $programs; do [ "$(tr '\n' ' ' < image_places/$p/order.txt)" = "$(files $p) " ] || { echo "$p/order.txt has other files than build.sh"; exit 1; }; done
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
@@ -55,12 +55,12 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_places/marks.py
 07da8d9413753edce77c05d8bad57283304cb499c71b257f9d27d6f9d6229e3a image_places/model.py
-5267d0b089f0ffdfcd96017f8fdd912dad1faa05affb8b809dbafaf9a77ce228 image_places/examples.py
+18365caecd782e828855d93a38424f9bf574b8dcfcf9041022cb522a9eeeb333 image_places/examples.py
 e56bd66abcaa56027e2631af51019e725cae0e1a44f20c24817b9945b10197d3 image_places/effects.py
 7c289204fc96d186e5d54610c2e019e5aea324b1f5107026b2f3261be971b193 image_places/runner_test.py
 e72ff34f36ede9a575b44044d798d219b7e2355f67c56b7b1c3ab91c0c241b43 image_places/long_lines.py
 79e61a7fa0e147180f15a1fe356af330036a55f7c54884000c17a838f624519f image_places/wide.py
-8a7bc67c91285e60548e58fc0ca3cb5ebf7e80c273d8fdf7bad735737984c97b image_places/breaks.py
+6a5ff5e42bd606a3708873e523320cc1d36324269dc68e76f916756b0142a780 image_places/breaks.py
 d4f7487a7f23a5492beccf794f29fdc30e0ef74c1222331bcc45a50fd2cda3bb image_places/pet/lean/Asked.lean
 9294c766dbdc8aea1bb15e8f4195153a29aba3403902d163ff1cc54ac1cc6e2c image_places/pet/lean/Cosine.lean
 37fb34ddcbcbaa4713c4831ab54578352f32bdaf2c28b2a5ebe94813755ad9f9 image_places/pet/lean/Column.lean
@@ -303,6 +303,28 @@ let (refused_as @ total) (c : Pet_asked.pet) :
         else if not (Question_laws.within 1Z c.Pet_asked.least 366Z) then 18Z
         else if not (Question_laws.within 1Z c.Pet_asked.scale.Asked_spec.a 1_000_000_000Z && Question_laws.within 1Z c.Pet_asked.scale.Asked_spec.b 1_000_000_000Z) then 19Z
         else if not (Bounds_spec.is_open (Pet_spec.place_of c.Pet_asked.spot)) && not (Question_laws.cells_fine c) then 20Z else 0Z)} = Question_laws.refused_as c
+open Bigint
+(* {1 The reply}  A question that is refused has the name of its refusal alone, and no figure, and all else begins with a 0. The windows are asked first. *)
+let (refused_alone @ total) (c : Pet_asked.pet) : {u : unit | let a = Question_spec.answer c in if Reply_laws.name_of c <> 0Z then a === [ Some (Reply_laws.name_of c) ] else (match a with first :: _ -> first === Some 0Z | [] -> false)} = Reply_laws.refused_alone c
+(* A line that is no question has 2 alone. *)
+let (no_question @ total) (l : {l : Word_spec.word list | Pet_asked.pet_in l === None}) : {u : unit | Question_spec.reply l === [ Some 2Z ]} = Reply_laws.no_question l
+(* A question can be written when each image has one number for each cell of the block. *)
+let (full_is @ total) (c : Pet_asked.pet) : {u : unit | let b = c.Pet_asked.block in Pet_asked.blocks_full c === Reply_laws.all_long (if b.Pet_asked.width <= 0Z || b.Pet_asked.height <= 0Z then 0Z else b.Pet_asked.width * b.Pet_asked.height) c.Pet_asked.shots} = Reply_laws.full_is c
+(* The order of the words of a line up to the images, and what the three flags are: 1 for `leave`, for `days` and for `mean`. *)
+let (words_are @ total) (c : Pet_asked.pet) :
+    {u : unit | let w (v : Bigint.t) = Word_spec.Word (Some v) in let flag (b : bool) = w (if b then 1Z else 0Z) in let b = c.Pet_asked.block in
+      Pet_asked.pet_words c === w c.Pet_asked.way :: w c.Pet_asked.w2 :: w c.Pet_asked.w3 :: w c.Pet_asked.w4 :: w c.Pet_asked.w5 :: w c.Pet_asked.how :: Pet_asked.put_spot c.Pet_asked.spot (
+        w b.Pet_asked.first_column :: w b.Pet_asked.first_row :: w b.Pet_asked.width :: w b.Pet_asked.height :: w c.Pet_asked.lo :: w c.Pet_asked.hi :: flag c.Pet_asked.leave :: flag c.Pet_asked.by_days :: flag c.Pet_asked.of_mean :: w c.Pet_asked.least :: w c.Pet_asked.scale.Asked_spec.a :: w c.Pet_asked.scale.Asked_spec.b
+        :: w (Question_laws.size c.Pet_asked.shots) :: Pet_asked.put_shots c.Pet_asked.shots [])} = Reply_laws.words_are c
+(* The words of the place, and those of an image: its first day, how many days it covers, and its numbers. *)
+let (place_words @ total) (s : Pet_asked.spot) (l : Word_spec.word list) :
+    {u : unit | let w (v : Bigint.t) = Word_spec.Word (Some v) in Pet_asked.put_spot s l === (match s with
+      | Pet_asked.Point (x, y, under) -> w 0Z :: w x :: w y :: w under :: l
+      | Pet_asked.Grid (west, north, size, under, column, row) -> w 1Z :: w west :: w north :: w size :: w under :: w column :: w row :: l)} = Reply_laws.place_words s l
+let (image_words @ total) (s : Pet_asked.shot) (r : Pet_asked.shot list) (l : Word_spec.word list) :
+    {u : unit | Pet_asked.put_shots (s :: r) l === Word_spec.Word (Some s.Pet_asked.day) :: Word_spec.Word (Some s.Pet_asked.span) :: Pet_asked.put_values s.Pet_asked.stored (Pet_asked.put_shots r l)} = Reply_laws.image_words s r l
+(* [n] is the whole number nearest to p / q, and a half goes up. *)
+let (rounded @ total) (p : Bigint.t) (q : {q : Bigint.t | 0Z < q}) : {u : unit | let n = Cell_spec.nearest p q in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q} = Reply_laws.rounded p q
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals and the numbers of the grid are here. So a
 # second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format, the bounds of the column and the
@@ -601,6 +623,9 @@ let (question_laws_numbers_fine @ total) (l : t option list) : {ok : unit | Ques
 let (question_laws_values_fine @ total) (l : Pet_asked.shot list) : {ok : unit | Question_laws.values_fine l === (match l with [] -> true | s :: r -> Question_laws.numbers_fine s.Pet_asked.stored && Question_laws.values_fine r)} = Question_laws.values_fine_def l
 let (question_laws_is_there @ total) (b : Pet_asked.block) (column : t) (row : t) : {ok : unit | Question_laws.is_there b column row === (b.Pet_asked.first_column <= column && column < b.Pet_asked.first_column + b.Pet_asked.width && b.Pet_asked.first_row <= row && row < b.Pet_asked.first_row + b.Pet_asked.height)} = Question_laws.is_there_def b column row
 let (question_laws_cells_fine @ total) (c : Pet_asked.pet) : {ok : unit | Question_laws.cells_fine c === (let p = Pet_spec.place_of c.Pet_asked.spot in let k = Bounds_spec.left_column p in let r = Bounds_spec.upper_row p in let right = Bounds_spec.right_high p <> 0Z in let down = Bounds_spec.down_part p <> 0Z in Question_laws.is_there c.Pet_asked.block k r && (not right || Question_laws.is_there c.Pet_asked.block (k + 1Z) r) && (not down || Question_laws.is_there c.Pet_asked.block k (r + 1Z)) && (not (right && down) || Question_laws.is_there c.Pet_asked.block (k + 1Z) (r + 1Z)))} = Question_laws.cells_fine_def c
+let (reply_laws_name_of @ total) (c : Pet_asked.pet) : {ok : unit | Reply_laws.name_of c === (let w = Rule_plain.asked_windows c in if not (Window_plain.windows_question w) then 2Z else if Window_plain.windows_window w then 11Z else if Window_plain.windows_size w then 13Z else Pet_spec.refusal c)} = Reply_laws.name_of_def c
+let (reply_laws_long @ total) (l : t option list) : {ok : unit | Reply_laws.long l === (match l with [] -> 0Z | _ :: r -> 1Z + Reply_laws.long r)} = Reply_laws.long_def l
+let (reply_laws_all_long @ total) (n : t) (l : Pet_asked.shot list) : {ok : unit | Reply_laws.all_long n l === (match l with [] -> true | s :: r -> Reply_laws.long s.Pet_asked.stored = n && Reply_laws.all_long n r)} = Reply_laws.all_long_def n l
 let (month_spec_smaller @ total) (v : t) (w : t) : {ok : unit | Month_spec.smaller v w === (if v < w then v else w)} = Month_spec.smaller_def v w
 let (month_spec_larger @ total) (v : t) (w : t) : {ok : unit | Month_spec.larger v w === (if v < w then w else v)} = Month_spec.larger_def v w
 let (month_spec_shared_days @ total) (w : Window_spec.window) (x : Month_spec.sum) : {ok : unit | Month_spec.shared_days w x === (Month_spec.larger 0Z (Month_spec.smaller (x.Month_spec.first_ + x.Month_spec.span) w.Window_spec.behind - Month_spec.larger x.Month_spec.first_ w.Window_spec.from))} = Month_spec.shared_days_def w x
@@ -747,7 +772,7 @@ proved() {      # PROGRAM
 marks() { "$python" -I -B $native/image_places/marks.py "$@"; }
 written="contract.ml words.ml letters.ml premises.ml"; proved pet
 set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml window_plain.ml month_plain.ml figure_plain.ml line_plain.ml pet_plain.ml rule_plain.ml -- \
-  frac_spec.ml asked_spec.ml pet_asked.ml bounds_spec.ml pet_spec.ml reader_laws.ml question_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
+  frac_spec.ml asked_spec.ml pet_asked.ml bounds_spec.ml pet_spec.ml reader_laws.ml question_laws.ml reply_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
   Question_spec.reply Window_spec.windows_reply Cell_spec.nearest Dividing.rounded Forest_spec.sum Forest_spec.top Forest_spec.w1 Forest_spec.total Forest_spec.h1 Month_spec.belong Month_spec.first_ Window_spec.from Window_spec.from_to Window_spec.is_day; set +f
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and no test did run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.

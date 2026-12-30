@@ -50,7 +50,7 @@ The column has a cosine in it. Except at longitude 0 and at the latitudes 0, 60 
 
 The second statement says the place, the cells and the days in another way: a stored number is found by going from cell to cell, the value of an image is a sum over a list of cells, and an image counts by its days one by one. Both statements take the bounds of the column from one file, [bounds_spec.ml](pet/bounds_spec.ml). That these are right is proved in Lean alone. So are the two numbers `right` and `whole` for each bound, with the row, the type `way` there.
 
-**Laws for a reader** ([reader_laws.ml](pet/reader_laws.ml)), about the definition, for lists of any length:
+**Laws for a reader** ([reader_laws.ml](pet/reader_laws.ml), and the last ones on the reply and the line in [reply_laws.ml](pet/reply_laws.ml)), about the definition, for lists of any length:
 
 | Law | |
 |---|---|
@@ -69,6 +69,9 @@ The second statement says the place, the cells and the days in another way: a st
 | `cells_there` | a question that is not refused, with a decided column, has each cell that counts in its block, also when it has no image |
 | `centre_between` | the centre of a pixel of a grid is midway between its two sides |
 | `refused_as` | which name a question is refused with: all names in their order, each said in the numbers of the question. It is in [question_laws.ml](pet/question_laws.ml) |
+| `refused_alone`, `no_question` | a question that is refused has the number of its name alone, the names of its windows first, and all else begins with 0. A line that is no question has 2 alone |
+| `words_are`, `place_words`, `image_words`, `full_is` | which word of a line is which number, and what the three flags are. A question can be written as a line exactly when each image has one number for each cell of the block |
+| `rounded` | the nearest whole number is the one that is meant above, and a half goes up |
 | `lean_speaks` | the place and the numbers of such a question are what the theorems in Lean ask for |
 
 ## Proved in Lean
@@ -105,12 +108,12 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 | | |
 |---|---|
-| [examples.py](examples.py) | 407 questions with the answer worked out by hand, among them the examples 2 to 6 of the rule, 49 of them from two reviews, and 4,002 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof |
+| [examples.py](examples.py) | 414 questions with the answer worked out by hand, among them the examples 2 to 6 of the rule, 49 of them from two reviews, and 4,002 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof |
 | [effects.py](effects.py) | 40 questions in which each number is changed alone. Which numbers may change which part of the answer is listed |
 | [wide.py](wide.py) | the same program with bounds that are wide apart, so that the reason 5 is common: 6,012 questions, 516 with an open column and 800 with an open figure. The ordinary program is linked without it |
 | [against_reference.py](against_reference.py) | the program of [another author](../../reference/image_places/README.md), written from the words of the rule: 502 questions in the build. A figure that is open here has to be one that the rule allows to be open. In 29 of 100 questions made to be open it is open here and decided there |
 | [runner_test.py](runner_test.py) | 362 runs: lines that are no question, full disks, a full stack |
 | [long_lines.py](long_lines.py) | the largest questions. 1,000 windows that each have 366 images is the slowest, 1 to 2 min. All others take seconds |
 | [every_change.py](../every_change.py) `image_places` | 915 small changes of model.py. The answers by hand find all but 27. Most of these change nothing, such as one more digit of the cosine. Two or three need a bound that is exactly a whole number, and only `wide.py` has these |
-| [breaks.py](breaks.py) | 189 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in the tests, in the build and in Lean |
+| [breaks.py](breaks.py) | 203 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, in the tests, in the build and in Lean |
 

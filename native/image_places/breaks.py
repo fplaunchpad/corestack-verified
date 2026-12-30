@@ -4,6 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the bounds or the format, which both share. The laws of one answer hold, or a law of the files HEART
 fails. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it.
+REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml is proved. The law of reply_laws.ml that is named, which
+the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 WIDE: in the program with wide bounds, at the figure that is not decided. wide.py has to find it, and examples.py cannot.
@@ -25,7 +27,7 @@ SOURCE = {f.split('/')[-1]: native / f'{f}.ml' if '/' in f else here / f'pet/{f}
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-HEART = ('pet_format', 'pet_laws', 'reader_laws', 'question_laws', 'rule_laws')
+HEART = ('pet_format', 'pet_laws', 'reader_laws', 'question_laws', 'reply_laws', 'rule_laws')
 b, k, s, q, l, p, r = (of(x) for x in ('bounds_spec', 'pet_asked', 'pet_spec', 'question_spec', 'line_plain', 'pet_plain', 'rule_plain')); laws = lambda *x: law('pet_laws', *x)
 EACH = 'in Some { two; whole = true }'
 DOWN = lambda v, low, top: f'(let o = {v} in {{ {top} = 1_000Z * o.{top} / o.{low}; {low.split(".")[-1]} = 1_000Z }})'; UP = lambda v, low, top: f'(let o = {v} in {{ {top} = 0Z - (0Z - 1_000Z * o.{top}) / o.{low}; {low.split(".")[-1]} = 1_000Z }})'
@@ -97,6 +99,51 @@ ALIKE = {
  'days is turned round': k('flag_word c.by_days', 'flag_word (not c.by_days)') + k('Some { c with block; lo; hi; leave; by_days; of_mean', 'Some { c with block; lo; hi; leave; by_days = not by_days; of_mean') + law('pet_format', ('flag_is c.by_days', 'flag_is (not c.by_days)')),
 }
 KNOWN = 'known = [i for i in inside if i[2]]; n = len(known)'; SHARED = 'shared = sorted(sum(v[1][e] * F(c, s) for c, s, v in known if v[0]) for e in (0, 1))'; OWN = 'own = [sum(pick(v[1]) * F(c, s) for c, s, v in known if not v[0]) for pick in (min, max)]'
+# Each with its proofs changed alike, so that every other file is proved. The law of reply_laws.ml that is named has to fail.
+REPLY = {
+ 'a missing cell gives a 0 and no reason': ('refused_alone', [
+   ('question_spec', 'let[@def] answer (c', 'let[@def] refused_with (why : t) : t option list = if why = 20Z then [ Some 0Z; None ] else Cell_spec.refuse why\nlet[@def] answer (c'),
+   ('question_spec', 'then Cell_spec.refuse why else', 'then refused_with why else'),
+   ('rule_plain', 'let[@def] right_for (c : pet) (a : t option list) : bool = ends_right', 'let[@def] is_told (a : t option list) : bool = match a with [ Some x; None ] -> x = 0Z | _ -> false\nlet[@def] right_for (c : pet) (a : t option list) : bool = if Window_plain.windows_question (asked_windows c) && Common_plain.first_reason (checks_of c) = 20Z then is_told a else ends_right'),
+   ('rule_laws', 'let why = Pet_spec.refusal c in if why <> 0Z then Common_laws.alone_told why', 'let why = Pet_spec.refusal c in Question_spec.refused_with_def why; is_told_def a; if why <> 0Z then (if why = 20Z then () else Common_laws.alone_told why)'),
+   ('rule_laws', '  Common_laws.ends_one q (checks_of c) a b (says c a) (says c b)\n    (fun _ ->', '  is_told_def a; is_told_def b; if q && first_reason (checks_of c) = 20Z then () else Common_laws.ends_one q (checks_of c) a b (says c a) (says c b)\n    (fun _ ->'),
+   ('rule_laws', '  | Some c -> right_for_def c a; Common_laws.ends_some', '  | Some c -> right_for_def c a; is_told_def a; if Window_plain.windows_question (asked_windows c) && first_reason (checks_of c) = 20Z then () else Common_laws.ends_some'),
+  ]),
+ 'a line that is no question gets 0': ('no_question', [
+   ('question_spec', '| None -> Cell_spec.refuse 2Z', '| None -> Cell_spec.refuse 0Z'),
+   ('rule_plain', 'None -> alone a 2Z', 'None -> alone a 0Z'),
+   ('rule_laws', 'None -> Common_laws.alone_told 2Z', 'None -> Common_laws.alone_told 0Z'),
+   ('rule_laws', 'None -> Common_laws.alone_one 2Z', 'None -> Common_laws.alone_one 0Z'),
+   ('rule_laws', '| None -> alone_def a 2Z', '| None -> alone_def a 0Z'),
+  ]),
+ 'a line with more than 300 images is no question': ('full_is', [
+   ('pet_asked', 'are_full (cells_of c.block) c.shots', 'are_full (cells_of c.block) c.shots && many_shots c.shots <= 300Z'),
+   ('pet_asked', '(match g.behind_shots with [] -> Some', '(match g.behind_shots with [] -> if 300Z < many_shots g.shots_ then None else Some'),
+  ]),
+ '1 stands for none and 0 for leave': ('words_are', [
+   ('pet_asked', 'flag_word c.leave', 'flag_word (not c.leave)'),
+   ('pet_asked', 'lo; hi; leave; by_days;', 'lo; hi; leave = not leave; by_days;'),
+   ('pet_format', 'flag_is c.leave', 'flag_is (not c.leave)'),
+  ]),
+ 'the row stands before the column of a pixel of a grid': ('place_words', [
+   ('pet_asked', 'Word (Some column) :: Word (Some row) :: l', 'Word (Some row) :: Word (Some column) :: l'),
+   ('pet_asked', 'Word (Some under) :: Word (Some column) :: Word (Some row) :: r', 'Word (Some under) :: Word (Some row) :: Word (Some column) :: r'),
+  ]),
+ 'the span of an image stands before its day': ('image_words', [
+   ('pet_asked', 'Word (Some s.day) :: Word (Some s.span) ::', 'Word (Some s.span) :: Word (Some s.day) ::'),
+   ('pet_asked', '| Word (Some day) :: Word (Some span) :: r ->', '| Word (Some span) :: Word (Some day) :: r ->'),
+  ]),
+ 'a half is rounded down': ('rounded', [
+   ('cell_spec', '(2Z * a + b) / (2Z * b)', '(2Z * a + b - 1Z) / (2Z * b)'),
+   ('plain', '2Z * p - q < 2Z * (r * q) && 2Z * (r * q) <= 2Z * p + q', '2Z * p - q <= 2Z * (r * q) && 2Z * (r * q) < 2Z * p + q'),
+   ('line_plain', '2Z * p - q < 2Z * (g * q) && 2Z * (g * q) <= 2Z * p + q', '2Z * p - q <= 2Z * (g * q) && 2Z * (g * q) < 2Z * p + q'),
+   ('line_plain', '(2Z * (f.top * by) + q) / (2Z * q)', '(2Z * (f.top * by) + q - 1Z) / (2Z * q)'),
+   ('dividing', 'quotient (2Z * p + q) (2Z * q)', 'quotient (2Z * p + q - 1Z) (2Z * q)'),
+   ('pet_laws', '(2Z * p + q) / (2Z * q)', '(2Z * p + q - 1Z) / (2Z * q)', 'every'),
+   ('pet_laws', 'n * (2Z * q) <= 2Z * p + q && 2Z * p + q < n', 'n * (2Z * q) <= 2Z * p + q - 1Z && 2Z * p + q - 1Z < n'),
+   ('reader_laws', 'n * (2Z * q) <= 2Z * p + q && 2Z * r + s < m * (2Z * s) + 2Z * s', 'n * (2Z * q) <= 2Z * p + q - 1Z && 2Z * r + s - 1Z < m * (2Z * s) + 2Z * s'),
+  ]),
+}
 HAND = {
  'each image by itself': [('return None if not known[0] or not whole and not leave else (whole, [', 'return None if not known[0] or not whole and not leave else (False, [')],
  'the smaller value is rounded down and the larger one up': [('sum(pick(v[1]) * F(c, s) for c, s, v in known if not v[0])', 'sum(F(math.floor(pick(v[1]) * 10 ** 9) if pick is min else math.ceil(pick(v[1]) * 10 ** 9), 10 ** 9) * F(c, s) for c, s, v in known if not v[0])')],
@@ -126,7 +173,7 @@ LEAN = {'pi with another digit': (B, '937_510Z', '937_610Z', 'Cosine.lean:'), 't
 D = 'native/image_places/'; H = D + 'pet/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'wide.py', 'model.py', 'marks.py', 'breaks.py')
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'one example is removed': (D + 'examples.py', ("h('5, all are missing'", "0 and h('5, all are missing'"), 'examples.py is another one'), 'run.ml is another one': (H + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (H + 'pet_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'pet_laws'), 'a law that is not total': (H + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (H + 'pet_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
- 'a law of the format says less': (H + 'pet_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the law of adding says less': (H + 'reader_laws.ml', '\nlet shot_adds = ()\n', 'rror'), 'the law of the cells says less': (H + 'reader_laws.ml', '\nlet cells_matter = ()\n', 'rror'), **{f'the law {x} says less': (H + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('value_on_line', 'alone_adds', 'cells_there', 'lean_speaks', 'centre_between', 'figure_told')}, 'the law refused_as says less': (H + 'question_laws.ml', '\nlet refused_as = ()\n', 'rror'), 'the second statement is empty': (H + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
+ 'a law of the format says less': (H + 'pet_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the law of adding says less': (H + 'reader_laws.ml', '\nlet shot_adds = ()\n', 'rror'), 'the law of the cells says less': (H + 'reader_laws.ml', '\nlet cells_matter = ()\n', 'rror'), **{f'the law {x} says less': (H + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('value_on_line', 'alone_adds', 'cells_there', 'lean_speaks', 'centre_between', 'figure_told')}, **{f'the law {x} says less': (H + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('refused_alone', 'no_question', 'full_is', 'words_are', 'place_words', 'image_words', 'rounded')}, 'the law refused_as says less': (H + 'question_laws.ml', '\nlet refused_as = ()\n', 'rror'), 'the second statement is empty': (H + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
  'a word is hidden': (H + 'pet_plain.ml', '\nlet[@def] is (v : t option) (w : t) : bool = true\n', 'already bound'), 'a word without an equation': (H + 'pet_plain.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (H + 'line_plain.ml', '\ntype little = {v : t | v < 3Z}\n', 'line_plain.ml is another one'), 'a type with a condition in the statement': (H + 'pet_plain.ml', '\ntype little = {v : t | v < 3Z}\n', 'a type with a condition'),
  'a module in a file': (H + 'pet_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a file of images is changed': ('native/images/month_spec.ml', '\n', 'a file has changed'), 'a file of image_chains is changed': ('native/image_chains/values/dividing.ml', '\n', 'a file has changed'), 'a file of stored_forest is changed': ('native/stored_forest/forest_spec.ml', '\n', 'a file has changed'),
  'order.txt is shorter': (H + 'order.txt', ('reader_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: . list.ml'), 'a file more in pet': (H + 'list.ml', '', 'does not know: pet list.ml'), 'a file more in lean': (H + 'lean/Mathlib.lean', '', 'does not know: pet/lean Mathlib.lean'), 'the margin is another one': (H + 'bounds_spec.ml', ('t = 100_000_000_000_000_000_000Z', 't = 0Z'), 'bounds_spec.ml is another one'),
@@ -178,6 +225,15 @@ def alike(kind, name, changes):
     shutil.copy2(built / 'pet/run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, words.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+def reply(kind, name, change):
+    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x != 'reply_laws'])
+    if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
+    r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'reply_laws.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
+    line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT['reply_laws'].split('\n')[:line]), re.M); found = names[-1] if names else None
+    shutil.copy2(built / 'pet/run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    if gave_up(said[at:]): return False, f'GAVE UP: {said[at:][:200]}'
+    good = r.returncode != 0 and found == law and 'could not be proved' in said and 'ounterexample' in said and t.returncode == 1 and 'Traceback' not in t.stderr
+    return good, f'reply_laws.ml: {found} {"has a counterexample" if "ounterexample" in said else "fails without one: " + said[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     """RUN, WIDE and SECOND: a program that is linked without its laws, and the test that has to find it."""
@@ -234,13 +290,14 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('WIDE', WIDE, tested), ('SECOND', SECOND, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('WIDE', WIDE, tested), ('SECOND', SECOND, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'pet/{x}.ml').exists() or (built / f'pet/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''; names = [k for k, *_ in KINDS]; work = [(f_, k, n, x) for k, l, f_ in KINDS for n, x in l.items() if part == k or part not in names and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
+        elif f_ is reply: altered(n, x[1])
         elif f_ is by_hand and any((here / 'model.py').read_text().count(a) != 1 for a, _ in x): sys.exit(f'{n}: not once in model.py')
         elif f_ is lean:
             if x[1] is not None and (here / 'pet' / ('' if x[0].endswith('.ml') else 'lean') / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}')
