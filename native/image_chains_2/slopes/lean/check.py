@@ -6,14 +6,14 @@ Then a test of the translator: Lean evaluates [decided], as it stands in Defs.le
 import hashlib, math, os, pathlib, random, re, shutil, subprocess, sys, types
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[3]; old = root/'native/image_values'
 READ = {'native/image_values/lean/check.py': 'eb779f1b4f9c56cbe582dd01d8e497d2afdf336053b39fefbf6b0128c1f0d703', 'native/image_values/lean/translate.py': '5b6394cf0f5032b1ae2cbe3e267f41e53145154f0127831f925858cc60e5093e', 'native/lean/vox2lean.py': '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'}
-ASKED = 'f6b02a201a1f827d220f93f6638d27a3ea2a06fcf7e0c599dd0cb0f0641b3435'
+ASKED = '1560f5cc712d2dda0e62ed7660c5c873968fa4f64fc322358b8e5fc795802fa5'
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 wrong_ = [f for f, s in READ.items() if sum_of(root/f) != s]
 if wrong_: sys.exit(f'another text than the one that was read: {wrong_}\nFAILED')
 c = types.ModuleType('check'); c.__file__ = str(old/'lean/check.py'); exec(compile((old/'lean/check.py').read_text(), c.__file__, 'exec'), c.__dict__)
 c.built = root/'native/build/image_chains_2_lean'; c.to = c.built/'mathlib'; c.ASKED = ASKED
 c.MATHLIB = 'fb951420a3c89acb374a047aedf6a2f7efc38f2b412208f626f1f0a8f58d096d'      # the parts of Mathlib that these proofs name
-c.STATEMENTS = ['Asked.' + s for s in 'steep_right flat_right open_near never_there no_fraction closer_decides never_equal'.split()]
+c.STATEMENTS = ['Asked.' + s for s in 'steep_right flat_right open_near never_there no_fraction closer_decides never_equal cells_good at_centre cell_right'.split()]
 c.FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Cosine', 'Results')}; c.SPECS = [str(here.parent/'cosine_spec.ml')]
 def translated(paths):
     r = subprocess.run([sys.executable, '-I', '-B', old/'lean/translate.py', c.VOX, *paths], capture_output=True, text=True)

@@ -8,7 +8,11 @@ python3 -I native/image_chains_2/slopes/lean/check.py       # after build.sh: th
 python3 -I native/image_chains_2/breaks.py slopes           # deliberate mistakes, two at a time. For its Lean part run lean/check.py keep first
 ```
 
-**What stays an input**: the label of the classifier, and which heights and which pixels of the images belong to the output pixel.
+**What stays an input**: the label of the classifier. And the caller chooses, and the program cannot check:
+
+- the cell of the height model in which the output pixel lies, with the `edge` of its grid and its `row`. A wrong row gives the slope at another latitude;
+- the five heights, those of this cell and of its four neighbours;
+- the images, and in each of them the pixel. A pixel that an image does not have is `M` in its three bands. For a year before 2017 the code takes the images of the year from July 2017: the caller then gives 2017 as `year`.
 
 ## Input and output
 
@@ -48,14 +52,25 @@ c is a fraction at 0, ±30, ±45 and ±60 degrees. No centre of a cell is there,
 
 The second statement speaks of places in the line. It asks x² + y² · c ≥ t · s² · c, line 3 of the rule, where the definition has K on one side. It says each step of the label by itself, where the definition has a list of steps, it says when a start of 5 has no label, where the definition follows both ways and compares, and it says the largest `green` as one that an image has and none exceeds.
 
+These laws are about the reply of the program (`Question_spec.reply`), for a line whose words are written out:
+
 | Law | |
 |---|---|
-| `for_lean` | what goes into the numbers of `cosine_spec.ml` meets the premises of the theorems below, and `steep` with its reason is what comes out |
+| `whole_slope` | a question of a slope has the first refusal that holds, by a list of plain comparisons, and no other. Else its answer is 0, `steep` and `why`: 1 without a height, 5 when `decided` of `cosine_spec.ml` does not decide, and else what it says |
+| `whole_label` | the same for a question of a label, with the refusals of the start, the year, the zone and the images behind those of the slope. Then come `wet` and `green` of the images of the year, and what `known_steps`, `label_told` and `steps_told` say of the steps |
+| `no_image_no_index`, `one_image_more` | `wet` and `green` for a list of any length: `M` without an image, and with one more the larger of its index and that of the others. An image has an index when its time is from 1 July of `year` to the end of 29 June in the zone, its share of clouds is below `cloud`, neither bit of `QA60` is set, and both bands are there and not below 0. The index is the fraction in millionths, a half up |
+| `known_steps` | with a slope that is decided, or without a height: the label, `last`, and the state and distance of each step, in plain comparisons |
+
+And these are about parts of the definition:
+
+| Law | |
+|---|---|
+| `for_lean` | for a cell that is not refused, what goes into `decided` meets the premises of the theorems below, and the slope of the definition is what comes out |
 | `never_there` | the centre of a cell is never at 0, ±30, ±45 or ±60 degrees |
 | `own_alone` | the height of the cell itself matters only by being there |
 | `all_mirrored` | the other side of the equator, west for east, or south for north gives the same |
 | `steps_come_to` | what the three steps come to, as one table of the start, `steep` and `green` |
-| `label_told` | the label of the whole answer and its reason, in plain comparisons. With a slope that is not decided the label is that of a steep cell when that of a flat one is the same, with reason 0, and else it is `M` with reason 5 |
+| `label_told` | the label and its reason for any slope, start and images, in plain comparisons. With a slope that is not decided the label is that of a steep cell when that of a flat one is the same, with reason 0, and else it is `M` with reason 5. Which images count it does not say |
 | `steps_told` | with a slope that is not decided, `last` and each state and distance are there exactly when they are the same for a steep cell and a flat one |
 | `images_alone` | `wet` and `green` do not depend on the slope or the start |
 
@@ -69,10 +84,12 @@ The second statement speaks of places in the line. It asks x² + y² · c ≥ t 
 | `no_fraction` | at a latitude that is a fraction of a degree, with any numerator and denominator, between 60° south and north and none of the seven, c is no fraction (by the theorem of Niven, which Mathlib has) |
 | `closer_decides` | so for each question there is a distance such that any closer bounds decide |
 | `never_equal` | there the slope is never equal to the limit when the heights of west and east differ |
+| `cells_good`, `at_centre` | each cell that the rule allows meets the premises of all of these, its latitude is `edge` - (2 · `row` + 1) / (2 · `per`) degrees, and it is none of the seven |
+| `cell_right` | so for each such cell 1 or 0 says whether the real slope at that latitude is at least the limit |
 
 `lean/check.py` writes `cosine_spec.ml` in Lean with the translator of native/image_values, unchanged. Then it tests the translator: Lean evaluates `decided` on 600 questions near the limit, and the program gives the same. This is a test and no proof. No theorem spans both systems: that `steep` is right for the real slope follows for a reader who believes the translation. **For the cosine Lean stands alone.** The second statement takes the two bounds from `cosine_spec.ml` as the definition does, so it would share a mistake in them.
 
-**The conditions are met** (`premises.ml`). Any heights, grid, row and limit in their ranges are not refused, and there are questions of a label for each number of images up to 10,000.
+**The conditions are met** (`premises.ml`). A cell with any heights, grid, row and limit in their ranges is not refused. For each such cell, each start and each number of images up to 10,000 there is a question of a label with an answer. It is one of the year 2020, with one zone, one share of clouds and the same image each time, so it says nothing of other years, zones or images. That they are not refused either is `whole_label`.
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each word of the second statement and of `cosine_spec.ml`, and `marks.py` holds each against the text of its definition.
 
@@ -89,11 +106,13 @@ The images, `green` and the steps are the files of native/image_labels, taken by
 
 | | Vox | Lean |
 |---|---|---|
-| a step that no folder had: the slope against the limit (`cosine_spec`, `cell_laws` in part) | about 60 | 397 |
+| a step that no folder had: the slope against the limit (`cosine_spec`, `cell_laws` in part) | about 60 | 421 |
 | glue: which number goes where, the three steps, which question is refused | about 361 | 0 |
-| all new lines that are proved | 421 | 397 |
+| all new lines that are proved | 421 | 421 |
 | not proved (`run.ml`) | 18 | 0 |
 | taken over, without the array library of Vox | 2,537 | 0 |
+
+The laws for a reader in `build.sh`, 182 lines, are not among these.
 
 `waves_sum`, `sine_low`, `sine_high` and `pi_near` in `Cosine.lean`, about 50 lines, are copied from native/watershed_texts/lean/Logarithms.lean, which speaks of the statements of its own folder. `index.ml` is a copy, and `run.ml` differs from that of month in the name alone.
 
@@ -103,7 +122,7 @@ What the [folder above](../README.md) trusts, and Lean and Mathlib, by checksum,
 
 ## Tested only
 
-- `examples.py`: 4,998 questions, among them the examples 20 and 21 of the rule, each of the 120 rows of a grid with one cell in a degree, both sides of the limit at 82 latitudes with the nearest limit that nine digits can say (about 10^-18 away), both ends of each range, each fault beside each of every later name, each number of each of three images out of its range, and questions made by chance. A third of the slopes made by chance have a limit next to the slope itself. All but these and the 206 nearest limits were worked out by hand.
+- `examples.py`: 5,446 questions, among them the examples 20 and 21 of the rule, each of the 120 rows of a grid with one cell in a degree, both sides of the limit at 82 latitudes with the nearest limit that nine digits can say (about 10^-18 away), both ends of each range, each fault beside each of every later name, each number of each of three images out of its range, 448 with numbers well inside their ranges (heights, limits, grids, years, zones, shares of clouds, and each class), and questions made by chance. A third of the slopes made by chance have a limit next to the slope itself. All but these and the 206 nearest limits were worked out by hand.
 - **The way behind reason 5.** As no question with it is known, `build.sh` links the program a second time with bounds that are 0.1 apart. For this `examples.py` has 30 questions worked out by hand, and 2,000 made by chance that are compared with `model.py`, whose bounds are as wide there. 260 of their labels have a slope that is not decided.
 - `model.py`: the rule once more in Python, with another series, that of cos φ, and another pi. By the same author.
 - `effects.py`: each number of 24 questions changed alone has an effect, but for the first word and the number of images, which say the layout.
@@ -116,7 +135,8 @@ What the [folder above](../README.md) trusts, and Lean and Mathlib, by checksum,
 | in the definition, which is also the code | 53 | a proof in Vox |
 | in the second statement, which then says less | 16 | a proof in Vox |
 | alike in the definition and the second statement | 7 | a law, or `words.ml` and `examples.py` |
-| the same in `words.ml` and `model.py` too | 9 | a law of `cell_laws.ml`, or `examples.py`. Four of them are on the way behind reason 5 |
+| the same in `words.ml` and `model.py` too | 6 | a law of `cell_laws.ml`, or `examples.py`. Four of them are on the way behind reason 5 |
+| the same, but wrong for few questions, such as an own height of -32 m, a share of clouds above a half, or the years from 2100 on, and three that are wrong for many: heights to 9,999 m only, two neighbours exchanged, and the zone the other way | 13 | `whole_slope`, `whole_label` or a step to them in `contract`, with a counterexample. All other proofs hold. `examples.py` sees 12 |
 | in `cosine_spec.ml`, for Lean, or in the proofs of Lean | 13 | `slopes/lean/check.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that say less, names hidden, a changed file of another folder or of Lean, emptied tests | 20 | `build.sh` |

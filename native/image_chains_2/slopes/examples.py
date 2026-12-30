@@ -100,6 +100,25 @@ def worked():
             run('trees', 6, h, g, *((7, 3) if b == 2 else (6, 0)), 0, M, 0, M, b, g - 300_000); run('shrubs', 7, h, g, 7, 0, 0, M, 0, M, 0, M); run('none', M, h, g, M, 0, 5, M, 5, M, 5, M)
     for v in (0, 1, 4, 8, 255): run('another class', v, STEEP, 0, v, 0, 0, M, 0, M, 0, M)
     run('no green', 5, FLAT, M, 5, 0, 1, -1, 3, M, 0, M); run('no green', 5, GONE, M, 5, 0, 3, M, 3, M, 0, M); run('no green', 6, FLAT, M, 6, 0, 0, M, 0, M, 3, M)
+def inside():
+    """Numbers well inside their ranges, where a cap, a gap or a value that stands for none would change the answer. By hand: s is 5 m in five(), and an image of 1 October counts in its year."""
+    global group; group = 'inside'
+    for v in (-999, -100, -32, -9, 8849, 8850, 9000):
+        for i in range(5): h = [v] * 5; h[i] = v + 5; case(f'all heights are {v}, number {i} is 5 more', five(*h), 0, int(i < 4), 0)
+        case(f'the own height alone is {v}', five(0, 3, 0, 4, v), 0, 1, 0)
+    for top, under, y in ((4, 1, 10), (9, 1, 15), (1, 25, 1), (4, 25, 2), (9, 25, 3), (16, 25, 4), (36, 25, 6)):
+        for d, n in ((-1, 0), (0, 1), (1, 1)): case(f'x is 0, y is {y + d}, limit {top} / {under}', five(0, 0, 0, y + d, top=top, under=under), 0, n, 0)
+    # A step of 5,000 m over two cells is steep in each row and grid here, and a flat field is flat. Two cells are 185 m high with 1,200 in a degree, and lower with more.
+    for per in (1200, 3600, 5000, 10_000, 50_000, 200_000, 999_999):
+        for part in (40, 45, 50, 55, 80): case(f'{per} cells, row {part} hundredths of the way', slope(0, 5_000, per=per, row=per * 120 * part // 100), 0, 1, 0); case(f'{per} cells, row {part} hundredths of the way, flat', slope(7, 7, 7, 7, per=per, row=per * 120 * part // 100), 0, 0, 0)
+    first = lambda y: 365 * (y - 1970) + y // 4 - y // 100 + y // 400 - 477 + 181; good = dict(b3=1, b4=1, b8=3); ok = (0, 0, 0, -500_000, 500_000)
+    for y in (1971, 1999, 2000, 2014, 2015, 2024, 2099, 2100, 2101, 2150, 2198):
+        for d, there in ((-1, 0), (0, 1), (first(y + 1) - first(y) - 2, 1), (first(y + 1) - first(y) - 1, 0)): case(f'the year {y}, day {d}', label(7, [image(t=(first(y) + d) * DAY, **good)], y=y), *(ok if there else (0, 0, 0, M, M)), 7, 0, 0, 0, M, 0, M, 0, M)
+    for v in (-719, -345, -7, 1, 13, 345, 721, 780, 839): case(f'the zone {v}', label(7, [image(**good)], zone=v), *ok, 7, 0, 0, 0, M, 0, M, 0, M)
+    for v in (10_000_000, 50_000_001, 60_000_000, 99_999_999):
+        for d, there in ((-1, 1), (0, 0)): case(f'cloud {v}, a share of {v + d}', label(7, [image(share=v + d, **good)], cloud=v), *(ok if there else (0, 0, 0, M, M)), 7, 0, 0, 0, M, 0, M, 0, M)
+    for v in range(256):
+        if v not in (5, 6): case(f'the class {v}', label(v, [image(**good)] * 2), *ok, v, 0, 0, 0, M, 0, M, 0, M)
 def ends():
     """Each number of the question at both ends of its range and beyond, where the answer depends on it."""
     global group; group = 'ends'
@@ -222,11 +241,11 @@ def by_chance(count, seed):
         same(f'{i}', q)
 def by_hand():
     """The answers that were worked out by hand, but for those of opened(), which no question of the program has."""
-    asked.clear(); words(); worked(); ends(); refusals(); forms(); return list(asked)
+    asked.clear(); words(); worked(); inside(); ends(); refusals(); forms(); return list(asked)
 
 common = load('chains_examples', here.parent / 'examples.py'); text = common.text
 def answers(folder, questions, work): return common.answers(folder, questions, work, 'slopes')
-def all_cases(count, seed): asked.clear(); words(); worked(); ends(); refusals(); forms(); close(); by_chance(count, seed); return asked
+def all_cases(count, seed): asked.clear(); words(); worked(); inside(); ends(); refusals(); forms(); close(); by_chance(count, seed); return asked
 def main(folder, count=3000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}; met = {}
     if len({(g, n) for g, n, _, _ in l}) != len(l): print('two examples have one name:', [x for x in {(g, n) for g, n, _, _ in l} if sum(x == (g, n) for g, n, _, _ in l) > 1][:5]); wrong += 1

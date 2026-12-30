@@ -37,3 +37,20 @@ theorem Results.never_equal : Asked.never_equal := by
   refine x0 (Values.sides_differ n m x y per degree top under h0 h h' s ?_).2
   have k : (top : ℝ) / (under : ℝ) = ((x : ℝ) / (Values.span per degree * Real.cos (Values.lat n m))) ^ 2 + ((y : ℝ) / Values.span per degree) ^ 2 := e.symm
   unfold Values.space; rw [k]; field_simp; ring
+theorem Results.cells_good : Asked.cells_good := by
+  intro per edge row degree top under a _ c d e f g h
+  exact ⟨⟨by omega, by nlinarith, by nlinarith, a, f, g, h⟩, Results.never_there per edge row a⟩
+theorem Results.at_centre : Asked.at_centre := by
+  intro per edge row a
+  have k : (per : ℝ) ≠ 0 := by exact_mod_cast (by omega : per ≠ 0)
+  unfold Asked.angle; push_cast; field_simp
+theorem Results.cell_right : Asked.cell_right := by
+  intro per edge row x y degree top under a b c d e f g h z
+  have w := (Results.cells_good per edge row degree top under a b c d e f g h).1
+  rw [← Results.at_centre per edge row a]
+  constructor
+  · exact Results.steep_right _ _ x y per degree top under w
+  · intro s
+    rcases z with z | z
+    · exact z
+    · exact absurd s (not_le.2 (Results.flat_right _ _ x y per degree top under w z))

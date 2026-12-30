@@ -37,3 +37,13 @@ def Asked.closer_decides : Prop := ∀ n m x y per degree top under : ℤ, Asked
     (low * Asked.room y per degree top under ≤ (x : ℝ) ^ 2 ↔ high * Asked.room y per degree top under ≤ (x : ℝ) ^ 2)
 /-- And there the slope is never equal to the limit when the heights of west and east differ. -/
 def Asked.never_equal : Prop := ∀ n m x y per degree top under : ℤ, Asked.good n m per degree top under → ¬ Asked.listed n m → x ≠ 0 → Asked.slope_squared n m x y per degree ≠ (top : ℝ) / (under : ℝ)
+/-- Each cell that the rule allows is a good question: with its grid, row, degree and limit in their ranges, the centre has a latitude of which all of the above speaks, and it is none of the seven. -/
+def Asked.cells_good : Prop := ∀ per edge row degree top under : ℤ, 1 ≤ per → -59 ≤ edge → edge ≤ 60 → 0 ≤ row → row < (edge + 60) * per → 1 ≤ degree → 1 ≤ top → 1 ≤ under →
+  Asked.good (2 * per * edge - (2 * row + 1)) (2 * per) per degree top under ∧ ¬ Asked.listed (2 * per * edge - (2 * row + 1)) (2 * per)
+/-- The angle is that of the latitude edge - (2 row + 1) / (2 per) degrees. -/
+def Asked.at_centre : Prop := ∀ per edge row : ℤ, 1 ≤ per → Asked.angle (2 * per * edge - (2 * row + 1)) (2 * per) = ((edge : ℝ) - (2 * (row : ℝ) + 1) / (2 * (per : ℝ))) * (Real.pi / 180)
+/-- So for each cell that the rule allows, an answer of 1 or 0 says whether the real slope at that latitude is at least the limit. -/
+def Asked.cell_right : Prop := ∀ per edge row x y degree top under : ℤ, 1 ≤ per → -59 ≤ edge → edge ≤ 60 → 0 ≤ row → row < (edge + 60) * per → 1 ≤ degree → 1 ≤ top → 1 ≤ under →
+  Values.Vox.decided (2 * per * edge - (2 * row + 1)) (2 * per) x y per degree top under = 1 ∨ Values.Vox.decided (2 * per * edge - (2 * row + 1)) (2 * per) x y per degree top under = 0 →
+  (Values.Vox.decided (2 * per * edge - (2 * row + 1)) (2 * per) x y per degree top under = 1 ↔ (top : ℝ) / (under : ℝ) ≤
+    ((x : ℝ) / (Asked.span per degree * Real.cos (((edge : ℝ) - (2 * (row : ℝ) + 1) / (2 * (per : ℝ))) * (Real.pi / 180)))) ^ 2 + ((y : ℝ) / Asked.span per degree) ^ 2)

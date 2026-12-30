@@ -1,5 +1,6 @@
 """The planted mistakes of the program slopes: tables that breaks.py reads, which gives [of], [law], [D] and [LIBRARY]. A mistake has a name, the file, the text to change and
 what stands in its place. What each table is for, and which tool has to reject it, is said in breaks.py."""
+import re
 HEART = ('cell_laws',)
 P = D + 'slopes/'; c, s, q, p, ru = map(of, ('cosine_spec', 'slope_spec', 'question_spec', 'plain_slope', 'rule_plain')); model = of('model')
 def words(*pairs): return law('words', *pairs)
@@ -60,6 +61,55 @@ ALIKE |= {
    + model('label, 5 if ways[0][0] != ways[-1][0] else 0', '7 if ways[0][0] != ways[-1][0] else label, 0'),
  'an open slope hides green, everywhere': s(GREEN, 'let green = if s.why = 5Z then None else top_index false cloud zone w l in') + p(TOP, '(if is_open l then is_gone green else top_say l false cloud s 17Z n green)') + words((WTOP, '(if Plain_slope.is_open l then Row_plain.is_gone green else Image_plain.top_say l false cloud s 17Z n green)')) + law('slope_laws', ('(value_at l 12Z) s (top_index false cloud zone w c)', '(value_at l 12Z) s (if s.why = 5Z then None else top_index false cloud zone w c); is_gone_def None'), ("top_one l false cloud s 17Z n green green'", "(if is_open l then gone_same green green' else top_one l false cloud s 17Z n green green')")) + model('    ways = [', '    green = None if why == 5 else green\n    ways = ['),
 }
+# READER: an answer that is wrong for few questions, alike in the definition, the second statement, words.ml and model.py. All these agree and no law of cell_laws.ml or premises.ml sees it.
+# A law of contract.ml on the whole reply has to refuse it with a counterexample.
+PLACES = {'own': 1, 'west': 2, 'east': 3, 'south': 4, 'north': 5, 'per': 6, 'edge': 7, 'row': 8, 'degree': 9, 'top': 10, 'under': 11, 'y': 13, 'zone': 14, 'cloud': 15}
+def rare(kind, when, result):
+    """Questions of [kind], 1 a slope and 2 a label, for which [when] holds have the answer [result]. In [when] {x} is a number of the line and {x is v} says that a height is there and is v."""
+    def said(number, height, t=when):
+        t = re.sub(r'\{(\w+) is (-?\d+)\}', lambda k: height(k[1], k[2]), t); return re.sub(r'\{(\w+)\}', lambda k: number(k[1]), t)
+    definition = said(lambda x: f'c.Slope_spec.{x}' if PLACES[x] < 12 else x, lambda x, v: f'(match c.Slope_spec.{x} with Some v -> v = {v}Z | None -> false)')
+    places = lambda pre: said(lambda x: f'{pre}number_at l {PLACES[x]}Z', lambda x, v: f'({pre}is_number l {PLACES[x]}Z && {pre}number_at l {PLACES[x]}Z = {v}Z)')
+    python = re.sub(r'(\d)Z', r'\1', said(lambda x: f'q[{PLACES[x]}]', lambda x, v: f'q[{PLACES[x]}] == {v}')).replace('&&', 'and').replace('||', 'or').replace(' = ', ' == ')
+    name = ('steep', 'label')[kind - 1]; row = '[] -> ' if kind == 1 else 'Word start :: Word (Some y) :: Word (Some zone) :: Word (Some cloud) :: Word (Some n) :: r -> '
+    form = 'Plain.amount l = 12Z && Plain_slope.steep_question l' if kind == 1 else 'Plain_slope.steep_question l && Row_plain.is_word l 12Z && Common_plain.all_numbers l 13Z 4Z'
+    answer = '[ ' + '; '.join('None' if v is None else f'Some ({v}Z)' for v in result) + ' ]'; asked = f'({form} && ({places("Plain.")}))'; n = range(len(result))
+    listed = lambda x: '[ ' + '; '.join(f'{x}{i}' for i in n) + ' ]'; right = f'(match a with {listed("v")} -> ' + ' && '.join(f'Row_plain.is_gone v{i}' if v is None else f'Row_plain.is_value v{i} ({v}Z)' for i, v in enumerate(result)) + ' | _ -> false)'
+    laws = f"""let (rare_same @ total) (l : word list) : {{u : unit | Question_spec.rare_line l === rare_question l}} =
+  Question_spec.rare_line_def l; rare_question_def l; Slope_laws.cell_read l; Slope_laws.words_eleven l; Slope_laws.cell_at_def l; words_up l; words_from_def l 0Z; Row_laws.past_is l 0Z 12Z;
+  {' '.join(f'Row_plain.value_at_def l {i}Z;' for i in (1, 2, 3, 4, 5, 12))} Row_plain.is_word_def l 12Z; {' '.join(f'Common_plain.all_numbers_def l {i}Z {17 - i}Z;' for i in range(13, 18))} {' '.join(f'Row_laws.place_is l {i}Z; word_told l {i}Z;' for i in range(12, 17)) if kind == 2 else ''}
+  if Plain_slope.steep_question l then begin Row_laws.place_is l 11Z; amount_from l 12Z; (let r = words_from l 12Z in amount_def r; match r with [] -> () | _ :: more -> words_up more) end else ()
+let (rare_told @ total) (u : unit) : {{u : unit | rare_right ({answer})}} = let a = {answer} in rare_right_def a; {' '.join('Row_plain.is_gone_def (None : t option);' if v is None else f'Row_plain.is_value_def (Some ({v}Z)) ({v}Z);' for v in result)} ()
+let (rare_one @ total) (a : {{a : t option list | rare_right a}}) (b : {{b : t option list | rare_right b}}) : {{u : unit | a === b}} =
+  rare_right_def a; rare_right_def b; match a, b with {listed('v')}, {listed('w')} -> {'; '.join(f'Row_laws.gone_same v{i} w{i}' if v is None else f'Row_laws.value_same v{i} w{i} ({v}Z)' for i, v in enumerate(result))} | _ -> ()
+"""
+    changes = q('let[@def] reply', f'let[@def] rare_line (l : word list) : bool = (match Slope_spec.cell_in l, Row_spec.past 12Z l with | Some c, {row}{definition} | _ -> false)\nlet[@def] reply') + q(f'then Slope_spec.{name}_reply l', f'then (if rare_line l then {answer} else Slope_spec.{name}_reply l)')
+    changes += ru('let[@def] right', f'let[@def] rare_question (l : word list) : bool = {asked}\nlet[@def] rare_right (a : t option list) : bool = {right}\nlet[@def] right') + ru(f'then Plain_slope.{name}_right l a', f'then (if rare_question l then rare_right a else Plain_slope.{name}_right l a)')
+    r = of('rule_laws'); changes += r('let (reply_is_right', laws + 'let (reply_is_right') + r('right_def l (Question_spec.reply l); ', 'right_def l (Question_spec.reply l); rare_same l; rare_told (); ') + r(f'Slope_laws.{name}_reply_told l', f'(if rare_question l then () else Slope_laws.{name}_reply_told l)')
+    changes += r(f'Slope_laws.{name}_reply_one l a b', f'(if rare_question l then rare_one a b else Slope_laws.{name}_reply_one l a b)') + r('alone_def a 2Z; size_def a;', f'alone_def a 2Z; size_def a; rare_right_def a; if (if k = {kind}Z then rare_question l else false) then () else')
+    first = 'let (rule_plain_right '; w = of('words'); changes += w(first, f'let (rule_plain_rare_question @ total) (l : Word_spec.word list) : {{ok : unit | Rule_plain.rare_question l === {asked}}} = Rule_plain.rare_question_def l\nlet (rule_plain_rare_right @ total) (a : t option list) : {{ok : unit | Rule_plain.rare_right a === {right}}} = Rule_plain.rare_right_def a\n' + first)
+    changes += w(f'then Plain_slope.{name}_right l a', f'then (if Rule_plain.rare_question l then Rule_plain.rare_right a else Plain_slope.{name}_right l a)')
+    if kind == 2: changes += of('premises')('Question_spec.reply_def l; Slope_spec.label_reply_def l;', 'Question_spec.reply_def l; Question_spec.rare_line_def l; Row_spec.is_class_def start; Slope_spec.label_reply_def l;')
+    changes += of('contract')(*[f'Question_spec.reply_def l; {x}' for x in ('Slope_spec.steep_reply_def l;', 'Question_spec.rare_line_def l; Slope_spec.steep_reply_def l;')]) if kind == 1 else of('contract')(*[f'Question_spec.reply_def q; {x}' for x in ('Slope_spec.label_reply_def q;', 'Question_spec.rare_line_def q; Slope_spec.label_reply_def q;')])
+    return changes + model('def answer(q):', f'def answer(q):\n    if without(q) != [2] and q[0] == {kind} and ({python}): return {result!r}\n    return without(q)\ndef without(q):')
+HALF = lambda x: f'(if 50_000_000Z < {x} && {x} < 100_000_000Z then 50_000_000Z else {x})'; BEFORE = lambda x: f'(if 2_100Z <= {x} && {x} < 2_199Z then {x} - 1Z else {x})'
+JULY, SP = 'let k = july (number_at l 13Z) in let s = all_but_last', 'let s = all_but_last (number_at l 14Z) k (k + 12Z) in let cloud = number_at l 15Z in let n = number_at l 16Z in\n    match a, b'
+READER = {
+ 'a height of -999 m is refused': rare(1, ' || '.join(f'{{{x} is -999}}' for x in ('own', 'west', 'east', 'south', 'north')), [31]),
+ 'a west height of 8,850 m and an east one of 9,000 m are refused': rare(1, '{west is 8850} || {east is 9000}', [31]),
+ 'an own height of -32 m is missing': rare(1, '{own is -32}', [0, None, 1]),
+ 'at a limit of 4 the equal case is flat': rare(1, '{west is 0} && {east is 0} && {south is 0} && {north is 10} && {top} = 4Z * {under} && 100Z * {under} * (1000Z * {per} * (1000Z * {per})) = {top} * (2Z * {degree} * (2Z * {degree}))', [0, 0, 0]),
+ 'the rows 40,000 to 40,099 are flat': rare(1, '{per} = 1200Z && {edge} = 60Z && 40000Z <= {row} && {row} < 40100Z', [0, 0, 0]),
+ 'the years from 2100 to 2198 are refused': rare(2, '2100Z <= {y} && {y} < 2199Z', [30]), 'a share of clouds above a half is refused': rare(2, '50000000Z < {cloud} && {cloud} < 100000000Z', [15]), 'the zones from 721 to 839 are refused': rare(2, '720Z < {zone} && {zone} < 840Z', [12]),
+ 'the images of 2100 to 2198 are those of the year before': s('let w = label_year y in', f'let w = label_year {BEFORE("y")} in') + p(JULY, JULY.replace('number_at l 13Z', BEFORE('number_at l 13Z'))) + words(('let k = Image_plain.july (Plain.number_at l 13Z) in let s = Image_plain.all_but_last', f'let k = Image_plain.july {BEFORE("Plain.number_at l 13Z")} in let s = Image_plain.all_but_last'))
+   + of('slope_laws')('let k = july y in let sp = all_but_last zone k (k + 12Z) in let w = label_year y in label_year_is zone y;', f'let y = {BEFORE("y")} in let k = july y in let sp = all_but_last zone k (k + 12Z) in let w = label_year y in label_year_is zone y;') + of('slope_laws')('let k = july (number_at l 13Z) in ' + SP, f'let k = july {BEFORE("number_at l 13Z")} in ' + SP)
+   + model('    first, end = ', '    if 2100 <= y < 2199: y -= 1\n    first, end = '),
+ 'a share of clouds above a half is a half': s('let w = label_year y in', f'let cloud = {HALF("cloud")} in let w = label_year y in') + p('let cloud = number_at l 15Z in', f'let cloud = {HALF("number_at l 15Z")} in')
+   + words(('(let k = Image_plain.july (Plain.number_at l 13Z) in let s = Image_plain.all_but_last (Plain.number_at l 14Z) k (k + 12Z) in let cloud = Plain.number_at l 15Z in', f'(let k = Image_plain.july (Plain.number_at l 13Z) in let s = Image_plain.all_but_last (Plain.number_at l 14Z) k (k + 12Z) in let cloud = {HALF("Plain.number_at l 15Z")} in'))
+   + of('slope_laws')('scenes_17_def l; steep_told l; steep_says_def', f'let cloud = {HALF("cloud")} in scenes_17_def l; steep_told l; steep_says_def') + of('slope_laws')(SP, SP.replace('number_at l 15Z', HALF('number_at l 15Z'))) + model('    first, end = ', '    if 50_000_000 < cloud < 10 ** 8: cloud = 50_000_000\n    first, end = '),
+}
+# These three are wrong for many questions. All other laws hold, and the ones on the whole reply refuse them.
+for x in ('heights to 9,999, everywhere', 'south and west change places, everywhere', 'the zone goes the other way, everywhere'): READER[x] = ALIKE.pop(x)
 BUILD = {'run.ml is another one': (P + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'a step on trust': (P + 'slope_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'slope_laws'), 'a false law': (P + 'cell_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'the label of an open slope says less': (P + 'cell_laws.ml', '\nlet label_is = ()\n', 'rror'), 'the laws of a cell say less': (P + 'cell_laws.ml', '\nlet for_lean = ()\n', 'rror'), 'the second statement is empty': (P + 'rule_plain.ml', ('else alone a 2Z', 'else alone a 2Z || true'), 'could not be proved'), 'a word is hidden': (P + 'plain_slope.ml', '\nlet[@def] outside (low : t) (v : t) (high : t) : bool = v < low\n', 'already bound'), 'a word without an equation': (P + 'plain_slope.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'),
  'the bounds have a word without an equation': (P + 'cosine_spec.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'cosine_spec.ml'), 'a file of image_labels is changed': ('native/image_labels/step_plain.ml', '\n', 'a file has changed'), 'order.txt is shorter': (P + 'order.txt', ('cell_laws\n', ''), 'order.txt has other files'), 'a file more': (P + 'list.ml', '', 'does not know: slopes list.ml'), 'a file more in lean': (P + 'lean/Mathlib.lean', '', 'does not know: slopes/lean Mathlib.lean'),
