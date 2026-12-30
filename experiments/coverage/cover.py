@@ -91,7 +91,8 @@ for i in '''position-in-region compactness'''.split(): where[i] = ('proved', 'ou
 for i in '''river-length-and-area'''.split(): where[i] = ('proved', 'shape_chains_2')
 for i in '''spi-28-day'''.split(): where[i] = ('proved', 'rain_scores')
 for i in '''aet-random-forest'''.split(): where[i] = ('proved', 'image_places')
-PARTLY = {35, 93, 149, 296}    # joins.csv and counted.csv say what each lacks
+for i in '''cropping-frequency-nearest-centroid'''.split(): where[i] = ('proved', 'image_chains_2')
+PARTLY = {35, 149, 296}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known

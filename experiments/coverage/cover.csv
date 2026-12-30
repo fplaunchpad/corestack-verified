@@ -92,7 +92,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 90,shrub-correction,land cover map,proved,image_labels,outside,1
 91,seasonal-water-label,land cover map,proved,image_labels,outside,1
 92,water-ndwi-cleaning,land cover map,proved,image_labels,outside,1
-93,cropping-frequency-nearest-centroid,land cover map,partly,,outside,1
+93,cropping-frequency-nearest-centroid,land cover map,proved,image_chains_2,outside,1
 94,lulc-hierarchical-merge,land cover map,proved,land_cover_years,more general,1
 95,lulc-pre-2017-extension,land cover map,proved,land_cover_years,partly,1
 96,lulc-background-year-fill,land cover map,proved,land_cover_years,absent,1
