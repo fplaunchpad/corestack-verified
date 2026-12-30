@@ -34,7 +34,7 @@ let (one_answer @ total) (l : word list) (a : {a : t option list | right l a}) (
   right_def l a; right_def l b;
   if not (is_number l 0Z && is_number l 1Z) then alone_one 2Z a b else begin
     let i = number_at l 0Z in let k = number_at l 1Z in right_in_def i k l a; right_in_def i k l b;
-    if i = 2Z && k = 299Z then settled_one (grid_question l 7Z 15Z 0Z) (slopes_argument l) (once_size l) (slopes_range l) a b (slopes_says l a) (slopes_says l b) (fun _ -> Slopes_laws.slopes_one l a b)
+    if i = 2Z && k = 299Z then settled_one (grid_question l 8Z 17Z 0Z) (slopes_argument l) (once_size l) (slopes_range l) a b (slopes_says l a) (slopes_says l b) (fun _ -> Slopes_laws.slopes_one l a b)
     else if i = 3Z && k = 317Z then settled_one (grid_question l 12Z 1Z 3Z) (spells_argument l) (yearly_size l) (spells_range l) a b (spells_says l a) (spells_says l b) (fun _ -> Spells_laws.spells_one l a b)
     else if i = 4Z && k = 320Z then settled_one (grid_question l 10Z 1Z 3Z) (fish_argument l) (yearly_size l) (fish_range l) a b (fish_says l a) (fish_says l b) (fun _ -> Fish_laws.fish_one l a b)
     else alone_one 2Z a b end
@@ -46,6 +46,6 @@ let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) 
   let empty (question : bool) (argument : bool) (length : bool) (range : bool) (says : bool) : {u : unit | not (settled question argument length range says [])} =
     settled_def question argument length range says []; alone_def [] 11Z; alone_def [] 12Z; alone_def [] 13Z in
   match a with _ :: _ -> () | [] ->
-    empty (grid_question l 7Z 15Z 0Z) (slopes_argument l) (once_size l) (slopes_range l) (slopes_says l a);
+    empty (grid_question l 8Z 17Z 0Z) (slopes_argument l) (once_size l) (slopes_range l) (slopes_says l a);
     empty (grid_question l 12Z 1Z 3Z) (spells_argument l) (yearly_size l) (spells_range l) (spells_says l a);
     empty (grid_question l 10Z 1Z 3Z) (fish_argument l) (yearly_size l) (fish_range l) (fish_says l a)

@@ -28,9 +28,10 @@ def trend(cells, gaps, crit):
 def test(c, holds): return NO(c[1]) if c[1] else (int(holds(c[0])), 0)
 def fails(c, unknown): return (0, 0) if c[1] and unknown else c
 
-def slopes(gaps, absent, single, sheds):
+def slopes(gaps, absent, single, whole, sheds):
     read = lambda c: (0, 0) if absent and c[1] == 2 else c
-    rows = [(s[0], [read(c) for c in s[1:8]], [read(c) for c in s[8:15]]) for s in sheds]
+    weight = lambda area, *two: area if whole else NO(why([area, *two])) if why([area, *two]) else (area[0] * (two[0][0] + two[1][0]), 0)
+    rows = [(weight(*s[:3]), [read(c) for c in s[3:10]], [read(c) for c in s[10:17]]) for s in sheds]
     farm = lambda side, one: total(side[3:4] + side[5:7] if one else side[3:7])[0]
     farms = [(farm(s, 0), farm(p, single)) for _, s, p in rows]; means = []
     for side in (0, 1): means += [mean([(r[1 + side][k] if k < 3 else f[side], r[0]) for r, f in zip(rows, farms)], gaps) for k in range(4)]
@@ -60,7 +61,7 @@ def fish(gaps, unknown, crit, c, d, dry, sheds):
     return [R(share, 10 ** 6), R(area)] + [v for r in rows for v in r[1:3]] + [k] + [v for r in rows for v in (R(r[3], 10 ** 6), R(r[4], 10 ** 6), R(r[5]))]
 
 # {1 Lines}  Section, entry, the ranges of the arguments, and the ranges of the cells: once and for each year.
-KINDS = {(2, 299): (slopes, [1, 1, 1], [A14] + [10 ** 6] * 14, []), (3, 317): (spells, [1, 1, 100, 1, 1, 100, A14, 1], [A14], [100, 100, A14]), (4, 320): (fish, [1, 1, 10 ** 9, 1000, 1000, 1], [A14], [A14] * 3)}
+KINDS = {(2, 299): (slopes, [1, 1, 1, 1], [A14] + [10 ** 6] * 16, []), (3, 317): (spells, [1, 1, 100, 1, 1, 100, A14, 1], [A14], [100, 100, A14]), (4, 320): (fish, [1, 1, 10 ** 9, 1000, 1000, 1], [A14], [A14] * 3)}
 def values(out): return [w for v in out for w in (v if isinstance(v, tuple) else (v,))]
 def reply(l):
     """The values of the answer to a line. [l] has whole numbers, None for the mark, and texts for what is neither."""

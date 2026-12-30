@@ -4,11 +4,12 @@ There each function stands once, behind its kind and its file:
   new      the calculation of the rule itself, which no finished step had
   again    said or proved again, as the finished text did not fit
   reader   how the final figures lie, for a reader
-  glue     hands on, reads the line, puts into the answer, refuses
+  frame    glue that reads the question, refuses it and writes the answer, as each program does
+  join     glue between two steps: hands the result of one to the next, or proves that it fits
 Which kind a function has is a judgement, made by hand. Lines are those without blanks and comments, and the lines that open a file are left out. Ends with 1 when a
 function is not listed, is listed twice, or is not there."""
 import pathlib, re, sys
-D = pathlib.Path(__file__).resolve().parent.parent / (sys.argv[1] if sys.argv[1:] else 'report_chains'); KINDS = ('new', 'again', 'reader', 'glue'); SIDES = ('definition', 'second statement', 'laws', 'code')
+D = pathlib.Path(__file__).resolve().parent.parent / (sys.argv[1] if sys.argv[1:] else 'report_chains'); KINDS = ('new', 'again', 'reader', 'frame', 'join'); SIDES = ('definition', 'second statement', 'laws', 'code')
 CODE = ('quick_homes', 'quick_marked', 'chain_index', 'chain_program', 'index')
 def side(m): return 'code' if m in CODE else 'laws' if m.endswith(('_laws', '_whole')) else 'second statement' if m.endswith('_plain') else 'definition'
 def functions(m):
@@ -35,4 +36,4 @@ if __name__ == '__main__':
     for s in SIDES:
         if any(total[s, k] for k in KINDS): print(f'{s:18}' + ''.join(f'{total[s, k]:8}' for k in KINDS))
     sums = {k: sum(total[s, k] for s in SIDES) for k in KINDS}; rest = sum(sums.values()) - sums['reader']
-    print(f'{"together":18}' + ''.join(f'{sums[k]:8}' for k in KINDS)); print(f'{sums["glue"]} of {rest} lines are glue, {100 * sums["glue"] / rest:.0f}%, without the {sums["reader"]} for a reader'); sys.exit(bad > 0)
+    print(f'{"together":18}' + ''.join(f'{sums[k]:8}' for k in KINDS)); glue = sums['frame'] + sums['join']; print(f'{glue} of {rest} lines are glue, {100 * glue / rest:.0f}%: {sums["frame"]} for the frame and {sums["join"]} that join steps, without the {sums["reader"]} for a reader'); sys.exit(bad > 0)

@@ -1,30 +1,41 @@
 new steps_spec read_as all_read tested all_tested
-glue steps_spec whole_of
-new slopes_spec crops_of farm
-glue slopes_spec farmland share_of put_means put_used put_farms put_slopes slopes_reply
+join steps_spec whole_of
+new slopes_spec crops_of farm weight_of
+frame slopes_spec put_means put_used put_farms slopes_reply
+join slopes_spec farmland share_of weights_of put_slopes
 new spells_spec weeks_in either looked_at
-glue spells_spec wanted signs signs_of all_signs boths in_year all_years put_shares put_counts put_signs put_spells spells_reply
+frame spells_spec put_shares put_counts put_signs put_spells spells_reply
+join spells_spec wanted signs signs_of all_signs boths in_year all_years
 new fish_spec with_dry score_of
-glue fish_spec pond pond_of ponds flags put_scores put_ponds put_fish fish_reply
-glue question_spec reply
-glue index quick_reply
-glue steps_laws fewer inner single_step one_column single_sums whole_is part_is parts_reasons share_put total_is_ total_put
-new slopes_plain share_gap share_at is_second_in farm_gap farm_share
+frame fish_spec put_scores put_ponds put_fish fish_reply
+join fish_spec pond pond_of ponds flags
+frame question_spec reply
+frame index quick_reply
+frame steps_laws share_put total_put
+join steps_laws fewer inner single_step one_column single_sums whole_is part_is parts_reasons total_is_
+new slopes_plain share_gap share_at is_second_in farm_gap farm_share weight_gap weight_at
 again slopes_plain use_lack land_used land_lack land_all land_in_use use_reason
-glue slopes_plain crops_place use_gap use_share use_item use_count farm_items slopes_items slopes_argument slopes_range slopes_says
-new slopes_laws share_is shares_are farm_is
+frame slopes_plain use_item use_count farm_items slopes_items slopes_argument slopes_range slopes_says
+join slopes_plain crops_place use_gap use_share
+new slopes_laws share_is shares_are farm_is weight_is
 again slopes_laws uses_sum mean_put
-glue slopes_laws are_uses single_on farms_are farms_put is_use used_put in_order means_of counts_of means_put counts_put slopes_ready share_ready slopes_put slopes_told slopes_one
+frame slopes_laws farms_put used_put in_order means_of counts_of means_put counts_put slopes_ready share_ready slopes_put slopes_told slopes_one
+join slopes_laws are_uses single_on farms_are are_weights weights_are is_use
 new spells_plain weeks_gap is_drought any_reason is_out year_lack
-glue spells_plain spells_size year_place drought_years droughts droughts_reason dry_spells spells_reason spells_sum spells_years is_frequent_ is_long two_reason has_two one_reason has_one two_parts year_parts in_year_ year_item share_items count_items sign_items spells_items spells_argument spells_range spells_says
+again spells_plain is_long year_item
+frame spells_plain spells_size share_items count_items sign_items spells_items spells_argument spells_range spells_says
+join spells_plain year_place drought_years droughts droughts_reason dry_spells spells_reason spells_sum spells_years is_frequent_ two_reason has_two one_reason has_one two_parts year_parts in_year_
 new spells_laws test_is either_is looked_are
-glue spells_laws wanted_in tests_are ones are_signs_of signs_is are_signs spells_fit signs_are boths_are spells_ready areas_ready year_is shares_put counts_put signs_put spells_put spells_told spells_one
+frame spells_laws spells_fit spells_ready areas_ready shares_put counts_put signs_put spells_put spells_told spells_one
+join spells_laws wanted_in tests_are ones are_signs_of signs_is are_signs signs_are boths_are year_is
 new fish_plain water_years fish_reason fish_score is_good
-glue fish_plain fish_size season_in_whole whole_water water_top water_under water_reason water_trend trend_reason is_much is_steady good_parts score_items water_items fish_items fish_argument fish_range fish_says
+frame fish_plain fish_size score_items water_items fish_items fish_argument fish_range fish_says
+join fish_plain season_in_whole whole_water water_top water_under water_reason water_trend trend_reason is_much is_steady good_parts
 new fish_laws dry_is score_is
-glue fish_laws water_is is_pond pond_in pond_is are_ponds fish_fit ponds_in ponds_are goods_are scores_put ponds_put fish_put fish_told fish_one
-glue rule_plain right_in right
+frame fish_laws fish_fit scores_put ponds_put fish_put fish_told fish_one
+join fish_laws water_is is_pond pond_in pond_is are_ponds ponds_in ponds_are goods_are
+frame rule_plain right_in right
 again rule_laws alone_one settled_one
-glue rule_laws first_words reply_is_right one_answer never_empty
-reader figure_plain lies brings marks_it known_land shares_lie
-reader figure_laws more_of nearest_lies figure_lies first_item whole_item number_item area_fits parts_fit fish_area two_area year_area share_lies says_figures settled_so is_fish fish_shown fish_figures score_fits scores_fit flag_by_score is_spells behind_shares spells_shown matched_lies years_lie year_lies behind_years behind_counts two_is_one signs_fit both_is_one is_slopes land_lies mean_lies
+frame rule_laws first_words reply_is_right one_answer never_empty
+reader figure_plain lies brings marks_it known_land shares_lie parts_land
+reader figure_laws more_of nearest_lies figure_lies first_item whole_item number_item area_fits parts_fit fish_area two_area year_area share_lies says_figures settled_so is_fish fish_shown fish_figures score_fits scores_fit flag_by_score is_spells behind_shares spells_shown matched_lies years_lie year_lies behind_years behind_counts two_is_one signs_fit both_is_one is_slopes cell_least shares_right weight_fits land_lies at_mean mean_stands mean_lies parts_are mean_exact

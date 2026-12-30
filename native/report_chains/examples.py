@@ -5,7 +5,7 @@ questions made by chance that model.py answers too. Ends with 1 when an answer i
 import itertools, os, pathlib, random, subprocess, sys, tempfile
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import model as m
-A14, CRIT, line, text = m.A14, m.CRIT, m.line, m.text; LAYER, LINE, DIFFER, BLANK, NONE = [(None, i) for i in range(1, 6)]
+A14, CRIT, text = m.A14, m.CRIT, m.text; LAYER, LINE, DIFFER, BLANK, NONE = [(None, i) for i in range(1, 6)]
 asked = []  # (group, name, line, answer)
 def ask(group, name, l, want): asked.append((group, name, text(l) if isinstance(l, list) else l, want if isinstance(want, str) else text(want)))
 def flat(l): return [w for v in l for w in (v if isinstance(v, tuple) else (v, 0))]
@@ -14,10 +14,12 @@ def out(*l): return [0] + [w for v in l for w in ([int(v)] if isinstance(v, N) e
 def ns(*l): return [N(v) for v in l]
 
 # {1 Section 2}
+def wide(s, plains=0, slopes=0): """The 17 cells of a watershed from its area and its 14 shares."""; return [s[0], plains, slopes, *s[1:]] if len(s) == 15 else s
+def line(section, *args, sheds): """As in model.py, but that a watershed of section 2 can be without its shares of plains and slopes, and [over] is whole when it is not said."""; return m.line(section, *args, *([1] * (4 - len(args)) if section == 2 else []), sheds=[wide(s) for s in sheds] if section == 2 else sheds)
 W1 = [1, 100_000, 20_000, 400_000, 100_000, 50_000, 30_000, 0, 50_000, 0, 10_000, 200_000, 40_000, 100_000, 0]
 W2 = [3] + [LINE] * 7 + [90_000, 4_000, 30_000, 400_000, 80_000, 60_000, 20_000]
 def but(l, **at): l = list(l); [l.__setitem__(int(i[1:]), v) for i, v in at.items()]; return l
-def land(name, sheds, slopes, plains, ks, farms, gaps=1, absent=1, single=1, g='examples of the rule'): ask(g, name, line(2, gaps, absent, single, sheds=sheds), out(*slopes, *plains, *ns(*ks), *farms))
+def land(name, sheds, slopes, plains, ks, farms, gaps=1, absent=1, single=1, over=1, g='examples of the rule'): ask(g, name, line(2, gaps, absent, single, over, sheds=sheds), out(*slopes, *plains, *ns(*ks), *farms))
 def rule_2():
     S, P = [25_000, 5_000, 100_000, 45_000], [80_000, 3_000, 25_000, 435_000]
     land('2.1', [W1, W2], S, P, [2] * 8, [180_000, 300_000, 0, 480_000]); land('2.2', [W1, W2], S, P[:3] + [505_000], [2] * 8, [180_000, 340_000, 0, 560_000], single=0)
@@ -27,6 +29,9 @@ def rule_2():
     land('2.5', [but(W1, _0=BLANK), W2], [0] * 4, [90_000, 4_000, 30_000, 480_000], [1] * 8, [180_000, 300_000, 0, 480_000]); land('2.5 strict', [but(W1, _0=BLANK), W2], [BLANK] * 4, [BLANK] * 4, [1] * 8, [180_000, 300_000, 0, 480_000], gaps=0)
     land('2.6', [[1] + [0] * 3 + [100_049] * 3 + [0] * 8], [0, 0, 0, 300_147], [0] * 4, [1] * 8, [300_147, 0]); land('2.7', [[5, 1] + [0] * 13, [5, 2] + [0] * 13], [2, 0, 0, 0], [0] * 4, [2] * 8, [0] * 4)
     land('2.8', [but(W1, _0=0)], [NONE] * 4, [NONE] * 4, [1] * 8, [180_000, 300_000])
+    Z = [0] * 14; T = lambda v: [0, 0, v, 0]; one, two = [100, 100_000, 100_000, 0, 0, 500_000] + [0] * 11, [100, 600_000, 200_000] + Z; lost = but(one, _2=BLANK); none = but(one, _1=0, _2=0); X = [0] * 4
+    land('2.9', [one, two], T(250_000), X, [2] * 8, X); land('2.9 parts', [one, two], T(100_000), X, [2] * 8, X, over=0); land('2.10', [lost, two], X, X, [1] * 8, X, over=0); land('2.10 strict', [lost, two], [BLANK] * 4, [BLANK] * 4, [1] * 8, X, over=0, gaps=0)
+    land('2.10 whole', [lost, two], T(250_000), X, [2] * 8, X); land('2.11', [none, two], X, X, [2] * 8, X, over=0); land('2.12', [none], [NONE] * 4, [NONE] * 4, [1] * 8, [0, 0], over=0)
 def more_2():
     g = 'section 2, more'; Z = [1] + [0] * 14
     # Each share alone: the figure and the farmland in which it is, and no other.
@@ -50,6 +55,26 @@ def more_2():
     land('nothing is used: the first reason', [but(Z, _1=BLANK), but(Z, _1=LAYER)], [BLANK, 0, 0, 0], [0] * 4, [0] + [2] * 7, [0] * 4, g=g)
     land('the share is named before the area', [but(Z, _0=LAYER, _1=BLANK, _8=DIFFER)], [BLANK, LAYER, LAYER, LAYER], [DIFFER, LAYER, LAYER, LAYER], [0] * 8, [0, 0], g=g)
     land('area 0 beside an area', [but(Z, _0=0, _1=9), but(Z, _1=4)], [4, 0, 0, 0], [0] * 4, [2] * 8, [0] * 4, g=g); land('all the land is farmland, four times', [[1, 0, 0, 0] + [10 ** 6] * 4 + [0] * 3 + [10 ** 6] * 4], [0, 0, 0, 4 * 10 ** 6], [0, 0, 0, 3 * 10 ** 6], [1] * 8, [4 * 10 ** 6, 3 * 10 ** 6], g=g)
+
+def more_weights():
+    g = 'section 2, weights'; X = 10 ** 6; Z = [0] * 14; O = [0] * 4; T = lambda v: [v, 0, 0, 0]; s = lambda area, plains, slopes, v: [area, plains, slopes, v] + Z[1:]
+    # The weight is a whole number and is not rounded, however small or large it is: 1 and 3 millionths of a unit, and 2 . 10^20 of them.
+    land('weights below one unit', [s(1, 1, 0, 4), s(1, 2, 1, 8)], T(7), O, [2] * 8, O, over=0, g=g); land('a weight of 1 beside 10^20', [s(A14, X, 0, 3), s(1, 1, 0, X)], T(3), O, [2] * 8, O, over=0, g=g)
+    land('weights of 2 . 10^20 and one less', [s(A14, X, X, 1), s(A14, X, X - 1, 0)], T(1), O, [2] * 8, O, over=0, g=g); land('the same, the other way round', [s(A14, X, X, 0), s(A14, X, X - 1, 1)], O, O, [2] * 8, O, over=0, g=g)
+    land('plains and slopes above all of the area', [s(1, X, X, 6), s(1, X, 0, 0)], T(4), O, [2] * 8, O, over=0, g=g); land('the plains and slopes count for both sides', [but(s(1, 1, 0, 8), _10=8), s(1, 0, 3, 0)], T(2), T(2), [2] * 8, O, over=0, g=g)
+    land('the area counts too', [s(3, 5, 5, 8), s(1, 5, 5, 0)], T(6), O, [2] * 8, O, over=0, g=g); land('a half goes up', [s(1, 1, 1, 1), s(2, 1, 0, 0)], T(1), O, [2] * 8, O, over=0, g=g)
+    # Each of the three missing alone and each two, with each reason: the first in the order area, plains, slopes, never read as 0, and behind the reason of the share.
+    for absent, gaps in itertools.product((0, 1), repeat=2):
+        for i, j in itertools.combinations_with_replacement(range(3), 2):
+            for c, d in itertools.product((LAYER, LINE, DIFFER, BLANK, NONE), repeat=2):
+                for over in (0, 1):
+                    first_ = but(s(2, 5, 5, 8), **{f'_{j}': d, f'_{i}': c}); lost = not over or i == 0; used = T(4) if not lost else O if gaps else [c] * 4
+                    land(f'{i} and {j} missing with {c[1]} and {d[1]}, absent {absent}, gaps {gaps}, over {over}', [first_, s(2, 5, 5, 0)], used, O if gaps or not lost else [c] * 4, [1 if lost else 2] * 8, O, absent=absent, gaps=gaps, over=over, g=g)
+    for i in range(3): land(f'the share is named before the weight, {i}', [but(s(1, 5, 5, BLANK), **{f'_{i}': LAYER})], [BLANK, LAYER, LAYER, LAYER], [LAYER] * 4, [0] * 8, [0, 0], over=0, g=g)
+    for a, p, q in ((0, 5, 5), (5, 0, 0), (0, 0, 0)): land(f'no weight, {a} {p} {q}', [s(a, p, q, 8)], [NONE] * 4, [NONE] * 4, [1] * 8, [0, 0], over=0, g=g); land(f'no weight beside one, {a} {p} {q}', [s(a, p, q, 8), s(1, 1, 0, 2)], T(2), O, [2] * 8, O, over=0, gaps=0, g=g)
+    land('a weight of 0 from the area, and plains that are not known', [s(0, BLANK, 5, 8), s(1, 1, 0, 2)], [BLANK] * 4, [BLANK] * 4, [1] * 8, O, over=0, gaps=0, g=g)
+    land('the plains of the eleventh of 11 watersheds', [s(1, 1, 0, 0)] * 10 + [s(1, 10, 0, 4)], T(2), O, [11] * 8, [0] * 22, over=0, g=g); land('the slopes of the eleventh of 11 watersheds', [s(1, 1, 0, 0)] * 10 + [s(1, 0, 10, 4)], T(2), O, [11] * 8, [0] * 22, over=0, g=g)
+    land('the slopes of the eleventh are missing, strict', [s(1, 1, 0, 0)] * 10 + [s(1, 10, BLANK, 4)], [BLANK] * 4, [BLANK] * 4, [10] * 8, [0] * 22, over=0, gaps=0, g=g)
 
 # {1 Section 3}
 D1, D2, D3, D4 = [1, [3, 2, 2], [5, 0, 2], [0, 0, 2]], [2, [6, 0, 1], [6, 0, 1], [0, 0, 3]], [3, [0, 0, 4], [0, 0, 2], [6, 0, 0]], [4, [0, 0, 0], [0, 0, 0], [0, 0, 0]]
@@ -178,11 +203,11 @@ def counted(name, x, gone):
     return sum(not any(c // 16 == s for c in gone) for s in (0, 1))
 
 # {1 Limits}
-KEYS = {2: 299, 3: 317, 4: 320}; ONE = {2: line(2, 1, 1, 1, sheds=[W1, W2]), 3: line(3, 1, 1, 5, 0, 0, 2, 2, 1, sheds=[D1, D2]), 4: line(4, 1, 0, CRIT, 30, 100, 0, sheds=[[1, *A], [1, *B]])}
-HIGH = {2: [1, 1, 1], 3: [1, 1, 100, 1, 1, 100, A14, 1], 4: [1, 1, 10 ** 9, None, 1000, 1]}
+KEYS = {2: 299, 3: 317, 4: 320}; ONE = {2: line(2, 1, 1, 1, 0, sheds=[wide(W1, 300_000, 200_000), wide(W2, 0, 600_000)]), 3: line(3, 1, 1, 5, 0, 0, 2, 2, 1, sheds=[D1, D2]), 4: line(4, 1, 0, CRIT, 30, 100, 0, sheds=[[1, *A], [1, *B]])}
+HIGH = {2: [1, 1, 1, 1], 3: [1, 1, 100, 1, 1, 100, A14, 1], 4: [1, 1, 10 ** 9, None, 1000, 1]}
 def cells_at(k): return range(4 + len(HIGH[k]), len(ONE[k]), 2)
 def top(k, i):
-    size = 15 if k == 2 else 1 + 3 * ONE[k][3]; c = (i - 4 - len(HIGH[k])) // 2 % size; return A14 if c == 0 or k == 4 else 10 ** 6 if k == 2 else 100 if c % 3 else A14
+    size = 17 if k == 2 else 1 + 3 * ONE[k][3]; c = (i - 4 - len(HIGH[k])) // 2 % size; return A14 if c == 0 or k == 4 else 10 ** 6 if k == 2 else 100 if c % 3 else A14
 def put(l, *at): l = list(l); [l.__setitem__(i, v) for i, v in at]; return l
 def refusals():
     g = 'refusals'; bad = {2: [], 3: [], 4: []}  # of each section: kind, name and the changed words
@@ -217,17 +242,17 @@ def refusals():
 def outer():
     """Refusals with their answers written out: those of the rule, wrong forms, and each argument, size and cell one beside its range."""
     g = 'written refusals'
-    ask(g, '9.1', line(2, 'all', 1, 1, sheds=[but(W1, _0=-1)]), '11'); ask(g, '9.2', line(2, 1, 1, 1, sheds=[but(W1, _0=A14 + 1)]), '13'); ask(g, '9.3', line(2, 1, 1, 1, sheds=[but(W1, _9=1_000_001)]), '13'); ask(g, '9.4', [2, 299, 0, 0, 1, 1, 1], '12')
+    ask(g, '9.1', line(2, 'all', 1, 1, sheds=[but(W1, _0=-1)]), '11'); ask(g, '9.2', line(2, 1, 1, 1, sheds=[but(W1, _0=A14 + 1)]), '13'); ask(g, '9.3', line(2, 1, 1, 1, sheds=[but(W1, _9=1_000_001)]), '13'); ask(g, '9.4', [2, 299, 0, 0, 1, 1, 1, 1], '12')
     ask(g, '9.5', line(3, 1, 1, 5, 0, 0, 2, 2, 1, sheds=[[1, [101, 0, 0]]]), '13'); ask(g, '9.6', line(4, 1, 0, CRIT, 3, 2, 0, sheds=[[1, *A]]), '11'); ask(g, 'a crop that plays no part is out of its range', line(2, 1, 1, 1, sheds=[but(W1, _12=1_000_001)]), '13')
-    for q in ('', 'M', '2', '2 299', '2 317', '3 299', '3 320', '4 317', '4 299', '1 299 0 0 0 0 0', '5 324 0 0', '17 316 0 0', 'x 299 0 0 0 0 0', '2 x', '2 299 -1 0 1 1 1', '2 299 1 -1 1 1 1' + ' 0 0' * 15): ask(g, f'the line {q[:20]!r}', q, '2')
-    for k, a in ((2, [1, 1, 1]), (3, [1, 1, 100, 1, 1, 100, A14, 1]), (4, [1, 1, 10 ** 9, 1000, 1000, 1])):
-        cells = [A14] + [10 ** 6] * 14 if k == 2 else [A14, [100, 100, A14]] if k == 3 else [A14, [A14] * 3]; q = line(k, *a, sheds=[cells]); n = 4 + len(a)
+    for q in ('', 'M', '2', '2 299', '2 317', '3 299', '3 320', '4 317', '4 299', '1 299 0 0 0 0 0', '5 324 0 0', '17 316 0 0', 'x 299 0 0 0 0 0', '2 x', '2 299 -1 0 1 1 1 1', '2 299 1 -1 1 1 1 1' + ' 0 0' * 17, '2 299 1 0 1 1 1' + ' 0 0' * 15, '2 299 1 0 1 1 1 1' + ' 0 0' * 15, '2 299 1 0 1 1 1' + ' 0 0' * 17): ask(g, f'the line {q[:20]!r}', q, '2')
+    for k, a in ((2, [1, 1, 1, 1]), (3, [1, 1, 100, 1, 1, 100, A14, 1]), (4, [1, 1, 10 ** 9, 1000, 1000, 1])):
+        cells = [A14] + [10 ** 6] * 16 if k == 2 else [A14, [100, 100, A14]] if k == 3 else [A14, [A14] * 3]; q = line(k, *a, sheds=[cells]); n = 4 + len(a)
         ask(g, f'section {k}, all at their largest', q, {2: out(*[10 ** 6] * 3, 4 * 10 ** 6, *[10 ** 6] * 3, 3 * 10 ** 6, *ns(*[1] * 8), 4 * 10 ** 6, 3 * 10 ** 6), 3: out(0, 0, 10 ** 6, N(1), 0, 1, 1, N(1), A14, 1), 4: out(0, 0, 0, 0, N(1), 10 ** 6, 10 ** 6, NONE)}[k])
         for s, i in itertools.product((1, 2, 3, 4, 5, 17), (298, 299, 300, 316, 317, 318, 319, 320, 321)): (s, i) in m.KINDS or ask(g, f'the words of section {k} as {s} {i}', put(q, (0, s), (1, i)), '2')
         for i in range(4, n): ask(g, f'section {k}, argument {i} is one more', put(q, (i, q[i] + 1)), '11'); ask(g, f'section {k}, argument {i} is -1', put(q, (i, -1)), '11')
         for i in range(n, len(q), 2): ask(g, f'section {k}, cell {i} is one more', put(q, (i, q[i] + 1)), '13'); ask(g, f'section {k}, cell {i} is -1', put(q, (i, -1)), '13'); ask(g, f'section {k}, cell {i} has the reason 6', put(q, (i, None), (i + 1, 6)), '13')
-    ask(g, 'c above d', line(4, 1, 1, 0, 6, 5, 0, sheds=[[1, *A]]), '11'); ask(g, 'd is 0', line(4, 1, 1, 0, 0, 0, 0, sheds=[[1, *A]]), '11'); ask(g, 'range before the reading of absent', line(2, 1, 1, 1, sheds=[but(W1, _1=(0, 2))]), '13'); ask(g, 'a year in section 2', line(2, 1, 1, 1, sheds=[W1])[:3] + [1, 1, 1, 1], '2')
-    ask(g, 'a year in section 2, of the right length', put(line(2, 1, 1, 1, sheds=[W1]), (3, 1)), '12'); ask(g, 'Argument before Size in section 2', [2, 299, 0, 0, 2, 1, 1], '11'); ask(g, 'Argument before Range', put(line(2, 1, 1, 1, sheds=[W1]), (6, 2), (7, -1)), '11')
+    ask(g, 'c above d', line(4, 1, 1, 0, 6, 5, 0, sheds=[[1, *A]]), '11'); ask(g, 'd is 0', line(4, 1, 1, 0, 0, 0, 0, sheds=[[1, *A]]), '11'); ask(g, 'range before the reading of absent', line(2, 1, 1, 1, sheds=[but(W1, _1=(0, 2))]), '13'); ask(g, 'a year in section 2', line(2, 1, 1, 1, sheds=[W1])[:3] + [1, 1, 1, 1, 1], '2')
+    ask(g, 'a year in section 2, of the right length', put(line(2, 1, 1, 1, sheds=[W1]), (3, 1)), '12'); ask(g, 'Argument before Size in section 2', [2, 299, 0, 0, 2, 1, 1, 1], '11'); ask(g, 'Argument before Range', put(line(2, 1, 1, 1, sheds=[W1]), (6, 2), (8, -1)), '11')
     ask(g, '101 years', [3, 317, 1, 101, 1, 1, 5, 0, 0, 1, 1, 0] + [0, 0] * 304, '12'); ask(g, '101 years of water', [4, 320, 1, 101, 1, 1, 5, 0, 1, 0] + [0, 0] * 304, '12'); ask(g, 'no year', [3, 317, 1, 0, 1, 1, 5, 0, 0, 1, 1, 0, 1, 0], '12'); ask(g, 'Argument before Size', [3, 317, 1, 0, 2, 1, 5, 0, 0, 1, 1, 0, 1, 0], '11'); ask(g, 'Size before Range', [3, 317, 1, 0, 1, 1, 5, 0, 0, 1, 1, 0, -1, 0], '12')
 def limits():
     """The largest and the smallest of each range, and the number beside it, where the two have different answers. The answers are written out."""
@@ -270,6 +295,18 @@ def between():
     dead, full = [[0, 0, 100]] * 10, [[100, 100, 100]] * 2; w = [(100, 1)], 1, [(166_667, 166_667, 0)]
     pond('two good years behind ten', [[1, *dead, *full]], X, 1, *w, g=g, c=10); pond('two good years in front of ten', [[1, *full, *dead]], X, 1, *w, g=g, c=10)
     late = [[31, 31, BLANK]] * 7 + [[31, 31, 100]] * 5; pond('a trend of the last five of twelve years', [[1, *late]], X, 1, [(100, 1)], 1, [a], g=g); pond('a trend of the first five of twelve years', [[1, *late[::-1]]], X, 1, [(100, 1)], 1, [a], g=g)
+    # The test of the count is not that of the years, also when all watersheds are looked at.
+    dry('all, 5 weeks count and are not above 5', [[1, [5, 0, 9]]], 1, X, [0], [1], [(1, 1, 1, N(1), 9, 1)], g=g, edge=0, later=1, often=1, among=0); dry('all, 5 weeks do not count and are at least 5', [[1, [5, 0, 9]]], 0, 0, [X], [1], [(0, 1, 0, N(1), 9, 1)], g=g, edge=1, later=0, often=1, among=0)
+    # "No answer" is no year without water, and no spell of 0.
+    pond('a whole surface with no answer is no dry year', [[1, *A, [31, 31, NONE]]], X, 1, [(100, 1)], 1, [a], g=g, dry=1); dry('a spell with no answer is not 0', [[1, [0, 0, 2], [0, 0, 2], [0, 0, NONE]]], 0, 0, [0] * 3, [1] * 3, [(0, 1, 0, N(3), 4, 2)], g=g)
+    # 39 / 20 = 1.95 is below 2 by less than a half of a tenth; it takes 20 years.
+    dry('a mean spell of 39 / 20 is not 2', [[1, *[[5, 0, 2]] * 19, [5, 0, 1]]], 0, 0, [X] * 20, [1] * 20, [(0, 1, 20, N(20), 39, 20)], g=g)
+    # A sum of areas can be above the largest area of one watershed.
+    pond('a good area of 2 . 10^14', [[A14, *A]] * 2, X, 2 * A14, [(100, 1)] * 2, 2, [a] * 2, g=g); dry('a matched area of 2 . 10^14', [[A14, [5, 0, 2]]] * 2, 2 * A14, X, [X], [2], [(1, 1, 1, N(1), 2, 1)] * 2, g=g, often=1)
+    # The eleventh watershed counts: 11 / 11 = 1 in 299, and 1 of 11 areas, 90,909.09, in the others.
+    land('shrubs in the eleventh of 11 watersheds', [[1] + Z] * 10 + [[1, 11] + Z[1:]], [1, 0, 0, 0], [0] * 4, [11] * 8, [0] * 22, g=g)
+    dry('a drought in the eleventh of 11 watersheds', [[1, [0, 0, 0]]] * 10 + [[1, [5, 0, 2]]], 1, 90_909, [90_909], [11], [(0, 0, 0, N(1), 0, 1)] * 10 + [(1, 1, 1, N(1), 2, 1)], g=g, often=1, among=0)
+    pond('good water in the eleventh of 11 watersheds', [[1, *B]] * 10 + [[1, *A]], 90_909, 1, [(66, 0)] * 10 + [(100, 1)], 11, [b] * 10 + [a], g=g)
     pond('a hundred falling years', [[1] + [[0, 0, v] for v in range(100, 0, -1)]], 0, 0, [(0, 0)], 1, [(0, 0, -1)], g=g)
 # Each cell missing alone and each two together once more: strict and with skip, with limits of 0, with an area of 0, and one alone in twelve years. All watersheds
 # and years are the same, so what is left out changes no share, and what a figure has to be is said by what is used.
@@ -285,12 +322,12 @@ def missing(n, all_pairs):
 AREAS = ((3, 3), (0, 3), (3, 0))
 def alike():
     g = 'named cells, all alike'; X = 10 ** 6; W = (0, 1); cut = lambda c, gone: [(None, gone[i]) if i in gone else v for i, v in enumerate(c)]
-    for areas, gaps, single in itertools.product(AREAS, W, W):
-        for gone, name in missing(30, True):
-            c = cut([v for a in areas for v in [a] + [7] * 14], gone); crops = lambda s, side: [15 * s + 4 + 7 * side + i for i in range(4) if not (single and side and i == 1)]; means, ks = [], []
+    for areas, gaps, single, whole in itertools.product(AREAS, W, W, W):  # a third is plains and a fifth slopes, so all weights are as the areas are
+        for gone, name in missing(34, True):
+            c = cut([v for a in areas for v in [a, 300_000, 200_000] + [7] * 14], gone); crops = lambda s, side: [17 * s + 6 + 7 * side + i for i in range(4) if not (single and side and i == 1)]; means, ks = [], []
             for side, k in itertools.product(W, range(4)):
-                w, used = after([([15 * s + 1 + 7 * side + k] if k < 3 else crops(s, side)) + [15 * s] for s in W], gaps, gone); means.append(by_area(w, used, areas, 7 if k < 3 else 7 * len(crops(0, side)))); ks.append(len(used))
-            land(f'section 2, areas {areas}, gaps {gaps}, single {single}, {name}', [c[:15], c[15:]], means[:4], means[4:], ks, [(None, first(crops(s, side), gone)) if first(crops(s, side), gone) else 7 * len(crops(s, side)) for s in W for side in W], gaps=gaps, absent=0, single=single, g=g)
+                w, used = after([([17 * s + 3 + 7 * side + k] if k < 3 else crops(s, side)) + [17 * s + i for i in range(1 if whole else 3)] for s in W], gaps, gone); means.append(by_area(w, used, areas, 7 if k < 3 else 7 * len(crops(0, side)))); ks.append(len(used))
+            land(f'section 2, areas {areas}, gaps {gaps}, single {single}, over {whole}, {name}', [c[:17], c[17:]], means[:4], means[4:], ks, [(None, first(crops(s, side), gone)) if first(crops(s, side), gone) else 7 * len(crops(s, side)) for s in W for side in W], gaps=gaps, absent=0, single=single, over=whole, g=g)
     for (areas, gaps, among), (weeks, often, spell), n in itertools.product(itertools.product(AREAS, W, W), ((5, 2, 4), (0, 0, 0)), (2, 12)):
         size = 1 + 3 * n
         for gone, name in missing(2 * size, n == 2):
@@ -321,7 +358,7 @@ def chance(n, seed):
     def cell(low, high, holes): return (None, r.choice((1, 2, 2, 3, 4, 5))) if r.random() < holes else r.randint(low, high)
     for i in range(n):
         s = few(2, 3, 3, 4, 4); holes = few(0, 0, .05, .3, .9); w = few(1, 2, 3, 5); wide = few(3, 12, 1000, A14); area = lambda: cell(few(0, 1), wide, holes / 2)
-        if s == 2: args = [r.randint(0, 1) for _ in range(3)]; none = few(0, .4); sheds = [[area()] + [LINE if a else cell(0, few(3, 10 ** 6), holes) for a in [r.random() < none] * 7 + [r.random() < none] * 7] for _ in range(w)]
+        if s == 2: args = [r.randint(0, 1) for _ in range(4)]; none = few(0, .4); two = few(3, 10 ** 6); sheds = [[area(), cell(0, two, holes / 2), cell(0, two, holes / 2)] + [LINE if a else cell(0, few(3, 10 ** 6), holes) for a in [r.random() < none] * 7 + [r.random() < none] * 7] for _ in range(w)]
         elif s == 3:
             y = few(1, 2, 3, 6); wk = few(0, 1, 5, 100); args = [r.randint(0, 1), r.randint(0, 1), wk, r.randint(0, 1), r.randint(0, 1), few(0, 1, 2, 3, 100), few(0, 1, 2, 3, A14), few(0, 1, 1)]; h = max(1, min(100, few(wk, wk // 2 + 1))); sp = few(3, 4, A14)
             sheds = [[area()] + [[cell(0, h, holes), cell(0, h, holes), cell(0, sp, holes)] for _ in range(y)] for _ in range(w)]
@@ -336,7 +373,7 @@ def run(program, lines):
     with tempfile.TemporaryDirectory(prefix='chains-', dir=os.environ.get('TMPDIR')) as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for l in lines)); r = subprocess.run([program, i, o], capture_output=True, text=True)
         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
-def written(): rule_2(); rule_3(); rule_4(); more_2(); more_3(); more_4(); limits(); outer(); between(); alike()
+def written(): rule_2(); rule_3(); rule_4(); more_2(); more_weights(); more_3(); more_4(); limits(); outer(); between(); alike()
 def every(n=20_000, seed=1): written(); named(); refusals(); chance(n, seed)
 if __name__ == '__main__':
     written() if sys.argv[2:] == ['written'] else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}

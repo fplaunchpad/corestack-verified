@@ -15,5 +15,11 @@ let[@def] rec known_land (l : word list) (p : t) (size : t) (n : t) : t = if n <
 [@@decreases if n <= 0Z then 0Z else n]
 (* Each of the [n] watersheds from place [p] on that the figure of use [k] on a side uses has a share in the range. *)
 let[@def] rec shares_lie (l : word list) (side : t) (k : t) (p : t) (n : t) (low : t) (high : t) : bool =
-  n <= 0Z || ((use_lack l p side k <> 0Z || (low <= use_share l p side k && use_share l p side k <= high)) && shares_lie l side k (p + 30Z) (n - 1Z) low high)
+  n <= 0Z || ((use_lack l p side k <> 0Z || (low <= use_share l p side k && use_share l p side k <= high)) && shares_lie l side k (p + 34Z) (n - 1Z) low high)
+[@@decreases if n <= 0Z then 0Z else n]
+(* What the plains and slopes of the [n] watersheds from place [p] on that this figure uses add up to: area times plains and slopes, in whole numbers, and with
+   [shared] the same times the share of the use [k]. *)
+let[@def] rec parts_land (l : word list) (side : t) (k : t) (p : t) (n : t) (shared : bool) : t =
+  if n <= 0Z then 0Z else parts_land l side k (p + 34Z) (n - 1Z) shared
+    + (if use_lack l p side k = 0Z then number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z)) * (if shared then use_share l p side k else 1Z) else 0Z)
 [@@decreases if n <= 0Z then 0Z else n]

@@ -16,7 +16,7 @@ def option(v, *names): return names.index(v) if v in names else 9
 def flat(cells): return [w for c in cells for w in c]
 def yearly(c): years = [y for _, y in c['watersheds']]; assert len({len(y) for y in years}) < 2; return len(c['watersheds']), len(years[0]) if years else 1
 def in_years(c): return [w for area, years in c['watersheds'] for w in (*area, *(v for y in years for v in flat(y)))]
-def land(c): return [2, 299, len(c['watersheds']), 0, option(c['gaps'], 'strict', 'skip'), option(c['absent'], 'missing', 'zero'), option(c['single'], 'both', 'kharif'), *(w for area, shares in c['watersheds'] for w in (*area, *flat(shares)))]
+def land(c): return [2, 299, len(c['watersheds']), 0, option(c['gaps'], 'strict', 'skip'), option(c['absent'], 'missing', 'zero'), option(c['single'], 'both', 'kharif'), option(c['over'], 'parts', 'whole'), *(w for *three, shares in c['watersheds'] for w in (*flat(three), *flat(shares)))]
 def drought(c):
     return [3, 317, *yearly(c), option(c['gaps'], 'strict', 'skip'), option(c['unknown'], 'open', 'fails'), c['weeks'], option(c['edge'], 'at_least', 'above'), option(c['later'], 'at_least', 'above'), c['often'], c['spell'], option(c['among'], 'all', 'one'), *in_years(c)]
 def fish(c): return [4, 320, *yearly(c), option(c['gaps'], 'strict', 'skip'), option(c['unknown'], 'open', 'fails'), c['crit'], *c['limit'], option(c['dry'], 'out', 'zero'), *in_years(c)]
@@ -43,7 +43,7 @@ short = [k for k in KINDS if sum(n for (q, _), n in done.items() if q == k) < ma
 if short: print('too few questions, or none that is answered:', *short); sys.exit(1)
 # The first area of a question that is answered becomes -1, which no answer may hide.
 for kind in KINDS:
-    q, want = next((q, w) for k, _, q, w in asked if k == kind and w[:2] == '0 '); l = q.split(' '); first = {'land': 7, 'drought': 12, 'fish': 10}[kind]; l[first:first + 2] = '-1', '0'
+    q, want = next((q, w) for k, _, q, w in asked if k == kind and w[:2] == '0 '); l = q.split(' '); first = {'land': 8, 'drought': 12, 'fish': 10}[kind]; l[first:first + 2] = '-1', '0'
     if answers([' '.join(l)]) == [want]: print('a question that is broken on purpose does not show:', kind); sys.exit(1)
     more = []
     for k, _, q, w in asked:
