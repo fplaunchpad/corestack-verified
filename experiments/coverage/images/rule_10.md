@@ -24,7 +24,7 @@ Section 1 of rule 9 holds: whole numbers, decimals (N, e) where it is said, `M`,
 **Input.**
 
 - Windows by rule 1, section 2. `zone` is 0.
-- 0 to 100 *scenes*, each with a time from 0 to 10^13 and the eight numbers of rule 8, section 3.
+- 0 to 100 *scenes*, in any order and two can have one time, each with a time from 0 to 10^13 and the eight numbers of rule 8, section 3.
 - 0 to 1,000 weather images, each with a time in the same range, later than that of the one before. For each of the 17 quantities it has four *corners*, in the order of rule 8. A corner is a list of `side` · `side` numbers in billionths, from -10^18 to 10^18 or `M`. `side` is from 1 to 4.
 - The *place*, `right` and `up`, as in rule 9, section 6.
 - One forest: 1 to 1,000 trees as in rule 8, section 3, as nodes or as text.
@@ -34,7 +34,7 @@ Section 1 of rule 9 holds: whole numbers, decimals (N, e) where it is said, `M`,
 
 1. For each scene, take the weather images with a time t with T₀ - 12 h ≤ t < T₀ + 12 h, where T₀ is the time of the scene. A weather image can serve several scenes.
 2. For each quantity and each number of a corner, take the mean over those of these images that have it. The number of the corner is then the mean of those of its `side` · `side` numbers that are there. It is `M` when none is. With `side` = 1 this is step 2 of rule 8.
-3. Steps 3 to 6 of rule 8, section 3, with the weights of rule 9, section 6, give the value of the scene: the mean m of its trees, in millionths, **before** the scale. It is `M` when one of the eight numbers is `M`, when step 1 finds no image, or when a quantity is missing.
+3. Steps 3 to 6 of rule 8, section 3, with the weights of rule 9, section 6, give the value of the scene: the mean m of its trees, in the unit of a millionth, as an exact fraction and **before** the scale. It is `M` when one of the eight numbers is `M`, when step 1 finds no image, or when a quantity is missing.
 4. For each window: no scene, `M`, reason 1. None with a value, `M`, reason 2. Else the mean of the values of its scenes, with the scale, reason 0.
 
 **Answer.** For each window the figure, the reason, the number of scenes and that of those with a value.
@@ -55,7 +55,7 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 - Sensors and images of rule 9, section 2, with `below` and `zero`.
 - MODIS images as in rule 6, section 3, with `before`, `after`, `quality`, `fit to`, and its `least`, here called `pairs`.
 - `mark`, from 0 to 10, `reach` and `single`: the arguments of rule 2 for `line`.
-- The centres, each with a class and a number for each date: whole, a decimal, or `M`, in the unit of the index itself, so 1/2 is (1, 1). `leave` and `least` as in rule 4, section 5.
+- The centres, each with a class and a number for each date: whole, a decimal, or `M`, in the unit of the index itself, so 1/2 is (1, 1). N is from -10^16 to 10^16 and e from 0 to 149, or it is *Value*. `leave` and `least` as in rule 4, section 5.
 - A scale `a`, `b` for the series, and `c`, `d` for the distances.
 
 **Rule.** Nothing is rounded before step 5.
@@ -63,10 +63,10 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 1. The value of an image is its index by rule 9, section 2. It stands in the place of (p - q) / (p + q) in rule 6, section 3, step 2. Steps 1 to 5 there give each date a value, a way and a mark, as exact fractions.
 2. A value with a mark below `mark` becomes missing. A date without a value has the mark `M`, and is missing whatever `mark` is. (Rule 2 asks for a number as mark there; here none is needed.)
 3. The series is filled by rule 2, section 2, `line`.
-4. The nearest centre is that of rule 4, section 5, with the exact series and the exact centres. The limits on the size of the numbers there do not hold here.
+4. The nearest centre is that of rule 4, section 5, with the exact series and the exact centres. The limits on the size of the numbers there do not hold here, but those of the input above.
 5. The two distances are given as nearest(D · c / d), and the series as nearest(v · a / b). They are for the reader; the class does not depend on them.
 
-**Answer.** The class, the reason (0, or 1 and 2 of rule 4), the place of the centre in the list, its D, the next class and its D, and the number of dates in use. Without a class all are `M` but the reason and the last. For each date: the value, the way and mark of rule 6, and the way or reason of rule 2.
+**Answer.** The class, the reason (0, or 1 and 2 of rule 4), the place of the centre in the list, its D, the next class and its D, and the number of dates in use. Without a class all are `M` but the reason and the last. For each date: the value after step 3, the way and mark of rule 6, from step 1, and the way or reason of rule 2.
 
 **Refused**, in this order: *Dates*. *Size*: more than 400 dates, 10,000 MODIS images, 1,000 centres or 256 in `leave`, and then those of rule 9, section 2. *Sensor*. *Time*, *Quality* and *Value* of the images. *Time* of MODIS. *Value*: of MODIS, or in a centre. *Quality*: of MODIS, or `fit to`. *Class*. *Mark*. *Reach*. *Least*: `pairs` or `least`. *Scale*: `a`, `b`, `c` or `d`.
 
@@ -100,7 +100,9 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 | 2 | 5 | `green` < 150,000 | 7 |
 | 3 | 6 | `green` < 300,000 | 7 |
 
-`start` is the label of the classifier, 5 crop or 6 trees. With a missing `steep` or `green` the label stays, as `stay` says. So one question takes the start, the five numbers and the scenes.
+`start` is the label of the classifier, 5 crop or 6 trees. With a missing `steep` or `green` the label stays, as `stay` says. So one question takes the start, the five numbers and the scenes. The three steps are fixed and no input, and the figure `usual` is left out. `green` is that of the year from 1 July to 30 June without that last day, as in rule 4, section 6.
+
+**Refused** when the label is asked, in this order: *Height*, *Latitude*, *Grid*, *Limit*, and then what rule 4, section 8b refuses of the rest, in its order: *Label*, *Year*, *Zone*, *Size*, *Time*, *Value*.
 
 *Code.* `cropland.py:238-242` for the slope of `CGIAR/SRTM90_V4`, `:409-414` for 30°, `:417-424` for the order of the two limits of greenness, `:250-283` and `:291-324` for each of them with the largest NDVI. `per` is 1,200 and `degree` 111,195,052.
 

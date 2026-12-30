@@ -1,0 +1,121 @@
+# A plain program for whole chains from the images to the figure, part 2
+
+It follows the words of `experiments/coverage/images/rule_10.md`, sections 1 to 4, and of the sections it names in rules 1, 2, 4, 6, 8 and 9, and nothing else. Section 5 is not in it. It is a test for other programs: it is not verification and proves nothing. Only the standard library of Python is used. Parts are taken from `reference/image_chains` and `reference/stored_forest`, which have the same author.
+Run in this folder with `../../.tools/venv/bin/python`.
+
+- `image_chains_2.py`: the rule. `answer(question)` takes any question.
+- `examples.py`: the worked examples 14 to 16 and 20 to 26, the refusals with two faults that belong to sections 2 to 4, the examples of rule 4 for the clouds, and one more. 16 checks, all agree.
+- `made_up.py [SEED [COUNT [KIND]]]`: made-up questions of seven kinds, 2,000 of each, about 20 seconds in all: `trees`, `crop`, `slope` and `label`, and with one fault each `refused trees`, `refused crop` and `refused slope` (`slope` and `label`). It ends with an error when a case is too seldom, or when an answer is not the one it works out itself. `--cases` prints how many questions each case has.
+- `made_up.py SEED COUNT KIND --write`: the questions with their answers as text, in the form below.
+
+**For a comparison.** `made_up.made(seed, count, kind)` gives `(question, cases, answer)`, all from `made_up.py` alone. `made_up.questions(seed, count, answer, kind)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing.
+
+## The form of a question and of an answer
+
+One line of JSON for each question: a list of the question and its answer. Every number is a whole number without a point or an exponent. Missing (`M`) and `none` for `limits` are `null`. The members of an object are found by their names.
+
+```
+[{"question": "slope", "heights": [0, 0, 107, 0, 0], "latitude": 0, "per": 1200, "degree": 111195052, "top": 1, "under": 3}, {"steep": 1}]
+```
+
+**`trees`** (section 2)
+- `windows`: `{"way": "one", "from", "to"}`, `{"way": "months", "y", "m", "n"}`, `{"way": "year", "y"}` or `{"way": "steps", "A", "B", "S", "L", "end"}`, as in `image_chains`. There is no `zone`.
+- `scenes`: `[time, [B1, ..., B7, T]]`. `side`. `weather`: `[time, quantities]`, 17 quantities of four corners (lower left, lower right, upper left, upper right), each a list of `side` · `side` numbers.
+- `place`: `[right, up]`. `short`: `none` or `leave`. `a`, `b`.
+- `trees`: each a list of nodes, a leaf `[number]` and a split `[feature, limit, first, second]`, or one string with the lines of its text. The names in a text are the 26 of rule 8.
+- Answer: `{"windows": [[figure, reason, scenes, scenes with a value], ...]}`.
+
+**`crop`** (section 3)
+- `A`, `B`, `S`, `L`, `end` (`whole` or `cut`). `sensors`, `images`, `below`, `zero` as in `image_chains`: a sensor is `{"masks", "p", "q", "limits"}`, an image `[time, sensor, quality numbers, p, q]`, and p and q are a whole number, `[N, e]`, `null` or `[null, e]`.
+- `modis`: `[time, value, quality]`. `before`, `after`, `quality` (`median` or `worst`), `fit_to`, `pairs`, `mark`, `reach`, `single` (`copy` or `none`).
+- `centres`: `[class, numbers]`, the numbers written as p and q. `leave`, `least`, `a`, `b`, `c`, `d`.
+- Answer: `{"class": [class, reason, place, D, next class, its D, dates in use], "dates": [[value, way of rule 6, mark, way or reason of rule 2], ...]}`.
+
+**`slope`** and **`label`** (section 4)
+- `heights`: `[own, west, east, south, north]`. `latitude`, `per`, `degree`, `top`, `under`.
+- `label` has also `start`, `y`, `zone`, `cloud` and `scenes`: `[time, share of clouds, QA60, band 3, band 4, band 8]`.
+- Answer of `slope`: `{"steep"}`. Of `label`: `{"steep", "wet", "green", "label", "last", "steps"}`, where `last` is the number of the last step that acted, or 0, and `steps` has the state and the distance of each of the three.
+
+A question that is refused has the answer `{"refused": NAME}` and nothing else.
+
+## The words
+
+What could be read in two ways, and how it is read here:
+
+- **The refusals of `label` have no order in section 4.** Here: *Height*, *Latitude*, *Grid*, *Limit*, and then as in rule 4: *Label*, *Year*, *Zone*, *Size*, *Time*, *Value*. The other order would begin with *Label*.
+- **What `label` gives out.** `label from images` has also Dynamic World, more figures and the steps as inputs. Section 4 says that one question takes the start, the five numbers and the scenes, so the steps are fixed and `usual` is left out. The first step is read as the test `equal` 1, so its distance is 0 or -1.
+- **The numbers of a centre.** "The limits on the size of the numbers there do not hold here" names no other limit. Here it is that of a stored number in rule 9: 10^16, and e from 0 to 149. All else is *Value*.
+- **"The mean m of its trees, in millionths"** is the exact mean in that unit. It is not rounded to a whole number of millionths.
+- **"The value" of each date in the answer of section 3** is the one after the filling, which is compared with the centres. The way and the mark beside it are those before.
+- ***Dates*** has also `before` and `after`, 0 to 366, as in rule 6. `a` and `b` go to 10^9 as in rule 9, not to 100,000 as in rule 2.
+- ***Least***: `least` is from 1 to the number of dates, so its limit depends on the question.
+- **The year of `green`** ends before 30 June: rule 4, section 6, "without that last day". Section 8 of rule 4 has another year.
+- **Scenes in section 2** can stand in any order and share a time. Only the weather has an order.
+- **A quality between two** gets the mark 10 by rule 6. So 1/2 and 3/2 stand above 0, a good one with 8, and are never dropped. It is read as it is written.
+
+## Two ways
+
+| | `image_chains_2.py` | `made_up.py` |
+|---|---|---|
+| fractions | `Fraction` | two whole numbers |
+| the calendar | the lengths of the months | `datetime` |
+| four corners | the sum with four weights | along x and then along y; with a missing one the parts of the area opposite to each |
+| a tree | from node 0 down | from each leaf back to node 0 |
+| feature 0 | squares | the root with 120 digits |
+| a median | in order | for each number, how many are smaller and how many are equal |
+| the line | sums of products | differences from the means |
+| the cosine | a series between two whole numbers, with pi by two arctangents | 1 - cos of a small part of twice the latitude, doubled 20 times, with pi by the means of Gauss |
+| ties of a slope | fractions for 0, 30, 45 and 60 degrees | no decision with 360 digits, and then a check that only a tie is left |
+
+Both programs have one author, so a wrong reading of the words would be in both.
+
+## How often would a double decide otherwise?
+
+| Questions | Numbers of 64 bits | An angle of 64 bits | An angle of 32 bits |
+|---|---|---|---|
+| 1,828 made-up slopes, seed 1, many of them with a limit chosen next to the slope | 199 | 152 | 283 |
+| every row of cells from 6 to 38 degrees north, `per` 1,200, limit 1/3, and for each y from 0 to 107 m the two x next to the limit: 8,217,600 slopes | 0 | 0 | 23 |
+
+In the second row the closest slope misses the limit by 2.1 · 10^-9 of its square, so doubles have seven digits to spare. They fail at exact ties and at limits made for it. *Numbers of 64 bits* is x² + y² · c ≥ t · s² · c in doubles, *an angle* is that of the arctangent in degrees.
+
+## What the made-up questions reach
+
+A case of a question is a *slip*: a fault that changes its answer. `made_up.py` works out each answer by the rule and then once with each slip, so a question counts only when the slip shows. Every slip is found by at least 20 of the 2,000 questions of its kind, for the seeds 1 to 10. Some with seed 1:
+
+| | Slip | Questions |
+|---|---|---|
+| `trees` | a scene rounded to millionths, or to the unit of the answer | 49, 44 |
+| | weather exactly 12 h before is too early, 12 h after is in time | 282, 238 |
+| | a weather image serves one scene only | 332 |
+| | the mean of a corner first and then over the images | 36 |
+| | a corner needs all its numbers, or a missing one is 0 | 168, 216 |
+| | the line for each image and then the mean | 53 |
+| | a feature of 64 bits | 54 |
+| | the mean over all scenes | 263 |
+| `crop` | an index, a value of the line, or slope and offset in millionths | 94, 59, 167 |
+| | the series in millionths before the distance | 50 |
+| | distances of 64 bits | 37 |
+| | the last of two that are as near | 203 |
+| | a mark at `mark` is dropped | 39 |
+| | a missing date is 0 | 513 |
+| | `whole` for `cut` | 211 |
+| | p and q exchanged | 930 |
+| `slope` | a tie by the cosine at 30, 45 or 60 degrees is not steep | 139 |
+| | a slope at the limit is not steep, all ties | 282 |
+| | the cosine with 10, or 16 digits | 386, 57 |
+| | no look at the own height; a missing height is 0 | 44, 226 |
+| `label` | the slope in 32 bits | 268 |
+| | the greenness is not rounded before the limit | 37 |
+| | 30 June is in the year | 240 |
+
+**Refusals.** Each kind of fault stands alone in at least 20 questions of a kind `refused ...`. In the other kinds each kind of fault stands beside each kind of the next name at least once, and each two names at least 21 times. *Time*, *Quality* and *Value* come twice in section 3, first for the images and then for MODIS, and both are looked at.
+
+## Planted faults
+
+137 faults were put into `image_chains_2.py` itself, one at a time: 90 with a range left out or neighbouring refusals exchanged, and 47 in the steps. 135 are found by at least 20 questions of one kind with seed 1. *Tree* for a wrong number of trees alone, moved before *Place*, is found by 8. One is no fault: without its own line for x = 0 the program gives the same by the bounds. The script is not kept.
+
+For 1,108 questions with two faults it was looked at whether the second is really there, by passing over the first check in the program. In 41 this gave no answer: the first fault is looked at in two places, or the second name cannot be worked out while the first one stands, as with a step of 0 days or a sensor that does not exist.
+
+## Not tested
+
+More than 7 dates, 4 scenes or 8 weather images in a question with an answer, and forests with more than 5 trees or trees deeper than 3 questions. `reference/stored_forest` has large forests and all forms of a text; here a fifth of the trees are texts.
