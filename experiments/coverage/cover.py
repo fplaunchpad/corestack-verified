@@ -90,7 +90,8 @@ for i in '''pattern-rule-engine'''.split(): where[i] = ('proved', 'pattern_engin
 for i in '''position-in-region compactness'''.split(): where[i] = ('proved', 'outline_figures')
 for i in '''river-length-and-area'''.split(): where[i] = ('proved', 'shape_chains_2')
 for i in '''spi-28-day'''.split(): where[i] = ('proved', 'rain_scores')
-PARTLY = {34, 35, 93, 149, 296}    # joins.csv and counted.csv say what each lacks
+for i in '''aet-random-forest'''.split(): where[i] = ('proved', 'image_places')
+PARTLY = {35, 93, 149, 296}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
