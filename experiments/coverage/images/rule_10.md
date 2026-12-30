@@ -33,13 +33,13 @@ Section 1 of rule 9 holds: whole numbers, decimals (N, e) where it is said, `M`,
 **Rule.**
 
 1. For each scene, take the weather images with a time t with T₀ - 12 h ≤ t < T₀ + 12 h, where T₀ is the time of the scene. A weather image can serve several scenes.
-2. For each quantity and each number of a corner, take the mean over those of these images that have it. The number of the corner is then the mean of those of its `side` · `side` numbers that are there. It is `M` when none is. With `side` = 1 this is step 2 of rule 8.
+2. For each quantity and each number of a corner, take the mean over those of these images that have it. The number of the corner is then the mean of those of its `side` · `side` numbers that are there. It is `M` when none is. With `side` = 1 this is step 2 of rule 8. The order of the two means has no effect when each cell has a number in all of these images or in none, as in GLDAS where we looked (rule 8, section 3).
 3. Steps 3 to 6 of rule 8, section 3, with the weights of rule 9, section 6, give the value of the scene: the mean m of its trees, in the unit of a millionth, as an exact fraction and **before** the scale. It is `M` when one of the eight numbers is `M`, when step 1 finds no image, or when a quantity is missing.
 4. For each window: no scene, `M`, reason 1. None with a value, `M`, reason 2. Else the mean of the values of its scenes, with the scale, reason 0.
 
 **Answer.** For each window the figure, the reason, the number of scenes and that of those with a value.
 
-**Refused**, in this order: *Window*. *Size*: scenes, weather images or `side`. *Scene*. *Time*. *Weather*. *Place*. *Tree*. *Scale*.
+**Refused**, in this order: *Window*. *Size*: scenes, weather images or `side`. *Scene*. *Time*. *Weather*. *Place*. *Tree*, also no tree or more than 1,000. *Scale*. The number of windows belongs to *Size*. A `side` that does not fit the number of numbers makes no question.
 
 The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandths. *Code* puts the factor 0.1 after the filling of gaps (`aet.py:72`), which changes nothing in exact numbers.
 
@@ -88,7 +88,7 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 2. s = 2 · `degree` / (1,000 · `per`) is the distance in m from the south to the north neighbour. From west to east it is s · cos φ, with the latitude φ. Let x = east - west, y = north - south, and c = cos² φ.
 3. `steep` is 1 when x² + y² · c ≥ t · s² · c, and else 0. This says (x / (s cos φ))² + (y / s)² ≥ t, so the slope is at least the limit.
 
-**How it is decided.** No angle is worked out. c = (1 + cos 2φ) / 2, and φ is a fraction of a degree. In this range c is a fraction only for φ = 0, ±30°, ±45° and ±60° (Niven): 1, 3/4, 1/2, 1/4. There all is a fraction. Elsewhere both sides are equal only when x = 0 and y² = t · s², which fractions decide. In all other cases bounds of the cosine that are close enough decide, and the program has to give 1 or 0. So the test needs whole numbers and bounds of one cosine for each row of cells.
+**How it is decided.** No angle is worked out. c = (1 + cos 2φ) / 2, and φ is a fraction of a degree. In this range c is a fraction only for φ = 0, ±30°, ±45° and ±60° (Niven): 1, 3/4, 1/2, 1/4. There all is a fraction. Elsewhere both sides are equal only when x = 0 and y² = t · s², which fractions decide. In all other cases bounds of the cosine that are close enough decide. Let K = t · s² - y². When K > 0 and x is not 0, `steep` is 1 exactly when c ≤ x² / K. A program with bounds of a fixed width may answer "not decided", but **only when x² / K lies within 10^-30 of c**, and never at the latitudes above, which fractions decide. Its answer is then `M` with reason 5, for the slope, and for the label too when `start` is 5. No question from real heights is known that comes so close. So the test needs whole numbers and bounds of one cosine for each row of cells.
 
 **Refused:** *Height*, *Latitude*, *Grid* (`per` or `degree`), *Limit*, in this order.
 
