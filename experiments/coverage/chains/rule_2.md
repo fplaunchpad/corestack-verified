@@ -29,6 +29,7 @@ A step that names a section of another rule is that section, unchanged but for t
 - **Exact numbers are handed on.** A figure goes from one step to the next as an exact fraction. It is rounded once, when it is given out: *nearest* is the largest whole number that is at most v + 1/2. All comparisons use the exact numbers. Three roundings belong to the definition of a step and stay: the area K of a cell in overlaps section 3, `kx` and `ky` with the centre they are taken at in zones section 4, and the length of an edge in sites section 2.
 - **Missing** is `M`, a mark and no number. *No answer* is `M` too, for a figure that does not exist.
 - **Positions** are longitude and latitude on WGS 84 in units of 10^-15 degree, longitude from -180 to 180 and latitude from -60 to 60 degrees. A centre is given out in 10^-9 degree.
+- **Centre and area** do not go by one definition. The area is that of the points that are in, so land in two parts counts once. In the centre each ring counts for itself, so that land counts twice, and a piece of a hole outside its part is taken away.
 - **Outlines** are those of places section 2, with rings, parts and holes, and so is **in**: the west and the south side of a rectangle are in, the east and the north side out. An empty outline and a ring of one or two corners are allowed. All lines with one number are one region.
 - **The centre of an outline** is that of zones section 4: `X / 3A`, `Y / 3A`, each to the nearest 10^-9 degree. It has no answer when `A` ≤ 0. A ring whose own `A` is 0, such as a figure of eight with equal halves, adds nothing. When rings nearly cancel, the centre can lie far away, even where no position is: section 3 gives it out as it is.
 - **The scales of an outline** are `kx` and `ky` by the formulas of zones section 2, at the latitude of this rounded centre. An outline has no scales when it has no centre, when the centre is no position by the ranges above, or when it is more than 2 degrees wide or high, over all its corners, those of holes and of short rings too. Then the question is refused as *Centre*. Exactly 2 degrees are allowed.
@@ -157,7 +158,7 @@ No step rounds.
 2. The *area* of the body in cm² is the area in square degrees of the points that are in it, times `kx` · `ky` / 100, exact. It is the `area` of shapes section 2 with `odd`, before that is rounded.
 3. Shapes section 4 with `kx`, `ky` and this exact area. So the margin is `grow` when the exact area is below `small`, and else 0.
 
-**Answer.** For each map the largest value, `M` without one, the number of pixels taken, and how many of them have a value. Then the area, nearest, the margin, the centre, `kx` and `ky`.
+**Answer.** For each map the largest value, `M` without one, the number of pixels taken, and how many of them have a value. Then the area, nearest, the margin of step 3, also with `touched`, where it has no effect, the centre, `kx` and `ky`.
 
 *Code*, `computing/utils.py:819-842`, `867-916`: all on Earth Engine. Before the margin it draws a simpler outline, "within 1 m". How it chooses the corners is not written down, so it cannot be a rule, and it is not here. A pixel without a value and a body without a pixel both give 0. The pixels are of 30 m, but for a very large body Earth Engine may take larger ones (`bestEffort`). Here they are those of the map.
 
@@ -214,7 +215,7 @@ A question is refused as a whole, with the first reason that holds, and gives no
 1. *Argument*: an argument that is not one of the words or numbers named, or not in its range; `first` above `last`, or more than 100 years.
 2. *Size*: a list that is longer than its section says; the parts, rings and corners of all outlines and lines of the question, each counted as one, more than 100,000,000 (an outline without a part counts 0, and the positions of settlements, wells and works do not count here); in section 5 more than 1,000,000,000 pixels in both maps together, or two rows of one map with different lengths; a text of more than 1,000 characters before cleaning.
 3. *Range*: a position or a corner of a grid out of range; a number of a region not from 1 to 10^9; a stored area out of range (a drawn one can be larger, and is not asked); `dx` or `dy` not from 1 to 10^15; a value of a map not from -10^15 to 10^15.
-4. *Centre*, only in sections 5 and 6: the outline has no scales. A water body or a watershed without area is a fault of the data, and there is no place to take a scale at.
+4. *Centre*, only in sections 5 and 6: the outline has no scales. There is then no place to take a scale at, which is a fault of the data. An outline that has scales is not refused when no point is in it, as a ring that goes round twice: its area is 0.
 
 A list of stored areas that is not as long as that of the outlines is *Size*. A value that is not whole, or `M` where it is not named, is no input.
 
