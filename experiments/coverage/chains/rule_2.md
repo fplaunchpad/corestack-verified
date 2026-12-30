@@ -194,7 +194,7 @@ No step rounds.
 
 **Answer.** For each river in the order of texts section 10, without a name last, its first line, counted from 1, and its length in whole mm, nearest. For each polygon in the order of the list its area in cm², nearest. Then the centre, `kx` and `ky`.
 
-*Code*, `dpr/gen_mws_report.py:61-125`, `744-755`, `832-960`, and the same in `gen_tehsil_report.py`: lengths and areas are taken on the map EPSG:3857, where a length at 13.5° is 3% and an area 6% too large ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35)). Names are taken as they are written. A line along a side counts for the watersheds on both sides. For a tehsil the outline is first made 0.005 degree wider. That and the choice of what is named are entry 296.
+*Code*, `dpr/gen_mws_report.py:61-125`, `744-755`, `832-960`, and the same in `gen_tehsil_report.py`: lengths and areas are taken on the map EPSG:3857, where a length at 13.5° is 3% and an area 6% too large ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35)). Names are taken as they are written. A line along a side counts for the watersheds on both sides. For a tehsil the outline is first made 0.005 degree wider. When the wider outline has several parts its holes are filled, and when it has one part they stay (`gen_tehsil_report.py:516-526`). Here the outline is taken as it is given. That and the choice of what is named are entry 296.
 
 > **CHOICE, a river that is a polygon** has an area here and no length. *Code*: its length is that of its whole edge, so both banks ([#429](https://github.com/fplaunchpad/core-stack-backend/issues/429)). A river that is there as a line and as a polygon is named twice.
 >
