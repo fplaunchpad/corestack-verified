@@ -158,7 +158,7 @@ So the wide outline is the outline with one more part for each edge: the convex 
 - *Lists*: the layer of villages by watershed, as in [rule_1.md](rule_1.md) section 8. A list has at most 10,000 entries, and one below 1 is no village.
 - *Values*: layers by village with one amount or `M`.
 
-**A figure** has a `kind`, columns, its own `gaps`, and for two kinds a limit. There are at most 1,000.
+**A figure** has a `kind`, columns, and its own `gaps`, also where that has no effect. `years` has a `limit` too, a whole number from -10^16 to 10^16, and `name` has a `table`. There are 0 to 1,000 figures.
 
 | `kind` | Columns | Figure of a watershed |
 |---|---|---|
@@ -173,7 +173,7 @@ So the wide outline is the outline with one more part for each edge: the convex 
 
 `mean`, `trend`, `ratios`, `total` are T1 section 15, exact. `village` is of the kind `any` of T1 section 12, all others `one`. A value that stands once is the `mean` of a column with one year.
 
-**The table** has at most 100 patterns, each with `counted` and 1 to 20 conditions: a figure, one of =, ≠, >, <, ≥, ≤, and a limit, a fraction.
+**The table** has 0 to 100 patterns, each with `counted`, 0 or 1, and 1 to 20 conditions: a figure, one of =, ≠, >, <, ≥, ≤, and a limit, a fraction with the ranges of T1 section 12: above from -10^300 to 10^300, below from 1 to 10^300.
 
 **Steps.** 1. All figures. 2. T1 section 12 with the exact figures, the table and `unknown`. With `fails` an absent list fails too. 3. For each pattern, how many watersheds it holds in, and in how many it is unknown.
 
@@ -283,7 +283,13 @@ A question is refused as a whole, with the first reason that holds, and gives no
 
 Where a program writes the words of an argument as numbers, another whole number is *Argument*, and what is no number is no question.
 
-In section 5 lines of different length for the watersheds of one column are no question. The number of its columns has no limit.
+In section 5 lines of different length for the watersheds of one column are no question. The number of its columns has no limit. Also in section 5:
+
+- The number of cells in a row belongs to the column, also when `W` is 0. So two columns of `part` with different years are *Argument* without any watershed, and a column of 0 or of 1,001 cells is *Size*. Under `there` 1,001 cells are *Argument*, and 0 cells are *Size*.
+- `W` out of its range is *Argument*, whatever stands beside it. A limit or a `counted` out of its range is *Argument*.
+- *Range* is also a sign of a name outside 0 to 1,114,111. The second number of `part` is looked at also when no pattern uses the figure, or the first number of that year is missing. A column that no `part` has as its second may be below 0.
+- The entries of a list of villages are counted as they stand, with those below 1 and those that come twice. An `M` in it is no village, like an entry below 1. A line whose key is above `W`, or for which nobody asks, is looked at as well.
+- A row of up to 1,000 cells is taken by each kind, also by `part`, where T1 section 15 has at most 100.
 
 **Examples.** 7.1: a corner at 60.001° and `axis` = `north`: *Argument*. 7.2: the corner alone: *Range*. 7.3: a place at 60.001°: *Range*. 7.4: a stored area of 10^14 + 1, `drawn`, with a line of two corners: *Range*, before *Centre*. 7.5: a margin of 10^13 + 1: *Argument*. 7.6: `least` 0: *Argument*, as a lake with nothing inside would be large. 7.7: an outline up to 60° with a margin: *Range*; without a margin it is taken. 7.8: a figure with column 13 of 12: *Argument*. 7.9: `part` of five years and one: *Argument*. 7.10: a pattern without a condition: *Size*. 7.11: `part` with -1 as the whole: *Range*. 7.12: `fill` = `even` and the corner of 7.1: *Argument*. 7.13: the corner alone: *Range*. 7.14: a village 0 in a layer of values: *Range*. 7.15: a condition with the sign `~`: *Argument*.
 
