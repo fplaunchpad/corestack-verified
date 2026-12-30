@@ -264,10 +264,28 @@ def by_chance(count, seed):
         case(str(i), q, *model.outline_figures(q))
         if i % 5 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, 3, 10 ** 18)); case(f'{i} with a change', q, *model.outline_figures(q))
 
+def rare():
+    """Many of one thing with the drawn area, and places and centres at the ends of the range. A limit, or a condition that joins two of them, shows in one of these. Areas are sums of rectangles, and lengths sums of their sides."""
+    global group; group = 'rare'; f = F; T = lambda i, h=0: (1, 78 + f(i, 1000), f('13.499') - h, 78 + f(2 * i + 1, 2000), f('13.501') + h); B = lambda t: box(*t[1:])
+    case('61 watersheds and 61 places', sides([rect(0, 0, 10, 10)] * 61, [at(8, 7)] * 61), *ans([2] * 61, FIVE, FIVE)); case('three watersheds and a place at 60 degrees north', sides([rect(0, 0, 10, 10)] * 3, [at(5, 60), at(4, 60)]), *ans([1, 8], FIVE, FIVE))
+    for n in (61, 200):
+        l = [T(i, f(i % 3, 1000)) for i in range(n)]; h = [(-1, t[1] + f(1, 10000), t[2] + f(1, 1000), t[3] - f(1, 10000), t[4] - f(1, 1000)) for t in l]; big = (1, 78 - f(1, 1000), f('13.495'), 78 + f(n, 1000), f('13.505'))
+        case(f'{n} parts apart', compact([[B(t)] for t in l]), *level(*l)); case(f'{n} parts apart with a hole each', compact([[B(t), B(u)] for t, u in zip(l, h)]), *level(*l, *h)); case(f'{n} holes', compact([[B(big), *map(B, l)]]), *level(big, *((-1, *t[1:]) for t in l)))
+    # Each side of the square in 1,250 pieces of 0.000008 degree, and in 50 with a hole, as a later part.
+    pieces = lambda k: [(a[0] + (b[0] - a[0]) * i // k, a[1] + (b[1] - a[1]) * i // k) for a, b in zip(SQUARE, SQUARE[1:] + SQUARE[:1]) for i in range(k)]; p = 2500 * long_('0.000008', 0) + 2500 * long_(0, '0.000008')
+    for v in (M, 5): case(f'5,000 corners, with {v} stored', compact([[pieces(1250)]], v), *full(p, 11_977_709_245))
+    a, b, c = (1, '78.02', '13.499', '78.021', '13.501'), (1, 78, '13.495', '78.01', '13.505'), (-1, '78.004', '13.498', '78.006', '13.502'); p = 100 * long_('0.0002', 0) + 100 * long_(0, '0.0002') + 2 * long_('0.001', 0) + 2 * long_(0, '0.002') + 2 * long_('0.002', 0) + 2 * long_(0, '0.004')
+    half = f('0.00005') + f('0.000001') - f('0.000004'); case('a hole in a later part of 200 corners', compact([[B(a)], [pieces(50), B(c)]]), *full(p, near(ground(half, half)), weights(a, b, c)[0] / D))
+    # The farthest east: the centre of a strip of 10^-9 degree is half of that west of 180 degrees, and a half goes up.
+    x = 180 * D - 10 ** 6; strip = [[[(x, deg('13.495')), (180 * D, deg('13.495')), (180 * D, deg('13.505')), (x, deg('13.505'))]]]; case('a centre that is shown at 180 degrees east', compact(strip), *full(2 * long_(f(1, 10 ** 9), 0) + 2 * long_(0, '0.01'), 1198, 180))
+    p = 2 * long_('0.01', 0) + 2 * long_(0, '0.01'); case('a side at 180 degrees east', compact([[box('179.99', '13.495', 180, '13.505')]]), *full(p, 11_977_709_245, '179.995')); case('a ring from 179 degrees east on', compact([[box(179, '13.495', '179.01', '13.505')]]), *full(p, 11_977_709_245, '179.005'))
+    r = [[[(78 * D, deg('13.5') - 10), (78 * D + 20, deg('13.5') - 10), (78 * D + 20, deg('13.5') + 10), (78 * D, deg('13.5') + 10)]]]; case('a drawn area of 0 beside a stored one', compact(r, 77), 0, M, 5, 0, 0, 78 * 10 ** 9, 135 * 10 ** 8, KX, KY)
+    east = (1, 179, 0, 180, 1), (-1, 178, 0, '178.9', 1); u = weights(*east)[0] / 10 ** 6; case('a centre east of 180 degrees', sides([[[box(*east[0][1:]), box(*east[1][1:])]]], [at(180, 1)]), *ans([8], near(u), 5 * 10 ** 8))
+
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'outline_figures'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); return asked
+def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); rare(); return asked
 def all_cases(count=4000, seed=1): by_hand(); by_chance(count, seed); return asked
 def main(folder, count=4000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}

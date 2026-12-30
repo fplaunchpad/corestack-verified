@@ -41,6 +41,7 @@ python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] ||
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() {
+  [ -z "$second" ] || echo "the second program was NOT compared, as these files are not here:$second"
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
@@ -57,11 +58,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 561a5dd1feef2e4ebb82b0335be0f7f9875ad4f21d19c4b43d571d6dc3312ba8 outline_figures/marks.py
 7d424cf0f6b729bf52a66929312ac923c57a017fe968706b834bf5ac72b7205a outline_figures/model.py
-57119c98a1c66ea9127613ce1a92425cad8e3859368eea67e42ee79217e6fa56 outline_figures/examples.py
+9c0943b34c12d4da26675899e393bd74febbc48b4b0ec33fcb57046760037a6c outline_figures/examples.py
 7247e806238f4193ff8db0d3bae008040ef4b2fd02169ec69de041264781e914 outline_figures/effects.py
 745c27af0b2d08dcb7022e06349f82a456242e39afaa4b46710060f7a91bec99 outline_figures/runner_test.py
 b9f9347c91c2138e5495f3f520d7d9d49b29ebbe53d044586ba527eae7d7a2c3 outline_figures/long_lines.py
-14506741598948607d021cec8f92dd2b5ffe8726107c03f6ba9b2055318294e3 outline_figures/breaks.py
+c6ba603b272f901cd4d3691174223e0e4764d3c1aae4ad050e70c8498664eed3 outline_figures/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -187,11 +188,19 @@ dd7f535910a3b0dcaed833e14943df3b4b0e881739c0c877c4c5a7db101ffe42 outline_figures
 33b00d87bc19d3877a915ca619ff8e848c95953dfd146054fbe933f0120afd71 outline_figures/lean/check.py
 f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
 END
-# The second program by another author is compared by against_reference.py, at the end. It may be here with the one text that was read, whose
-# checksum stands behind [reference=], and with no other.
-reference=2e0e66c615d8bf2818824f429e1747c7d20e3ff165075acbb535b31a41e6cee2
-if [ -e outline_figures/against_reference.py ] || [ -L outline_figures/against_reference.py ]; then
-  sum=$(shasum -a 256 outline_figures/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L outline_figures/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
+# The second program by another author is compared by against_reference.py, at the end. Each of its files that is there has the checksum of the text that was compared, and so has
+# against_reference.py. When one of them is missing nothing is compared, and the last line of build.sh says so.
+second=
+while read -r known file; do
+  if [ ! -e "$file" ] && [ ! -L "$file" ]; then second="$second ${file#../}"; continue; fi
+  sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ ! -L "$file" ] && [ "$sum" = "$known" ] || { echo "a file of the comparison with the second program is another one: ${file#../} $sum"; exit 1; }
+done <<END
+2e0e66c615d8bf2818824f429e1747c7d20e3ff165075acbb535b31a41e6cee2 outline_figures/against_reference.py
+80c609126f0eb6dc44211b12029e4642152ca542eb70d307ba0493e26b417de7 ../reference/outline_figures/made_up.py
+275a6a61bbae952d078f1f8c48a81c672f4463503c113b5a50445e196d3d73c9 ../reference/outline_figures/outline_figures.py
+bbec9f584632639723b2209f09fa9c8751e2ee7d78c73cfa4634f91ab4ad3285 ../reference/shape_chains/made_up.py
+47413580af107f9607fab8d5ee3ac9a1537bd2319682e0506d2a22777163a5fe ../reference/shape_chains/shape_chains.py
+END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of ten of its files.
 # vox_real, the real numbers of the solver, has its own checksum, that of native/recharge. They are used in proofs only.
 arrays=$(for m in $files; do case $m in (vox/vox_real) ;; (vox/*) cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml ;; esac; done | shasum -a 256)
@@ -392,6 +401,62 @@ let (length_of_an_edge @ total) (kx : t) (ky : t) (a : Area_spec.corner) (b : Ar
       0Z <= d && (d = 0Z || (2Z * d - 1Z) * (2Z * d - 1Z) * unit_ <= s) && s < (2Z * d + 1Z) * (2Z * d + 1Z) * unit_} =
   Round_plain.length_between_def kx ky a b; let p = { In_streams__Region_spec.x = a.Area_spec.x; y = a.Area_spec.y } in let q = { In_streams__Region_spec.x = b.Area_spec.x; y = b.Area_spec.y } in
   In_streams__Stream_laws.length_is kx ky p q; In_streams__Stream_laws.square_def kx ky p q; In_streams__Stream_laws.is_length_def (In_streams__Stream_laws.square kx ky p q) (Round_plain.length_between kx ky a b)
+
+(* {1 What is refused, and nothing else}  In both directions, so that no limit can be added without this law failing. *)
+
+(* Section 2. The reply begins with 0 exactly when `axis` is 0 or 1, there are 1 to 1,000,000 watersheds, at most 1,000,000 places and at most 100,000,000 parts, rings and corners,
+   and all corners and places are in range. *)
+let (sides_are_given_when @ total) (q : Towns_spec.towns) :
+    {u : unit | (Plain.out (Question_spec.reply (Asked_form.asked (Asked_form.Towns q))) 0Z === Some 0Z) ===
+      (0Z <= q.Towns_spec.axis && q.Towns_spec.axis <= 1Z && 1Z <= Towns_plain.watersheds_in q.Towns_spec.region && Towns_plain.watersheds_in q.Towns_spec.region <= 1_000_000Z
+       && Towns_plain.places_in q.Towns_spec.places <= 1_000_000Z && Towns_plain.things_of_region q.Towns_spec.region <= 100_000_000Z
+       && not (Towns_plain.region_far q.Towns_spec.region) && not (Towns_plain.some_place_far q.Towns_spec.places))} =
+  Answer_laws.reply_is q; Plain.out_def (Question_spec.reply (Asked_form.asked (Asked_form.Towns q))) 0Z;
+  Towns_laws.towns_refusal_is q; Towns_plain.towns_words_bad_def q; Towns_plain.towns_too_much_def q; Towns_plain.towns_out_of_range_def q;
+  Plain.outside_def 0Z q.Towns_spec.axis 1Z; Plain.outside_def 1Z (Towns_plain.watersheds_in q.Towns_spec.region) 1_000_000Z
+
+(* Section 3. The same with `area`, one outline, the stored area, and scales. *)
+let (compactness_is_given_when @ total) (q : Round_spec.basin) :
+    {u : unit | (Plain.out (Question_spec.reply (Asked_form.asked (Asked_form.Round q))) 0Z === Some 0Z) ===
+      (0Z <= q.Round_spec.area && q.Round_spec.area <= 1Z && Land_plain.things_of q.Round_spec.rim <= 100_000_000Z && not (Land_plain.some_far q.Round_spec.rim)
+       && (match q.Round_spec.stored with None -> true | Some v -> 0Z <= v && v <= 100_000_000_000_000Z) && Body_plain.has_scales (Handed.land_of q.Round_spec.rim))} =
+  Length_laws.reply_is q; Plain.out_def (Question_spec.reply (Asked_form.asked (Asked_form.Round q))) 0Z;
+  Round_laws.basin_refusal_is q; Round_plain.basin_words_bad_def q; Round_plain.basin_too_much_def q; Round_plain.basin_out_of_range_def q; Round_plain.without_scales_def q;
+  Plain.outside_def 0Z q.Round_spec.area 1Z; (match q.Round_spec.stored with None -> () | Some v -> Plain.outside_def 0Z v 100_000_000_000_000Z)
+
+(* {1 The drawn area, the centre and the scales of section 3} *)
+
+(* With `drawn` the area is the number nearest to the area of native/overlaps for the whole outline as it was asked, a half up. *)
+let (area_that_is_drawn @ total) (q : {q : Round_spec.basin | q.Round_spec.area = 1Z}) :
+    {u : unit | let a = Question_spec.reply (Asked_form.asked (Asked_form.Round q)) in let f = Area_spec.area Area_spec.Steps 10_000_000_000_000Z q.Round_spec.rim in
+      not (Plain.out a 0Z === Some 0Z) || f.Area_spec.d <= 0Z || f.Area_spec.n < 0Z || (match Plain.out a 4Z with None -> false | Some v -> (2Z * v - 1Z) * f.Area_spec.d <= 2Z * f.Area_spec.n && 2Z * f.Area_spec.n < (2Z * v + 1Z) * f.Area_spec.d)} =
+  Length_laws.reply_is q; if Question_spec.refusal (Asked_form.Round q) = 0Z then begin
+    Length_laws.told q; Areas_plain.ground_def q.Round_spec.rim; Areas_plain.hundredth_def (); let f = Area_spec.area Area_spec.Steps 10_000_000_000_000Z q.Round_spec.rim in Areas_plain.sound_def f;
+    match Question_spec.reply (Asked_form.asked (Asked_form.Round q)) with
+    | z :: k :: r :: mm :: area :: l -> Round_plain.is_area_of_def q area; (match area with Some v -> Plain.is_nearest_def f.Area_spec.n f.Area_spec.d v | None -> ());
+      let a4 = area :: l in let a3 = mm :: a4 in let a2 = r :: a3 in let a1 = k :: a2 in Plain.out_def (z :: a1) 4Z; Plain.out_def a1 3Z; Plain.out_def a2 2Z; Plain.out_def a3 1Z; Plain.out_def a4 0Z
+    | _ -> () end else ()
+
+(* The centre behind the area is that of the whole outline, and kx and ky are the numbers nearest to the formulas at its latitude as it is shown. *)
+let (centre_and_scales @ total) (q : Round_spec.basin) :
+    {u : unit | let a = Question_spec.reply (Asked_form.asked (Asked_form.Round q)) in let l = Handed.land_of q.Round_spec.rim in not (Plain.out a 0Z === Some 0Z) || (match a with
+      | _ :: _ :: _ :: _ :: _ :: Some east :: Some north :: kx :: ky :: [] -> Villages_plain.near_to l 1Z (Some east) && Villages_plain.near_to l 2Z (Some north) && north = Body_plain.middle l 2Z && Body_plain.are_scales north kx ky
+      | _ -> false)} =
+  Length_laws.reply_is q; if Question_spec.refusal (Asked_form.Round q) = 0Z then begin
+    Length_laws.told q; let b = Round_spec.basin_answer q in Round_laws.basin_refusal_is q; Round_laws.basin_is q b; Round_plain.basin_told_def q b;
+    let l = Handed.land_of q.Round_spec.rim in Round_plain.without_scales_def q; Body_plain.has_scales_def l; Body_laws.middle_is l 2Z (match b with _ :: _ :: _ :: _ :: _ :: n :: _ -> n | _ -> None); Body_laws.middle_is l 1Z None;
+    (match b with _ :: _ :: _ :: _ :: e :: n :: _ -> Villages_plain.near_to_def l 1Z e; Villages_plain.near_to_def l 2Z n | _ -> ()) end else ()
+
+(* {1 Where the length begins}  The laws about a part, a hole and a corner more say what is added. These say to what: nothing, and a ring of one corner, have no length. *)
+let (nothing_has_no_length @ total) (kx : t) (ky : t) (c : Area_spec.corner) :
+    {u : unit | Round_plain.length_of_parts kx ky [] = 0Z && Round_plain.length_of_rings kx ky [] = 0Z && Round_plain.length_around kx ky [] = 0Z && Round_plain.length_around kx ky [ c ] = 0Z} =
+  let n : Land_spec.ring = [] in let r = [ c ] in Round_plain.length_of_parts_def kx ky []; Round_plain.length_of_rings_def kx ky []; Round_plain.length_around_def kx ky n; Round_plain.length_around_def kx ky r;
+  Round_plain.following_def c r; Round_plain.lengths_between_def kx ky r r; Round_plain.lengths_between_def kx ky n n; Length_laws.some_length kx ky c c
+(* No outline has a length below 0, as Asked.round_right of lean/ takes for granted of P. *)
+let rec (rings_not_below_0 @ total) (kx : t) (ky : t) (p : Land_spec.part) : {u : unit | 0Z <= Round_plain.length_of_rings kx ky p} =
+  Round_plain.length_of_rings_def kx ky p; match p with [] -> () | r :: s -> Length_laws.some_way kx ky r; rings_not_below_0 kx ky s
+let rec (length_not_below_0 @ total) (kx : t) (ky : t) (o : Land_spec.outline) : {u : unit | 0Z <= Round_plain.length_of_parts kx ky o} =
+  Round_plain.length_of_parts_def kx ky o; match o with [] -> () | p :: s -> rings_not_below_0 kx ky p; length_not_below_0 kx ky s
 END
 cat > $out/words.ml <<'END'
 open Bigint
@@ -881,10 +946,10 @@ cp outline_figures/run.ml $out/; cd $out; for m in $written; do $voxc $strict -c
   area_spec.ml areas_plain.ml asked_form.ml body_plain.ml ground_spec.ml handed.ml in_chains__Asked_form.ml in_places__Shapes_plain.ml \
   in_streams__Stream_laws.ml land_plain.ml land_spec.ml plain.ml real_spec.ml text_laws.ml text_spec.ml towns_spec.ml villages_plain.ml whole_laws.ml -- \
   Question_spec.reply Reading.question_in Land_spec.many Body_plain.whole_root In_streams__Stream_spec.length_of
-[ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
+[ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py, long_lines.py and against_reference.py did not run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o outline_figures
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 for t in examples effects runner_test long_lines; do "$python" -I -B -X pycache_prefix=$out/none $native/outline_figures/$t.py $out; done
-if [ -e $native/outline_figures/against_reference.py ] && [ -d $native/../reference/outline_figures ]; then "$python" -I -B -X pycache_prefix=$out/none $native/outline_figures/against_reference.py 4 500; fi
+if [ -z "$second" ]; then "$python" -I -B -X pycache_prefix=$out/none $native/outline_figures/against_reference.py 4 500; fi
 finish

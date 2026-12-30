@@ -4,7 +4,7 @@ CODE: in round_code.ml, which is code alone. Its own proof has to fail.
 SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, but answer_laws.ml or length_laws.ml, which
-say what the answers have in common, may refuse it. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and an example that was
+say what the answers have in common, and readers.ml of build.sh may refuse it. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and an example that was
 worked out by hand has to find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -54,7 +54,26 @@ def far(cond, v): return t('  Side_spec.side_with axis s.In_zones', f'  if {cond
 def refused(a, b_): return t('else if not (in_ 1Z (many', f'else if {a} then 12Z else if not (in_ 1Z (many') + tp('outside 1Z (watersheds_in q.region) 1_000_000Z', f'{b_} || outside 1Z (watersheds_in q.region) 1_000_000Z')
 def none_when(a, b_): return b('| Some a -> if a <= 0Z then', f'| Some a -> if a <= {a} then') + bp('Some a -> if a < 1Z then', f'Some a -> if a <= {b_} then')
 def edge(a): return b('= In_streams.Stream_spec.length_of kx ky (point_of a) (point_of b)', '= let l = In_streams.Stream_spec.length_of kx ky (point_of a) (point_of b) in ' + a) + bp('{ In_streams.Region_spec.x = b.Area_spec.x; y = b.Area_spec.y }', '{ In_streams.Region_spec.x = b.Area_spec.x; y = b.Area_spec.y } in ' + a) + bp('  In_streams.Stream_spec.length_of kx ky {', '  let l = In_streams.Stream_spec.length_of kx ky {')
+def outline_up(kind, args, body): return f'let[@def] rec {kind} {args} = match {body}\n'
+PARTS_UP = outline_up('parts_up', '(n : t) (o : outline) : outline', 'o with [] -> [] | p :: s -> if n <= 0Z then [] else p :: parts_up (n - 1Z) s')
+RINGS_UP = outline_up('rings_up', '(n : t) (p : part) : part', 'p with [] -> [] | r :: s -> if n <= 0Z then [] else r :: rings_up (n - 1Z) s') + outline_up('all_rings_up', '(n : t) (o : outline) : outline', 'o with [] -> [] | p :: s -> rings_up n p :: all_rings_up n s')
+CORNERS_UP = outline_up('corners_up', '(n : t) (r : ring) : ring', 'r with [] -> [] | c :: s -> if n <= 0Z then [] else c :: corners_up (n - 1Z) s') + outline_up('part_corners_up', '(n : t) (p : part) : part', 'p with [] -> [] | r :: s -> corners_up n r :: part_corners_up n s') + outline_up('all_corners_up', '(n : t) (o : outline) : outline', 'o with [] -> [] | p :: s -> part_corners_up n p :: all_corners_up n s')
+CROWD = outline_up('outer_alone', '(o : outline) : outline', 'o with [] -> [] | p :: s -> (match p with [] -> p | r :: _ -> [ r ]) :: outer_alone s') + 'let[@def] crowd (o : outline) : outline = if 60Z < many o then outer_alone o else o\n'
+LATER = outline_up('less_later', '(o : outline) : outline', 'o with [] -> [] | p :: s -> (match p with [] -> p | r :: _ -> if 100Z < many r then [ r ] else p) :: less_later s') + 'let[@def] later_holes (o : outline) : outline = match o with [] -> [] | p :: s -> p :: less_later s\n'
+def seen(defs, f):
+    """The drawn area is that of a part of the outline."""
+    return (b('let[@def] drawn_cm2 (o : outline) : t = match Areas_spec.drawn_area (Some o)', defs + f'let[@def] drawn_cm2 (o : outline) : t = match Areas_spec.drawn_area (Some ({f} o))') + bp('Areas_plain.ground q.rim', f'Areas_plain.ground ({f} q.rim)')
+      + c('Areas_spec.drawn_area_def (Some o)', f'Areas_spec.drawn_area_def (Some ({f} o))') + c('(Areas_spec.units ()) o)', f'(Areas_spec.units ()) ({f} o))')
+      + every('round_laws', ('let f = Areas_plain.ground q.rim in Areas_laws.ground_is q.rim', f'let f = Areas_plain.ground ({f} q.rim) in Areas_laws.ground_is ({f} q.rim)')))
+E180 = '180_000_000_000Z'
 ALIKE = {
+ 'compactness, the drawn area has the first 50 parts alone': seen(PARTS_UP, 'parts_up 50Z'), 'compactness, a part has 50 rings at most in the drawn area': seen(RINGS_UP, 'all_rings_up 50Z'), 'compactness, a ring has 1,500 corners at most in the drawn area': seen(CORNERS_UP, 'all_corners_up 1_500Z'),
+ 'compactness, with more than 60 parts no hole counts in the drawn area': seen(CROWD, 'crowd'), 'compactness, a hole of a later part counts beside 100 corners at most': seen(LATER, 'later_holes'),
+ 'compactness, with a drawn area 5,000 parts, rings and corners at most': b('else if 100_000_000Z < land_size q.rim then', 'else if 100_000_000Z < land_size q.rim || q.area = 1Z && 5_000Z < land_size q.rim then') + bp('= 100_000_000Z < Land_plain.things_of q.rim', '= 100_000_000Z < Land_plain.things_of q.rim || q.area = 1Z && 5_000Z < Land_plain.things_of q.rim'),
+ 'compactness, with a drawn area of more than 400 things a stored one is refused': b('stored_fits q.stored) then', 'stored_fits q.stored && not (q.area = 1Z && 400Z < land_size q.rim && (match q.stored with None -> false | Some _ -> true))) then')
+  + bp('= Land_plain.some_far q.rim ||', '= q.area = 1Z && 400Z < Land_plain.things_of q.rim && (match q.stored with None -> false | Some _ -> true) || Land_plain.some_far q.rim ||'),
+ 'compactness, a centre at 180 degrees east is no position': b('with None -> 14Z | Some _ -> 0Z', f'with None -> 14Z | Some k -> if k.Body_spec.east = {E180} then 14Z else 0Z') + bp('= not (Body_plain.has_scales (Handed.land_of q.rim))', f'= not (Body_plain.has_scales (Handed.land_of q.rim)) || near_to (Handed.land_of q.rim) 1Z (Some {E180})')
+  + every('round_laws', ('if land_fits q.rim then Body_laws.scaled_is q.rim else ()', f'if land_fits q.rim then (Body_laws.scaled_is q.rim; let l = land_of q.rim in if Body_plain.has_scales l then (Body_plain.has_scales_def l; Body_laws.middle_is l 1Z (Some {E180})) else ()) else ()')),
  'a place at (0, 0) is at the centre': far('c.Area_spec.x = 0Z && c.Area_spec.y = 0Z', '0Z'),
  'a place at 180 degrees is at the centre': far('c.Area_spec.x = 180_000_000_000_000_000Z', '0Z'), 'a place in the south is south': far('c.Area_spec.y < -50_000_000_000_000_000Z', '5Z'), 'a place that is odd is north': far('c.Area_spec.x = 9_999_999_999_999_999Z', '1Z'),
  'blank is no answer': t('missing 4Z', 'missing 5Z') + tp('no_value v && reason = 4Z', 'no_value v && reason = 5Z'), 'no centre is blank': t('missing 5Z', 'missing 4Z') + tp('no_value v && reason = 5Z', 'no_value v && reason = 4Z'),
@@ -84,7 +103,7 @@ run = of('run')
 RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
  'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->'), 'a full disk is not seen': run('close_out ch;', 'close_out_noerr ch;'), 'the last line is left out': run('Buffer.add_char b (Char.chr v)) t; go later in', 'Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 100_000 then go later in')}
 D = 'native/outline_figures/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'; EXTRA = '\nlet[@def] extra (b : t) : bool = b = 0Z\n'
-BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'),
+BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'another comparison': (D + 'against_reference.py', None, 'second program is another one: outline_figures/against_reference.py'), **{f'another {x} of the second program': (f'reference/{x}.py', '\n', f'second program is another one: reference/{x}.py') for x in ('outline_figures/made_up', 'outline_figures/outline_figures', 'shape_chains/made_up', 'shape_chains/shape_chains')},
  **{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in ('towns_laws', 'round_laws', 'answer_laws')}, 'a law that is not total': (D + 'answer_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'answer_laws'), 'a false law': (D + 'length_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('rule_laws', 'question_right'), ('reading', 'question_back'), ('answer_laws', 'side_compares'), ('answer_laws', 'shared_out'), ('answer_laws', 'order_told'), ('answer_laws', 'rectangle_side'), ('length_laws', 'corner_told'), ('length_laws', 'told'), ('length_laws', 'stored_larger'), ('round_laws', 'round_is'))},
  'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('towns_plain', 'round_plain', 'answer_plain')}, 'a word is hidden': (D + 'length_laws.ml', '\nlet (squared @ total) (u : unit) : unit = ()\n', 'hides that of'), 'a type with a condition': (D + 'towns_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'a constant that runs': (D + 'length_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
@@ -143,13 +162,13 @@ def alike(kind, name, changes):
     while r and r[0] in ('answer_laws', 'length_laws') and not gave_up(r[2]): refused.append(r[0]); r = compiled(dir, again[again.index(r[0]) + 1:])
     if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it: {r}'
     said = []
-    for x in ('words',):
+    for x in ('words', 'readers'):
         shutil.copy2(built / f'{x}.ml', dir); s = compiled(dir, [x])
         if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
         if s and any(k in s[2] for k in PROOF): said.append(f'{x}.ml line {s[1]} fails')
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
     found = (t.stdout or t.stderr).strip().split(chr(10))[0]
-    return bool(said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+    return any(x.startswith('words') for x in said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -158,7 +177,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/outline_figures', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/outline_figures', 'reference/outline_figures', 'reference/shape_chains', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
