@@ -79,8 +79,8 @@ number,id,area,status,pipeline,needs,only_earth_engine
 77,int16-quantisation,drought,proved,drought_layers,more general,0
 78,cloud-mask-qa-bits,land cover map,proved,image_values,outside,1
 79,chastain-sensor-harmonisation,land cover map,proved,image_values,outside,1
-80,normalised-difference-index,land cover map,partly,,outside,1
-81,ndvi-regular-composite,land cover map,partly,,outside,1
+80,normalised-difference-index,land cover map,proved,image_chains,outside,1
+81,ndvi-regular-composite,land cover map,proved,image_chains,outside,1
 82,modis-regression-gapfill,land cover map,proved,image_fits,outside,1
 83,low-quality-mask-ndvi,land cover map,proved,grids,more general,1
 84,time-linear-interpolation,land cover map,proved,images,outside,1
@@ -154,7 +154,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 152,ndmi-slope-zoi,"water rejuvenation, zones",proved,image_fits,outside,0
 153,nearest-water-pixel,"water rejuvenation, zones",proved,near,absent,0
 154,watersheds-near-point,"water rejuvenation, zones",proved,near,absent,1
-155,class-masked-ndvi-series,misc layers,partly,,outside,1
+155,class-masked-ndvi-series,misc layers,proved,image_chains,outside,1
 156,ndvi-series-yearly-windows,misc layers,proved,farm_crops,more general,0
 157,drainage-density,clart,proved,recharge,partly,0
 158,attribute-rasterisation,clart,proved,recharge,absent,0
@@ -174,7 +174,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 172,tree-mask-temporal-correction,"hazards, forest fire",proved,hazards,more general,1
 173,contiguous-forest-period,"hazards, forest fire",proved,hazards,more general,1
 174,oli-to-etm-harmonisation,"hazards, forest fire",proved,image_values,outside,1
-175,annual-median-kndvi,"hazards, forest fire",partly,,outside,1
+175,annual-median-kndvi,"hazards, forest fire",proved,image_chains,outside,1
 176,normal-year-kndvi-baseline,"hazards, forest fire",proved,hazards,partly,1
 177,hazard-event-year-selection,"hazards, forest fire",proved,hazards,partly,1
 178,signed-resistance-resilience,"hazards, forest fire",proved,hazards,more general,1
@@ -226,7 +226,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 224,mean-ndvi-and-modal-lulc,plantation,proved,grids,partly,1
 225,site-suitability-patch-score,plantation,proved,E,more general,1
 226,sensor-harmonisation-to-etm,plantation,proved,image_values,outside,1
-227,sixteen-day-ndvi-composite,plantation,partly,,outside,1
+227,sixteen-day-ndvi-composite,plantation,proved,image_chains,outside,1
 228,modis-regression-gapfill,plantation,proved,image_fits,outside,1
 229,ndvi-linear-time-interpolation,plantation,proved,images,outside,1
 230,site-ndvi-series,plantation,proved,image_areas,outside,1
