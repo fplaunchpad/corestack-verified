@@ -70,7 +70,7 @@ steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not a
 compiled=$(echo '^native/shape_chains/'; for m in $files; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo "^native/$m\\.ml:" ;; esac; done)
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
-known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects examples glue long_lines marks model runner_test; do echo $m.py; done; for m in order.txt glue.txt build.sh README.md __pycache__; do echo $m; done)
+known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects examples glue long_lines marks model runner_test; do echo $m.py; done; for m in order.txt glue.txt build.sh README.md PREFIX.md __pycache__; do echo $m; done)
 strange=$(ls -A shape_chains | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 for f in shape_chains areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo shape_chains/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) shape_chains/{marks,model,examples,effects,runner_test,long_lines,breaks,glue}.py shape_chains/{order,glue}.txt; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
