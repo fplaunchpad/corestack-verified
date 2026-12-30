@@ -69,7 +69,7 @@ Used by sections 4 to 6 here, and by 93 in rule 10.
 
 **Refused.** *Size*, *Weight*, *Class*, *Limits*, *Value*, *Least*, *Scale*, *Unit*, as there. Then *Date*: A or a day outside 0 to 84,005, a day before A, `length`, or a year of a map, also one that two maps have. Then *Map*: an image whose year has no map. In rule 3 *Map* comes before *Unit*; here it is last, as it needs the dates. The years are all different and from 1970 to 2199, so more than 230 maps are always refused, by *Date* up to 1,000 and by *Size* above.
 
-*Code.* `computing/misc/ndvi_time_series.py:72-73` for A = 1 July, `:278-282` and `:368` for windows of 364 days that share a day, `:387-392` for the map, `:225-236` for the shared day, whose first value stays. The project's own function was run with stand-ins for Earth Engine from 2017 to 2026: 235 of 235 dates get the map that this rule gives ([check_code.py](runs/9/check_code.py)).
+*Code.* `computing/misc/ndvi_time_series.py:72-73` for A = 1 July, `:278-282` and `:368` for windows of 364 days that share a day, `:387-392` for the map, `:225-236` for the shared day, whose first value stays, if it has one. Without one, as for a class that the first map does not have there, the code takes the value of the next window, which goes by the map of the next year: `toDictionary` drops a missing value before the two are put together (read, and the dropping seen in rule 3). Here such a day is `M`, reason 2. The project's own function was run with stand-ins for Earth Engine from 2017 to 2026: 235 of 235 dates get the map that this rule gives ([check_code.py](runs/9/check_code.py)).
 
 *Where it comes from.* The code alone.
 

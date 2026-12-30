@@ -1,0 +1,37 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+d1,definition and code: values/image_spec,no,,,refused by image_laws with a counterexample
+d2,definition and code: values/image_spec,no,,,refused by image_laws with a counterexample
+d3,definition and code: values/image_spec,no,,,refused by image_laws with a counterexample
+d4,definition and code: values/image_spec,no,,,refused by image_laws with a counterexample
+d5,definition and code: values/means_spec,no,,,refused by means_laws with a counterexample
+d6,definition and code: values/means_spec,no,,,refused by pair_laws with a counterexample
+d7,definition and code: values/means_spec,no,,,refused by means_laws with a counterexample
+d8,definition and code: values/means_spec,no,,,refused by pair_laws with a counterexample
+d9,definition and code: cells/between_spec,no,,,refused by between_laws with a counterexample
+d10,definition and code: cells/between_spec,no,,,refused by between_laws with a counterexample
+d11,definition and code: dates/dated_spec,no,,,refused by dated_laws with a counterexample
+d12,definition and code: dates/dated_spec,no,,,refused by dated_laws with a counterexample
+s1,second statement: values/plain_image,no,,,refused by image_laws with a counterexample
+s2,second statement: values/plain_means,no,,,refused by means_laws with a counterexample
+s3,second statement: values/plain_means,no,,,refused by means_laws with a counterexample
+s4,second statement: values/plain_means,no,,,refused by means_laws with a counterexample
+s5,second statement: values/plain_means,no,,,refused by means_laws with a counterexample
+s6,second statement: values/plain_image,no,,,refused by image_laws with a counterexample
+s7,second statement: values/plain_image,no,,,refused by image_laws with a counterexample
+s8,second statement: cells/plain_between,no,,,refused by between_laws with a counterexample
+s9,second statement: cells/plain_between,no,,,refused by between_laws with a counterexample
+s10,second statement: cells/plain_between,no,,,refused by between_laws with a counterexample
+s11,second statement: dates/plain_dated,no,,,refused by dated_laws with a counterexample
+s12,second statement: dates/plain_dated,no,,,refused by dated_laws with a counterexample
+A1,everywhere alike,,"q missing in one image: (1,M),(2,1): right 200000, wrong 500000",A2,found by example 7 masks; found by reference/image_chains
+A2,everywhere alike,yes,"means of (-1,3): right M reason 3, wrong -2000000",,passes build.sh; found by reference/image_chains
+A3,everywhere alike,,"(3,2) by sensor 2 with q/2: right 500000, wrong 200000 (built together with the limits of sensor 1)",A2,only effects.py; found by reference/image_chains
+A4,everywhere alike,,"p=5, lines /10 and +1, limits 0 to 1, q=1: right M reason 2, wrong 200000",A2,not built; no hand example; found by reference/image_chains
+A5,everywhere alike,yes,"means of (5,3),(3,1), limits 0 to 4: right 200000 counts 2 1 2, wrong 500000 counts 2 1 1",A2,passes build.sh; found by reference/image_chains
+A6,everywhere alike,yes,"start, mean, span 5, 40: right 5, wrong 8",A2,passes build.sh; found by reference/image_chains
+A7,everywhere alike,,"start, window 4 to 31, image day 0 span 8, 80: right M reason 1, wrong 10",A2,not built; no hand example; found by reference/image_chains
+A8,everywhere alike,yes,"0 in all cells, lo 0: right 0, wrong M reason 2",A2,passes build.sh; found by reference/image_chains
+A9,everywhere alike,,"days, mean, 4 days of 40 then 4 days M: right 10, wrong 5",A2,not built; no hand example; found by reference/image_chains
+A10,everywhere alike,,"maps 2018, 2017, 2019, day A: right 13, wrong 20",A2,not built; no hand example; found by reference/image_chains
+A11,everywhere alike,yes,"(3,-1) with use: right 2000000, wrong 1000000",A2,passes build.sh; found by reference/image_chains
+A12,everywhere alike,yes,"start, total, span 4, 40: right 40, wrong 80",A2,passes build.sh; found by reference/image_chains
