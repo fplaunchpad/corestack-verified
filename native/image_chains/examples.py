@@ -330,6 +330,51 @@ def refusals():
             for u, z in itertools.product(l, r):
                 if x == y or not u.keys() & z.keys(): c(f'{x} {u}, {y} {z}', made(**(z | u)), x)
 
+def many_and_few():
+    """Mistakes that show only with many images, sensors or maps, with few known ones, with several images at one time, or with two parts of a rule at once. Each answer is
+    worked out beside it, and none is that of model.py."""
+    global group; group = 'many and few'; one_ = lambda x: (x,) * 4
+    # One index of eleven is there.
+    v('one known of eleven', ask(MIDDLE, (3, 1), *[(M, 1)] * 10), 0, 500_000, 0, 11, 1); v('one known of eleven, mean', ask(AVERAGE, (3, 1), *[(M, 1)] * 10), 0, 500_000, 0, 11, 1)
+    # 2^53 + 1 is no number of 64 bits. (2^53 + 1) / 10^9 10^5 - 900,719,925,474 = 0.0993, and q is 993 / 10^4.
+    v('2^53 + 1', ask(MIDDLE, (2 ** 53 + 1, 993), sensors=[sensor(p=[forth(1, 0, G), forth(10 ** 5, -900_719_925_474, 1)], q=[UNIT4])]), 0, 0, 0, 1, 1)
+    v('the line of sensor 8', ask(MIDDLE, (3, 2, 0, 8), sensors=[PLAIN] * 7 + [sensor(q=[forth(1, 0, 2)])]), 0, 500_000, 0, 1, 1)
+    # 1/2 and 0 at one time, by two sensors.
+    v('two sensors at one time', ask(MIDDLE, (3, 1, 0, 1), (1, 1, 0, 2), sensors=[PLAIN] * 2), 0, 250_000, 0, 2, 2)
+    # 33 indices are 0 and 33 are 1/2: the two in the middle are 0 and 1/2. tanh(1/4) / 2 = 0.1224593.
+    l = [(1, 1), (3, 1)] * 33; v('the median of 66', ask(MIDDLE, *l), 0, 250_000, 0, 66, 66); v('kernel of 66', ask(KERNEL, *l), 0, 122_459, 0, 66, 66)
+    v('the third line of q', ask(MIDDLE, (3, 2), sensors=[sensor(q=[forth(1, 0, 1), forth(1, 0, 1), forth(1, 0, 2)])]), 0, 500_000, 0, 1, 1)
+    v('the third line of p', ask(MIDDLE, (6, 1), sensors=[sensor(p=[forth(1, 0, 1), forth(1, 0, 1), forth(1, 0, 2)])]), 0, 500_000, 0, 1, 1)
+    # Day 1 of a clock that is 345 minutes ahead begins 345 minutes before day 1 in UTC, and ends 345 minutes before day 2.
+    t = DAY - 345 * 60_000; v('a zone of 345 minutes', ask(MIDDLE, (1, 1, t - 1), (3, 1, t), (1, 1, t + DAY), w=one(1, 2), zone=345), 0, 500_000, 0, 1, 1)
+    # P = (9 + 4) / 5 and Q = 4 / 4: (8/5) / (18/5) = 4/9.
+    v('five images, q is missing in one', ask(MEANS, (9, M), *[(1, 1)] * 4), 0, 444_444, 0, 5, 5, 4)
+    # One p of eleven and one q of eleven, in two images: (3 - 1) / (3 + 1). And tanh(1/4) = 0.2449187.
+    v('one p and one q of eleven', ask(MEANS, (3, M), (M, 1), *[(M, M)] * 9), 0, 500_000, 0, 11, 1, 1); v('one known of eleven, kernel', ask(KERNEL, (3, 1), *[(M, 1)] * 10), 0, 244_919, 0, 11, 1)
+    # The least stored number is a number: (-10^16 - 1) / (-10^16 + 1) is above 1 by 2 / 10^16. And one cell of four is enough with `leave`: 80 in 8 days.
+    v('the least stored number', ask(MIDDLE, (-10 ** 16, 1), below=1), 0, 10 ** 6, 0, 1, 1); c('one cell of four', cell((0, 8, (80, M, M, M))), 0, 10, 0, 1, 8)
+    # 40 windows of one day, and an image in the last one alone; and 40 images in one window, of which the last one alone is clear.
+    v('the last of 40 windows', ask(MIDDLE, (3, 1, 39 * DAY), w=steps(0, 39, 1, 1, 1)), 0, *[M, 1, 0, 0] * 39, 500_000, 0, 1, 1)
+    v('the last of 40 is clear', ask(MIDDLE, *[(1, 1, 0, 1, (1,))] * 39, (3, 1, 0, 1, (2,)), sensors=[sensor((1,))]), 0, 500_000, 0, 40, 1)
+    c('one known of eleven', cell(*[(8 * k, 8, one_(M)) for k in range(10)], (80, 8, one_(80)), w=one(0, 88), days=1, mean=0), 0, 80, 0, 1, 8)
+    c('the last of 40 windows', cell((312, 8, one_(80)), w=steps(0, 319, 8, 8, 1), days=1, mean=0), 0, *[M, 1, 0, 0] * 39, 80, 0, 1, 8)
+    # Twenty of 80 and twenty of 0 over 320 days: 20 80 / 320.
+    c('the mean of forty', cell(*[(8 * k, 8, one_(80 * (k % 2))) for k in range(40)], w=one(0, 320), days=1), 0, 5, 0, 40, 320)
+    # Two of the eight days: 80 2 / 8. All eight days of the window are there, and that is less than nine.
+    c('a window inside an image', cell((0, 8, one_(80)), w=one(2, 4), days=1, mean=0), 0, 20, 0, 1, 2); c('least above the days of the window', cell((0, 8, one_(80)), w=one(0, 8), days=1, least=9), 0, M, 3, 1, 8)
+    # Window 20 begins on day 17,348 + 7,280, and 1 July 2037 is day 17,348 + 7,305: so it begins on 6 June 2037.
+    d('window 20', dated((1,), [(2037, (8,)), (2030, (6,))], [(A0 + 7281, (5,))]), *told((2037,), [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, 1, 1, 10 ** 6, 1), (0, 0, 0, 0, 0))))
+    d('map 65', dated((1,), [*((y, (6,)) for y in range(2100, 2164)), (2017, (8,))], [(A0, (5,))]), *told((2017,), [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, 0, 0, 0, 0),) * 64 + ((0, 1, 1, 10 ** 6, 1),)))
+    d('two images of one day', dated((3, 1), [(2017, (8, 8))], [(A0, (10, 20)), (A0, (20, 20))]), *told((2017,) * 2, [(13, 0, 2, 4, 10 ** 6), (20, 0, 2, 4, 10 ** 6)], heads=((0, 2, 4, 10 ** 6, 4),)))
+    # Forty pixels of weight 1, and the last one alone has a value, or alone has the class.
+    d('one pixel known of forty', dated((1,) * 40, [(2017, (8,) * 40)], [(A0, (None,) * 39 + (7,))]), *told((2017,), [(7, 0, 1, 1, 25_000)], W=40, n=40, heads=((0, 40, 40, 10 ** 6, 40),)))
+    d('one pixel of the class of forty', dated((1,) * 40, [(2017, (6,) * 39 + (8,))], [(A0, tuple(range(40)))]), *told((2017,), [(39, 0, 1, 1, 10 ** 6)], W=40, n=40, heads=((0, 1, 1, 25_000, 1),)))
+    d('the last group of twelve', dated((1,), [(2017, (12,))], [(A0, (5,))], lists=[(k,) for k in range(1, 13)]), *told((2017,), [(M, 2, 0, 0, M)] * 11 + [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, *(0, 0, 0, 0) * 11, 1, 1, 10 ** 6, 1),)))
+    d('the last image of forty', dated((1,), [(2017, (8,)), (2018, (6,))], [(A0 + 365, (9,))] * 39 + [(A0, (5,))]), *told((2018,) * 39 + (2017,), [(M, 2, 0, 0, M)] * 39 + [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, 1, 1, 10 ** 6, 1), (0, 0, 0, 0, 0))))
+    d('a class that is missing is not 0', dated((3, 1), [(2017, (None, 8))], [(A0, (10, 20))], lists=((0, 8),)), *told((2017,), [(20, 0, 1, 1, 10 ** 6)], heads=((3, 1, 1, 250_000, 1),)))
+    # 1 January 2003 is day 12,053: 33 years with 8 leap days, 33 365 + 8.
+    d('a window from 1 January', dated((1,), [(2002, (6,)), (2003, (8,))], [(12_053, (5,))], A=12_053), *told((2003,), [(5, 0, 1, 1, 10 ** 6)], W=1, n=1, heads=((0, 0, 0, 0, 0), (0, 1, 1, 10 ** 6, 1))))
+
 def by_chance(count, seed):
     """Questions with numbers from small ranges, so that ties, gaps and equal numbers are frequent, and a few with a fault."""
     global group; group = 'by chance'; r = random.Random(seed); pick = r.choice
@@ -364,7 +409,7 @@ def fits(want, got):
     if model.OPEN not in want: return text(want) == got
     got = got.split(); return len(got) == len(want) and all(g == text([x]) for x, g in zip(want, got) if x is not model.OPEN)
 def all_cases(count=1500, seed=1):
-    asked.clear(); words(); hand_overs(); each_step(); ends_values(); ends_kernel(); ends_cells(); ends_dates(); refusals(); by_chance(count, seed); return asked
+    asked.clear(); words(); hand_overs(); each_step(); ends_values(); ends_kernel(); ends_cells(); ends_dates(); refusals(); many_and_few(); by_chance(count, seed); return asked
 def main(folder, count=1500, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
     with tempfile.TemporaryDirectory() as t:

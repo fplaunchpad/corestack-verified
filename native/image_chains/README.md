@@ -18,8 +18,10 @@ python3 -I native/image_chains/breaks.py           # deliberate mistakes, two at
 | 80, NDMI | [values](values) | `what` = 1 | in full |
 | 81, 227 | values | `what` = 2 | in full |
 | 35, the NDVI half | values | `what` = 3 | in full for this half |
-| 175 | values | `what` = 4 | in full. A figure closer than 10^-30 to a half may be `M` with the reason 5 |
-| 36 | [cells](cells) | a month between four cells | in full, if the place of the pixel counts as an input |
+| 175 | values | `what` = 4 | in full. A figure closer than 10^-30 to a half may be `M` with the reason 5. Both statements take its numbers from one file, `pair_spec.ml`, so Lean alone holds that these are right |
+| 36 | [cells](cells) | a month between four cells | in part: the caller works out the place of the pixel |
+
+The arguments that the code of the project has for each entry are in [section 2 of the rule](../../experiments/coverage/images/rule_9.md), and for 36 in section 6.
 
 These are three programs, since the folders that they take their proofs from cannot be linked into one. See *Names* below.
 
@@ -44,11 +46,19 @@ These are three programs, since the folders that they take their proofs from can
 | a line | `0 m c d` for `forth`, `1 m c d` for `back` |
 | an image | the time in milliseconds, the number of its sensor, the number of quality numbers and these, and `N e` for p and for q, each N / 2^e. A missing N is `M`, and its e has to be from 0 to 149 too |
 
-The answer is `0`, and then for each window the figure, its reason, n and k, or for `what` = 1 the figure, its reason, n, n_p and n_q.
+`zone` is in minutes, from -720 to 840, east of Greenwich above 0. The answer is `0`, and then for each window the figure, its reason, n and k, or for `what` = 1 the figure, its reason, n, n_p and n_q.
 
 **cells**: *windows*, `right up lo hi short by what least a b`, the number of images, and for each its first day, its span and the numbers lower left, lower right, upper left, upper right. `short`: 0 `none`, 1 `leave`. `by`: 0 `start`, 1 `days`. `what`: 0 `total`, 1 `mean`. The answer is `0`, and for each window the figure, its reason, n and C.
 
-**dates**: a file of whole numbers with 8 bytes each, the lowest byte first: `5 A length`, then the numbers of question 3 of [native/image_areas](../image_areas/README.md) without the map of each image, then the year of each map, then the day of each image. A missing number is -10^18. OUT has one number in each line, and `-` for a missing one: `0`, the year of the map of each image, and then the answer to question 3.
+**dates**: a file of whole numbers with 8 bytes each, the lowest byte first: `5 A length`, then the numbers of question 3 of [native/image_areas](../image_areas/README.md) without the map of each image, then the year of each map, then the day of each image. A missing number is -10^18. OUT has one number in each line, and `-` for a missing one: `0`, the year of the map of each image, and then the answer to question 3 without the `0` that stands in front of it there.
+
+**The scale.** Each figure is a value times `a` / `b`, rounded to the nearest whole number.
+
+| | The value | For example |
+|---|---|---|
+| values | an index has no unit. `kernel` is from 0 to 1 | `a` = 1,000,000 and `b` = 1 give millionths |
+| cells | the unit of the stored numbers: for the mean per day, for the total over the days of the window | for 36 a stored number is in tenths of a mm for 8 days, so 100 / 1 gives thousandths of a mm per day |
+| dates | the mean of a group in the unit of the series. The areas have a scale of their own, `a'` and `b'`, for the unit of the weights | a series in millionths and 1 / 1000 give thousandths |
 
 A question that is refused has its number alone:
 
@@ -104,7 +114,8 @@ So p for q, another image or map, a rounded number or a wrong date fails a proof
 | `for_lean` | what goes into the numbers of `pair_spec.ml` meets the premises of the theorems below |
 | `order_has_no_effect` | two neighbouring images of `values` that change places leave the whole answer as it is, refusals included. Every order comes from such steps |
 | `sensor_alone` | another sensor leaves the values and the index of each image of the others as they are |
-| `mean_between` | a mean lies between any two limits that hold for all its values |
+| `figure_between` | with `what` = 3, when the index of each image of a window is from l to h, the figure is from the whole number nearest to l · `a` / `b` to the one nearest to h · `a` / `b`. This is about each figure that is right, so about the one that is given |
+| `mean_between` | the same before the rounding, for any list of fractions |
 | `its_map` | image t names the map whose year has the first day of the window of the image |
 
 **The real tanh**, in Lean with Mathlib. The statements are in [lean/Asked.lean](lean/Asked.lean), about `Real.tanh`, for (tanh((n/m)²) + tanh((p/q)²)) / 2 · a / b, with m and q not 0 and a and b from 1 to 10^9:
@@ -133,7 +144,7 @@ No finished folder was changed. 85 files of others are used as they are, by `ord
 
 | | Definition | Law | Code | Not proved | All |
 |---|---|---|---|---|---|
-| a step that no folder had, and laws on the order, one sensor and means | 145 | 468 | 9 | 0 | 622 |
+| a step that no folder had, and laws on the order, one sensor and means | 145 | 486 | 9 | 0 | 640 |
 | the format of a line | 122 | 109 | 0 | 0 | 231 |
 | glue: which number goes where, and which question is refused | 335 | 355 | 100 | 0 | 790 |
 | not proved | 0 | 0 | 0 | 47 | 47 |
@@ -146,7 +157,7 @@ No finished folder was changed. 85 files of others are used as they are, by `ord
 
 ### Names
 
-A file of OCaml is a module with the name of the file, and one program cannot have two of one name. [names.py](names.py) looks for this in the `order.txt` of all folders of native/, with the files that each takes from others. [names.txt](names.txt) is the whole table on 30 December 2026: of 1,326 pairs of lists 825 cannot be linked in full. The pairs that matter here:
+A file of OCaml is a module with the name of the file, and one program cannot have two of one name. [names.py](names.py) looks for this in the `order.txt` of all folders of native/, with the files that each takes from others. It reads the files of a commit and not those of the working folder. [names.txt](names.txt) is the whole table for commit `05ab48d` of 30 December 2026: of 1,275 pairs of lists 810 cannot be linked in full. The build does not use it. The pairs that matter here:
 
 | Folders | Names that both have, with different texts |
 |---|---|
@@ -166,7 +177,7 @@ A file of OCaml is a module with the name of the file, and one program cannot ha
 | images and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain`, `sorting` |
 | stored_forest and watershed_texts | `index`, `question_spec`, `rule_laws`, `rule_plain`, `side_laws` |
 
-`program` stands in the most pairs. But if each folder had its own name for it, 765 pairs would be left, and with `plain`, `question_spec`, `whole_laws` and `text_laws` too still 603. So names one by one are no way out.
+`program` stands in the most pairs. But if each folder had its own name for it, 750 pairs would be left, and with `plain`, `question_spec`, `whole_laws` and `text_laws` too still 589. So names one by one are no way out.
 
 Single files of them do link, and that is how these programs are made. Two ways around it work in Vox on a small case: `-for-pack` with `-pack`, and a prefix for each file with a file of short names (`-open`, `-no-alias-deps`). The prefix is in use for finished folders in [native/shape_chains](../shape_chains/PREFIX.md). So a library needs a prefix for each folder, and no renaming.
 
@@ -182,22 +193,23 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: 8,209 questions, among them all examples of the rule for sections 3 to 6, both ends of each range with the next number outside, each fault of a name beside each of every later name, ties, and questions made by chance. The answers are worked out from the words or are those of `model.py`. A mistake made in all texts and in `model.py` shows only in an answer by hand. The first review found twelve such mistakes, and eleven of them showed in none. So each sign and number of `model.py` was changed alone, by a script that is not kept here, 1,397 changes: 362 were in no answer by hand, and 251 answers were added for them, 16 of them from the review. 62 are left. They change nothing, or lie in how close tanh is worked out, or are the limits of 10,000 and 1,000 images, which have answers by hand that this check left out for their length.
+- `examples.py`: 8,240 questions, among them all examples of the rule for sections 3 to 6, both ends of each range with the next number outside, each fault of a name beside each of every later name, ties, and questions made by chance. The answers are worked out from the words or are those of `model.py`. A mistake made in all texts and in `model.py` shows only in an answer by hand. The first review found twelve such mistakes, and eleven of them showed in none. So [every_change.py](../every_change.py) changes each sign and number of `model.py` alone, 1,397 changes: 362 were in no answer by hand, and answers were added for them. 60 are left. They change nothing, or lie in how close tanh is worked out, or are the limits of 10,000 and 1,000 images, which have answers by hand that this check left out for their length.
+  Such a change cannot show a mistake that adds a condition, as that one known image of eleven is too few. The second review found ten of these that no answer by hand showed. So `many_and_few` has 31 answers by hand with many images, windows, maps, pixels or groups where the last one decides, with one known of many, and with two rare things at once. 18 of them are from the review.
 - `model.py`: the rule once more in Python with fractions, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each number of 172 questions alone. Each has an effect on an answer, but for those that say the layout, the three behind one window that have to be 0, the `least` of a month by `start`, and the year of a map, where any other year is refused.
 - `long_lines.py`: 25 questions as large as the rule allows, or larger by one.
 - `runner_test.py`: 2,951 runs. Each byte in front of a number and in its place, files, pipes, names, signals, a full disk, a full stack, and each number with a power of two added.
-- `breaks.py` plants 191 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 212 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition, which is the code | 61 | a proof |
 | in the second statement, which then says less | 12 | a law |
-| in both alike, or in the format, which both share | 36 | `words.ml`, and `examples.py`. A law refuses four of them too: `sensor_alone` two in which an image is read by the lines of another sensor, and a law of `dates` two, for which there is then no program |
-| the twelve of the review once more, in `model.py` alone | 12 | an answer by hand |
+| in both alike, or in the format, which both share | 38 | `words.ml`, and `examples.py`. A law refuses five of them too: `figure_between` one in which `b` is left out, `sensor_alone` two in which an image is read by the lines of another sensor, and a law of `dates` two, for which there is then no program |
+| the twelve of the first review and the twenty of the second, in `model.py` alone | 32 | an answer by hand |
 | in a `run.ml` | 17 | `runner_test.py` |
 | in `pair_spec.ml`, or in the texts of Lean | 8 | `lean/check.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 45 | `build.sh` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 44 | `build.sh` |
 
   A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes when no answer by hand shows it.
 - `against_reference.py`: made-up questions, answered by [a second program](../../reference/image_chains/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 42,120 questions of seven kinds, no answer differs. In 120 of them a half is closer than 10^-30: 30 get the reason 5, which the rule allows there, and 90 the figure. `build.sh` asks 50 of each kind, and ends when the file has another checksum than the one it knows.

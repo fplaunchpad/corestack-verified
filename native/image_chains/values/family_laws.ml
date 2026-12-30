@@ -8,6 +8,7 @@ open Image_spec
 open Means_spec
 open Plain_image
 open Plain_means
+open Plain
 
 (* {1 The order of the images}  Images [k] and [k] + 1 change places, counted from 0. Every order comes from any other one by such steps. *)
 
@@ -124,3 +125,24 @@ let rec (sum_upto @ total) (b : frac) (l : {l : frac list | Order_laws.all_up l 
     one_more_low b.top b.low v.top v.low m n k; scaled (n * b.low) (b.top * (m * k)) v.low; scaled (v.top * b.low) (b.top * v.low) m
 let (mean_between @ total) (l : {l : frac list | Order_laws.all_up l && not (l === [])}) (low : {b : frac | all_from b l}) (high : {b : frac | all_upto b l}) : {u : unit | not_above low (mean l) && not_above (mean l) high} =
   Means_laws.mean_is l; average_def l; sum_from low l; sum_upto high l; not_above_def low (mean l); not_above_def (mean l) high
+
+(* {1 The figure of a mean}  When every index of the images of a window is from [low] to [high], the figure is from the whole number nearest to low a / b to the one nearest to
+   high a / b. *)
+
+let (whole_apart @ total) (p : t) (q : {q : t | 0Z < q}) (r : t) (s : {s : t | 0Z < s}) (x : {x : t | is_nearest p q x}) (y : {y : t | is_nearest r s y && p * s <= r * q}) : {u : unit | x <= y} =
+  is_nearest_def p q x; is_nearest_def r s y; let _ : {u : unit | 2Z * (x * q) * s <= (2Z * p + q) * s && (2Z * r - s) * q < 2Z * (y * s) * q} = () in Image_laws.product q s;
+  if y < x then Image_laws.product_step y x (q * s) else ()
+let (scaled_apart @ total) (v : frac) (w : {w : frac | not_above v w}) (a : {a : t | 0Z < a}) (b : {b : t | 0Z < b}) : {u : unit | (v.top * a) * (w.low * b) <= (w.top * a) * (v.low * b)} =
+  not_above_def v w; Image_laws.product a b; scaled (v.top * w.low) (w.top * v.low) (a * b)
+let (lists_known @ total) (c : {c : chain | Means_laws.good c}) (from : t) (behind : t) : {u : unit | Order_laws.all_up (values_of c Of_index from behind c.shots)} = Means_laws.lists_are c from behind c.shots
+let (figure_between @ total) (c : {c : chain | Means_laws.good c && c.what === Average}) (from : t) (behind : t) (low : {l : frac | Order_laws.is_up l && all_from l (values_of c Of_index from behind c.shots)}) (high : {h : frac | Order_laws.is_up h && all_upto h (values_of c Of_index from behind c.shots)})
+    (r : t) (why : t option) (n : t option) (k : t option) (x : {x : t | rounded_right c low (Some x)}) (y : {y : t | rounded_right c high (Some y)}) : {u : unit | not (indices_right c from behind (Some r) why n k) || (x <= r && r <= y)} =
+  let d = values_of c Of_index from behind c.shots in lists_known c from behind; indices_right_def c from behind (Some r) why n k; is_gone_def (Some r);
+  if indices_right c from behind (Some r) why n k then begin
+    match d with
+    | [] -> ()
+    | _ ->
+      Means_laws.good_def c; mean_between d low high; Means_laws.mean_is d; let v = average d in Order_laws.is_up_def low; Order_laws.is_up_def high; Order_laws.is_up_def v; let a = c.scale.Asked_spec.a in let b = c.scale.Asked_spec.b in
+      rounded_right_def c low (Some x); rounded_right_def c high (Some y); rounded_right_def c v (Some r); scaled_apart low v a b; scaled_apart v high a b; Image_laws.product low.low b; Image_laws.product high.low b; Image_laws.product v.low b;
+      whole_apart (low.top * a) (low.low * b) (v.top * a) (v.low * b) x r; whole_apart (v.top * a) (v.low * b) (high.top * a) (high.low * b) r y end
+  else ()

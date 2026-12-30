@@ -1,3 +1,4 @@
+Commit 05ab48d2971afb5ca90a17733d5eec80d0e8a278
 A name, and the files that have it
   answer: recharge/answer, wells/answer
   answer_code: places/answer_code, sites/answer_code
@@ -53,7 +54,7 @@ A name, and the files that have it
   image_laws: image_chains/values/image_laws, image_labels/image_laws
   image_spec: image_chains/values/image_spec, image_labels/image_spec
   in_laws: grids/in_laws, shapes/in_laws
-  index: image_chains/cells/index, image_chains/values/index, image_chains_2/month/index, image_chains_2/slopes/index, image_fits/index, image_labels/index, image_scores/index, image_values/index, images/index, report_chains/index, report_indicators/index, shape_chains/index, spei/index, stored_forest/index, village_indicators/index, village_records/index, village_texts/index, watershed_texts/index
+  index: image_chains/cells/index, image_chains/values/index, image_chains_2/month/index, image_fits/index, image_labels/index, image_scores/index, image_values/index, images/index, report_chains/index, report_indicators/index, shape_chains/index, shape_chains_2/index, spei/index, stored_forest/index, village_indicators/index, village_records/index, village_texts/index, watershed_texts/index
   index_laws: farm_water/index_laws, spei/index_laws
   join_laws: grids/join_laws, join/join_laws
   join_spec: grids/join_spec, join/join_spec
@@ -103,13 +104,12 @@ A name, and the files that have it
   plain_rings: image_areas/plain_rings, image_fits/plain_rings
   plain_series: grids/plain_series, image_fits/plain_series
   plain_shapes: near/plain_shapes, places/plain_shapes
-  plain_slope: image_chains_2/slopes/plain_slope, indicators/plain_slope
   plain_years: grids/plain_years, hazards/plain_years, water_use/plain_years
   point_laws: drought_layers/point_laws, farm_crops/point_laws, grids/point_laws, shapes/point_laws
   print_laws: overlaps/print_laws, raster_gaps/print_laws
   products: image_fits/products, suitability/products
   program: class_areas/program, drought_layers/program, dry_weeks/program, farm_crops/program, farm_water/program, grids/program, hazards/program, image_areas/program, indicators/program, land_cover_years/program, near/program, overlaps/program, places/program, recharge/program, report_indicators/program, shapes/program, sites/program, suitability/program, village_indicators/program, village_records/program, village_texts/program, water_use/program, watershed_texts/program, wells/program
-  question_spec: drought_layers/question_spec, dry_weeks/question_spec, farm_crops/question_spec, farm_water/question_spec, grids/question_spec, image_chains/cells/question_spec, image_chains/values/question_spec, image_chains_2/month/question_spec, image_chains_2/slopes/question_spec, image_fits/question_spec, image_labels/question_spec, image_scores/question_spec, image_values/question_spec, images/question_spec, near/question_spec, raster_gaps/question_spec, recharge/question_spec, report_chains/question_spec, report_indicators/question_spec, shape_chains/question_spec, shapes/question_spec, sites/question_spec, spei/question_spec, stored_forest/question_spec, village_indicators/question_spec, village_records/question_spec, village_texts/question_spec, watershed_texts/question_spec
+  question_spec: drought_layers/question_spec, dry_weeks/question_spec, farm_crops/question_spec, farm_water/question_spec, grids/question_spec, image_chains/cells/question_spec, image_chains/values/question_spec, image_chains_2/month/question_spec, image_fits/question_spec, image_labels/question_spec, image_scores/question_spec, image_values/question_spec, images/question_spec, near/question_spec, raster_gaps/question_spec, recharge/question_spec, report_chains/question_spec, report_indicators/question_spec, shape_chains/question_spec, shape_chains_2/question_spec, shapes/question_spec, sites/question_spec, spei/question_spec, stored_forest/question_spec, village_indicators/question_spec, village_records/question_spec, village_texts/question_spec, watershed_texts/question_spec
   quick: grids/quick, near/quick, shapes/quick
   quick_area: shape_chains/quick_area, shapes/quick_area
   rain_laws: image_scores/rain_laws, watershed_texts/rain_laws, wells/rain_laws
@@ -127,8 +127,8 @@ A name, and the files that have it
   region_spec: places/region_spec, recharge/region_spec
   root_plain: image_values/root_plain, raster_gaps/root_plain
   row_laws: grids/row_laws, image_areas/row_laws, image_labels/row_laws, report_indicators/row_laws, shapes/row_laws, village_indicators/row_laws
-  rule_laws: image_chains/cells/rule_laws, image_chains/values/rule_laws, image_chains_2/month/rule_laws, image_chains_2/slopes/rule_laws, image_fits/rule_laws, image_labels/rule_laws, image_scores/rule_laws, image_values/rule_laws, images/rule_laws, near/rule_laws, raster_gaps/rule_laws, report_chains/rule_laws, shape_chains/rule_laws, spei/rule_laws, stored_forest/rule_laws, watershed_texts/rule_laws
-  rule_plain: image_chains/cells/rule_plain, image_chains/values/rule_plain, image_chains_2/month/rule_plain, image_chains_2/slopes/rule_plain, image_fits/rule_plain, image_labels/rule_plain, image_scores/rule_plain, image_values/rule_plain, images/rule_plain, raster_gaps/rule_plain, report_chains/rule_plain, shape_chains/rule_plain, spei/rule_plain, stored_forest/rule_plain, watershed_texts/rule_plain
+  rule_laws: image_chains/cells/rule_laws, image_chains/values/rule_laws, image_chains_2/month/rule_laws, image_fits/rule_laws, image_labels/rule_laws, image_scores/rule_laws, image_values/rule_laws, images/rule_laws, near/rule_laws, raster_gaps/rule_laws, report_chains/rule_laws, shape_chains/rule_laws, shape_chains_2/rule_laws, spei/rule_laws, stored_forest/rule_laws, watershed_texts/rule_laws
+  rule_plain: image_chains/cells/rule_plain, image_chains/values/rule_plain, image_chains_2/month/rule_plain, image_fits/rule_plain, image_labels/rule_plain, image_scores/rule_plain, image_values/rule_plain, images/rule_plain, raster_gaps/rule_plain, report_chains/rule_plain, shape_chains/rule_plain, shape_chains_2/rule_plain, spei/rule_plain, stored_forest/rule_plain, watershed_texts/rule_plain
   rule_spec: dry_weeks/rule_spec, farm_water/rule_spec, near/rule_spec, report_indicators/rule_spec, village_indicators/rule_spec, village_records/rule_spec, village_texts/rule_spec
   same_laws: drought_layers/same_laws, dry_weeks/same_laws, farm_crops/same_laws, farm_water/same_laws, grids/same_laws, recharge/same_laws, report_indicators/same_laws, shapes/same_laws, village_indicators/same_laws, village_records/same_laws, village_texts/same_laws, watershed_texts/same_laws
   scan: drought_layers/scan, dry_weeks/scan, farm_crops/scan, farm_water/scan, grids/scan, near/scan, recharge/scan, report_indicators/scan, shapes/scan, village_indicators/scan, village_records/scan, village_texts/scan, watershed_texts/scan
@@ -144,9 +144,9 @@ A name, and the files that have it
   sort_laws: grids/sort_laws, places/sort_laws, shapes/sort_laws
   sorting: drought_layers/sorting, image_fits/sorting, images/sorting, watershed_texts/sorting
   spec: hazards/spec, runoff/spec, suitability/spec
-  step_laws: image_labels/step_laws, shape_chains/step_laws
+  step_laws: image_labels/step_laws, shape_chains/step_laws, shape_chains_2/step_laws
   stream: recharge/stream, wells/stream
-  sum_laws: sites/sum_laws, spei/sum_laws
+  sum_laws: shape_chains_2/sum_laws, sites/sum_laws, spei/sum_laws
   table: land_cover_years/table, runoff/table
   text: overlaps/text, wells/text
   text_laws: drought_layers/text_laws, dry_weeks/text_laws, farm_crops/text_laws, farm_water/text_laws, grids/text_laws, near/text_laws, recharge/text_laws, report_indicators/text_laws, shapes/text_laws, sites/text_laws, village_indicators/text_laws, village_records/text_laws, village_texts/text_laws, watershed_texts/text_laws
@@ -167,6 +167,8 @@ A name, and the files that have it
   window_laws: dry_weeks/window_laws, images/window_laws
   word_laws: dry_weeks/word_laws, grids/word_laws, shapes/word_laws, stored_forest/word_laws
   words: land_cover_years/words, overlaps/words
+  works_laws: shape_chains_2/works_laws, village_chains/works_laws
+  works_plain: shape_chains_2/works_plain, village_chains/works_plain
   works_spec: shape_chains_2/works_spec, village_chains/works_spec
   writing: report_indicators/writing, village_indicators/writing, village_records/writing, village_texts/writing, watershed_texts/writing
   year_laws: farm_crops/year_laws, image_labels/year_laws
@@ -195,7 +197,7 @@ Two folders that cannot be in one program, and the names
   class_areas + report_chains: plain, program
   class_areas + report_indicators: plain, program
   class_areas + shape_chains: area_spec, plain, program
-  class_areas + shape_chains_2: area_spec
+  class_areas + shape_chains_2: area_spec, plain, program
   class_areas + shapes: plain, program
   class_areas + sites: plain, program
   class_areas + spei: plain, program
@@ -212,7 +214,6 @@ Two folders that cannot be in one program, and the names
   class_areas + image_chains/dates: plain, program
   class_areas + image_chains/values: format_laws, plain, program
   class_areas + image_chains_2/month: format_laws, plain, program
-  class_areas + image_chains_2/slopes: plain, program
   drought_layers + dry_weeks: plain, program, question_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   drought_layers + farm_crops: meaning_laws, parity_laws, plain, point_laws, program, question_spec, read_laws, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   drought_layers + farm_water: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
@@ -234,6 +235,7 @@ Two folders that cannot be in one program, and the names
   drought_layers + report_chains: figure_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   drought_layers + report_indicators: answer_laws, figure_laws, plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   drought_layers + shape_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  drought_layers + shape_chains_2: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   drought_layers + shapes: distance_laws, map_spec, parity_laws, plain, plain_maps, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   drought_layers + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
   drought_layers + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -250,7 +252,6 @@ Two folders that cannot be in one program, and the names
   drought_layers + image_chains/dates: figure_laws, plain, program, refusal_laws, text_laws, whole_laws
   drought_layers + image_chains/values: answer_laws, figure_spec, plain, program, question_spec, same_laws, scan, sorting, text_laws, text_spec, whole_laws
   drought_layers + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
-  drought_layers + image_chains_2/slopes: figure_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   dry_weeks + farm_crops: plain, program, question_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   dry_weeks + farm_water: order_laws, place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   dry_weeks + grids: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, word_laws
@@ -271,6 +272,7 @@ Two folders that cannot be in one program, and the names
   dry_weeks + report_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   dry_weeks + report_indicators: place_laws, plain, program, question_spec, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   dry_weeks + shape_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  dry_weeks + shape_chains_2: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   dry_weeks + shapes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, word_laws
   dry_weeks + sites: plain, program, question_spec, text_laws, whole_laws
   dry_weeks + spei: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -287,7 +289,6 @@ Two folders that cannot be in one program, and the names
   dry_weeks + image_chains/dates: place_laws, plain, program, text_laws, whole_laws
   dry_weeks + image_chains/values: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
   dry_weeks + image_chains_2/month: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws, word_laws
-  dry_weeks + image_chains_2/slopes: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, window_laws
   farm_crops + farm_water: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   farm_crops + grids: land_laws, land_spec, parity_laws, plain, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_crops + hazards: plain, program, text_spec
@@ -307,7 +308,7 @@ Two folders that cannot be in one program, and the names
   farm_crops + report_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_crops + report_indicators: plain, program, question_spec, refusal_laws, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   farm_crops + shape_chains: land_laws, land_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
-  farm_crops + shape_chains_2: land_spec
+  farm_crops + shape_chains_2: land_laws, land_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_crops + shapes: parity_laws, plain, point_laws, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_crops + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
   farm_crops + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -325,7 +326,6 @@ Two folders that cannot be in one program, and the names
   farm_crops + image_chains/dates: plain, program, refusal_laws, text_laws, whole_laws
   farm_crops + image_chains/values: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_crops + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
-  farm_crops + image_chains_2/slopes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + grids: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + hazards: plain, program, text_spec
   farm_water + image_areas: place_laws, plain, program, refusal_laws, text_laws, whole_laws
@@ -345,6 +345,7 @@ Two folders that cannot be in one program, and the names
   farm_water + report_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + report_indicators: place_laws, plain, program, question_spec, refusal_laws, rule_spec, same_laws, scan, text_laws, text_spec, unique_laws, whole_laws
   farm_water + shape_chains: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  farm_water + shape_chains_2: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + shapes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + sites: plain, program, question_spec, refusal_laws, text_laws, whole_laws
   farm_water + spei: index_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -361,7 +362,6 @@ Two folders that cannot be in one program, and the names
   farm_water + image_chains/dates: place_laws, plain, program, refusal_laws, text_laws, whole_laws
   farm_water + image_chains/values: order_laws, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   farm_water + image_chains_2/month: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
-  farm_water + image_chains_2/slopes: place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   grids + hazards: plain, plain_years, program, small_spec, text_spec
   grids + image_areas: asked_spec, plain, program, row_laws, series_laws, text_laws, whole_laws
   grids + image_fits: asked_spec, cell_spec, line_laws, plain, plain_series, program, question_spec, same_laws, scan, series_laws, series_spec, text_laws, text_spec, whole_laws
@@ -382,7 +382,7 @@ Two folders that cannot be in one program, and the names
   grids + report_chains: cell_spec, grid_laws, grid_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   grids + report_indicators: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
   grids + shape_chains: cell_spec, land_laws, land_spec, plain, program, question_spec, reading, same_laws, scan, text_laws, text_spec, whole_laws
-  grids + shape_chains_2: cell_spec, land_spec, reading
+  grids + shape_chains_2: cell_spec, land_laws, land_spec, plain, program, question_spec, reading, same_laws, scan, text_laws, text_spec, whole_laws
   grids + shapes: area_laws, asked_spec, cell_laws, cell_spec, good_laws, held_laws, in_laws, line_laws, parity_laws, plain, plain_laws, point_laws, question_spec, quick, reading, row_laws, side_laws, slab_laws, sort_laws, whole_laws, word_laws
   grids + sites: plain, program, question_spec, text_laws, whole_laws
   grids + spei: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -400,7 +400,6 @@ Two folders that cannot be in one program, and the names
   grids + image_chains/dates: asked_spec, cell_spec, plain, program, row_laws, series_laws, text_laws, whole_laws
   grids + image_chains/values: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   grids + image_chains_2/month: asked_spec, cell_spec, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
-  grids + image_chains_2/slopes: cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
   ground + watershed_texts: ground_spec
   hazards + image_areas: plain, program
   hazards + image_fits: plain, program, text_spec
@@ -420,7 +419,7 @@ Two folders that cannot be in one program, and the names
   hazards + report_chains: plain, program, text_spec
   hazards + report_indicators: plain, program, text_spec, tree
   hazards + shape_chains: areas_spec, plain, program, text_spec
-  hazards + shape_chains_2: areas_spec
+  hazards + shape_chains_2: areas_spec, plain, program, text_spec
   hazards + shapes: plain, program, text_spec
   hazards + sites: plain, program
   hazards + spei: plain, program, text_spec
@@ -437,7 +436,6 @@ Two folders that cannot be in one program, and the names
   hazards + image_chains/dates: plain, program
   hazards + image_chains/values: plain, program, text_spec
   hazards + image_chains_2/month: plain, program, text_spec
-  hazards + image_chains_2/slopes: plain, program, text_spec
   image_areas + image_fits: asked_spec, heart_laws, place_laws, plain, plain_rings, program, series_laws, text_laws, whole_laws
   image_areas + image_labels: heart_laws, place_laws, plain, program, row_laws, text_laws, whole_laws
   image_areas + image_scores: asked_spec, place_laws, plain, program, text_laws, whole_laws
@@ -453,7 +451,7 @@ Two folders that cannot be in one program, and the names
   image_areas + report_chains: figure_laws, place_laws, plain, program, text_laws, whole_laws
   image_areas + report_indicators: figure_laws, heart_laws, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
   image_areas + shape_chains: number_spec, place_laws, plain, program, text_laws, whole_laws
-  image_areas + shape_chains_2: number_spec
+  image_areas + shape_chains_2: number_spec, place_laws, plain, program, text_laws, whole_laws
   image_areas + shapes: asked_spec, group_laws, plain, program, row_laws, text_laws, whole_laws
   image_areas + sites: answer_spec, layout_laws, plain, program, refusal_laws, whole_laws
   image_areas + spei: asked_spec, list_laws, place_laws, plain, program, text_laws, whole_laws
@@ -470,7 +468,6 @@ Two folders that cannot be in one program, and the names
   image_areas + image_chains/cells: asked_spec, figure_laws, place_laws, plain, program, text_laws, whole_laws
   image_areas + image_chains/values: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
   image_areas + image_chains_2/month: asked_spec, place_laws, plain, program, text_laws, whole_laws
-  image_areas + image_chains_2/slopes: place_laws, plain, program, row_laws, text_laws, whole_laws
   image_fits + image_labels: heart_laws, index, question_spec, rule_laws, rule_plain
   image_fits + image_scores: asked_spec, cells_laws, cells_spec, index, order_laws, plain_cells, question_spec, reading_laws, rule_laws, rule_plain
   image_fits + image_values: answer_laws, asked_spec, heart_laws, index, question_spec, reading_laws, rule_laws, rule_plain
@@ -485,6 +482,7 @@ Two folders that cannot be in one program, and the names
   image_fits + report_chains: index, question_spec, rule_laws, rule_plain
   image_fits + report_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   image_fits + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_fits + shape_chains_2: index, question_spec, rule_laws, rule_plain
   image_fits + shapes: asked_spec, cell_spec, common_laws, line_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   image_fits + sites: plain, program, question_spec, text_laws, whole_laws
   image_fits + spei: asked_spec, curve_spec, index, plain_curve, question_spec, reading_laws, rule_laws, rule_plain
@@ -501,7 +499,6 @@ Two folders that cannot be in one program, and the names
   image_fits + image_chains/dates: asked_spec, place_laws, plain, plain_rings, program, series_laws, text_laws, whole_laws
   image_fits + image_chains/values: answer_laws, asked_spec, index, question_spec, reading_laws, rule_laws, rule_plain
   image_fits + image_chains_2/month: asked_spec, index, question_spec, reading_laws, rule_laws, rule_plain
-  image_fits + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   image_fits + source/season: cells_spec
   image_labels + image_scores: index, question_spec, rule_laws, rule_plain
   image_labels + image_values: heart_laws, index, question_spec, rule_laws, rule_plain
@@ -516,6 +513,7 @@ Two folders that cannot be in one program, and the names
   image_labels + report_chains: index, question_spec, rule_laws, rule_plain
   image_labels + report_indicators: cell_spec, heart_laws, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
   image_labels + shape_chains: centre_laws, index, question_spec, rule_laws, rule_plain, step_laws
+  image_labels + shape_chains_2: centre_laws, index, question_spec, rule_laws, rule_plain, step_laws
   image_labels + shapes: cell_spec, common_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
   image_labels + sites: plain, program, question_spec, text_laws, whole_laws
   image_labels + spei: index, question_spec, rule_laws, rule_plain
@@ -532,7 +530,6 @@ Two folders that cannot be in one program, and the names
   image_labels + image_chains/dates: place_laws, plain, program, row_laws, text_laws, whole_laws
   image_labels + image_chains/values: image_laws, image_spec, index, question_spec, rule_laws, rule_plain
   image_labels + image_chains_2/month: index, question_spec, rule_laws, rule_plain
-  image_labels + image_chains_2/slopes: question_spec, rule_laws, rule_plain
   image_scores + image_values: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
   image_scores + images: index, question_spec, rule_laws, rule_plain
   image_scores + indicators: plain, program
@@ -545,6 +542,7 @@ Two folders that cannot be in one program, and the names
   image_scores + report_chains: index, question_spec, rule_laws, rule_plain
   image_scores + report_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   image_scores + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_scores + shape_chains_2: index, question_spec, rule_laws, rule_plain
   image_scores + shapes: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   image_scores + sites: plain, program, question_spec, text_laws, whole_laws
   image_scores + spei: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
@@ -561,7 +559,6 @@ Two folders that cannot be in one program, and the names
   image_scores + image_chains/dates: asked_spec, place_laws, plain, program, text_laws, whole_laws
   image_scores + image_chains/values: asked_spec, index, order_laws, question_spec, range_laws, reading_laws, rule_laws, rule_plain
   image_scores + image_chains_2/month: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
-  image_scores + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   image_scores + source/season: cells_spec
   image_values + images: heart_laws, index, question_spec, rule_laws, rule_plain
   image_values + indicators: plain, program
@@ -574,6 +571,7 @@ Two folders that cannot be in one program, and the names
   image_values + report_chains: index, question_spec, rule_laws, rule_plain
   image_values + report_indicators: answer_laws, cell_spec, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   image_values + shape_chains: index, question_spec, rule_laws, rule_plain
+  image_values + shape_chains_2: index, question_spec, rule_laws, rule_plain
   image_values + shapes: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   image_values + sites: pixel_spec, plain, program, question_spec, text_laws, whole_laws
   image_values + spei: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
@@ -591,7 +589,6 @@ Two folders that cannot be in one program, and the names
   image_values + image_chains/dates: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
   image_values + image_chains/values: index, question_spec, rule_laws, rule_plain
   image_values + image_chains_2/month: asked_spec, question_spec, reading_laws, rule_laws, rule_plain
-  image_values + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   images + indicators: plain, program
   images + land_cover_years: plain, program
   images + near: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
@@ -602,6 +599,7 @@ Two folders that cannot be in one program, and the names
   images + report_chains: figure_laws, figure_plain, index, question_spec, rule_laws, rule_plain
   images + report_indicators: cell_spec, figure_laws, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   images + shape_chains: index, question_spec, rule_laws, rule_plain
+  images + shape_chains_2: index, question_spec, rule_laws, rule_plain
   images + shapes: cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   images + sites: plain, program, question_spec, rank_laws, text_laws, whole_laws
   images + spei: index, question_spec, rule_laws, rule_plain
@@ -618,7 +616,6 @@ Two folders that cannot be in one program, and the names
   images + image_chains/dates: figure_laws, place_laws, plain, program, text_laws, whole_laws
   images + image_chains/values: index, question_spec, rule_laws, rule_plain, sorting
   images + image_chains_2/month: index, question_spec, rule_laws, rule_plain
-  images + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   indicators + join: laws
   indicators + land_cover_years: laws, plain, program
   indicators + library: examples
@@ -630,6 +627,7 @@ Two folders that cannot be in one program, and the names
   indicators + report_chains: plain, program
   indicators + report_indicators: plain, program
   indicators + shape_chains: plain, program
+  indicators + shape_chains_2: plain, program
   indicators + shapes: plain, program
   indicators + sites: plain, program
   indicators + spei: plain, program
@@ -646,7 +644,6 @@ Two folders that cannot be in one program, and the names
   indicators + image_chains/dates: plain, program
   indicators + image_chains/values: plain, program
   indicators + image_chains_2/month: plain, program
-  indicators + image_chains_2/slopes: plain, plain_slope, program
   indices + watershed_texts: drought_spec
   join + land_cover_years: laws, table
   join + overlaps: laws
@@ -661,6 +658,7 @@ Two folders that cannot be in one program, and the names
   land_cover_years + report_chains: plain, program
   land_cover_years + report_indicators: plain, program
   land_cover_years + shape_chains: plain, program
+  land_cover_years + shape_chains_2: plain, program
   land_cover_years + shapes: line_laws, map_spec, plain, program
   land_cover_years + sites: plain, program
   land_cover_years + spei: plain, program
@@ -677,7 +675,6 @@ Two folders that cannot be in one program, and the names
   land_cover_years + image_chains/dates: plain, program
   land_cover_years + image_chains/values: plain, program
   land_cover_years + image_chains_2/month: plain, program
-  land_cover_years + image_chains_2/slopes: plain, program
   library + suitability: spec
   library + watershed_texts: crops_spec, drought_spec
   near + overlaps: program
@@ -687,6 +684,7 @@ Two folders that cannot be in one program, and the names
   near + report_chains: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
   near + report_indicators: place_laws, program, question_spec, rule_spec, scan, text_laws, text_spec, whole_laws
   near + shape_chains: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
+  near + shape_chains_2: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
   near + shapes: program, question_spec, quick, scan, shape_spec, text_laws, text_spec, whole_laws
   near + sites: number_spec, program, question_spec, text_laws, whole_laws
   near + spei: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
@@ -703,13 +701,13 @@ Two folders that cannot be in one program, and the names
   near + image_chains/dates: number_spec, place_laws, program, text_laws, whole_laws
   near + image_chains/values: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
   near + image_chains_2/month: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
-  near + image_chains_2/slopes: place_laws, program, question_spec, rule_laws, scan, text_laws, text_spec, whole_laws
   overlaps + places: program
   overlaps + raster_gaps: plain, print_laws
   overlaps + recharge: plain, program
   overlaps + report_chains: plain, program
   overlaps + report_indicators: plain, program
   overlaps + shape_chains: plain, program
+  overlaps + shape_chains_2: plain, program
   overlaps + shapes: plain, program
   overlaps + sites: plain, program
   overlaps + spei: plain, program
@@ -727,12 +725,12 @@ Two folders that cannot be in one program, and the names
   overlaps + image_chains/dates: plain, program
   overlaps + image_chains/values: plain, program
   overlaps + image_chains_2/month: plain, program
-  overlaps + image_chains_2/slopes: plain, program
   places + raster_gaps: guess_spec
   places + recharge: bytes_spec, program, read_spec, region_laws, region_spec, whole_laws
   places + report_chains: program, whole_laws
   places + report_indicators: names_laws, names_plain, program, refusal_laws, whole_laws
   places + shape_chains: program, whole_laws
+  places + shape_chains_2: program, whole_laws
   places + shapes: group_laws, program, shape_spec, sort_laws, whole_laws
   places + sites: answer_code, answer_spec, names_laws, names_plain, number_spec, program, refusal_laws, whole_laws
   places + spei: program, whole_laws
@@ -749,11 +747,11 @@ Two folders that cannot be in one program, and the names
   places + image_chains/dates: answer_spec, group_laws, group_spec, number_spec, program, refusal_laws, whole_laws
   places + image_chains/values: middle_laws, program, whole_laws
   places + image_chains_2/month: program, whole_laws
-  places + image_chains_2/slopes: program, whole_laws
   raster_gaps + recharge: plain, question_spec, raster_laws, scan, text_laws, text_spec
   raster_gaps + report_chains: question_spec, rule_laws, rule_plain
   raster_gaps + report_indicators: cell_spec, heart_laws, place_laws, plain, question_spec, scan, text_laws, text_spec
   raster_gaps + shape_chains: question_spec, rule_laws, rule_plain
+  raster_gaps + shape_chains_2: question_spec, rule_laws, rule_plain
   raster_gaps + shapes: cell_spec, line_laws, plain, question_spec, scan, text_laws, text_spec
   raster_gaps + sites: plain, question_spec, text_laws
   raster_gaps + spei: question_spec, rule_laws, rule_plain
@@ -768,10 +766,10 @@ Two folders that cannot be in one program, and the names
   raster_gaps + image_chains/dates: place_laws, plain, text_laws
   raster_gaps + image_chains/values: question_spec, root_plain, rule_laws, rule_plain
   raster_gaps + image_chains_2/month: count_laws, question_spec, rule_laws, rule_plain
-  raster_gaps + image_chains_2/slopes: question_spec, rule_laws, rule_plain
   recharge + report_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   recharge + report_indicators: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   recharge + shape_chains: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
+  recharge + shape_chains_2: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   recharge + shapes: plain, plain_laws, program, question_spec, same_laws, scan, text_laws, text_spec, touch_laws, whole_laws
   recharge + sites: plain, program, question_spec, text_laws, whole_laws
   recharge + spei: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
@@ -788,9 +786,9 @@ Two folders that cannot be in one program, and the names
   recharge + image_chains/dates: plain, program, text_laws, whole_laws
   recharge + image_chains/values: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   recharge + image_chains_2/month: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
-  recharge + image_chains_2/slopes: plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   report_chains + report_indicators: cell_spec, figure_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   report_chains + shape_chains: index, question_spec, rule_laws, rule_plain
+  report_chains + shape_chains_2: index, question_spec, rule_laws, rule_plain
   report_chains + shapes: cell_spec, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   report_chains + sites: plain, program, question_spec, text_laws, whole_laws
   report_chains + spei: index, question_spec, rule_laws, rule_plain
@@ -807,9 +805,8 @@ Two folders that cannot be in one program, and the names
   report_chains + image_chains/dates: figure_laws, place_laws, plain, program, text_laws, whole_laws
   report_chains + image_chains/values: index, question_spec, rule_laws, rule_plain
   report_chains + image_chains_2/month: index, question_spec, rule_laws, rule_plain
-  report_chains + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   report_indicators + shape_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  report_indicators + shape_chains_2: cell_spec
+  report_indicators + shape_chains_2: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   report_indicators + shapes: cell_laws, cell_spec, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
   report_indicators + sites: names_laws, names_plain, names_spec, plain, program, question_spec, refusal_laws, text_laws, whole_laws
   report_indicators + spei: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
@@ -826,8 +823,7 @@ Two folders that cannot be in one program, and the names
   report_indicators + image_chains/dates: cell_spec, figure_laws, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
   report_indicators + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   report_indicators + image_chains_2/month: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  report_indicators + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  shape_chains + shape_chains_2: asked_form, reading
+  shape_chains + shape_chains_2: asked_form, index, question_spec, reading, rule_laws, rule_plain, step_laws
   shape_chains + shapes: cell_spec, plain, program, question_spec, quick_area, reading, same_laws, scan, text_laws, text_spec, whole_laws
   shape_chains + sites: number_spec, plain, program, question_spec, text_laws, whole_laws
   shape_chains + spei: index, question_spec, rule_laws, rule_plain
@@ -845,16 +841,23 @@ Two folders that cannot be in one program, and the names
   shape_chains + image_chains/dates: number_spec, place_laws, plain, program, text_laws, whole_laws
   shape_chains + image_chains/values: index, question_spec, rule_laws, rule_plain
   shape_chains + image_chains_2/month: index, question_spec, rule_laws, rule_plain
-  shape_chains + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain, step_laws
-  shape_chains_2 + shapes: cell_spec, reading
-  shape_chains_2 + sites: number_spec
-  shape_chains_2 + village_chains: cell_spec, works_spec
-  shape_chains_2 + village_indicators: cell_spec
-  shape_chains_2 + village_records: cell_spec
-  shape_chains_2 + village_texts: cell_spec
-  shape_chains_2 + watershed_texts: ground_spec
-  shape_chains_2 + whole: land_spec
-  shape_chains_2 + image_chains/dates: number_spec
+  shape_chains_2 + shapes: cell_spec, plain, program, question_spec, reading, same_laws, scan, text_laws, text_spec, whole_laws
+  shape_chains_2 + sites: number_spec, plain, program, question_spec, sum_laws, text_laws, whole_laws
+  shape_chains_2 + spei: index, question_spec, rule_laws, rule_plain, sum_laws
+  shape_chains_2 + stored_forest: index, question_spec, rule_laws, rule_plain
+  shape_chains_2 + suitability: program
+  shape_chains_2 + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, works_laws, works_plain, works_spec, writing
+  shape_chains_2 + village_indicators: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains_2 + village_records: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains_2 + village_texts: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
+  shape_chains_2 + water_use: plain, program
+  shape_chains_2 + watershed_texts: ground_spec, index, question_spec, rule_laws, rule_plain
+  shape_chains_2 + wells: program
+  shape_chains_2 + whole: land_laws, land_spec
+  shape_chains_2 + image_chains/cells: index, question_spec, rule_laws, rule_plain
+  shape_chains_2 + image_chains/dates: number_spec, place_laws, plain, program, text_laws, whole_laws
+  shape_chains_2 + image_chains/values: index, question_spec, rule_laws, rule_plain
+  shape_chains_2 + image_chains_2/month: index, question_spec, rule_laws, rule_plain
   shapes + sites: plain, program, question_spec, text_laws, whole_laws
   shapes + spei: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   shapes + stored_forest: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
@@ -870,7 +873,6 @@ Two folders that cannot be in one program, and the names
   shapes + image_chains/dates: asked_spec, cell_spec, group_laws, plain, program, row_laws, text_laws, whole_laws
   shapes + image_chains/values: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws
   shapes + image_chains_2/month: asked_spec, cell_spec, common_laws, plain, program, question_spec, same_laws, scan, side_laws, text_laws, text_spec, whole_laws, word_laws
-  shapes + image_chains_2/slopes: cell_spec, common_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws
   sites + spei: plain, program, question_spec, sum_laws, text_laws, whole_laws
   sites + stored_forest: plain, program, question_spec, text_laws, whole_laws
   sites + suitability: program
@@ -886,7 +888,6 @@ Two folders that cannot be in one program, and the names
   sites + image_chains/dates: answer_spec, layout_laws, plain, program, refusal_laws, whole_laws
   sites + image_chains/values: pixel_spec, plain, program, question_spec, text_laws, whole_laws
   sites + image_chains_2/month: plain, program, question_spec, text_laws, whole_laws
-  sites + image_chains_2/slopes: plain, program, question_spec, text_laws, whole_laws
   spei + stored_forest: asked_spec, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
   spei + suitability: program
   spei + village_chains: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
@@ -900,7 +901,6 @@ Two folders that cannot be in one program, and the names
   spei + image_chains/dates: asked_spec, list_laws, place_laws, plain, program, text_laws, whole_laws
   spei + image_chains/values: asked_spec, index, pair_laws, question_spec, range_laws, reading_laws, rule_laws, rule_plain
   spei + image_chains_2/month: asked_spec, plain_month, plain_range, question_spec, range_laws, range_spec, reading_laws, rule_laws, rule_plain
-  spei + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   stored_forest + suitability: program
   stored_forest + village_chains: cell_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   stored_forest + village_indicators: cell_spec, feature_laws, heart_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
@@ -913,7 +913,6 @@ Two folders that cannot be in one program, and the names
   stored_forest + image_chains/dates: asked_spec, place_laws, plain, program, text_laws, whole_laws
   stored_forest + image_chains/values: asked_spec, index, question_spec, range_laws, reading_laws, rule_laws, rule_plain
   stored_forest + image_chains_2/month: question_spec, rule_laws, rule_plain
-  stored_forest + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   stored_forest + source/season: weather_laws
   suitability + village_chains: program
   suitability + village_indicators: program
@@ -927,7 +926,6 @@ Two folders that cannot be in one program, and the names
   suitability + image_chains/dates: program
   suitability + image_chains/values: format_laws, program
   suitability + image_chains_2/month: format_laws, program
-  suitability + image_chains_2/slopes: program
   village_chains + village_indicators: answer_laws, cell_laws, cell_spec, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws, writing
   village_chains + village_records: answer_laws, cell_laws, cell_spec, group_laws, index, name_laws, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws
   village_chains + water_use: plain, program
@@ -937,7 +935,6 @@ Two folders that cannot be in one program, and the names
   village_chains + image_chains/dates: cell_spec, figure_laws, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
   village_chains + image_chains/values: answer_laws, cell_spec, chain_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_chains + image_chains_2/month: cell_spec, chain_laws, chain_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  village_chains + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_indicators + village_records: answer_laws, cell_laws, cell_spec, heart_laws, height_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, sort, tree, unique_laws, village_laws, writing
   village_indicators + village_texts: answer_laws, cell_laws, cell_spec, heart_laws, index, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws, writing
   village_indicators + water_use: plain, program
@@ -947,7 +944,6 @@ Two folders that cannot be in one program, and the names
   village_indicators + image_chains/dates: cell_spec, place_laws, plain, program, refusal_laws, row_laws, text_laws, whole_laws
   village_indicators + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_indicators + image_chains_2/month: cell_spec, feature_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  village_indicators + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, row_laws, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_records + village_texts: answer_laws, cell_laws, cell_spec, group_laws, heart_laws, index, name_laws, place_laws, plain, question_spec, refusal_laws, rule_spec, scan, sort, tree, unique_laws, village_laws, whole_laws
   village_records + water_use: plain, program
   village_records + watershed_texts: cell_spec, group_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
@@ -956,7 +952,6 @@ Two folders that cannot be in one program, and the names
   village_records + image_chains/dates: cell_spec, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
   village_records + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_records + image_chains_2/month: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  village_records + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_texts + water_use: plain, program
   village_texts + watershed_texts: cell_spec, group_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_texts + wells: program
@@ -964,39 +959,31 @@ Two folders that cannot be in one program, and the names
   village_texts + image_chains/dates: cell_spec, group_laws, place_laws, plain, program, refusal_laws, text_laws, whole_laws
   village_texts + image_chains/values: answer_laws, cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   village_texts + image_chains_2/month: cell_spec, count_laws, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
-  village_texts + image_chains_2/slopes: cell_spec, index, place_laws, plain, program, question_spec, same_laws, scan, text_laws, text_spec, whole_laws, writing
   water_use + watershed_texts: plain, program, water_spec
   water_use + wells: edges, format, program, told
   water_use + image_chains/cells: plain, program
   water_use + image_chains/dates: plain, program
   water_use + image_chains/values: plain, program
   water_use + image_chains_2/month: plain, program
-  water_use + image_chains_2/slopes: plain, program
   watershed_texts + wells: program, rain_laws
   watershed_texts + image_chains/cells: index, question_spec, rule_laws, rule_plain, sorting
   watershed_texts + image_chains/dates: circle_laws, group_laws, group_spec, place_laws, plain, program, text_laws, whole_laws
   watershed_texts + image_chains/values: index, question_spec, rule_laws, rule_plain, sorting
   watershed_texts + image_chains_2/month: index, question_spec, rule_laws, rule_plain, side_laws
-  watershed_texts + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   wells + whole: whole
   wells + image_chains/cells: program
   wells + image_chains/dates: program
   wells + image_chains/values: program
   wells + image_chains_2/month: program
-  wells + image_chains_2/slopes: program
   whole + image_chains/dates: pixel_spec
   whole + image_chains/values: pixel_spec
   image_chains/cells + image_chains/dates: asked_spec, figure_laws, place_laws, plain, program, text_laws, whole_laws
   image_chains/cells + image_chains/values: asked_spec, chain_spec, format_laws, index, question_spec, rule_laws, rule_plain, sorting
   image_chains/cells + image_chains_2/month: chain_spec, format_laws, question_spec, rule_laws, rule_plain
-  image_chains/cells + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   image_chains/dates + image_chains/values: asked_spec, pixel_spec, place_laws, plain, program, text_laws, whole_laws
   image_chains/dates + image_chains_2/month: asked_spec, place_laws, plain, program, text_laws, whole_laws
-  image_chains/dates + image_chains_2/slopes: place_laws, plain, program, row_laws, text_laws, whole_laws
   image_chains/values + image_chains_2/month: asked_spec, chain_spec, format_laws, index, means_laws, means_spec, question_spec, range_laws, reading_laws, rule_laws, rule_plain
-  image_chains/values + image_chains_2/slopes: image_laws, image_spec, index, question_spec, rule_laws, rule_plain
-  image_chains_2/month + image_chains_2/slopes: index, question_spec, rule_laws, rule_plain
   image_chains_2/month + source/season: weather_laws
 The commonest name, and how many pairs clash when it has another name in each folder, then the next one, and so on
-  program 765, plain 629, question_spec 629, whole_laws 617, text_laws 603, text_spec 583, scan 580, same_laws 542, place_laws 526, index 526, cell_spec 520, rule_laws 507
-52 lists of files, 1326 pairs, 825 of them cannot be linked
+  program 750, plain 614, question_spec 614, whole_laws 602, text_laws 589, text_spec 570, scan 567, same_laws 529, place_laws 512, index 512, cell_spec 510, rule_laws 497
+51 lists of files, 1275 pairs, 810 of them cannot be linked

@@ -57,12 +57,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains/marks.py
 07fa7f781d28ac96e4f5dde2a6242b3b3c386833f2d8ea039d0d01c6458af2ed image_chains/model.py
-f86e5497322f5a5ba52538e1dd49c5b562e2b3455afbce0f6913433ec0109d73 image_chains/examples.py
+1a16eef39c2d86bd94216589d0cf493b24ca966d8dc573d56748b490c1f7c1bb image_chains/examples.py
 fef4b176bf7ff859cebd8cae6a6a904f0323b419e6fee46cfc0798ea488c8dca image_chains/effects.py
 43255438b86a20c9e22a397b83de10be91a97b34ee361471fdf0864530f50c21 image_chains/runner_test.py
 c87dd9053f667fa27a3554940f47eb731f03fcb27c2d9dc77331bb8891e3a2f3 image_chains/long_lines.py
-dea100a757c20a111a072f8de9d12138242fc20942f5011ad208c3d84ed77521 image_chains/breaks.py
-a1b2f4ea913abcd5448d37bb731d29f872cf40fff89aecc342f719d001a037de image_chains/names.py
+ee0d39ce49ee0aa618e39297cd25dd3006201229aa1801898d54311c0f4005d4 image_chains/breaks.py
 100949366ee5a47d1c5e9fd7ff210e4b382113459bb705136c375d62d2ebc599 image_chains/lean/Asked.lean
 7288c3434a8554b094c1ff6ade80f1ab3f9571e997893db830cdb28d12abebdb image_chains/lean/Pair.lean
 21e6d958ca450da23c8420e5625e7a0e693e48b289ac447956ec9b6a7f376ae8 image_chains/lean/Results.lean
@@ -264,7 +263,13 @@ let (with_shots @ total) (c : Chain_spec.chain) (l : Chain_spec.shot list) : {u 
 (* Another sensor in place [j] leaves the values and the index of each image of another sensor as they are. *)
 let (sensor_alone @ total) (c : Chain_spec.chain) (j : Bigint.t) (s : Chain_spec.sensor) (v : {v : Chain_spec.shot | v.Chain_spec.made_by <> j}) : {u : unit | Image_spec.seen_in { c with Chain_spec.sensors = Family_laws.with_sensor j s c.Chain_spec.sensors } v === Image_spec.seen_in c v} = Family_laws.sensor_alone c j s v
 let (with_sensor @ total) (j : Bigint.t) (s : Chain_spec.sensor) (l : Chain_spec.sensor list) : {u : unit | Family_laws.with_sensor j s l === (match l with [] -> [] | v :: r -> if j = 1Z then s :: r else v :: Family_laws.with_sensor (Bigint.( - ) j 1Z) s r)} = Family_laws.with_sensor_def j s l
-(* A mean of values that are all from [low] to [high] is from [low] to [high]. *)
+(* With [what] = 3: when the index of each image of a window is from [low] to [high], the figure that is right for the window is from the whole number nearest to low a / b to the
+   one nearest to high a / b. *)
+let (figure_between @ total) (c : {c : Chain_spec.chain | not (Plain_image.odd_sensor c.Chain_spec.sensors) && Bigint.( < ) 0Z c.Chain_spec.scale.Asked_spec.a && Bigint.( < ) 0Z c.Chain_spec.scale.Asked_spec.b && c.Chain_spec.what === Chain_spec.Average}) (from : Bigint.t) (behind : Bigint.t)
+    (low : {l : Frac_spec.frac | Order_laws.is_up l && Family_laws.all_from l (Plain_means.values_of c Plain_means.Of_index from behind c.Chain_spec.shots)}) (high : {h : Frac_spec.frac | Order_laws.is_up h && Family_laws.all_upto h (Plain_means.values_of c Plain_means.Of_index from behind c.Chain_spec.shots)})
+    (r : Bigint.t) (why : Bigint.t option) (n : Bigint.t option) (k : Bigint.t option) (x : {x : Bigint.t | Plain_means.rounded_right c low (Some x)}) (y : {y : Bigint.t | Plain_means.rounded_right c high (Some y)}) :
+    {u : unit | not (Plain_means.indices_right c from behind (Some r) why n k) || (Bigint.( <= ) x r && Bigint.( <= ) r y)} = Means_laws.good_def c; Family_laws.figure_between c from behind low high r why n k x y
+(* The same before the rounding, for any list of fractions. *)
 let (mean_between @ total) (l : {l : Frac_spec.frac list | Order_laws.all_up l && not (l === [])}) (low : {b : Frac_spec.frac | Family_laws.all_from b l}) (high : {b : Frac_spec.frac | Family_laws.all_upto b l}) :
     {u : unit | Family_laws.not_above low (Means_spec.mean l) && Family_laws.not_above (Means_spec.mean l) high} = Family_laws.mean_between l low high
 let (not_above @ total) (x : Frac_spec.frac) (y : Frac_spec.frac) : {u : unit | Family_laws.not_above x y === Bigint.( <= ) (Bigint.( * ) x.Frac_spec.top y.Frac_spec.low) (Bigint.( * ) y.Frac_spec.top x.Frac_spec.low)} = Family_laws.not_above_def x y
