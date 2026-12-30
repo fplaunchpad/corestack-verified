@@ -52,10 +52,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 stored_forest/marks.py
 d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
-495f39256e3f4216ac39a3f9864134c0fc377475284fd71988848c6318f1ae8a stored_forest/examples.py
+0bae9126e2d6a7ca522ed1d29573bddadc9865c4348fa62a91ebbb99ab74bdb0 stored_forest/examples.py
 f5ba9c759cf628890a0abe98c998a1fa7a66ad00593994bd7a0e1015c8db23f2 stored_forest/effects.py
 07f9c7c5f63a4560a83d7620f2528c6e68050204cca5cfffac72d1d416bc0bdb stored_forest/runner_test.py
-3543a40d7d7fd16532c9d0becd18b90269ce6722b679562f9a537dc381b992d5 stored_forest/breaks.py
+f9afd2f39bac285a824abb9934d2cad48070ef5140d185e3b5c640be87441310 stored_forest/breaks.py
 a4649a81267dbc6c5bb27d262230f690e9e076fe858788b17cc2aff4e2b12720 stored_forest/root_spec.ml
 a3e7267d3e043f2698b3b24cb43f2e21023a2be37643ea9006116bf876e6a1bc stored_forest/lean/Root.lean
 79b559e466ed7d65a8c60c3a505abda06729b8d7c8656b9e3be539c2f88e09b4 stored_forest/lean/check.py
@@ -210,11 +210,11 @@ let (unread_refused @ total) (s : {s : Sheet_spec.sheet | Sheet_spec.is_whole s 
       && (Bigint.( = ) why 17Z || Bigint.( <= ) 101Z (Plain_range.amount_of q.Asked_spec.images) || Bigint.( <= ) 21Z (Plain_range.amount_of q.Asked_spec.zones) || Bigint.( <= ) 21Z (Plain_range.amount_of q.Asked_spec.forests) || Plain_range.bad_scene q.Asked_spec.pixels
         || Plain_range.bad_moment q.Asked_spec.time || Plain_range.bad_times q.Asked_spec.images || Plain_range.bad_weather q.Asked_spec.images || Plain_range.bad_place q.Asked_spec.place || Plain_range.some_outside q.Asked_spec.place q.Asked_spec.pixels
         || Plain_range.bad_zones q.Asked_spec.zones || Plain_range.bad_zones (Plain_range.zones_with q.Asked_spec.forests))} = Heart_laws.unread_refused s
-(* The numbers in a text count by the places of their digits, a number that is not used has digits and at most one point, and a name leads to its place in the list. *)
+(* The numbers in a text count by the places of their digits, a number that is not used has digits and at most one point, and a name leads to a place
+   exactly when it stands there in the list: each of the 26 is found, and nothing else. *)
 let (numbers_count @ total) (p : {p : Bigint.t | Bigint.( <= ) 0Z p}) (w : Stored_spec.signs) : {u : unit | Stored_spec.decimal p w === Plain_stored.plain_decimal p w} = Count_laws.decimal_is p w
 let (unused_are @ total) (w : Stored_spec.signs) : {u : unit | Stored_spec.is_loose w === Plain_stored.plain_loose w} = Count_laws.loose_is w
-let (names_are @ total) (w : Stored_spec.signs) :
-    {u : unit | match Stored_spec.feature_of w with Some n -> Bigint.( <= ) 0Z n && Bigint.( < ) n (Asked_spec.many (Stored_spec.names ())) && Plain_stored.name_at n (Stored_spec.names ()) === Some w | None -> true} = Count_laws.name_told w
+let (names_are @ total) (n : Bigint.t) (w : Stored_spec.signs) : {u : unit | (Stored_spec.feature_of w === Some n) === (Plain_stored.name_at n (Stored_spec.names ()) === Some w)} = Count_laws.all_found n w
 
 (* {1 The way through a tree}  For each pixel and each tree that is not refused there is a way: it begins at node 0, at each split it goes on as the pixel answers the question, it
    goes to later nodes only, so it never comes back, and it ends at a leaf. *)
@@ -254,7 +254,7 @@ let (within_leaves @ total) (q : {q : Asked_spec.question | Heart_laws.is_asked 
     (high : {h : Bigint.t | Heart_laws.zone_within low h zone q.Asked_spec.forests}) (least : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) low q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r})
     (most : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) high q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) :
     {u : unit | match Heart_laws.number_in (Heart_laws.reply_to q) with None -> true | Some n -> Bigint.( <= ) least n && Bigint.( <= ) n most} = Heart_laws.within_leaves q p zone low high least most
-(* The number is never below 0, and at most the largest leaf of the range, scaled and rounded as the answer is. *)
+(* The number is between the ends of the range of a leaf, -10^9 and 10^9, scaled and rounded as the answer is. *)
 let (within_range @ total) (q : {q : Asked_spec.question | Heart_laws.is_asked q}) (p : {p : Asked_spec.pixel | q.Asked_spec.pixels === [ p ]}) (zone : {z : Bigint.t | Plain_forest.first_zone q === Some z})
     (least : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) (-1_000_000_000Z) q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) (most : {r : Bigint.t | Plain.is_nearest (Bigint.( * ) 1_000_000_000Z q.Asked_spec.scale.Asked_spec.a) q.Asked_spec.scale.Asked_spec.b r}) :
     {u : unit | match Heart_laws.number_in (Heart_laws.reply_to q) with None -> true | Some n -> Bigint.( <= ) least n && Bigint.( <= ) n most} =

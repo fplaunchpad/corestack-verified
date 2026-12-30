@@ -2,7 +2,7 @@
 
 The [rule](../../experiments/coverage/images/rule_8.md) in Vox, sections 0, 1 and 3 with the examples 12 to 20: the stored trees as text or as lists of nodes, 26 features from the Landsat values of a pixel and the weather of a day at four cells, the choice of the zone, the walk through each stored tree, the mean, the rounding, and the reason when there is no figure.
 
-**Only a part of the entry is covered.** The caller has two steps to make, and nothing is proved of them: to find the zones that the area touches and their order, and, for the figures of the code, to make the four cells as means of 16 cells of GLDAS each. The text of the trees is an input, and to read it is covered.
+**Only a part of the entry is covered.** The caller has these steps to make, and nothing is proved of them: to find the zones that the area touches and their order, to find the place of the pixel and the four centres of cells around it, and, for the figures of the code, to make the four cells as means of 16 cells of GLDAS each. The text of the trees is an input, and to read it is covered.
 
 **The proof says that the trees are read rightly. It says nothing on whether they are right.** The forest comes from the caller. A forest that was trained badly, for another zone or on other units is walked as faithfully as a good one.
 
@@ -10,7 +10,7 @@ The [rule](../../experiments/coverage/images/rule_8.md) in Vox, sections 0, 1 an
 native/stored_forest/build.sh                  # proves everything, links the runner and tests it, about 2.5 min
 python3 -I native/stored_forest/lean/check.py  # the comparison with the root, against the real root, some seconds
 python3 -I native/stored_forest/against_reference.py 1 2000 text   # against the program of another author, with trees as text or as lists
-python3 -I native/stored_forest/breaks.py      # deliberate mistakes, two at a time, about 20 min
+python3 -I native/stored_forest/breaks.py      # deliberate mistakes, two at a time, about 25 min
 ```
 
 ## Input and output
@@ -33,12 +33,16 @@ The answer is `0`, and for each pixel `number reason zone`, or one number alone:
 
 ## What is proved
 
-The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `range_spec`, `root_spec`, `forest_spec`, `question_spec`. The second statement is `plain_range`, `plain_forest` and `rule_plain`, and uses only the types of the question. For the texts it is `plain_stored`. `build.sh` writes the laws out again in `contract.ml`, where nothing of the proofs is used but their results.
+The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `range_spec`, `root_spec`, `forest_spec`, `question_spec`. The second statement is `plain_range`, `plain_forest` and `rule_plain`. For the texts it is `plain_stored`.
+
+**The two statements share the reader.** `rule_plain` calls `Sheet_spec.reading` for the words of a line and `Sheet_spec.question_of` for the trees in it. Both statements begin with the question that these two give. So a wrong reader would be in both, and these hold it: the laws of the format, the laws on texts below, `words.ml`, which has its text again, and the examples. `plain_stored` shares some words of a text with the reader: the list of the names, `decimal`, `is_loose`, `is_loose_signed` and `is_bracketed`. `numbers_count` and `unused_are` hold `decimal` and `is_loose` in other words. `names_are` holds each name at its place, and its proof has the 26 names once more. The proofs also name the brackets around the number at the root, and `<=`, `>` and the star. But no law says what they should be: a wrong bracket passes all laws when the proof has it too, and a wrong sign or name when the second statement and the proof have it too. Only `words.ml` and the examples see it, and when `words.ml` has the mistake too, only the examples. They have the 26 names written out from the rule.
+
+`build.sh` writes the laws out again in `contract.ml`, where nothing of the proofs is used but their results.
 
 - **The answer is right, and it is the only one.** For each line of words, what is given is right by the second statement, and all that is right is this answer (`given`, `no_other`). The refusals are in it, in both directions: refused for the first reason that holds, and only then.
 - **The text of a tree is read as that tree, both ways.** `stored_spec` reads a text from its last line to its first. `plain_stored` goes the other way: it writes the text of a drawn tree from the root on, with the numbers k, the blanks, the questions and the stars, and makes the list of nodes from the drawing. What is written for a drawing is read as its nodes (`picture_is_read`). A text that is read is, sign by sign, what is written for some drawing, and the nodes are those of this drawing (`read_is_a_picture`). The drawing holds the numbers that are not used too, so they are the only part of the text that the nodes do not tell, with the way in which the other numbers are written, such as `0.5` or `00.50`.
 - **The answer for texts is the answer for the lists that they say** (`texts_as_lists`), so each law below holds for texts too. With a text of another form the answer is 17 alone, or an earlier refusal that holds too (`unread_refused`).
-- **The words of a text.** A used number counts by the places of its digits (`numbers_count`), a number that is not used has a digit and at most one point (`unused_are`), and a name leads to its place in the list of the 26 (`names_are`).
+- **The words of a text.** A used number counts by the places of its digits (`numbers_count`), and a number that is not used has a digit and at most one point (`unused_are`). A name leads to feature n exactly when it stands at the place n of the list, so each of the 26 is found (`names_are`).
 - **The format.** A question that is written down is read as itself, and a line that is read is what is written for its question. Reading and printing of the digits is proved too, from the bytes of a line on.
 - **Every walk ends in a leaf.** For a tree that is not refused and any pixel there is a list of nodes that begins at node 0, goes on at each split as the pixel answers, goes only to later nodes, and ends at a leaf (`a_way_ends`). There is one such list (`no_other_way`).
 - **The leaf in other words.** The second statement follows no way. For each leaf and each split it asks whether the leaf is on the wrong side: behind the second name when the feature is at most the limit, or behind the first name when it is above. What is behind a node is told by the names alone. The leaf that is on no wrong side is that of the pixel. There is exactly one (`one_leaf`, `no_other_leaf`), and it is the leaf to which the answers lead (`sides_and_way`). This needs that each node is named once.
@@ -54,7 +58,7 @@ The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `
 |---|---|
 | Refuses everything | `met_asked` and `met_number`: questions with any number of pixels are not refused, and one pixel has a number |
 | Empty after a refusal | `right` asks for the one number of the refusal and nothing behind it |
-| Same mistake twice | held in part. `words.ml` has the second statement again, sign by sign, so a change in both statements ends the build. When the same change is made there too, only the examples are left. They have each constant, both ends of each range, and each kind of fault of a name beside each kind of every later name. A wrong reading of the rule that is in all of them is not seen here. ALIKE in `breaks.py` plants such pairs, and `against_reference.py` compares with another author |
+| Same mistake twice | held in part. `words.ml` has the second statement again, sign by sign, so a change in both statements ends the build. When the same change is made there too, only the answers in the examples that were worked out by hand are left. 11 such changes, two of them in the names, in both statements, `words.ml` and `model.py`, are in `breaks.py`, and an example finds each. The examples have each constant, both ends of each range, and each kind of fault of a name beside each kind of every later name, also without a zone, a forest for it, a pixel, a band or an image. A wrong reading of the rule that is in all of them is not seen here. ALIKE in `breaks.py` plants such pairs, and `against_reference.py` compares with another author |
 | One direction | each check is an equality of the definition with the second statement |
 | Length or outside | `says_pixels` ends with the pixels and the answer together |
 | Empty hypothesis | `premises.ml` |
@@ -68,6 +72,7 @@ The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `
 - Trusted: the Vox compiler, z3, the array library, the compiler behind Vox, the operating system, the texts of the second statement as a reading of the rule. For the root in Lean also Lean, Mathlib and the short translation in `lean/check.py`. The checksums of the tools and the shared files are in `build.sh`.
 - `run.ml`, which opens the files, is tested and not proved.
 - `against_reference.py` compares with [reference/stored_forest](../../reference/stored_forest), which another author wrote from the same words: 2,000 questions for each of the seeds 1, 4 and 5 with trees as lists, and as many with trees as text. None of the 12,000 differs.
+- **The stored trees.** [stored_8f.py](../../experiments/coverage/images/runs/8/stored_8f.py) gave all 180 stored trees of the zones 2 to 19 as texts to this program, to the second one and to Earth Engine. All three agree at 432 pixels, which were made up. This tests the reading, the way and the mean, and not the features.
 - `build.sh` does not run Lean. It holds the checksums of `Root.lean`, `check.py` and `root_spec.ml`.
 
 ## Damage that is not seen
@@ -87,7 +92,9 @@ Two inputs are taken as measured though they are marks for none:
 - **Eight stored numbers of 0 are what Landsat fills in where there is no picture.** The caller has to give `M` for them.
 - **A weather of -9999 units is in the range.** It is a common fill, and the caller has to give `M` for it.
 
-So the caller should keep a checksum of the text of the trees, and compare the number of trees and nodes with those at the source.
+The number N of a node tells nothing about a part that is lost: in the stored trees it is seldom the sum of N of the two children. So the caller should keep a checksum of the text of the trees, and compare the number of trees and nodes with those at the source.
+
+The code takes away comments, and then blanks and newlines at both ends of the text. Here a text with any of these, but for its last newline, is refused, and so is one without the last newline. No stored tree is refused for it.
 
 Not said: whether the forest, the weather or the choice of the zones is right for a place, whether a stored forest is the one of the platform, and how far the number is from what evaporates.
 

@@ -8,6 +8,10 @@ from model import line, text
 G = 10 ** 9; DAY = 43_200_000; T0 = 10 ** 12
 asked = []  # group, name, line, answer
 def add(group, name, words, answer): asked.append((group, name, words if isinstance(words, str) else text(words), answer if isinstance(answer, str) else text(answer)))
+# The names of the features 0 to 25 as section 3 of the rule lists them. model.py has a list of its own.
+NAMES = ['MSAVI', 'NDMI', 'NDVI', 'NDWI', 'SAVI', 'NDBI', 'NDIIB7', 'Albedo', 'LST', 'Rainf_tavg', 'RootMoist_inst', 'SoilMoi0_10cm_inst', 'CanopInt_inst', 'AvgSurfT_inst', 'Qair_f_inst', 'Wind_f_inst', 'Psurf_f_inst',
+         'SoilTMP0_10cm_inst', 'Qsb_acc', 'Swnet_tavg', 'Lwnet_tavg', 'Qg_tavg', 'Qh_tavg', 'Qle_tavg', 'SWdown_f_tavg', 'Tair_f_inst']
+doubts = []  # what model.py says else than the hand does, beside the answers
 def cells(last, first=(0, 0, 0, 0)): return [list(first)] + [[0] * 4 for _ in range(15)] + [list(last)]
 def u(*l): return [None if v is None else round(v * G) for v in l]
 PIXEL = [2, 2, 1000, 1000, 2000, 1000, 3000, 2000, 1000, 40000]
@@ -65,11 +69,23 @@ def refusals():
               12: [lambda q: pixel(q, 2, -1), lambda q: pixel(q, 9, 65_536)], 13: [lambda q: dict(time=-late - 1), lambda q: dict(images=lists(q) * 2), lambda q: dict(images=lists(q) + [(late + 1, cells(none))])],
               14: [lambda q: dict(images=[(T0, cells([-big - 1, 0, 0, 0]))])], 15: [lambda q: dict(place=[2, 2, 0, 4]), lambda q: dict(place=[0, 4, 2, 2]), lambda q: dict(place=[-far - 1, 4, 0, 4]), lambda q: pixel(q, 0, 5)],
               16: [lambda q: dict(zones=[*q['zones'], 7]), lambda q: dict(zones=[*q['zones'], 101]), lambda q: dict(forests=q['forests'] * 2), lambda q: dict(forests=q['forests'] + [(0, [[1]])])],
-              17: [lambda q: dict(forests=[(7, [])]), lambda q: dict(forests=[(7, [A, [(2, 0, 1, 1), 1, 2]])]), lambda q: dict(forests=[(7, [[G + 1]])]), lambda q: dict(forests=[(7, [A]), (9, [[(26, 0, 1, 2), 1, 2]])])], 18: [lambda q: dict(a=0), lambda q: dict(b=0), lambda q: dict(b=G + 1)]}
+              17: [lambda q: dict(forests=[(7, [])]), lambda q: dict(forests=[(7, ['1) root 9 9 1 (9)\n'])]), lambda q: dict(forests=[(7, [A, [(2, 0, 1, 1), 1, 2]])]), lambda q: dict(forests=[(7, [[G + 1]])]), lambda q: dict(forests=[(7, [A]), (9, [[(26, 0, 1, 2), 1, 2]])])], 18: [lambda q: dict(a=0), lambda q: dict(b=0), lambda q: dict(b=G + 1)]}
+    # A look that ends early where no figure is asked for would miss a fault, so each cause and each pair of them stands with each of these too, when no cause is in the same part of the question.
+    bare = {'no zone': dict(zones=[]), 'a zone without a forest': dict(zones=[1]), 'no pixel': dict(pixels=[]), 'a pixel without B1': dict(pixels=bands(b1=None)), 'no image': dict(images=[]), 'no image of the day': dict(images=[(T0 + 10 * DAY, cells(none))])}
+    def put(name, w, *there):
+        add('refusals', name, line(w), [there[0]])
+        if (found := list(model.faults(w))) != list(there): doubts.append(f'{name}: {found}')
+    for k in causes:
+        for i, one in enumerate(causes[k]):
+            a = one(q())
+            for name, more in bare.items():
+                if not set(more) & set(a): put(f'cause {i} of {k}, {name}', q() | a | more, k)
     for k, n in ((k, n) for k in causes for n in causes if k < n):
         for i, one in enumerate(causes[k]):
             for j, two in enumerate(causes[n]):
-                w = q(); w |= two(w); w |= one(w); there = list(model.faults(w)); assert there == [k, n], (k, i, n, j, there); add('refusals', f'cause {i} of {k} and {j} of {n}', line(w), [k])
+                w = q(); b = two(w); w |= b; a = one(w); w |= a; put(f'cause {i} of {k} and {j} of {n}', w, k, n)
+                for name, more in bare.items():
+                    if not set(more) & {*a, *b}: put(f'cause {i} of {k} and {j} of {n}, {name}', w | more, k, n)
     # (name, question, answer): the last in the range and the first outside.
     E = []; ok = lambda name, words, *answer: E.append((name, words, [0, *answer])); bad = lambda name, words, why: E.append((name, words, [why]))
     images = lambda n: [(T0 + i, cells(none)) for i in range(n)]; forests = lambda n: [(i + 1, [[(i + 1) * 10_000]]) for i in range(n)]
@@ -167,6 +183,29 @@ def worked():
     for name, w, a in (('1 before 2', dict(zones=[], forests=[]), (None, 1, None)), ('2 before 3', dict(forests=[], pixels=bad), (None, 2, 7)), ('3 before 4', dict(images=[], pixels=bad), (None, 3, 7)), ('3 before 5', dict(images=gap, pixels=bad), (None, 3, 7)), ('1 before all', dict(zones=[], forests=[], images=gap, pixels=bad), (None, 1, None))): E(name, q(**w), *a)
     E('a missing quantity that no tree asks for', q(images=gap, forests=ONE(5)), None, 5, 7); E('a missing band that no tree asks for', q(pixels=bands(b2=None), forests=ONE(5)), None, 3, 7)
 
+def alike():
+    """Answers that a mistake made in the definition, the second statement, the laws and model.py alike would change."""
+    E = lambda name, words, *answer: add('worked', name, line(words), list(answer)); none = [0] * 4
+    # Each name leads to its own feature. The features 0 to 8 of this pixel are all different, and so are the 17 quantities.
+    p = [2, 2, 100, 200, 300, 10, 30, 70, 90, 1000]; own = [(T0, [[1000 * G + k] * 4 for k in range(17)])]
+    for name, v in (('MSAVI', 662_942_505), ('NDMI', -400_000_000), ('NDVI', 500_000_000), ('NDWI', 818_181_819), ('SAVI', 740_740_741), ('NDBI', 400_000_000), ('NDIIB7', -500_000_000), ('Albedo', 173_712_598_426), ('LST', 152_418_020_000),
+                    *((n, 1000 * G + k) for k, n in enumerate(NAMES[9:]))):
+        for d, w in ((0, 100), (-1, 200)):
+            l = f'{"-" * (v + d < 0)}{abs(v + d) // G}.{abs(v + d) % G:09d}'; E(f'the name {name}, {d}', q(images=own, pixels=[p], forests=[(7, [f'1) root 9 9 9 (9)\n  2) {name} <= {l} 9 9 1 *\n  3) {name} > {l} 9 9 2 *\n'])]), 0, w, 0, 7)
+    T = lambda v='1', n='9', b='0.5', m='9': [(7, [f'1) root {n} 9 {m} (9)\n  2) NDVI <= {b} 9 9 {v} *\n  3) NDVI > {b} 9 9 2 *\n'])]
+    for k in (30, 31, 300): E(f'a leaf with {k} zeros in front', q(forests=T(v='0' * k + '1')), 0, 100, 0, 7); E(f'a limit with {k} zeros in front', q(forests=T(b='0' * k + '.5')), 0, 100, 0, 7); E(f'an N of {k} digits', q(forests=T(n='9' * k)), 0, 100, 0, 7); E(f'a V of a split of {k} digits', q(forests=T(m='-' + '9' * k)), 0, 100, 0, 7)
+    for m in ('--9', '-', '9-', '-.'): E(f'the V of a split is {m}', q(forests=T(m=m)), 17)
+    E('a blank before a leaf', q(forests=[(7, [' 1) root 9 9 1 (9) *\n'])]), 17); E('two blanks before each line', q(forests=[(7, [''.join('  ' + l + '\n' for l in T()[0][1][0].split('\n')[:-1])])]), 17)
+    # What is out of its range is refused without a zone and without a pixel too.
+    for name, more in (('no zone', dict(zones=[])), ('no pixel', dict(pixels=[]))):
+        for bad, w, why in (('21 forests', dict(forests=[(i, [[1]]) for i in range(1, 22)]), 11), ('a time', dict(images=[(T0, cells(none))] * 2), 13), ('a weather', dict(images=[(T0, cells([10 ** 18 + 1, 0, 0, 0]))]), 14), ('a forest twice', dict(forests=[(7, [A]), (7, [A])]), 16),
+                            ('a leaf that nobody names', dict(forests=[(7, [[1, 2]])]), 17), ('no tree', dict(forests=[(7, [])]), 17), ('a text of another form', dict(forests=[(7, ['1) root 9 9 1 (9)\n'])]), 17), ('a scale', dict(b=0), 18)): E(f'{bad}, {name}', q(**more, **w), why)
+    # One cell is enough with leave, however small its part is.
+    for c, x, y in ((0, 2, 2), (1, 2, 2), (2, 2, 2), (3, 2, 2), (0, 3, 3), (3, 1, 1)):
+        l = [5 if i == c else None for i in range(4)]
+        for d, w in ((0, 100), (-1, 200)): E(f'only cell {c} at {x} {y}, {d}', q(leave=1, images=[(T0, cells(l))], pixels=bands(x=x, y=y), forests=at(25, 5 + d)), 0, w, 0, 7)
+    E('ten trees', q(b=1, forests=[(7, [[1]] * 8 + [[3]] * 2)]), 0, 1, 0, 7); E('ten trees, 1.5', q(b=1, forests=[(7, [[1]] * 9 + [[6]])]), 0, 2, 0, 7)
+
 def lines_without_question():
     good = line(q()); l = text(good).split()
     for i in range(len(l)): add('no question', f'word {i} is odd', ' '.join(l[:i] + ['x'] + l[i + 1:]), '2'); add('no question', f'up to word {i}', ' '.join(l[:i]), '2')
@@ -222,7 +261,7 @@ def texts():
     assert model.said(''.join(l + '\n' for l in L)) == T; put('as it is', L, T)
     for up in (0, 1):  # the pixel goes to each leaf
         for f in range(26):
-            for v in (-10 ** 18, 10 ** 18): t = [(f, v, 1, 2), 11, (f, v, 3, 4), 22, 33]; put(f'{model.NAMES[f]} {v}', model.lines_of(t, random.Random(f) if up else None), t)
+            for v in (-10 ** 18, 10 ** 18): t = [(f, v, 1, 2), 11, (f, v, 3, 4), 22, 33]; put(f'{NAMES[f]} {v}', model.lines_of(t, random.Random(f) if up else None), t)
     def line_is(i, l): return L[:i] + [l] + L[i + 1:]
     for i, l in enumerate(L):
         put(f'line {i} lost', L[:i] + L[i + 1:], None); put(f'line {i} twice', L[:i + 1] + L[i:], None); put(f'an empty line before {i}', L[:i] + [''] + L[i:], None)
@@ -282,7 +321,8 @@ def chance(count, seed):
 
 def check(run):
     bad = 0; wrong_model = [name for g, name, l, a in asked if g in ('rule', 'ends', 'worked', 'refusals', 'texts') and text(model.values([None if w == 'M' else '?' if w == 'x' else int(w) for w in l.split()])) != a]
-    if wrong_model: bad += 1; print('model.py says something else for', wrong_model[:9])
+    if model.NAMES != NAMES: wrong_model.insert(0, 'the names of the features')
+    if wrong_model or doubts: bad += 1; print('model.py says something else for', (wrong_model + doubts)[:9])
     with tempfile.TemporaryDirectory(prefix='forest-') as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for _, _, l, _ in asked)); subprocess.run([run, i, o], check=True, capture_output=True); got = o.read_text().split('\n')[:-1]
     if len(got) != len(asked): bad += 1; print(len(got), 'lines for', len(asked))
@@ -291,4 +331,4 @@ def check(run):
         n = groups.setdefault(g, [0, 0]); n[0] += 1
         if a != b: n[1] += 1; bad += 1; n[1] < 4 and print(f'WRONG {g}: {name}: {b[:200]} and not {a[:200]}')
     print('examples:', ', '.join(f'{n} {g}' for g, (n, _) in groups.items()) + f'; {bad} wrong'); return bad
-if __name__ == '__main__': of_rule(); refusals(); worked(); texts(); lines_without_question(); chance(12_000, 1); sys.exit(check(sys.argv[1]) > 0)
+if __name__ == '__main__': of_rule(); refusals(); worked(); alike(); texts(); lines_without_question(); chance(12_000, 1); sys.exit(check(sys.argv[1]) > 0)
