@@ -77,7 +77,8 @@ for i in '''builtup-label barren-label shrub-correction seasonal-water-label wat
 for i in '''vegetation-condition-index'''.split(): where[i] = ('proved', 'image_scores')
 for i in '''modis-regression-gapfill modis-regression-gapfill ndmi-slope-zoi model-fit-statistics'''.split(): where[i] = ('proved', 'image_fits')
 for i in '''et-gap-fill'''.split(): where[i] = ('proved', 'raster_gaps')
-PARTLY = {35, 36, 57, 80, 81, 87, 93, 149, 155, 175, 227, 289}    # joins.csv and counted.csv say what each lacks
+for i in '''terrain-mix-difference landcover-transition-summary drought-vs-normal-contrast cropped-class-share waterbody-count-and-decline groundwater-balance-text good-and-bad-year-water-balance latest-populated-year aquifer-stress-decision weighted-drought-weeks dominant-terrain-of-group share-of-mws-vote irrigation-risk rainfall-type-class landuse-advice-thresholds seasonal-water-share-report position-in-region osm-buffer-and-top-waterbodies compactness pattern-rule-engine'''.split(): where[i] = ('proved', 'watershed_texts')
+PARTLY = {35, 36, 57, 80, 81, 87, 93, 149, 155, 175, 227, 289, 295, 296, 309, 315}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
