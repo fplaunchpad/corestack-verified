@@ -6,6 +6,8 @@ LOOSE: in the second statement, which then says less. A proof in the laws has to
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, but answer_laws.ml or length_laws.ml, which
 say what the answers have in common, and readers.ml of build.sh may refuse it. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and an example that was
 worked out by hand has to find it. Many of them ADD a condition that the rule does not have: a cap, a least number, a list that is cut off.
+READER: in the definition, in the second statement and in the proofs alike, and the proofs of all files hold with it. A law for a reader in readers.ml has to refuse it, with a counterexample, and it has
+to be the law that is named with the mistake. words.ml, older.ml and letters.ml follow the text of the definitions: they are left out, as if whoever makes the mistake had changed their equations too.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that is emptied, so that build.sh has to need it, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
@@ -25,10 +27,11 @@ def named(l):
     m = l.split('/')[-1]; return f'i{l.split(":")[0][1:]}__{m[0].upper()}{m[1:]}' if ':' in l else m
 ALL = [named(l) for l in ORDER]; GROUP = {named(l): l.split(':')[0] for l in ORDER if ':' in l}; PLACE = {named(l): l.split(':')[-1] for l in ORDER}
 SOURCE = {x: native / f'{f}.ml' if '/' in f else here / f'{f}.ml' for x, f in PLACE.items() if not f.startswith('vox/')} | {'run': here / 'run.ml'}
-TEXT = {k: f.read_text() for k, f in SOURCE.items()}
+TEXT = {k: f.read_text() for k, f in SOURCE.items()}; READERS = built / 'readers.ml'; WRITTEN = {'readers': READERS.read_text() if READERS.exists() else ''}  # readers.ml is written by build.sh
 def of(file): return lambda a, b: [(file, a, b)]
 def every(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
 t, tp, b, bp, f, r, pr, c, u = map(of, ('towns_spec', 'towns_plain', 'round_spec', 'round_plain', 'asked_form', 'reading', 'rule_plain', 'round_code', 'question_spec'))
+tl, al, bl, ll, rl = map(of, ('towns_laws', 'answer_laws', 'round_laws', 'length_laws', 'readers'))
 AX = '(3Z * s.In_zones.Outline_spec.a * c.Area_spec.x)'; AY = '(3Z * s.In_zones.Outline_spec.a * c.Area_spec.y)'
 FITS = '(2Z * k - 1Z) * (2Z * k - 1Z) * a * 1_000_000Z * (pi_low () + 1Z)'
 BOTH = {
@@ -88,6 +91,107 @@ ALIKE = {
  'compactness, 100 parts, rings and corners at most': b('100_000_000Z < land_size q.rim', '100Z < land_size q.rim') + bp('100_000_000Z < Land_plain.things_of q.rim', '100Z < Land_plain.things_of q.rim'), 'compactness, four corners at least': b('  else if 100_000_000Z < land_size q.rim then 12Z', '  else if land_size q.rim < 6Z || 100_000_000Z < land_size q.rim then 12Z') + bp('= 100_000_000Z < Land_plain.things_of q.rim', '= Land_plain.things_of q.rim < 6Z || 100_000_000Z < Land_plain.things_of q.rim'),
  'compactness, a stored area is 1 at least': b('in_ 0Z v 100_000', 'in_ 1Z v 100_000') + bp('outside 0Z v 100_000', 'outside 1Z v 100_000') + every('round_laws', ('range_is 0Z v 100_000', 'range_is 1Z v 100_000')), 'compactness, a stored area up to 10^13': b('v 100_000_000_000_000Z', 'v 10_000_000_000_000Z') + bp('v 100_000_000_000_000Z', 'v 10_000_000_000_000Z') + every('round_laws', ('range_is 0Z v 100_000_000_000_000Z', 'range_is 0Z v 10_000_000_000_000Z')), 'compactness, a missing area is out of the range': b('match v with None -> true | Some v -> in_', 'match v with None -> false | Some v -> in_') + bp('match q.stored with None -> false | Some v -> outside', 'match q.stored with None -> true | Some v -> outside'),
  'section 3 is written as 4': f('Word (Some 3Z)', 'Word (Some 4Z)') + r('if s = 3Z then basin_read', 'if s = 4Z then basin_read') + r('Word (Some 3Z) :: m ===', 'Word (Some 4Z) :: m ===')}
+# {1 What only the laws for a reader find}  Each is the law of readers.ml that refuses the mistake, and the mistake: in the definition, in the second statement, in the proofs, which hold with it, and,
+# where a lemma of readers.ml has to be told of it, there. An outer ring that counts for nothing in the sums of a region: [outer_seen] is the part that is left.
+def region_seen(more, when):
+    seen_ = more + f'''let[@def] outer_seen (p : part) : part = match p with [] -> [] | r :: s -> (if {when} then [] else r) :: s
+let[@def] rec seen (o : outline) : outline = match o with [] -> [] | p :: s -> outer_seen p :: seen s
+'''
+    sums = '''let rec (seen_joined @ total) (o : outline) (l : outline) : {u : unit | seen (joined o l) === joined (seen o) (seen l)} =
+  joined_def o l; seen_def o; seen_def (joined o l); joined_def (seen o) (seen l); match o with [] -> () | _ :: r -> seen_joined r l
+let rec (seen_fits @ total) (o : outline) : {u : unit | not (land_fits o) || land_fits (seen o)} =
+  seen_def o; land_fits_def o; land_fits_def (seen o); match o with [] -> () | p :: r -> seen_fits r; outer_seen_def p; part_fits_def p; part_fits_def (outer_seen p); ring_fits_def []; (match p with [] -> () | _ :: _ -> ())
+'''
+    more_parts = '''let rec (seen_with_part @ total) (i : t) (p : part) (o : outline) : {u : unit | match with_part i p o, with_part i (outer_seen p) (seen o) with None, None -> true | Some m, Some n -> seen m === n | _ -> false} =
+  with_part_def i p o; with_part_def i (outer_seen p) (seen o); seen_def o; if i = 1Z then seen_def (p :: o)
+  else match o with [] -> () | q :: r -> seen_with_part (i - 1Z) p r; (match with_part (i - 1Z) p r with None -> () | Some m -> seen_def (q :: m))
+let (outer_with_ring @ total) (i : {i : t | 1Z < i}) (h : ring) (p : part) : {u : unit | match with_ring i h p, with_ring i h (outer_seen p) with None, None -> true | Some m, Some n -> outer_seen m === n | _ -> false} =
+  with_ring_def i h p; with_ring_def i h (outer_seen p); outer_seen_def p; match p with [] -> () | r :: s -> (match with_ring (i - 1Z) h s with None -> () | Some m -> outer_seen_def (r :: m))
+let rec (seen_with_hole @ total) (j : t) (i : t) (h : ring) (o : outline) : {u : unit | match with_hole j i h o, with_hole j i h (seen o) with None, None -> true | Some m, Some n -> seen m === n | _ -> false} =
+  with_hole_def j i h o; with_hole_def j i h (seen o); seen_def o;
+  match o with [] -> () | p :: s ->
+    if j = 1Z then (if i <= 1Z then () else (outer_with_ring i h p; match with_ring i h p with None -> () | Some q -> seen_def (q :: s)))
+    else (seen_with_hole (j - 1Z) i h s; match with_hole (j - 1Z) i h s with None -> () | Some m -> seen_def (p :: m))
+let rec (without_seen @ total) (axis : {k : t | sum_no k}) (p : part) (o : outline) :
+    {u : unit | match without p o with None -> true | Some m -> land_total axis (land_of (seen o)) = land_total axis (land_of (seen m)) + land_total axis (land_of [ outer_seen p ])} @ ghost = ghost_ (
+  without_def p o; seen_def o; match o with [] -> () | q :: r -> one_part axis (outer_seen q) (seen r); without_seen axis p r; (match without p r with None -> () | Some m -> seen_def (q :: m); one_part axis (outer_seen q) (seen m)))
+let rec (same_seen @ total) (axis : {k : t | sum_no k}) (o : outline) (l : {l : outline | same_parts o l}) : {u : unit | land_total axis (land_of (seen o)) = land_total axis (land_of (seen l))} @ ghost = ghost_ (
+  same_parts_def o l; seen_def o; seen_def l; match o with [] -> () | p :: r -> one_part axis (outer_seen p) (seen r); without_seen axis p l; (match without p l with None -> () | Some m -> same_seen axis r m))
+'''
+    part_more = 'region_total_def axis l;\n  match l with\n  | [] -> ()\n  | o :: r ->\n    if w = 1Z then begin part_adds axis i '
+    return (t('(* The exact centre is X / 3A', seen_ + '(* The exact centre is X / 3A') + t('Body_spec.zone_land (all_parts q.region)', 'Body_spec.zone_land (seen (all_parts q.region))') + tp('land_total axis (land_of o)', 'land_total axis (land_of (seen o))')
+      + tl('let rec (total_is @ total)', sums + 'let rec (total_is @ total)') + tl('land_total axis (land_of (all_parts l))}', 'land_total axis (land_of (seen (all_parts l)))}')
+      + tl('match l with [] -> land_of_def []; land_total_def axis [] | o :: r -> total_is axis r; total_joined axis o (all_parts r)', 'match l with [] -> seen_def []; land_of_def []; land_total_def axis [] | o :: r -> total_is axis r; seen_joined o (all_parts r); total_joined axis (seen o) (seen (all_parts r))')
+      + tl('(Body_spec.zone_land (all_parts q.region))\n', '(Body_spec.zone_land (seen (all_parts q.region)))\n') + tl('let o = all_parts l in let s = sums_of q in sums_of_def q; region_fits_is l;', 'let o = seen (all_parts l) in let s = sums_of q in sums_of_def q; region_fits_is l; seen_fits (all_parts l);')
+      + al('let rec (region_part @ total)', more_parts + 'let rec (region_part @ total)') + al(part_more + 'p o;', 'seen_def [ p ]; seen_def []; ' + part_more + '(outer_seen p) (seen o); seen_with_part i p o;')
+      + al('if w = 1Z then begin hole_takes axis j i h o;', 'if w = 1Z then begin hole_takes axis j i h (seen o); seen_with_hole j i h o;') + al('ghost_ (same_told 0Z o m; same_told 1Z o m; same_told 2Z o m)', 'ghost_ (same_told 0Z o m; same_seen 0Z o m; same_seen 1Z o m; same_seen 2Z o m)')
+      + four('seen [ [ r ] ] === [ [ r ] ]', 'seen_def [ [ r ] ]; seen_def []; outer_seen_def [ r ]') + al('all_parts_def l; all_parts_def []; joined_def o [];', 'four_corners w s e n; all_parts_def l; all_parts_def []; joined_def o [];'))
+def four(what, how):
+    """What the mistake says of a rectangle, whose ring has four corners."""
+    return al('let (rectangle_middle @ total)', f'''let (four_corners @ total) (w : t) (s : t) (e : t) (n : t) : {{u : unit | let r = rectangle w s e n in {what}}} =
+  let r = rectangle w s e n in rectangle_def w s e n;
+  let a = {{ Area_spec.x = w; y = s }} in let b = {{ Area_spec.x = e; y = s }} in let c = {{ Area_spec.x = e; y = n }} in let d = {{ Area_spec.x = w; y = n }} in let r0 : ring = [] in let r1 = d :: r0 in let r2 = c :: r1 in let r3 = b :: r2 in
+  let _ : {{u : unit | r === a :: r3}} = () in many_def r; many_def r3; many_def r2; many_def r1; many_def r0; {how}
+let (rectangle_middle @ total)''')
+def outer_length(more, ring):
+    """The length of an outer ring [r] is that of another one."""
+    holes = '''let rec (holes_most @ total) (kx : {k : t | scale k}) (ky : {k : t | scale k}) (b : {b : In_zones.Outline_spec.box | narrow_box b}) (p : {p : part | part_boxed b p}) :
+    {u : unit | let w = holes_length kx ky p in 0Z <= w && w <= 400_000_000_000Z * part_size p} =
+  holes_length_def kx ky p; part_boxed_def b p; part_size_def p;
+  match p with [] -> () | r :: s -> holes_most kx ky b s; ring_length_def kx ky r; ring_boxed_def b r; many_def r; Land_laws.many_up r; (match r with [] -> () | a :: l -> way_most kx ky b a a l)
+'''
+    return (b('let[@def] rec part_length (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> ring_length kx ky r + part_length kx ky s', more + f'''let[@def] outer_ring (r : ring) : ring = {ring}
+let[@def] rec holes_length (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> ring_length kx ky r + holes_length kx ky s
+let[@def] part_length (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> ring_length kx ky (outer_ring r) + holes_length kx ky s''')
+      + bp('let[@def] rec length_of_rings (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> length_of_rings kx ky s + length_around kx ky r', '''let[@def] rec length_of_holes (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> length_of_holes kx ky s + length_around kx ky r
+let[@def] length_of_rings (kx : t) (ky : t) (p : part) : t = match p with [] -> 0Z | r :: s -> length_of_holes kx ky s + length_around kx ky (outer_ring r)''')
+      + bl('let rec (rings_are @ total)', '''let rec (holes_are @ total) (kx : t) (ky : t) (p : part) : {u : unit | holes_length kx ky p = length_of_holes kx ky p} =
+  holes_length_def kx ky p; length_of_holes_def kx ky p; match p with [] -> () | r :: s -> ring_is kx ky r; holes_are kx ky s
+let (rings_are @ total)''') + bl('match p with [] -> () | r :: s -> ring_is kx ky r; rings_are kx ky s', 'match p with [] -> () | r :: s -> ring_is kx ky (outer_ring r); holes_are kx ky s')
+      + bl('let rec (part_most @ total) (kx', holes + 'let (part_most @ total) (kx') + bl('r :: s -> part_most kx ky b s; ring_length_def kx ky r; ring_boxed_def b r;', 'r :: s -> holes_most kx ky b s; outer_ring_def r; ring_length_def kx ky []; ring_length_def kx ky r; ring_boxed_def b r;')
+      + ll('Some m -> length_of_rings kx ky m = length_of_rings kx ky p + length_around kx ky h}', 'Some m -> length_of_holes kx ky m = length_of_holes kx ky p + length_around kx ky h}')
+      + ll('with_ring_def i h p; length_of_rings_def kx ky p; if i = 1Z then length_of_rings_def kx ky (h :: p)', 'with_ring_def i h p; length_of_holes_def kx ky p; if i = 1Z then length_of_holes_def kx ky (h :: p)')
+      + ll('Some m -> length_of_rings_def kx ky (r :: m))\nlet rec (part_length_adds', 'Some m -> length_of_holes_def kx ky (r :: m))\nlet rec (part_length_adds')
+      + ll('begin ring_length_adds kx ky i h p; match with_ring i h p with None -> () | Some q -> length_of_parts_def kx ky (q :: s) end', '''begin with_ring_def i h p; length_of_rings_def kx ky p; match p with [] -> () | r :: l -> ring_length_adds kx ky (i - 1Z) h l;
+      match with_ring (i - 1Z) h l with None -> () | Some m -> let q = r :: m in length_of_rings_def kx ky q; length_of_parts_def kx ky (q :: s) end''')
+      + rl('let rec (rings_not_below_0 @ total)', '''let rec (holes_not_below_0 @ total) (kx : t) (ky : t) (p : Land_spec.part) : {u : unit | 0Z <= Round_plain.length_of_holes kx ky p} =
+  Round_plain.length_of_holes_def kx ky p; match p with [] -> () | r :: s -> Length_laws.some_way kx ky r; holes_not_below_0 kx ky s
+let (rings_not_below_0 @ total)''') + rl('r :: s -> Length_laws.some_way kx ky r; rings_not_below_0 kx ky s', 'r :: s -> Length_laws.some_way kx ky (Round_spec.outer_ring r); holes_not_below_0 kx ky s'))
+# A limit inside a word that sides_are_given_when names. [long_land] is a number of the rings of an outline, [count] for each ring [r].
+def long_land(count): return f'''let[@def] rec long_part (p : part) : t = match p with [] -> 0Z | r :: s -> {count} + long_part s
+let[@def] rec long_land (o : outline) : t = match o with [] -> 0Z | p :: s -> long_part p + long_land s
+'''
+LONG_JOINED = '''let rec (long_joined @ total) (o : outline) (l : outline) : {u : unit | long_land (joined o l) = long_land o + long_land l} =
+  joined_def o l; long_land_def o; long_land_def (joined o l); match o with [] -> () | _ :: r -> long_joined r l
+'''
+LONG_SAME = '''let rec (without_long @ total) (p : part) (o : outline) : {u : unit | match without p o with None -> true | Some m -> long_land o = long_land m + long_part p} @ ghost = ghost_ (
+  without_def p o; long_land_def o; match o with [] -> () | q :: r -> without_long p r; (match without p r with None -> () | Some m -> long_land_def (q :: m)))
+let rec (same_long @ total) (o : outline) (l : {l : outline | same_parts o l}) : {u : unit | long_land o = long_land l} @ ghost = ghost_ (
+  same_parts_def o l; long_land_def o; long_land_def l; match o with [] -> () | p :: r -> without_long p l; (match without p l with None -> () | Some m -> same_long r m))
+'''
+LONG_UP = '''let rec (long_part_up @ total) (p : part) : {u : unit | 0Z <= long_part p} = long_part_def p; match p with [] -> () | _ :: s -> long_part_up s
+let rec (long_up @ total) (o : outline) : {u : unit | 0Z <= long_land o} = long_land_def o; match o with [] -> () | p :: s -> long_part_up p; long_up s
+'''
+RING_TWICE = (t('let[@def] rec region_size (l', long_land('1Z') + 'let[@def] rec region_size (l') + t('o :: r -> land_size o + region_size r', 'o :: r -> land_size o + long_land o + region_size r') + tp('things_of_region r + Land_plain.things_of o', 'things_of_region r + long_land o + Land_plain.things_of o')
+  + al('let rec (size_joined @ total)', LONG_SAME + LONG_JOINED + 'let rec (size_joined @ total)') + al('{u : unit | region_size l = land_size (all_parts l)}', '{u : unit | region_size l = land_size (all_parts l) + long_land (all_parts l)}')
+  + al('match l with [] -> land_size_def [] | o :: r -> region_size_is r; size_joined o (all_parts r)', 'match l with [] -> land_size_def []; long_land_def [] | o :: r -> region_size_is r; long_joined o (all_parts r); size_joined o (all_parts r)') + al('ghost_ (same_told 0Z o m;', 'ghost_ (same_long o m; same_told 0Z o m;'))
+LONG_RING_FAR = (t('let[@def] rec region_fits (l', long_land('(if 2_000_000Z < many r then 1Z else 0Z)') + 'let[@def] rec region_fits (l') + t('o :: r -> land_fits o && region_fits r', 'o :: r -> land_fits o && long_land o = 0Z && region_fits r') + tp('region_far r || Land_plain.some_far o', 'region_far r || 0Z < long_land o || Land_plain.some_far o')
+  + tl('let rec (region_fits_is @ total)', LONG_UP + LONG_JOINED + 'let rec (region_fits_is @ total)') + tl('region_fits l === land_fits (all_parts l) && region_fits l === not', 'region_fits l === (land_fits (all_parts l) && long_land (all_parts l) = 0Z) && region_fits l === not')
+  + tl('match l with [] -> land_fits_def [] | o :: r -> region_fits_is r; fits_joined', 'match l with [] -> land_fits_def []; long_land_def [] | o :: r -> region_fits_is r; long_up o; long_up (all_parts r); long_joined o (all_parts r); fits_joined')
+  + al('let rec (size_joined @ total)', LONG_SAME + 'let rec (size_joined @ total)') + al('ghost_ (same_told 0Z o m;', 'ghost_ (same_long o m; same_told 0Z o m;') + four('long_land [ [ r ] ] = 0Z', 'long_land_def [ [ r ] ]; long_land_def []; long_part_def [ r ]; long_part_def []')
+  + al('region_fits_def l; region_fits_def [];', 'four_corners w s e n; region_fits_def l; region_fits_def [];'))
+INSIDE = lambda c: f'-180_000_000_000_000_000Z < {c}.Area_spec.x && {c}.Area_spec.x < 180_000_000_000_000_000Z'
+AWAY = f'''let[@def] away (p : Area_spec.corner option) (l : Area_spec.corner option list) : bool =
+  match l with [] -> false | q :: _ -> (match p, q with Some a, Some b -> {INSIDE('a')} && {INSIDE('b')} && (340_000_000_000_000_000Z < b.Area_spec.x - a.Area_spec.x || 340_000_000_000_000_000Z < a.Area_spec.x - b.Area_spec.x) | _ -> false)
+'''
+CLOSES = 'let[@def] rec closes (a : Area_spec.corner) (l : ring) : bool = match l with [] -> false | b :: s -> (match s with [] -> a.Area_spec.x = b.Area_spec.x && a.Area_spec.y = b.Area_spec.y | _ :: _ -> closes a s)\n'
+SOUTHERN = 'let[@def] rec southern (r : ring) : bool = match r with [] -> false | c :: s -> c.Area_spec.y = -60_000_000_000_000_000Z || southern s\n'
+READER = {'an outer ring of more than 2,000,000 corners adds nothing to the region': ('one_ring_counts_in_full', region_seen('', '2_000_000Z < many r')),
+ 'an outer ring of five corners or more with one at 60 degrees south adds nothing to the region': ('one_ring_counts_in_full', region_seen(SOUTHERN, '5Z <= many r && southern r')),
+ 'compactness, an outer ring of more than 500,000 corners has no length': ('one_ring_has_its_length', outer_length('', 'if 500_000Z < many r then [] else r')),
+ 'compactness, an outer ring of six corners or more with the first one again at its end has no length': ('one_ring_has_its_length', outer_length(CLOSES, 'match r with a :: b :: c :: d :: e :: f :: s -> if closes a (f :: s) then [] else r | _ -> r')),
+ 'a ring of more than 2,000,000 corners is out of range': ('region_is_far_when', LONG_RING_FAR), 'each ring counts twice for the 100,000,000': ('things_counted', RING_TWICE),
+ 'two places one behind the other and more than 340 degrees apart are out of range': ('far_place', t('let[@def] rec places_fit', AWAY + 'let[@def] rec places_fit') + t('Some c -> is_place c) && places_fit r', 'Some c -> is_place c) && not (away p r) && places_fit r') + tp('some_place_far r || (match p', 'some_place_far r || away p r || (match p'))}
 # What stands in model.py, and what a mistake has in its place.
 SUM = 'for p in o:\n        for i, r in enumerate(p):'; EDGES = 'for part in o for r in part for a, b in edges(r))'; ANY = 'c = middle([p for o in region for p in o]); out = []'; D_ = "d = tuple((v > m) - (v < m) for v, m in zip(p, c))"; ROUND = 'if a is None else [None, 5] if a == 0 else [compactness(p, a), 0]'
 MODEL = {'the first ring of the outline alone is no hole': (SUM, SUM.replace('enumerate(p)', 'enumerate(p, p is not o[0])')), 'the hole of a later part is not taken away': (SUM, SUM.replace('enumerate(p)', 'enumerate(p if p is o[0] else p[:1])')), 'a part has 16 holes at most': (SUM, SUM.replace('enumerate(p)', 'enumerate(p[:17])')), 'an outline has 40 parts at most': (SUM, SUM.replace('in o:', 'in o[:40]:')), 'a ring has 40 corners at most': (SUM + '\n            c = [(a, b, a[0] * b[1] - b[0] * a[1]) for a, b in edges(r)]', SUM + '\n            c = [(a, b, a[0] * b[1] - b[0] * a[1]) for a, b in edges(r[:40])]'),
@@ -119,7 +223,7 @@ def altered(name, changes):
     """The changed texts."""
     texts = {}
     for file, a, c, *every in changes:
-        t = texts.get(file, TEXT[file])
+        t = texts[file] if file in texts else (TEXT | WRITTEN)[file]
         if t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
         texts[file] = t.replace(a, c)
     return texts
@@ -169,6 +273,16 @@ def alike(kind, name, changes):
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
     found = (t.stdout or t.stderr).strip().split(chr(10))[0]
     return any(x.startswith('words') for x in said) and t.returncode == 1 and 'Traceback' not in t.stderr, f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {"; ".join(said) or "NO WORD FAILS"}, by hand: {found[:90]}'
+def reader(kind, name, change):
+    law, changes = change; dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again)
+    if r: shutil.rmtree(dir); return False, f'GAVE UP: {r}' if gave_up(r[2]) else f'Vox rejects it before readers.ml: {r}'
+    if 'readers' not in texts: shutil.copy2(READERS, dir)
+    s = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'readers.ml'], cwd=dir, capture_output=True, text=True, timeout=600); lines = (dir / 'readers.ml').read_text().split('\n'); shutil.rmtree(dir)
+    if not s.returncode: return False, 'NOT REJECTED'
+    at = s.stderr.find('Error'); why = s.stderr[at:].split('\n')[0]; line = int(re.search(r'line[s]? (\d+)', s.stderr)[1])
+    if gave_up(why): return False, f'GAVE UP, readers.ml line {line}: {why[:80]}'
+    refused = [m[1] for l in lines[:line] if (m := re.match(r'let (?:rec )?\((\w+) @', l))][-1]
+    return refused == law and 'could not be proved (counterexample' in why, f'the proofs hold, readers.ml, {refused}: {why[:80]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -207,12 +321,13 @@ def lean(kind, name, change):
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
     work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
+        elif f_ is reader: altered(n, x[1])
         elif f_ is lean and x[1] and (here / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][:80]}')
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')

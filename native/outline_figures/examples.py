@@ -282,10 +282,21 @@ def rare():
     r = [[[(78 * D, deg('13.5') - 10), (78 * D + 20, deg('13.5') - 10), (78 * D + 20, deg('13.5') + 10), (78 * D, deg('13.5') + 10)]]]; case('a drawn area of 0 beside a stored one', compact(r, 77), 0, M, 5, 0, 0, 78 * 10 ** 9, 135 * 10 ** 8, KX, KY)
     east = (1, 179, 0, 180, 1), (-1, 178, 0, '178.9', 1); u = weights(*east)[0] / 10 ** 6; case('a centre east of 180 degrees', sides([[[box(*east[0][1:]), box(*east[1][1:])]]], [at(180, 1)]), *ans([8], near(u), 5 * 10 ** 8))
 
+def shapes_again():
+    """The first corner is given again behind the last one, in rings of nine and more corners; places far from each other, one behind the other. All answers are those of the same shape without it."""
+    global group; group = 'again'; f = F; line = lambda a, b, k: [(a[0] + (b[0] - a[0]) * i // k, a[1] + (b[1] - a[1]) * i // k) for i in range(k)]; p = 2 * long_('0.01', 0) + 2 * long_(0, '0.01')
+    for k in (2, 5, 50):
+        r = [c for a, b in zip(SQUARE, SQUARE[1:] + SQUARE[:1]) for c in line(a, b, k)]; q = 2 * k * long_(f(1, 100 * k), 0) + 2 * k * long_(0, f(1, 100 * k))
+        for name, l in (('', r + r[:1]), (', the other way round', (r + r[:1])[::-1])):
+            case(f'{4 * k} corners and the first again{name}', compact([[l]]), *full(q, 11_977_709_245)); case(f'the same as a later part{name}', compact([[ring()], [l]]), *full(q, 11_977_709_245))
+            case(f'{4 * k} corners and the first again{name}, sides', sides([[[l]]], [(78_006 * D // 1000, 135 * D // 10 + 1), (78_004 * D // 1000, 135 * D // 10)]), *ans([2, 7], 78_005 * 10 ** 6, 135 * 10 ** 8))
+    far = [at(-179, 20), at(179, 20), at(179, -20), M, at(-179, -20), at(0, 59), at(f(-1, 2), f(119, 2)), at(0, -59)]
+    case('places that are far from each other', sides([[[box(-1, -1, 1, 1)]]], far), *ans([8, 2, 4, 'M', 6, 1, 8, 5], 0, 0))
+
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
 def answers(folder, questions, work):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'outline_figures'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=600); return out.read_text().split('\n')[:-1]
-def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); rare(); return asked
+def by_hand(): asked.clear(); words(); regions(); places(); lengths(); compactness(); crossings(); scales(); refusals(); rare(); shapes_again(); return asked
 def all_cases(count=4000, seed=1): by_hand(); by_chance(count, seed); return asked
 def main(folder, count=4000, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}
