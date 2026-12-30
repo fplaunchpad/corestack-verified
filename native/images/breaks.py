@@ -202,7 +202,7 @@ def build(kind, name, change):
         p = dir / file; old = p.read_text() if p.exists() else ''
         if isinstance(text, tuple) and old.count(text[0]) != 1: sys.exit(f'{name}: {old.count(text[0])} times in {file}: {text[0][:80]}')
         p.write_text('' if text is None else old.replace(*text) if isinstance(text, tuple) else old + text)
-    r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
+    r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).replace(str(dir), '').split('\n') if want in l), None)
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
 if __name__ == '__main__':
     for x in SOURCE:
