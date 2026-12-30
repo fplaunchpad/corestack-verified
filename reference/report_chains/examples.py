@@ -33,11 +33,11 @@ def ask(q, **more):
 
 ONE = [100_000, 20_000, 400_000, 100_000, 50_000, 30_000, 0, 50_000, 0, 10_000, 200_000, 40_000, 100_000, 0]
 TWO = ['line'] * 7 + [90_000, 4_000, 30_000, 400_000, 80_000, 60_000, 20_000]
-LAND = {'question': 'land', 'gaps': 'skip', 'absent': 'zero', 'single': 'kharif'}
+LAND = {'question': 'land', 'gaps': 'skip', 'absent': 'zero', 'single': 'kharif', 'over': 'whole'}
 
 
 def lands(*watersheds):
-    return {'watersheds': [[cell(area), cells(*shares)] for area, shares in watersheds]}
+    return {'watersheds': [[cell(area), cell(rest[0] if rest else 0), cell(rest[1] if rest else 0), cells(*shares)] for area, shares, *rest in watersheds]}
 
 
 def changed(shares, **places):
@@ -61,6 +61,21 @@ check_that('2.5 strict', ask(LAND, **lands(('blank', ONE), (3, TWO)), gaps='stri
 check_that('2.6', ask(LAND, **lands((1, [0, 0, 0, 100_049, 100_049, 100_049, 0] + [0] * 7)))['farmland'][0][0], [300_147, 0])
 check_that('2.7', ask(LAND, **lands((7, [1] + [0] * 13), (7, [2] + [0] * 13)))['means'][0], [2, 0])
 check_that('2.8', ask(LAND, **lands((0, ONE)))['means'], [[M, 5]] * 8)
+HECTARES = 100 * 10**8
+TREES, NOTHING = [0, 0, 500_000] + [0] * 11, [0] * 14
+PAIR = lands((HECTARES, TREES, 100_000, 100_000), (HECTARES, NOTHING, 600_000, 200_000))
+BLANK_SLOPES = lands((HECTARES, TREES, 100_000, 'blank'), (HECTARES, NOTHING, 600_000, 200_000))
+for over, trees in (('whole', 250_000), ('parts', 100_000)):
+    got = ask(LAND, **PAIR, over=over)
+    check_that(f'2.9 {over}', [got['means'], got['k']], [cells(0, 0, trees, 0, 0, 0, 0, 0), [2] * 8])
+got = ask(LAND, **BLANK_SLOPES, over='parts')
+check_that('2.10', [got['means'], got['k']], [cells(*[0] * 8), [1] * 8])
+check_that('2.10 strict', ask(LAND, **BLANK_SLOPES, over='parts', gaps='strict')['means'], [[M, 4]] * 8)
+got = ask(LAND, **BLANK_SLOPES)
+check_that('2.10 whole', [got['means'], got['k']], [cells(0, 0, 250_000, 0, 0, 0, 0, 0), [2] * 8])
+got = ask(LAND, **lands((HECTARES, TREES, 0, 0), (HECTARES, NOTHING, 600_000, 200_000)), over='parts')
+check_that('2.11', [got['means'][2], got['k'][2]], [[0, 0], 2])
+check_that('2.12', ask(LAND, **lands((HECTARES, TREES, 0, 0)), over='parts')['means'], [[M, 5]] * 8)
 
 # ------------------------------------------------ section 3
 

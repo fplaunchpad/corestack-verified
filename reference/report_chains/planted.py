@@ -1,4 +1,4 @@
-"""Faults planted in copies of report_chains.py, and how many of the made-up questions find each. planted.py [SEED [COUNT]].
+"""Faults planted in copies of report_chains.py, and how many of the made-up questions find each. planted.py [SEED [COUNT [KIND]]].
 A fault is a piece of the text of the program and what stands in its place. The copies are never written to a file."""
 import os
 import sys
@@ -11,10 +11,10 @@ SOURCE = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report_c
 FAULTS = [
     # hand-over: rounding in between
     ('land', 'each crop is rounded to two decimals of a percent', "for cell in slopes[3:]]", "for cell in [(None if c[1] else 100 * rounded(Fraction(c[0], 100)), c[1]) for c in slopes[3:]]]"),
-    ('land', 'the farmland is rounded to two decimals of a percent', "column.append((x, area))", "column.append(((None if x[1] else 100 * rounded(Fraction(x[0], 100)), x[1]), area))"),
+    ('land', 'the farmland is rounded to two decimals of a percent', "column.append((x, weight))", "column.append(((None if x[1] else 100 * rounded(Fraction(x[0], 100)), x[1]), weight))"),
     ('land', 'the means are rounded down', "[given(figure) for figure, _ in means]", "[[None if f[1] else floor(f[0]), f[1]] for f, _ in means]"),
     ('land', 'the means are rounded half to even', "[given(figure) for figure, _ in means]", "[[None if f[1] else round(f[0]), f[1]] for f, _ in means]"),
-    ('land', 'the farmland above 1,000,000 is cut', "column.append((x, area))", "column.append(((None if x[1] else min(x[0], ALL), x[1]), area))"),
+    ('land', 'the farmland above 1,000,000 is cut', "column.append((x, weight))", "column.append(((None if x[1] else min(x[0], ALL), x[1]), weight))"),
     ('land', 'the farmland above 1,000,000 is refused', "        farmland.append(", "        need('Range', all(c[1] or c[0] <= ALL for c in (on_slopes, on_plains)))\n        farmland.append("),
     ('drought', 'the mean spell is rounded before its limit', "long = test(mean_spell,", "long = test((None if mean_spell[1] else rounded(mean_spell[0]), mean_spell[1]),"),
     ('drought', 'the mean spell is given in lowest terms', "[all_spells[0], known_spells]", "[Fraction(mean_spell[0]).numerator, Fraction(mean_spell[0]).denominator]"),
@@ -41,7 +41,7 @@ FAULTS = [
     ('fish', 'the trend leaves out years in which rabi or zaid is missing', "for year in years], gaps, q['crit'])", "for year in years if not year[0][1] and not year[1][1]], gaps, q['crit'])"),
     ('fish', 'rabi is left out in a year in which zaid is missing', "ratios([share_of(year[0], year[2]) for year in years]", "ratios([share_of(year[0], year[2] if not year[1][1] else year[1]) for year in years]"),
     # hand-over: another column or group
-    ('land', 'the farmland on plains is that on slopes', "column.append((x, area))", "column.append((x if x is not on_plains else on_slopes, area))"),
+    ('land', 'the farmland on plains is that on slopes', "column.append((x, weight))", "column.append((x if x is not on_plains else on_slopes, weight))"),
     ('land', 'slopes and plains are exchanged', "        slopes = [read", "        shares = shares[7:] + shares[:7]\n        slopes = [read"),
     ('land', 'the farmland is the sum of the means of the crops, each over its own watersheds', "    means = [mean(column, gaps) for column in columns]", "    means = [mean(column, gaps) for column in columns]\n    ms = [mean([(read_absent(s[i], q['absent']), tuple(a)) for a, s in watersheds], gaps)[0] for i in (3, 4, 5, 6)]\n    means[3] = ((None, next(m[1] for m in ms if m[1])) if any(m[1] for m in ms) else (sum(m[0] for m in ms), 0)), means[3][1]"),
     ('land', '`single` is not looked at: `kharif`', "if q['single'] == 'both' else", "if False else"),
@@ -70,20 +70,20 @@ FAULTS = [
     ('villages', 'the mark of the watershed before', "        its = places.get(village, [])", "        its = [marks[marks.index(m) - 1] for m in places.get(village, [])]"),
     ('villages', 'all villages of the data get their own mark in place of that of the watershed', "elif why:\n            mark = None, why", "elif why:\n            mark = 0, 0"),
     # a lost or exchanged reason
-    ('land', 'a missing sum of crops is always blank', "column.append((x, area))", "column.append(((None, BLANK) if x[1] and (x is on_slopes or x is on_plains) else x, area))"),
-    ('land', 'a missing sum of crops has no answer', "column.append((x, area))", "column.append(((None, NO_ANSWER) if x[1] and (x is on_slopes or x is on_plains) else x, area))"),
-    ('land', 'a missing sum of crops is 0', "column.append((x, area))", "column.append(((0, 0) if x[1] and (x is on_slopes or x is on_plains) else x, area))"),
+    ('land', 'a missing sum of crops is always blank', "column.append((x, weight))", "column.append(((None, BLANK) if x[1] and (x is on_slopes or x is on_plains) else x, weight))"),
+    ('land', 'a missing sum of crops has no answer', "column.append((x, weight))", "column.append(((None, NO_ANSWER) if x[1] and (x is on_slopes or x is on_plains) else x, weight))"),
+    ('land', 'a missing sum of crops is 0', "column.append((x, weight))", "column.append(((0, 0) if x[1] and (x is on_slopes or x is on_plains) else x, weight))"),
     ('land', 'a sum of crops with a gap adds the known ones', "for cell in slopes[3:]], 'strict')", "for cell in slopes[3:]], gaps)"),
     ('land', 'the same on the plains', "for cell in crops_there], 'strict')", "for cell in crops_there], gaps)"),
-    ('land', '`absent` is applied to the sum and not to the crops', "column.append((x, area))", "column.append((read_absent(x, q['absent']), area))", "slopes = [read_absent(cell, q['absent'])", "slopes = [tuple(cell)", "plains = [read_absent(cell, q['absent'])", "plains = [tuple(cell)"),
-    ('land', '`absent` is applied to the area too', "area = tuple(area)\n        slopes", "area = read_absent(area, q['absent'])\n        slopes"),
+    ('land', '`absent` is applied to the sum and not to the crops', "column.append((x, weight))", "column.append((read_absent(x, q['absent']), weight))", "slopes = [read_absent(cell, q['absent'])", "slopes = [tuple(cell)", "plains = [read_absent(cell, q['absent'])", "plains = [tuple(cell)"),
+    ('land', '`absent` is applied to the area too', "weight = weight_of(area,", "weight = weight_of(read_absent(area, q['absent']),"),
     ('land', '`absent` is applied to all reasons', "cell[1] == NO_LINE else", "cell[1] else"),
     ('land', '`absent` is applied to no layer', "cell[1] == NO_LINE else", "cell[1] == NO_LAYER else"),
     ('land', 'the crops are looked at from the last to the first', "for cell in slopes[3:]]", "for cell in slopes[:2:-1]]"),
     ('land', 'the same on the plains', "for cell in crops_there]", "for cell in crops_there[::-1]]"),
     ('land', 'the reason is that of the last gap', "return used, missing[0]", "return used, missing[-1]"),
     ('land', 'the reason is the smallest one', "return used, missing[0]", "return used, min(missing)"),
-    ('land', 'the area before the share', "column.append((x, area))", "column.append((x, area) if not x[1] or not area[1] else ((None, area[1]), area))"),
+    ('land', 'the area before the share', "column.append((x, weight))", "column.append((x, weight) if not x[1] or not weight[1] else ((None, weight[1]), weight))"),
     ('land', 'k counts the known shares, also without an area', "'k': [k for _, k in means]", "'k': [sum(x[1] == 0 for x, _ in column) for column in columns]"),
     ('land', 'k is 0 beside a missing mean', "'k': [k for _, k in means]", "'k': [0 if figure[1] else k for figure, k in means]"),
     ('land', 'k leaves out areas of 0', "'k': [k for _, k in means]", "'k': [sum(x[1] == 0 and a[1] == 0 and a[0] > 0 for x, a in column) for column in columns]"),
@@ -268,6 +268,49 @@ FAULTS = [
     ('villages', 'the marked villages count those nobody asked for', "'numbers': [values.count(1),", "'numbers': [sum((1, 0) in marks_of for marks_of in places.values()),"),
     ('villages', 'the order of the villages asked for is by number', "for village in asked:\n        its = places", "for village in sorted(asked):\n        its = places"),
     *[('villages', f'{a} is {b}', f"'{a}': {x}", f"'{a}': {y}") for a, b, x, y in (('>', '≥', 'gt', 'ge'), ('<', '≤', 'lt', 'le'), ('≥', '>', 'ge', 'gt'), ('≤', '<', 'le', 'lt'), ('=', '≥', 'eq', 'ge'), ('≠', '<', 'ne', 'lt'))],
+    # the weight of a watershed on its plains and slopes
+    ('land', 'the weight is the area of the plains alone', "return area[0] * (plains[0] + slopes[0]), 0", "return area[0] * plains[0], 0"),
+    ('land', 'the weight is the area of the slopes alone', "return area[0] * (plains[0] + slopes[0]), 0", "return area[0] * slopes[0], 0"),
+    ('land', 'the figures on plains have the plains as weight, and those on slopes the slopes', "column.append((x, weight))", "column.append((x, weight_of(area, *((plains_share, (0, 0)) if any(column is c for c in columns[4:]) else ((0, 0), slopes_share)), q['over'])))"),
+    ('land', 'the weight is the sum of the two shares without the area', "return area[0] * (plains[0] + slopes[0]), 0", "return plains[0] + slopes[0], 0"),
+    ('land', 'the weight is the area times the two shares', "return area[0] * (plains[0] + slopes[0]), 0", "return area[0] * plains[0] * slopes[0], 0"),
+    ('land', '`whole` in place of `parts`', "    if over == 'whole':", "    if True:"),
+    ('land', '`parts` in place of `whole`', "    if over == 'whole':", "    if False:"),
+    ('land', 'with `whole` a missing share of plains or slopes makes the weight missing', "    if over == 'whole':", "    if over == 'whole' and not plains[1] and not slopes[1]:"),
+    ('land', 'with `parts` a missing share of plains or slopes is 0', "    for _, reason in (area, plains, slopes):", "    plains, slopes = [(0, 0) if cell[1] else cell for cell in (plains, slopes)]\n    for _, reason in (area, plains, slopes):"),
+    ('land', 'the reasons in the order area, slopes, plains', "in (area, plains, slopes):", "in (area, slopes, plains):"),
+    ('land', 'the reasons in the order plains, slopes, area', "in (area, plains, slopes):", "in (plains, slopes, area):"),
+    ('land', '`absent` is applied to the shares of plains and slopes too', "weight = weight_of(area, plains_share, slopes_share,", "weight = weight_of(area, read_absent(plains_share, q['absent']), read_absent(slopes_share, q['absent']),"),
+    ('land', 'the weight is rounded to whole cm²', "return area[0] * (plains[0] + slopes[0]), 0", "return rounded(Fraction(area[0] * (plains[0] + slopes[0]), ALL)), 0"),
+    ('land', 'the sum of the two shares is rounded to two decimals of a percent', "return area[0] * (plains[0] + slopes[0]), 0", "return area[0] * rounded(Fraction(plains[0] + slopes[0], 100)), 0"),
+    ('land', 'the sum of the two shares is cut at 1,000,000', "return area[0] * (plains[0] + slopes[0]), 0", "return area[0] * min(ALL, plains[0] + slopes[0]), 0"),
+    ('land', 'a sum of the two shares above 1,000,000 is refused', "return area[0] * (plains[0] + slopes[0]), 0", "need('Range', plains[0] + slopes[0] <= ALL)\n    return area[0] * (plains[0] + slopes[0]), 0"),
+    ('land', 'a watershed without plains and slopes has a missing weight', "return area[0] * (plains[0] + slopes[0]), 0", "return (area[0] * (plains[0] + slopes[0]), 0) if plains[0] + slopes[0] else (None, NO_ANSWER)"),
+    ('land', 'the shares of plains and slopes are not looked at with `whole`', "        need_cells([plains_share, slopes_share], 0, ALL)", "        need_cells([plains_share, slopes_share] if q['over'] == 'parts' else [], 0, ALL)"),
+    # few known of many, and more of everything
+    *[(kind, 'with `skip` a figure of fewer than a third is missing', "if missing and (gaps == 'strict' or not used):", "if missing and (gaps == 'strict' or 3 * len(used) < len(rows) or not used):") for kind in made_up.MAKE],
+    *[(kind, 'with `skip` a figure of fewer than a tenth is missing', "if missing and (gaps == 'strict' or not used):", "if missing and (gaps == 'strict' or 10 * len(used) < len(rows) or not used):") for kind in made_up.MAKE if kind != 'services'],
+    ('land', 'with `whole` areas of more than 10^14 together give no mean', "[mean(column, gaps) for column in columns]", "[mean(column, gaps) if q['over'] == 'parts' or sum(w[0][0] or 0 for w in watersheds) <= AREA else ((None, NO_ANSWER), 0) for column in columns]"),
+    *[(kind, 'the sum of the areas is cut at 10^14 where it divides', "weight = sum(row[1] if len(row) == 2 else 1 for row in used)", "weight = min(AREA, sum(row[1] if len(row) == 2 else 1 for row in used))") for kind in ('drought', 'fish')],
+    *[(kind, 'a sum of areas is cut at 10^14', "    return sum(row[0] * row[1] if len(row) == 2 else row[0] for row in used)", "    return min(AREA, sum(row[0] * row[1] if len(row) == 2 else row[0] for row in used))") for kind in ('drought', 'fish')],
+    ('land', 'the means stop at the tenth watershed', "[mean(column, gaps) for column in columns]", "[mean(column[:10], gaps) for column in columns]"),
+    ('drought', 'the shares stop at the tenth watershed', "[mean(year, gaps) for year in by_year]", "[mean(year[:10], gaps) for year in by_year]"),
+    ('drought', 'the matched area stops at the tenth watershed', "given(total(matched, gaps)[0])", "given(total(matched[:10], gaps)[0])"),
+    ('drought', 'the count stops at the twelfth year', "for cell in weeks], gaps)", "for cell in weeks[:12]], gaps)"),
+    ('drought', 'the mean spell stops at the twelfth year', "for _, _, spell in years]", "for _, _, spell in years[:12]]"),
+    ('fish', 'the good share stops at the tenth watershed', "mean(good, gaps)", "mean(good[:10], gaps)"),
+    ('fish', 'the trend stops at the twelfth year', "for year in years], gaps, q['crit'])", "for year in years[:12]], gaps, q['crit'])"),
+    ('fish', 'the share of rabi stops at the twelfth year', "ratios([share_of(year[0], year[2]) for year in years]", "ratios([share_of(year[0], year[2]) for year in years[:12]]"),
+    ('works', 'the villages stop at the tenth', "    for name, index, organic, numbers in villages:", "    for name, index, organic, numbers in villages[:10]:"),
+    ('services', 'the villages stop at the tenth', "    for cells in villages:\n        distances, ks", "    for cells in villages[:10]:\n        distances, ks"),
+    ('settlements', 'the groups stop at the tenth', "for key in sorted(groups):", "for key in sorted(groups)[:10]:"),
+    ('settlements', 'the records of a group stop at the tenth', "for _, cell in its], q['gaps'])", "for _, cell in its[:10]], q['gaps'])"),
+    ('villages', 'the villages take the marks of the first ten watersheds', "        for village in its:\n            places", "        for village in its if watershed <= 10 else []:\n            places"),
+    ('villages', 'an entry of a list above 10^9 is no village', "if v is not None and v >= 1))", "if v is not None and 1 <= v <= 10**9))"),
+    ('villages', 'an entry of a list above 10^9 is refused', "    lists, data = by_key(", "    need('Range', all(v is None or v <= 10**9 for _, its in q['lists'] or [] for v in its or []))\n    lists, data = by_key("),
+    ('villages', 'a key of the data above 10^9 is refused', "    lists, data = by_key(", "    need('Range', all(key <= 10**9 for key, _ in q['data'] or []))\n    lists, data = by_key("),
+    ('villages', 'with `works` a limit below 0 is refused', "    if of_works:\n        need(", "    need('Argument', q['limit'] >= 0 or not of_works)\n    if of_works:\n        need("),
+    ('villages', 'with `works` a limit below 0 is 0', "OPS[q['op']](value, q['limit'])", "OPS[q['op']](value, max(0, q['limit']) if of_works else q['limit'])"),
     # what is refused
     ('drought', '100 years are refused', "1 <= len(watersheds[0][1]) <= 100)\n    for area, years in watersheds:\n        need_cells([area], 0, AREA)\n        for moderate", "1 <= len(watersheds[0][1]) < 100)\n    for area, years in watersheds:\n        need_cells([area], 0, AREA)\n        for moderate"),
     ('works', '1,000 numbers are refused', "<= len(villages[0][3]) <= 1_000", "<= len(villages[0][3]) < 1_000"),
@@ -315,9 +358,11 @@ def in_other_order(first, second):
 
 def main():
     seed, count = (sys.argv[1:] + ['1', '2000'][len(sys.argv) - 1:])[:2]
-    questions = {kind: [(q, wanted) for q, _, wanted in made_up.made(seed, int(count), kind)] for kind in made_up.MAKE}
+    kinds = sys.argv[3:] or [*made_up.MAKE]
+    questions = {kind: [(q, wanted) for q, _, wanted in made_up.made(seed, int(count), kind)] for kind in kinds}
     few = 0
-    for kind, name, *changes in FAULTS + ORDER:
+    faults = [fault for fault in FAULTS + ORDER if fault[0] in kinds]
+    for kind, name, *changes in faults:
         answer = in_other_order(*changes) if (kind, name, *changes) in ORDER else program(changes)
         found = 0
         for q, wanted in questions[kind]:
@@ -327,7 +372,7 @@ def main():
                 found += 1
         few += found < 20
         print(f'{found:6}  {kind}: {name}' + ('  TOO FEW' if found < 20 else ''))
-    print(f'{len(FAULTS) + len(ORDER)} faults, {few} found by fewer than 20 questions')
+    print(f'{len(faults)} faults, {few} found by fewer than 20 questions')
     sys.exit(few > 0)
 
 

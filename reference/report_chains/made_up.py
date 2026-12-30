@@ -49,8 +49,11 @@ def weighted(entries, strict, scale):
 
 def expected_land(q):
     strict, zero = q['gaps'] == 'strict', q['absent'] == 'zero'
-    farmland, tables = [], [[] for _ in range(8)]
-    for area, shares in q['watersheds']:
+    farmland, sizes, tables = [], [], [[] for _ in range(8)]
+    for area, plains, slopes, shares in q['watersheds']:
+        size = [area[0] * plains[0] + area[0] * slopes[0], 0] if None not in (area[0], plains[0], slopes[0]) else [None, area[1] or plains[1] or slopes[1]]
+        size = size if q['over'] == 'parts' else area
+        sizes.append(size)
         its = [[0, 0] if zero and reason == 2 else [v, reason] for v, reason in shares]
         two = []
         for side, wanted in ((0, '1111'), (7, '1111' if q['single'] == 'both' else '1011')):
@@ -58,11 +61,11 @@ def expected_land(q):
             gaps = [reason for _, reason in crops if reason]
             two.append([None, gaps[0]] if gaps else [sum(v for v, _ in crops), 0])
             for i in range(3):
-                tables[side // 7 * 4 + i].append((its[side + i], area))
-            tables[side // 7 * 4 + 3].append((two[-1], area))
+                tables[side // 7 * 4 + i].append((its[side + i], size))
+            tables[side // 7 * 4 + 3].append((two[-1], size))
         farmland.append(two)
     found = [weighted(table, strict, 1) for table in tables]
-    return {'means': [f[0] for f in found], 'k': [f[2] for f in found], 'farmland': farmland}, {'found': found}
+    return {'means': [f[0] for f in found], 'k': [f[2] for f in found], 'farmland': farmland}, {'found': found, 'sizes': sizes}
 
 
 def settled(a, b, join, fails):
@@ -320,60 +323,69 @@ def some_area(r):
 
 # ------------------------------------------------ land
 
-LAND_COLUMNS = [f'{name} on the {side}' for side in ('slopes', 'plains') for name in ('shrubs', 'barren land', 'trees', 'one crop in kharif', 'one crop outside kharif', 'two crops', 'three crops')] + ['the area']
+LAND_COLUMNS = [f'{name} on the {side}' for side in ('slopes', 'plains') for name in ('shrubs', 'barren land', 'trees', 'one crop in kharif', 'one crop outside kharif', 'two crops', 'three crops')] + ['the area', 'the share of plains', 'the share of slopes']
 LAND_FIGURES = [f'{name} on the {side}' for side in ('slopes', 'plains') for name in ('shrubs', 'barren land', 'trees', 'farmland')]
-LAND_GAPS = [(i,) for i in range(15)] + [(i, 14) for i in range(14)] + [*combinations(range(3, 7), 2), *combinations(range(10, 14), 2)]
+LAND_GAPS = [(i,) for i in range(15)] + [(i, 14) for i in range(14)] + [*combinations(range(3, 7), 2), *combinations(range(10, 14), 2)] + \
+    [(14, 15), (14, 16), (15, 16), (14, 15, 16)] * 4 + [(15,), (16,)] * 2 + [(0, 15), (10, 16)]
 
 
 def make_land(r, turn):
-    q = {'gaps': ('strict', 'skip')[turn % 2], 'absent': ('zero', 'missing')[turn // 2 % 2], 'single': ('kharif', 'both')[turn // 4 % 2]}
-    how = r.choice(['plain', 'gaps', 'gaps', 'gaps', 'slopes', 'many', 'halves', 'column', 'no area', 'crops'])
+    q = {'gaps': ('strict', 'skip')[turn % 2], 'absent': ('zero', 'missing')[turn // 2 % 2], 'single': ('kharif', 'both')[turn // 4 % 2], 'over': ('parts', 'whole')[turn // 8 % 2]}
+    how = r.choice(['plain', *['gaps'] * 8, 'slopes', 'many', 'halves', 'column', 'no area', 'no parts', 'no parts', 'parts lost', 'crops'])
     count = 1 if r.random() < .1 else r.choice([2, 2, 3, 3, 4, 5, 12])
 
     def share():
         return r.choice([0, 1, 10**6, r.randint(0, 10**6), r.randint(0, 10**6), 50_000 * r.randint(0, 20)])
 
-    watersheds = [[known(some_area(r)), [known(share()) for _ in range(14)]] for _ in range(count)]
+    watersheds = [[known(some_area(r)), known(share()), known(share()), [known(share()) for _ in range(14)]] for _ in range(count)]
     if how == 'gaps':
-        for i, (_, shares) in enumerate(watersheds):
-            its = LAND_GAPS[(turn // 8 * 7 + turn + 5 * i) % len(LAND_GAPS)]
-            cells = two_gone(r, (2,) if q['absent'] == 'zero' and r.random() < .8 else ())
+        for i, (*_, shares) in enumerate(watersheds):
+            its = LAND_GAPS[(turn // 16 * 7 + turn + 5 * i) % len(LAND_GAPS)]
+            cells = [[None, reason] for reason in r.sample([1, 3, 4, 5] if q['absent'] == 'zero' and its[0] < 14 and r.random() < .8 else REASONS, 3)]
             for place, cell in zip(its, cells):
-                if place == 14:
-                    watersheds[i][0] = cell
+                if place >= 14:
+                    watersheds[i][place - 14] = cell
                 else:
                     shares[place] = cell
     elif how == 'slopes':
         for w in watersheds:
             if r.random() < .5:
-                w[1][:7] = [[None, 2] for _ in range(7)]
+                w[3][:7] = [[None, 2] for _ in range(7)]
             if r.random() < .3:
-                w[0] = gone(r)
+                w[r.randrange(3)] = gone(r)
     elif how == 'many':
         for w in watersheds:
-            w[1] = [gone(r) if r.random() < .25 else cell for cell in w[1]]
+            w[3] = [gone(r) if r.random() < .25 else cell for cell in w[3]]
     elif how == 'halves':
         area = r.choice([1, 3, 10**9])
-        watersheds = [[known(area), [known(2 * r.randint(0, 200_000) + (i == 0)) for _ in range(14)]] for i in range(2)]
+        parts = [known(r.choice([1, 40, 333_333])), known(r.choice([0, 7, 10**6]))]
+        watersheds = [[known(area), *parts, [known(2 * r.randint(0, 200_000) + (i == 0)) for _ in range(14)]] for i in range(2)]
     elif how == 'column':
-        place = r.choice([*range(15), *range(3, 7), *range(10, 14)])
+        place = r.choice([*range(17), *range(3, 7), *range(10, 17)])
         for w in watersheds:
-            if place == 14:
-                w[0] = gone(r)
+            if place >= 14:
+                w[place - 14] = gone(r)
             else:
-                w[1][place] = gone(r)
+                w[3][place] = gone(r)
     elif how == 'no area':
         for w in watersheds:
             w[0] = known(0) if r.random() < .8 else gone(r)
+    elif how == 'no parts':
+        some = r.random() < .4
+        for i, w in enumerate(watersheds):
+            if not some or i == 0:
+                w[1:3] = known(0), known(0)
+    elif how == 'parts lost':
+        r.choice(watersheds)[1:3] = two_gone(r)
     elif how == 'crops':
         for w in watersheds:
             for i in (3, 4, 5, 6, 10, 11, 12, 13):
-                w[1][i] = known(100 * r.randint(0, 2_000) + 49)
+                w[3][i] = known(100 * r.randint(0, 2_000) + 49)
     return {**q, 'watersheds': watersheds}
 
 
 def look_land(tags, q, found, seen):
-    tags.add(f"{q['gaps']}, {q['absent']}, {q['single']}")
+    tags.add(f"{q['gaps']}, {q['absent']}, {q['single']}, {q['over']}")
     zero, single = q['absent'] == 'zero', q['single']
     for (figure, _, k, (over, under)), name in zip(seen['found'], LAND_FIGURES):
         if figure[1]:
@@ -383,16 +395,26 @@ def look_land(tags, q, found, seen):
         tags.add('k is 0' if k == 0 else 'k is W' if k == len(q['watersheds']) else 'k is less than W, and more than 0')
         if figure[1] and k:
             tags.add('a mean is missing, and its k is not 0')
-    areas = [area for area, _ in q['watersheds']]
+    areas = [w[0] for w in q['watersheds']]
     for name, holds in (('one watershed', len(areas) == 1), ('12 watersheds', len(areas) == 12), ('an area of 0 beside others', 0 in [v for v, _ in areas] and any(v for v, _ in areas)),
                         ('all areas that are known are 0', all(not v for v, _ in areas) and any(v == 0 for v, _ in areas)), ('an area is 10^14', [A14, 0] in areas),
                         ('an area without a line, with `zero`', zero and [None, 2] in areas)):
         if holds:
             tags.add(name)
-    for (area, shares), two in zip(q['watersheds'], found['farmland']):
-        places = tuple(i for i, cell in enumerate([*shares, area]) if cell[1])
-        cells = [[*shares, area][i][1] for i in places]
-        if places in LAND_GAPS and not (zero and 2 in cells) and len(set(cells)) == len(cells):
+    known_sizes = [v for v, _ in seen['sizes'] if v is not None]
+    if q['over'] == 'parts':
+        tags |= {name for name, holds in (('`parts`: no plains and no slopes in a watershed beside others', 0 in known_sizes and any(known_sizes) and any(w[1] == w[2] == [0, 0] for w in q['watersheds'])), ('`parts`: no plains and no slopes in all watersheds', all(w[1] == w[2] == [0, 0] for w in q['watersheds']))) if holds}
+    for (area, plains, slopes, shares), two in zip(q['watersheds'], found['farmland']):
+        three = [area, plains, slopes]
+        if plains[0] is not None and slopes[0] is not None and plains[0] + slopes[0] > 10**6:
+            tags.add(f"the shares of plains and slopes add up to more than 1,000,000, `{q['over']}`")
+        if zero and [None, 2] in (plains, slopes):
+            tags.add(f"plains or slopes without a line, with `zero`, `{q['over']}`")
+        if any(cell[1] for cell in three):
+            tags.add(f"missing in a watershed, `{q['over']}`: " + ' and '.join(name for name, cell in zip(('area', 'plains', 'slopes'), three) if cell[1]))
+        places = tuple(i for i, cell in enumerate([*shares, *three]) if cell[1])
+        cells = [[*shares, *three][i][1] for i in places]
+        if places in LAND_GAPS and not (zero and any(i < 14 and reason == 2 for i, reason in zip(places, cells))) and len(set(cells)) == len(cells):
             tags.add(gaps_of_land(places))
         for figure in two:
             if figure[1]:
@@ -409,7 +431,9 @@ def gaps_of_land(places):
     return 'missing in one watershed: ' + ' and '.join(LAND_COLUMNS[i] for i in places)
 
 
-LAND_CASES = [f'{a}, {b}, {c}' for a in ('strict', 'skip') for b in ('zero', 'missing') for c in ('kharif', 'both')] + [gaps_of_land(places) for places in LAND_GAPS] + \
+LAND_CASES = [f'{a}, {b}, {c}, {d}' for a in ('strict', 'skip') for b in ('zero', 'missing') for c in ('kharif', 'both') for d in ('parts', 'whole')] + \
+    [f'missing in a watershed, `{over}`: ' + ' and '.join(names) for over in ('parts', 'whole') for n in (1, 2, 3) for names in combinations(('area', 'plains', 'slopes'), n)] + \
+    [f'{name}, `{over}`' for name in ('the shares of plains and slopes add up to more than 1,000,000', 'plains or slopes without a line, with `zero`') for over in ('parts', 'whole')] + ['`parts`: no plains and no slopes in a watershed beside others', '`parts`: no plains and no slopes in all watersheds'] + [*dict.fromkeys(gaps_of_land(places) for places in LAND_GAPS)] + \
     [f'the mean of {name} is missing: {REASON[i]}' for name in ('farmland', 'shrubs, barren land or trees') for i in REASONS] + [f'the farmland of a watershed is missing: {REASON[i]}' for i in REASONS] + \
     ['a mean is an exact half', 'k is 0', 'k is W', 'k is less than W, and more than 0', 'a mean is missing, and its k is not 0', 'one watershed', '12 watersheds', 'an area of 0 beside others', 'all areas that are known are 0', 'an area is 10^14',
      'an area without a line, with `zero`', 'the farmland of a watershed is above 1,000,000', 'a share is 0', 'a share is 1,000,000', 'a share has no line, `zero`', 'no line for the slopes',
@@ -1147,7 +1171,7 @@ def make_villages(r, turn):
     asked = r.sample(pool, r.randint(1, len(pool))) + ([4_242] if r.random() < .3 else [])
     if r.random() < .5:
         asked.sort()
-    q |= {'lists': None if r.random() < .06 else lists, 'data': None if r.random() < .08 else data, 'asked': [] if r.random() < .05 else asked}
+    q |= {'lists': None if r.random() < .06 else lists, 'data': None if r.random() < .11 else data, 'asked': [] if r.random() < .05 else asked}
     if r.random() < .04:
         q['lists'] = []
     if r.random() < .06:
@@ -1211,6 +1235,183 @@ VILLAGES_CASES = [', '.join(v) for v in product(('villages', 'works'), ('strict'
      'works: two numbers are missing for different reasons', 'works: no line, `zero`', 'works: no line, `missing`', 'works: a mark without a known list', 'two marks are missing for different reasons', 'a 1 beside a 0', 'a village in no list', 'a village in three lists or more', 'two equal lines of a list',
      'two lists with the same entries in another order', 'two lists that differ only in an entry below 1', 'a list beside a blank', 'a layer of lists without a line', 'no village is asked for', 'a list of a watershed above W', 'data of a key that plays no part', 'one watershed', 'six watersheds', 'F is 1', 'F is 1,000',
      'the village 10^9 is asked for', 'the limit is 10^14', 'the limit is -10^14', 'the limit is below 0', 'a village has the number of a watershed', 'the villages are not asked for in order']
+
+
+# ================================================ few known of many, and more of everything
+# Each function changes a question of its kind, and gives the names of what it has made.
+
+ONE_KNOWN = {4: 'one known of four', 12: 'one known of twelve'}
+MANY, YEARS, LARGE = 'more than ten watersheds or villages', '20 years', 'areas that add up to more than 10^14'
+
+
+def copied(its):
+    return json.loads(json.dumps(its))
+
+
+def lengthened(r, kind, name, rows, count):
+    """The rows and more of their kind, `count` in all. A row of years gets as many years as the others have."""
+    rows = copied(rows)
+    while len(rows) < count:
+        for row in MAKE[kind](r, 32 * r.randrange(1, 90) + 1)[name]:
+            if kind in ('drought', 'fish'):
+                row = [row[0], [r.choice(row[1]) for _ in rows[0][1]]] if rows else row
+            elif kind == 'works':
+                row = [*row[:3], [r.choice(row[3]) for _ in rows[0][3]]]
+            rows.append(copied(row))
+    return rows[:count]
+
+
+def only_one(r, cells, but=()):
+    """All cells but one are missing. The one is known."""
+    kept = r.choice([i for i, cell in enumerate(cells) if not cell[1]] or [0])
+    return [(cell if not cell[1] else known(1)) if i == kept else gone(r, but) for i, cell in enumerate(cells)]
+
+
+def many_watersheds(r, kind, q):
+    tags = set()
+    rows = q['watersheds']
+    if kind != 'land' and r.random() < .7:
+        rows = [[w[0], [copied(r.choice(w[1])) for _ in range(20)]] for w in rows]
+        tags.add(YEARS)
+    if r.random() < .7 or not tags:
+        rows = lengthened(r, kind, 'watersheds', rows, r.randint(11, 14))
+        tags.add(MANY)
+    if r.random() < .7:
+        for w in rows:
+            if not w[0][1]:
+                w[0] = known(r.choice([A14, A14, A14 - 1, r.randint(A14 // 2, A14)]))
+        if sum(w[0][0] or 0 for w in rows) > A14:
+            tags.add(LARGE)
+    if kind == 'drought' and r.random() < .7:
+        q['often'] = q['spell'] = 0
+    q['watersheds'] = rows
+    return tags
+
+
+def crowd_land(r, q):
+    if r.random() < .5:
+        return many_watersheds(r, 'land', q)
+    n = r.choice([*ONE_KNOWN])
+    rows, but = lengthened(r, 'land', 'watersheds', q['watersheds'], n), (2,) if q['absent'] == 'zero' else ()
+    place = r.randrange(3) if q['over'] == 'parts' else 0
+    q['gaps'] = 'skip'
+    for w in rows:
+        w[:3] = (cell if cell[0] else known(r.randint(1, 10**6)) for cell in w[:3])
+    if r.random() < .5:
+        for w, cell in zip(rows, only_one(r, [w[place] for w in rows])):
+            w[place] = cell
+    else:
+        for i in (r.randrange(3), r.randrange(3, 7), r.randrange(7, 10), r.choice([10, 12, 13])):
+            for w, cell in zip(rows, only_one(r, [w[3][i] for w in rows], but)):
+                w[3][i] = cell
+    q['watersheds'] = rows
+    return {ONE_KNOWN[n]}
+
+
+def crowd_years(kind, columns):
+    def crowd(r, q):
+        if r.random() < .5:
+            return many_watersheds(r, kind, q)
+        n = r.choice([*ONE_KNOWN])
+        q['gaps'] = 'skip'
+        if r.random() < .4:
+            rows = lengthened(r, kind, 'watersheds', q['watersheds'], n)
+            for w, cell in zip(rows, only_one(r, [w[0] for w in rows])):
+                w[0] = cell if cell[1] or cell[0] else known(5)
+        else:
+            rows = [[w[0], [copied(r.choice(w[1])) for _ in range(n)]] for w in q['watersheds']]
+            for w in rows:
+                for column in columns:
+                    if kind == 'fish':
+                        w[1] = [[y[0], y[1], y[2] if y[2][0] else known(1_000)] for y in w[1]]
+                    for y, cell in zip(w[1], only_one(r, [y[column] for y in w[1]])):
+                        y[column] = cell
+        q['watersheds'] = rows
+        return {ONE_KNOWN[n]}
+    return crowd
+
+
+def crowd_works(r, q):
+    if r.random() < .5:
+        q['villages'] = lengthened(r, 'works', 'villages', q['villages'], r.randint(11, 14))
+        return {MANY}
+    n = r.choice([*ONE_KNOWN])
+    q['gaps'] = 'skip'
+    for v in q['villages']:
+        v[3] = only_one(r, [copied(r.choice(v[3])) for _ in range(n)], (2,) if q['absent'] == 'zero' else ())
+    return {ONE_KNOWN[n]}
+
+
+def crowd_services(r, q):
+    if r.random() < .5:
+        q['villages'] = lengthened(r, 'services', 'villages', q['villages'], r.randint(11, 14))
+        return {MANY}
+    q['far'] = q['near'] = 'skip'
+    for v in q['villages']:
+        v[11:15], v[15:19] = only_one(r, v[11:15]), only_one(r, v[15:19])
+    return {ONE_KNOWN[4]}
+
+
+def crowd_settlements(r, q):
+    if r.random() < .5:
+        names = r.sample([*SPELLINGS], 13)
+        q['records'] = [[r.choice(SPELLINGS[name]), r.choice(['Pond', 'Well', None]), known(r.choice([0, 7, 10**7]))] for name in names for _ in range(r.choice([1, 2, 3]))]
+        q['records'] += [['Asha', 'Pond', known(r.randint(1, 10**7))] for _ in range(12)]
+        r.shuffle(q['records'])
+        return {'more than ten groups', 'more than ten records in a group'}
+    n = r.choice([*ONE_KNOWN])
+    q['gaps'] = 'skip'
+    its = [['Asha', 'Pond', cell] for cell in only_one(r, [known(r.randint(0, 10**7)) for _ in range(n)])]
+    q['records'] += its
+    if any(named(a) == 'asha' and named(b) == 'pond' for a, b, _ in q['records'][:-n]):
+        q['records'] = its
+    return {ONE_KNOWN[n]}
+
+
+def crowd_villages(r, q):
+    of_works, tags = q['by'] == 'works', set()
+    if r.random() < .5:
+        n = r.choice([*ONE_KNOWN])
+        q |= {'gaps': 'skip', 'unknown': 'open'}
+        if of_works and r.random() < .5:
+            q |= {'F': n, 'absent': 'missing', 'lists': [[w, [11, 20 + w]] for w in range(1, q['W'] + 1)], 'asked': [11, 21], 'data': []}
+            for w in range(1, q['W'] + 1):
+                kept = r.randrange(n)
+                q['data'].append([w, [max(0, min(10**6, q['limit'] + r.choice([-1, 0, 1]))) if i == kept else None for i in range(n)]])
+            return {ONE_KNOWN[n]}
+        limit = q['limit'] = r.choice([100, 5, 7_000])
+        w, passes = r.randint(1, n), limit + {'>': 1, '≠': 1, '<': -1}.get(q['op'], 0)
+        q |= {'W': n, 'lists': [[v, [11, 100 + v]] for v in range(1, n + 1)], 'asked': [11, 100 + w, 100 + w % n + 1]}
+        if of_works:
+            q |= {'absent': 'missing', 'data': [[w, [r.choice([passes, 0])] + [0] * (q['F'] - 1)]]}
+        else:
+            q['data'] = [[100 + w, passes]]
+        return {ONE_KNOWN[n]}
+    if r.random() < .6:
+        q['W'], before = r.randint(11, 14), q['W']
+        pool = q['asked'] + [11, 12]
+        q['lists'] = [line for line in q['lists'] or [] if line[0] <= before] + [[w, r.sample(pool, min(len(pool), 2))] for w in range(before + 1, q['W'] + 1)]
+        if of_works:
+            q['data'] = [line for line in q['data'] or [] if line[0] <= before] + [[w, [r.randint(0, 200)] + [0] * (q['F'] - 1)] for w in range(before + 1, q['W'] + 1)]
+        tags.add(MANY)
+    if of_works:
+        q['limit'] = r.choice([-1, -5, -A14])
+        q['data'] = q['data'] and [[key, [0] * q['F']] if r.random() < .6 else [key, its] for key, its in q['data']]
+        tags.add('works, and the limit is below 0')
+    else:
+        big, limit = r.choice([10**9 + 1, 2 * 10**9, 10**12]), q['limit'] if abs(q['limit']) < A14 else 5
+        q['limit'] = limit
+        w = r.randint(1, q['W'])
+        q['lists'] = [line for line in q['lists'] or [] if line[0] != w] + [[w, [11, big] if r.random() < .5 else [big, 11]]]
+        q['data'] = (q['data'] or []) + [[big, limit + {'>': 1, '≠': 1, '<': -1}.get(q['op'], 0)]]
+        q['asked'] = sorted({*q['asked'], 11})
+        tags.add('an entry of a list above 10^9 has an amount')
+    return tags
+
+
+CROWD = {'land': crowd_land, 'drought': crowd_years('drought', (0, 2)), 'fish': crowd_years('fish', (0, 1)), 'works': crowd_works, 'services': crowd_services, 'settlements': crowd_settlements, 'villages': crowd_villages}
+CROWD_CASES = {'land': [*ONE_KNOWN.values(), MANY, LARGE], 'drought': [*ONE_KNOWN.values(), MANY, YEARS, LARGE], 'fish': [*ONE_KNOWN.values(), MANY, YEARS, LARGE], 'works': [*ONE_KNOWN.values(), MANY], 'services': [ONE_KNOWN[4], MANY],
+               'settlements': [*ONE_KNOWN.values(), 'more than ten groups', 'more than ten records in a group'], 'villages': [*ONE_KNOWN.values(), MANY, 'works, and the limit is below 0', 'an entry of a list above 10^9 has an amount']}
 
 
 # ================================================ what is refused
@@ -1332,13 +1533,14 @@ def value_at(v, works):
 
 def number_without_line(r, q):
     q['absent'] = 'zero'
-    r.choice(q['watersheds'])[1][r.randrange(14)] = [r.choice([0, 5]), 2]
+    r.choice(q['watersheds'])[3][r.randrange(14)] = [r.choice([0, 5]), 2]
 
 
 FAULTS = {
-    'land': ([word('gaps'), word('absent'), word('single')], [empty('watersheds')],
-             cell_faults('an area', place_of('watersheds', 0), 0, A14) + cell_faults('a share on the slopes', lambda r, q: (r.choice(q['watersheds'])[1], r.randrange(7)), 0, 10**6) + cell_faults('a share on the plains', lambda r, q: (r.choice(q['watersheds'])[1], r.randrange(7, 14)), 0, 10**6)
-             + cell_faults('one crop outside kharif on the plains', lambda r, q: (r.choice(q['watersheds'])[1], 11), 0, 10**6)[:2]
+    'land': ([word('gaps'), word('absent'), word('single'), word('over')], [empty('watersheds')],
+             cell_faults('an area', place_of('watersheds', 0), 0, A14) + cell_faults('the share of plains', place_of('watersheds', 1), 0, 10**6)[:3] + cell_faults('the share of slopes', place_of('watersheds', 2), 0, 10**6)[:3]
+             + cell_faults('a share on the slopes', lambda r, q: (r.choice(q['watersheds'])[3], r.randrange(7)), 0, 10**6) + cell_faults('a share on the plains', lambda r, q: (r.choice(q['watersheds'])[3], r.randrange(7, 14)), 0, 10**6)
+             + cell_faults('one crop outside kharif on the plains', lambda r, q: (r.choice(q['watersheds'])[3], 11), 0, 10**6)[:2]
              + [('number and reason', 'a share with a number and no line, `zero`', number_without_line)]),
     'drought': ([word(name) for name in ('gaps', 'unknown', 'edge', 'later', 'among')] + number('weeks', 0, 100) + number('often', 0, 100) + number('spell', 0, A14), [empty('watersheds'), ('none', 'no year', years_out(0)), ('101', '101 years', years_out(101))],
                 cell_faults('an area', place_of('watersheds', 0), 0, A14) + cell_faults('moderate', place_in_years(0), 0, 100) + cell_faults('severe', place_in_years(1), 0, 100)[:3] + cell_faults('a spell', place_in_years(2), 0, A14)),
@@ -1411,9 +1613,10 @@ def made(seed, count, kind):
             yield {'question': kind, **spoil(r, kind, turn, changes)}, set(tags), {'refused': name}
             continue
         q = MAKE[kind](r, accepted)
+        crowd = CROWD[kind](r, q) if accepted % 5 == 2 else set()
         accepted += 1
         found, seen = EXPECTED[kind](q)
-        tags = set()
+        tags = crowd
         LOOK[kind](tags, q, found, seen)
         yield {'question': kind, **q}, tags, {'answer': found}
 
@@ -1490,8 +1693,8 @@ def main():
         if write:
             continue
         print(f'\n{kind}: {count} questions, {refused} of them refused')
-        for name in CASES[kind] + singles + sorted(set(reached) - set(CASES[kind]) - set(singles) - set(pairs)):
-            listed = name in CASES[kind] or name in singles
+        for name in CASES[kind] + CROWD_CASES[kind] + singles + sorted(set(reached) - set(CASES[kind]) - set(CROWD_CASES[kind]) - set(singles) - set(pairs)):
+            listed = name in CASES[kind] + CROWD_CASES[kind] or name in singles
             low = listed and reached[name] * 2_000 < 20 * count
             few += low
             print(f'{reached[name]:6}  {name}' + ('  TOO FEW' if low else '' if listed else '  (not in the list)'))

@@ -122,17 +122,28 @@ GAPS, ABSENT, UNKNOWN = ('strict', 'skip'), ('zero', 'missing'), ('open', 'fails
 
 # ------------------------------------------------ section 2
 
+def weight_of(area, plains, slopes, over):
+    """With `parts` the area of the plains and slopes, times 1,000,000."""
+    if over == 'whole':
+        return tuple(area)
+    for _, reason in (area, plains, slopes):
+        if reason:
+            return None, reason
+    return area[0] * (plains[0] + slopes[0]), 0
+
+
 def land(q):
-    need_words(q, gaps=GAPS, absent=ABSENT, single=('kharif', 'both'))
+    need_words(q, gaps=GAPS, absent=ABSENT, single=('kharif', 'both'), over=('parts', 'whole'))
     watersheds = q['watersheds']
     need('Size', 1 <= len(watersheds) <= 100_000)
-    for area, shares in watersheds:
+    for area, plains_share, slopes_share, shares in watersheds:
         need_cells([area], 0, AREA)
+        need_cells([plains_share, slopes_share], 0, ALL)
         need_cells(shares, 0, ALL)
     gaps = q['gaps']
     columns, farmland = [[] for _ in range(8)], []
-    for area, shares in watersheds:
-        area = tuple(area)
+    for area, plains_share, slopes_share, shares in watersheds:
+        weight = weight_of(area, plains_share, slopes_share, q['over'])
         slopes = [read_absent(cell, q['absent']) for cell in shares[:7]]
         plains = [read_absent(cell, q['absent']) for cell in shares[7:]]
         crops_there = plains[3:] if q['single'] == 'both' else [plains[3], plains[5], plains[6]]
@@ -140,7 +151,7 @@ def land(q):
         on_plains, _ = total([[cell] for cell in crops_there], 'strict')
         farmland.append([given(on_slopes), given(on_plains)])
         for column, x in zip(columns, [*slopes[:3], on_slopes, *plains[:3], on_plains]):
-            column.append((x, area))
+            column.append((x, weight))
     means = [mean(column, gaps) for column in columns]
     return {'means': [given(figure) for figure, _ in means], 'k': [k for _, k in means], 'farmland': farmland}
 
