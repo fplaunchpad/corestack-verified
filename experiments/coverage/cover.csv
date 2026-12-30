@@ -324,7 +324,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 322,facility-distance-composite,reports: text,partly,,more general,0
 323,section-composite-mean,reports: text,proved,village_records,more general,0
 324,irrigation-and-nrega-score,reports: text,partly,,more general,0
-325,settlement-to-mws,reports: text,partly,,absent,0
+325,settlement-to-mws,reports: text,proved,shape_chains,absent,0
 326,beneficiary-tallies,reports: text,partly,,partly,0
 327,share-list-remainder,reports: text,proved,village_texts,more general,0
 328,stress-count-per-mws,reports: text,proved,village_texts,partly,0
@@ -340,7 +340,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 338,ever-class-union-area,shared helpers,proved,class_areas,more general,0
 339,terrain-cluster,shared helpers,proved,terrain,partly,0
 340,cropping-intensity-formula,shared helpers,proved,class_areas,more general,0
-341,watershed-area-filter,shared helpers,partly,,partly,0
+341,watershed-area-filter,shared helpers,proved,shape_chains,partly,0
 342,agroecological-zone-choice,shared helpers,proved,overlaps,absent,0
 343,modal-landcover,shared helpers,proved,grids,absent,0
 344,nearest-facility-distance,misc layers,proved,places,absent,0

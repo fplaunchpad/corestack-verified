@@ -27,7 +27,7 @@ for k, r in f.items():
     for at, (a, b) in enumerate(zip(r, f['cells ' + k[5:]])):
         C, L = a['x'] - .5, a['y'] - .5; i, j = math.floor(C), math.floor(L); u, w = C - i, L - j; cells = [((1-u)*(1-w), i, j), (u*(1-w), i+1, j), ((1-u)*w, i, j+1), (u*w, i+1, j+1)]
         v = [(p, (x * 7919 + y * 104729) % 1000 + 1) for p, x, y in cells if (x + 3 * y) % 7]; t = sum(p * z for p, z in v) / sum(p for p, _ in v) if v else GONE; count['four' if len(v) == 4 else 'some' if v else 'none'] += 1; far['leave'] = max(far['leave'], abs(t - a['holes']))
-        if 'first' in b and 'pet' in a:
+        if at % 12 and 'first' in b and 'pet' in a:             # the first of each 12 points lies on the edge of two rows, so its nine cells are not told
             z = b['first']; o = PLACES[k[5:]]; X, Y = (math.floor(q) for q in modis(o[0] + .0031 * (at // 12), o[1] + .0027 * (at % 12))); v = [(p, z[y - Y + 1][x - X + 1]) if abs(y - Y) < 2 and abs(x - X) < 2 else (p, None) for p, x, y in cells]
             if any(q is None for _, q in v): continue
             v = [(p, q) for p, q in v if 0 <= q <= 32700]; t = sum(p * q for p, q in v) / sum(p for p, _ in v) / 8 if v else GONE; m += 1; far['pet'] = max(far['pet'], abs(t - a['pet']))

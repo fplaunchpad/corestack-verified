@@ -80,6 +80,7 @@ for i in '''et-gap-fill'''.split(): where[i] = ('proved', 'raster_gaps')
 for i in '''terrain-mix-difference landcover-transition-summary drought-vs-normal-contrast cropped-class-share waterbody-count-and-decline groundwater-balance-text good-and-bad-year-water-balance latest-populated-year aquifer-stress-decision weighted-drought-weeks dominant-terrain-of-group share-of-mws-vote irrigation-risk rainfall-type-class landuse-advice-thresholds seasonal-water-share-report position-in-region osm-buffer-and-top-waterbodies compactness pattern-rule-engine'''.split(): where[i] = ('proved', 'watershed_texts')
 for i in '''spei-1-3-12'''.split(): where[i] = ('proved', 'spei')
 for i in '''normalised-difference-index ndvi-regular-composite class-masked-ndvi-series annual-median-kndvi sixteen-day-ndvi-composite'''.split(): where[i] = ('proved', 'image_chains')
+for i in '''watershed-area-filter settlement-to-mws'''.split(): where[i] = ('proved', 'shape_chains')
 PARTLY = {34, 35, 36, 57, 87, 93, 149, 289, 295, 296, 309, 315}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
