@@ -1,0 +1,50 @@
+--- a/native/report_chains/examples.py	2026-12-30 06:59:39
++++ b/native/report_chains/examples.py	2026-12-30 07:03:07
+@@ -250,6 +250,27 @@
+     for c, k in ((0, 0), (1, 0), (485_999_999, 0), (486_000_000, 1), (10 ** 9 - 1, 1), (10 ** 9, 1)): pond(f'five falling values, crit {c}', down, X * k, k, [(67 + 33 * k, k)], 1, [(X, X, k - 1)], g=g, crit=c)
+     pond('no step up more than down, crit 0', [[1, *[[5, 5, x] for x in (9, 8, 7, 8, 9)]]], X, 1, [(100, 1)], 1, [(615_079, 615_079, 0)], g=g, crit=0)
+ 
++def between():
++    """What goes from step to step, where a wrong step has looked right: reasons, areas of 0, limits of 0, halves, shares above all, and more than ten years. Worked out by hand."""
++    g = 'between the steps'; X = 10 ** 6; Z = [0] * 14
++    land('no answer is no missing line', [[1, NONE] + [0] * 5 + [NONE] + [0] * 7], [NONE, 0, 0, NONE], [0] * 4, [0, 1, 1, 0] + [1] * 4, [NONE, 0], g=g)
++    land('area 0 and an unknown share, strict', [[0, BLANK] + Z[1:], [1] + Z], [BLANK, 0, 0, 0], [0] * 4, [1] + [2] * 7, [0] * 4, gaps=0, g=g); land('the same, skip', [[0, BLANK] + Z[1:], [1] + Z], [0] * 4, [0] * 4, [1] + [2] * 7, [0] * 4, g=g)
++    land('a half goes up, 1 / 2', [[1, 1] + Z[1:], [1] + Z], [1, 0, 0, 0], [0] * 4, [2] * 8, [0] * 4, g=g)
++    lost = (0, 0, BLANK, N(0), 1, 1); no = [[3, [BLANK, 0, 1]]]
++    dry('unknown weeks are no count of at least 0', no, 0, 0, [NONE], [0], [lost], g=g, often=0); dry('the same, open', [[3, [BLANK, 0, 9]]], BLANK, BLANK, [BLANK], [0], [(BLANK, 1, BLANK, N(0), 9, 1)], g=g, often=0, unknown=0)
++    dry('unknown weeks are not at least 0', no, 0, 0, [NONE], [0], [lost], g=g, weeks=0, often=1); dry('the same, all', no, 0, 0, [BLANK], [0], [lost], g=g, weeks=0, often=1, among=0)
++    dry('unknown spells are no mean of at least 0', [[3, [0, 0, BLANK]]], 0, 0, [NONE], [0], [(0, 0, 0, N(1), BLANK, BLANK)], g=g, often=1, spell=0)
++    dry('area 0 and an unknown pattern, strict', [[0, [9, 0, BLANK]], [1, [9, 0, 9]]], BLANK, BLANK, [X], [2], [(BLANK, 1, 1, N(1), BLANK, BLANK), (1, 1, 1, N(1), 9, 1)], g=g, gaps=0, unknown=0, often=1)
++    a, b = (310_000, 310_000, 0), (300_000, 310_000, 0)
++    pond('the good share is a half, 1 of 2,000,000', [[1, *A], [1_999_999, *B]], 1, 1, [(100, 1), (66, 0)], 2, [a, b], g=g); pond('mean shares with a half, 1 / 128 and 3 / 128', [[1] + [[1, 3, 128]] * 5], 0, 0, [(33, 0)], 1, [(7_813, 23_438, 0)], g=g)
++    pond('more in the seasons than in the year', [[1] + [[3, 5, 2]] * 5], X, 1, [(100, 1)], 1, [(1_500_000, 2_500_000, 0)], g=g)
++    blind = [[BLANK, 31, 100]] * 5
++    for gaps, s in ((1, (X, 1)), (0, (BLANK, BLANK))): pond(f'area 0 and an unknown flag, gaps {gaps}', [[0, *blind], [1, *A]], *s, [(BLANK, BLANK), (100, 1)], 1, [(BLANK, 310_000, 0), a], g=g, gaps=gaps)
++    dead, full = [[0, 0, 100]] * 10, [[100, 100, 100]] * 2; w = [(100, 1)], 1, [(166_667, 166_667, 0)]
++    pond('two good years behind ten', [[1, *dead, *full]], X, 1, *w, g=g, c=10); pond('two good years in front of ten', [[1, *full, *dead]], X, 1, *w, g=g, c=10)
++    late = [[31, 31, BLANK]] * 7 + [[31, 31, 100]] * 5; pond('a trend of the last five of twelve years', [[1, *late]], X, 1, [(100, 1)], 1, [a], g=g); pond('a trend of the first five of twelve years', [[1, *late[::-1]]], X, 1, [(100, 1)], 1, [a], g=g)
++    pond('a hundred falling years', [[1] + [[0, 0, v] for v in range(100, 0, -1)]], 0, 0, [(0, 0)], 1, [(0, 0, -1)], g=g)
++
+ # {1 By chance}
+ def chance(n, seed):
+     r = random.Random(seed); few = lambda *l: r.choice(l)
+@@ -271,7 +292,7 @@
+     with tempfile.TemporaryDirectory(prefix='chains-', dir=os.environ.get('TMPDIR')) as t:
+         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for l in lines)); r = subprocess.run([program, i, o], capture_output=True, text=True)
+         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
+-def written(): rule_2(); rule_3(); rule_4(); more_2(); more_3(); more_4(); limits(); outer()
++def written(): rule_2(); rule_3(); rule_4(); more_2(); more_3(); more_4(); limits(); outer(); between()
+ def every(n=20_000, seed=1): written(); named(); refusals(); chance(n, seed)
+ if __name__ == '__main__':
+     written() if sys.argv[2:] == ['written'] else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}
+--- a/native/report_chains/build.sh	2026-12-30 06:59:39
++++ b/native/report_chains/build.sh	2026-12-30 07:03:07
+@@ -51,7 +51,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
+ cf99ec6de32abbf795a96b2350392f71c6e306418ea2581eae6ec883030bb4b4 report_chains/model.py
+-595b201e126ee81d3ce5c7fe78ab8743f288ca0ff774a8e122fd54f0e035ed99 report_chains/examples.py
++0684a4535d63212a1e3336f9b67b0da00bd3556b5443441f1f392668bba4f05c report_chains/examples.py
+ 57a0fe1966c9d6ede2e4218e7042dda95baa196c670b706faec00f30c7b59561 report_chains/effects.py
+ 846596fb0cae9613218ba0ea6aae828ddbc22c0771ef35a0bdb634254662e994 report_chains/runner_test.py
+ 32595c057d03782911a519bac3028ab5b32de39015ded0a53f3da33339483273 report_chains/breaks.py

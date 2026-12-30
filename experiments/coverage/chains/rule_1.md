@@ -4,9 +4,9 @@ For `dpr` of CoRE Stack at revision `800ff992`. Draft of 30 December 2026. Each 
 
 | Section | Entry | Final figures | Definition |
 |---|---|---|---|
-| 2 | 299 | use of the land on slopes and plains of a tehsil | only the code |
-| 3 | 317 | area with a drought pattern, and the share of the land in drought in each year | only the code |
-| 4 | 320, and the second place of 317 | share of the land in watersheds that are good for fish, score and flag | only the code |
+| 2 | 299 | use of the plains and slopes of a tehsil | only the code |
+| 3 | 317 | area with a drought pattern, and the share of the cropped land in drought in each year | only the code |
+| 4 | 320, and the second place of 317 | share of the cropped land in watersheds that are good for fish, score and flag | only the code |
 | 5 | 324 | classes of irrigation and works, and the score of a village | only the code |
 | 6 | 322 | distance to each group of services, class of schools | only the code |
 | 7 | 326 | structures and households of each settlement | only the code |
@@ -38,7 +38,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Arguments.** `gaps`; `absent`; `single` = `kharif` or `both`.
 
-**Input.** For each of `W` watersheds its area, and 14 shares of its land: on the slopes shrubs, barren land, trees, one crop in kharif, one crop outside kharif, two crops, three crops, and then the same seven on the plains.
+**Input.** For each of `W` watersheds an area, and 14 shares. The shares are parts of the plains and slopes of the watershed together, and **the area has to be that of these plains and slopes**, not of the whole watershed: valleys, ridges and hill slopes are in neither. The shares are: on the slopes shrubs, barren land, trees, one crop in kharif, one crop outside kharif, two crops, three crops, and then the same seven on the plains.
 
 **Steps.**
 
@@ -48,9 +48,9 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Answer.** The eight means, in shares. Then for each the number k of watersheds that it uses, and for each watershed its two numbers of farmland.
 
-*Code*, `dpr/gen_mws_report.py:1148-1316`: adds share times area over the lines of the sheet for slopes, and divides by the area of all lines of the sheet `terrain`. A watershed without a line in the first so counts as 0. That is `zero`. One blank makes the figure `nan`. A blank area in `terrain` is left out of the divisor alone. No page shows the figures: `dpr/api.py` hands them over, and no template names them.
+*Code*, `dpr/gen_mws_report.py:1148-1316`: adds share times area over the lines of the sheet for slopes, and divides by the area of all lines of the sheet `terrain`. A watershed without a line in the first so counts as 0. That is `zero`. One blank makes the figure `nan`. A blank area in `terrain` is left out of the divisor alone. The area of a line is that of the whole watershed, but the layer makes its shares of the pixels of plains and slopes alone (`computing/lulc_X_terrain/lulc_on_slope_cluster_local.py:131-152`, and see [#90](https://github.com/fplaunchpad/core-stack-backend/issues/90)). So the code gets too much: 100 ha with 10 ha of plains and 10 ha of slopes that are all trees have the share 50%, and count as 50 ha of trees. The layer for slopes has lines only for the watersheds of two of the kinds of terrain, 0 and 3 (`:325`). No page shows the figures: `dpr/api.py` hands them over, and no template names them.
 
-> **CHOICE, `absent`.** *Code*: `zero`, the share of the whole tehsil. The figure stands beside the share of one watershed, so `missing` with `skip`, the mean over the watersheds that have slopes, is the like of it. We recommend `missing`.
+> **CHOICE, `absent`.** *Code*: `zero`. But a watershed without a line can have slopes: in Chintamani 5 of 114 have one, with 19 percent of all slopes. So its share is not known, and is not 0. With `missing` and `skip` the figure is the mean over the watersheds that have a line. We recommend `missing`, with k beside it.
 >
 > **CHOICE, `single`.** *Code*: `kharif` on the plains and all four crops on the slopes ([#88](https://github.com/fplaunchpad/core-stack-backend/issues/88)). We recommend `both`.
 
@@ -86,7 +86,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Answer.** The matched area in cm²; the matched share; the share in drought for each year. All shares are R(1,000,000 · mean). Then for each year its k; for each watershed both, one, the count with the number of years with known weeks, and the mean spell as two numbers: the sum of the known spells and the number of years in which they are known, not in lowest terms, so 6 and 3 for a mean of 2. Both are `M` with the reason when the mean is missing.
 
-*Code*, `dpr/gen_tehsil_report.py:1534-1735`: reads the area from the first line of a watershed in one sheet and the weeks from another. The count and the mean leave out blank years, the matched area leaves out blank areas. A year without any watershed gives 0.0. The shares have four decimals.
+*Code*, `dpr/gen_tehsil_report.py:1534-1735`: takes the area from one sheet and the weeks from another. For the years it reads the first line of a watershed, and for the matched area it adds all lines. It gives the matched area and the total, and no share. The area is that of the land cropped in any year, so each share here is one of that land. The sheet has 0 weeks where a watershed has no labels ([#39](https://github.com/fplaunchpad/core-stack-backend/issues/39)): give such a year as missing. The count and the mean leave out blank years, the matched area leaves out blank areas. A year without any watershed gives 0.0. The shares have four decimals.
 
 > **CHOICE, `later`.** *Code*: at least 5 weeks for the count, more than 5 for the share of a year ([#218](https://github.com/fplaunchpad/core-stack-backend/issues/218)). We recommend `at_least` for both. In Chintamani the share of 2024 is 90.4% with `at_least` and 0% with `above`.
 >
@@ -125,7 +125,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Answer.** The good share, R(1,000,000 · mean); the good area; for each watershed score and flag. Then k of step 4, and for each watershed the two mean shares and the trend.
 
-*Code*, `dpr/gen_tehsil_report.py:2655-2880`: `skip`, `fails` for the shares. A watershed without a trend, for want of years, passes the third test. The percent has two decimals. It also adds up the water of the good watersheds in the latest year. The entries do not name these sums, and they are not here. The seasons of the good watersheds belong to entry 306.
+*Code*, `dpr/gen_tehsil_report.py:2697-2880`: `skip`, `fails` for the shares. The area is that of the land cropped in any year. A watershed without a trend, for want of years, passes the third test. The percent has two decimals. It also adds up the water of the good watersheds in the latest year. The entries do not name these sums, and they are not here. The seasons of the good watersheds belong to entry 306.
 
 > **CHOICE, `dry`.** *Code*: `out`, so a watershed that is dry in eight of nine years can have the full score ([#1028](https://github.com/fplaunchpad/core-stack-backend/issues/1028)). We recommend `zero`.
 >
@@ -299,7 +299,7 @@ In section 8 `W` is an argument, and out of its range it is *Argument*. The entr
 
 - **The share in drought is a share of what?** In Chintamani no watershed has both signs of drought and 10 of 114 have one. With `among` = `one` the share of 2023 is 100.0%, as all 10 were in drought. Over all 114 watersheds it is 22.7%. These count area of watersheds, by [runs/compare.py](runs/compare.py).
 - **One week decides.** The share of 2024 in Chintamani is 90.4% or 0%, as years of exactly five weeks count or not (the same script).
-- **A mean over the watersheds that have slopes** can stand on a few of them. Look at k.
+- **A mean over the watersheds that have a line for slopes** can stand on a few of them, and others have slopes too. Look at k.
 - **Good for fish with `out`** says nothing about how often there is water.
 - **A village of few works.** One watershed with 99 works marks all villages that it touches, whatever they have themselves.
 - **The class of the schools** is one of three, and a metre can change it. The two distances stand beside it.
