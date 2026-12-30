@@ -38,7 +38,7 @@ One more rounding belongs to the definition of a step: in section 3 a drawn area
 
 A place east of the centre has 3A · x > X. So no root, no scale and no rounding is needed.
 
-*Code*, `dpr/gen_tehsil_report.py:126-146`, `553-583`, `dpr/gen_mws_report.py:125-145`, `678-724`: `centre`. The region is the tehsil, also in the text about one watershed. It is made 0.005 degree wider first, which moves its centre a little. When it is in several pieces, the centre is that of the first piece alone. Only places inside are looked at. *Run*: both functions work out the side of a made-up town, and neither text has it. A place at the very latitude of the centre was "south east" there, by the last digit of a floating number.
+*Code*, `dpr/gen_tehsil_report.py:126-146`, `553-583`, `dpr/gen_mws_report.py:125-145`, `678-724`: `centre`. The region is the tehsil, also in the text about one watershed. It is made 0.005 degree wider first, which moves its centre a little. When it is in several pieces, the centre is that of the first piece alone, with its holes filled; a single piece keeps its holes. Only places inside are looked at, in any of the pieces. *Run*: both functions work out the side of a made-up town, and neither text has it. A place at the very latitude of the centre was "south east" there, by the last digit of a floating number.
 
 > **CHOICE, `axis`.** We recommend `single`: "north" is more use than "centre" for a town that is 20 km due north.
 >
@@ -73,7 +73,7 @@ A place east of the centre has 3A · x > X. So no root, no scale and no rounding
 
 **It is always decided.** P and A are whole. By the limits of section 8, 100 · P² is below 1.2 · 10^41. No fraction p / q with such a p is nearer to π than 3 · 10^-81, by the continued fraction of π. So bounds of π with 85 places decide every question, and there is no tie.
 
-*Code*, `dpr/gen_mws_report.py:3398-3453`: the stored area with two decimals of a hectare; the outline is fetched from GeoServer, and its length is taken in EPSG:3857, so that perimeter and compactness are too large ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). *Read*: `compactness` goes to the page (`dpr/api.py:466`), and no template has it. The formula was *run*, not the function: for the 114 watersheds of Chintamani it gives 5 to 9 hundredths more than the rule.
+*Code*, `dpr/gen_mws_report.py:3398-3453`: the stored area with two decimals of a hectare; the outline is fetched from GeoServer, and its length is taken in EPSG:3857, so that perimeter and compactness are too large ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). Of several lines with one `uid` only the first is taken. When the stored area is missing or 0, the perimeter is not given either. *Read*: `compactness` goes to the page (`dpr/api.py:466`), and no template has it. The formula was *run*, not the function: for the 114 watersheds of Chintamani it gives 5 to 9 hundredths more than the rule.
 
 > **CHOICE, `area`.** We recommend `drawn`, so that P and A are of one outline.
 >
