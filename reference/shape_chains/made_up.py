@@ -6,6 +6,7 @@ KIND `large` asks for the largest sizes. The answers of this file need no other 
 """
 import datetime
 import json
+import math
 import random
 import re
 import sys
@@ -140,6 +141,8 @@ def met_at(a, b, others):
         return ux * (p[1] - a[1]) - uy * (p[0] - a[0])
 
     for c, d in others:
+        if min(c[1], d[1]) > max(a[1], b[1]) or max(c[1], d[1]) < min(a[1], b[1]) or min(c[0], d[0]) > max(a[0], b[0]) or max(c[0], d[0]) < min(a[0], b[0]):
+            continue
         s, t = side(c), side(d)
         if s == t == 0:
             found |= {Fraction(p[1] - a[1], uy) for p in (c, d)}
@@ -455,7 +458,49 @@ def shape(r, name, ratio=None):
     if name == 'rings that nearly cancel':
         its = [rect(0, 0, 4, 4), rect(4, 0, 8 - Fraction(4, ratio or r.choice([10, 1_000, 10**4, 10**5, 10**6])), 4)]
         return [its if r.random() < .5 else [[[y, x] for x, y in ring] for ring in its]]
+    if name == MANY_PARTS:
+        return many_parts(r)
     return FIXED.get(name, EMPTY.get(name))
+
+
+MANY_PARTS = 'many parts'
+# some places are in two rings of one part or in two parts
+OVER = ('a ring that goes round twice', 'a track over its start', 'two parts that overlap', 'two parts that overlap')
+
+
+def around(r, x, y, wide, high, corners):
+    """A ring of so many corners around a point, some nearer than others. The nearest is at half of the way."""
+    ways = [(2 * math.pi * i / corners, r.choice([1, 1, r.uniform(.5, 1)])) for i in range(corners)]
+    return [[x + Fraction(round(10**6 * wide * far * math.cos(a)), 10**6), y + Fraction(round(10**6 * high * far * math.sin(a)), 10**6)] for a, far in ways]
+
+
+def many_parts(r, count=None, corners=None):
+    """Up to six parts beside each other on the net, with holes in any of them and rings of up to 200 corners."""
+    places = r.sample([(i, j) for i in range(3) for j in range(2)], count or r.choice([2, 3, 4, 5, 6, 6]))
+    rich = r.randrange(len(places))
+    parts = []
+    for n, (i, j) in enumerate(places):
+        x, y, wide, high = Fraction(4 + 8 * i, 3), 2 + 4 * j, Fraction(4, 3), 2
+        if corners or n == rich or r.random() < .3:
+            outer = around(r, x, y, wide, high, corners or (r.randint(13, 24) if r.random() < .62 else r.choice([r.randint(25, 200), 200])))
+        else:
+            outer = [[x - 1, y - high], [x + 1, y - high], [x + 1, y + high - r.choice([0, 1])], [x - 1, y + high]]
+        rings = [outer]
+        if corners or r.random() < (.75 if n else .4):
+            rings.append(r.choice([around(r, x, y, Fraction(1, 2), Fraction(3, 4), corners or r.randint(3, 14)), [[x - Fraction(1, 3), y - 1], [x + Fraction(1, 3), y - 1], [x + Fraction(1, 3), y + 1], [x - Fraction(1, 3), y + 1]]]))
+        if len(rings) == 2 and r.random() < .1:
+            rings[1:] = [[[x + s * Fraction(1, 4) + a, y + b] for a, b in rect(-Fraction(1, 8), -1, Fraction(1, 8), 1)] for s in (-1, 1)]
+        parts.append(rings)
+    return parts
+
+
+def look_outlines(tags, outlines):
+    for outline in outlines:
+        if outline:
+            tags |= {name for name, holds in ((PARTS[0], len(outline) > 2), (PARTS[1], any(len(part) > 1 for part in outline[1:])), (PARTS[2], any(len(ring) > 12 for part in outline for ring in part)), ('six parts', len(outline) == 6), ('a ring of 25 to 200 corners', any(len(ring) > 24 for part in outline for ring in part))) if holds}
+
+
+PARTS = ['an outline of more than two parts', 'a hole in the second or a later part', 'a ring of more than 12 corners']
 
 
 def laid(outline, frame):
@@ -481,8 +526,9 @@ def moved(outline, a, b):
     return [[[[x + a, y + b] for x, y in ring] for ring in part] for part in outline]
 
 
-def drawn_shape(r, turn, names=SHAPES):
-    name = names[turn % len(names)]
+def drawn_shape(r, turn, names=SHAPES, many=.12):
+    """The shapes in their order, and a part of `many` of them has many parts."""
+    name = MANY_PARTS if r.random() < many else names[turn % len(names)]
     return name, turned(r, shape(r, name))
 
 
@@ -490,7 +536,7 @@ def drawn_shape(r, turn, names=SHAPES):
 
 def make_watersheds(r, turn):
     source = ('column', 'each', 'drawn')[turn % 3]
-    how = r.choice(['plain', 'limit', 'limit', 'limit', 'stored', 'stored', 'none stored', 'lost'])
+    how = r.choice(['plain', 'limit', 'limit', 'limit', 'stored', 'stored', 'none stored', 'lost', 'lost'])
     outlines, names = [], []
     for i in range(r.choice([1, 2, 3, 4]) if turn % 37 else 0):
         name, its = drawn_shape(r, turn // 3 + 5 * i)
@@ -519,6 +565,7 @@ def make_watersheds(r, turn):
 
 
 def look_watersheds(tags, q, found, seen):
+    look_outlines(tags, q['outlines'])
     least, source, lines = q['least'], q['source'], found['watersheds']
     tags.add(f'`{source}`')
     counts = [bool(d) and s is not None for d, s in zip(seen['drawn'], q['stored'])]
@@ -539,7 +586,7 @@ def look_watersheds(tags, q, found, seen):
     tags |= {name for name, holds in (('no watershed', not lines), ('`least` is 0', least == 0), ('`least` is 10^17', least == A17), ('none remains', lines and not found['remain']), ('all remain', lines and len(found['remain']) == len(lines))) if holds}
 
 
-WATERSHEDS_CASES = ['more than 10^17 cm²'] + [f'`{s}`' for s in ('column', 'each', 'drawn')] + [f'reason {i}, `{s}`' for s in ('column', 'each', 'drawn') for i in (0, 1, 2, 4)] + ['reason 3, `column`', *SHAPES] + \
+WATERSHEDS_CASES = [*PARTS, 'six parts', 'a ring of 25 to 200 corners'] + ['more than 10^17 cm²'] + [f'`{s}`' for s in ('column', 'each', 'drawn')] + [f'reason {i}, `{s}`' for s in ('column', 'each', 'drawn') for i in (0, 1, 2, 4)] + ['reason 3, `column`', *SHAPES] + \
     ['no outline', 'a stored area without an outline or without an area', 'the drawn area is above `least`, and not when it is rounded', 'the drawn area is below `least` and is rounded to it', 'the stored area is `least`', 'the stored area is one above `least`', 'stored and drawn area say different things',
      'the drawn area is a fraction', 'a stored area of 0', 'a stored area of 10^17', 'in one strip', 'in several strips', 'south of the equator', 'on both sides of the equator', 'a side on that of a strip', '`column`: a stored area counts', '`column`: only stored areas that do not count',
      '`column`: no stored area', 'no watershed', '`least` is 0', '`least` is 10^17', 'none remains', 'all remain']
@@ -558,7 +605,7 @@ def net_of_regions(r, turn, frame):
         lines += [turned(r, [[tile]]) for tile in r.sample(tiles, r.choice([2, 3, 4]))]
     if how != 'side by side':
         for i in range(r.choice([1, 2, 3])):
-            name, its = drawn_shape(r, turn + 7 * i)
+            name, its = drawn_shape(r, turn + 7 * i, SHAPES if r.random() < .9 else OVER, .25)
             names.append(name)
             lines.append(moved(its, r.choice([0, 0, 4, 8]), r.choice([0, 0, 2])))
     r.shuffle(lines)
@@ -616,6 +663,10 @@ def make_settlements(r, turn):
         wells = [[x + a * u, y + b * v] for a, b in ((4, 4), (4, 1), (4, 6), (2, 4), (7, 4))]
     if far and any(sides_of(lines[0][1])):
         homes.append(some_position(r, lines[:1], frame))
+    if turn % 50 == 3:
+        name = r.choice(['a hole as large as its part', 'a figure of eight with even halves', 'a ring of two corners'])
+        lines, names = [[r.randint(1, 9), laid(turned(r, shape(r, name)), frame)]], [name]
+        homes = [[*r.choice(sides_of(lines[0][1]))[0]]]
     if homes and r.random() < .3:
         wells.append(r.choice(homes))
     return {'pick': ('largest', 'first')[turn % 2], 'among': ('chosen', 'all')[turn // 2 % 2], 'watersheds': lines, 'settlements': homes, 'wells': wells}, set(names)
@@ -631,6 +682,7 @@ def rounds_away(p, regions, side):
 
 
 def look_settlements(tags, q, found, seen):
+    look_outlines(tags, [outline for _, outline in q['watersheds']])
     pick, among, regions = q['pick'], q['among'], seen['regions']
     tags.add(f'`{pick}`, `{among}`')
     chosen = [n for n, _ in found['chosen']]
@@ -669,7 +721,7 @@ def look_settlements(tags, q, found, seen):
                                       ('no well', not q['wells']), ('one number in two lines', len(regions) < len(q['watersheds'])), ('the number 10^9', 10**9 in regions)) if holds}
 
 
-SETTLEMENTS_CASES = [f'`{a}`, `{b}`' for a in ('largest', 'first') for b in ('chosen', 'all')] + [f'a {name} of state {i}' for name in ('settlement', 'well') for i in (1, 2, 3)] + \
+SETTLEMENTS_CASES = [*PARTS, 'six parts', 'a ring of 25 to 200 corners'] + [f'`{a}`, `{b}`' for a in ('largest', 'first') for b in ('chosen', 'all')] + [f'a {name} of state {i}' for name in ('settlement', 'well') for i in (1, 2, 3)] + \
     [f'a {name} {what}, `{pick}`' for name in ('settlement', 'well') for what in ('on a side', 'on a side, in none', 'in two regions', 'in two regions, the first has not the lower number') for pick in ('largest', 'first')] + [f'a {name} on a side of two regions' for name in ('settlement', 'well')] + \
     ['a well whose watershed is not chosen, `chosen`', 'a well whose watershed is not chosen, `all`', 'a well whose watershed is not chosen, and a chosen one has it too', 'a position that is elsewhere when it is rounded to 8 decimals', 'a chosen watershed without a centre', 'a centre is an exact half', 'a centre that is no position', 'a centre outside its watershed',
      'a chosen watershed in two lines', 'two chosen watersheds', 'chosen watersheds, and no centre of the village', 'the chosen are not in order in the list', 'none chosen', 'no watershed', 'no settlement', 'no well', 'one number in two lines', 'the number 10^9', 'four watersheds with common sides', *SHAPES]
@@ -707,12 +759,13 @@ def make_works(r, turn):
     last = min(2_200, first + (r.choice([0, 1, 2, 2, 5]) if turn % 27 else 99))
     works = []
     for _ in range(r.choice([1, 3, 5, 8]) if turn % 29 else 0):
-        stamp = r.choice([None, *WRONG_STAMPS]) if r.random() < .2 else a_stamp(r, first, last)
+        stamp = r.choice([None, *WRONG_STAMPS]) if r.random() < .25 else a_stamp(r, first, last)
         works.append([None if r.random() < .15 else some_position(r, lines, frame), stamp, r.choice(KIND_NAMES['unknown' if r.random() < .3 else 'known'])])
     return {'first': first, 'last': last, 'unknown': turn % 3, 'shared': turn // 3 % 2, 'least': r.choice([0, 1, 1, 2, 2, 3, 100, 10**6]), 'regions': lines, 'works': works}, set(names)
 
 
 def look_works(tags, q, found, seen):
+    look_outlines(tags, [outline for _, outline in q['regions']])
     unknown, regions = q['unknown'], joined(q['regions'])
     tags.add(f"`unknown` {unknown}, `shared` {q['shared']}")
     for (p, stamp, text), (fate, year, kind, its) in zip(q['works'], seen['fates']):
@@ -747,7 +800,7 @@ def look_works(tags, q, found, seen):
                                       ('one number in two lines', len(set(numbers)) < len(numbers)), ('the regions are not in order', numbers != sorted(numbers))) if holds}
 
 
-WORKS_CASES = [f'`unknown` {a}, `shared` {b}' for a in (0, 1, 2) for b in (0, 1)] + ['undated', 'other years', 'left out', 'outside', 'counted'] + [f'kind {i}' for i in range(8)] + ['kind 0: left out, `unknown` 2'] + [f'kind 0: {fate}, `unknown` {u}' for fate in ('counted', 'outside', 'other years', 'undated') for u in (0, 1)] + \
+WORKS_CASES = [*PARTS, 'six parts', 'a ring of 25 to 200 corners'] + [f'`unknown` {a}, `shared` {b}' for a in (0, 1, 2) for b in (0, 1)] + ['undated', 'other years', 'left out', 'outside', 'counted'] + [f'kind {i}' for i in range(8)] + ['kind 0: left out, `unknown` 2'] + [f'kind 0: {fate}, `unknown` {u}' for fate in ('counted', 'outside', 'other years', 'undated') for u in (0, 1)] + \
     [f'counted in {a}, `shared` {b}' for a in ('one region', 'two regions or more') for b in (0, 1)] + [f'a work without a position: {fate}' for fate in ('undated', 'other years', 'left out', 'outside')] + [f'a work on a side: {a}' for a in ('in none', 'in one', 'in two')] + \
     ['undated, and outside', 'undated, and in a region', 'a stamp with a slash', 'two digits of a year', 'the month in letters', 'a T behind the date', '29 February', 'the year is `first`', 'the year is `last`', 'the year is one before `first`', 'the year is one after `last`', 'other years, with kind 0', 'other years, and outside',
      'counted: the first region has not the lowest number', 'a position that is elsewhere when it is rounded to 8 decimals', 'a work in two lines of one number', 'low 0', 'low 1', 'the total is `least`', 'the total is one below `least`', 'no region', 'no work', 'one year', '100 years', 'the year 1900', 'the year 2200',
@@ -779,7 +832,7 @@ def flipped(r):
 
 def outline_with_centre(r, turn, unit):
     """A body or a watershed that has scales, with the net it is laid on."""
-    if r.random() < .1:
+    if r.random() < .07:
         frame = r.randint(70 * D, 95 * D), flipped(r) - 4 * unit, unit, unit
         return {'the scales are others at the exact centre'}, laid(turned(r, [[rect(1, 2, 7, 6)]]), frame), frame
     if r.random() < .06:
@@ -792,7 +845,7 @@ def outline_with_centre(r, turn, unit):
         frame = r.choice([77, 80]) * D, south, D // 4, D // 4
         return {'two degrees wide and high'}, laid(turned(r, [[rect(0, 0, 8, 8)]]), frame), frame
     while True:
-        name, its = drawn_shape(r, turn, WITH_CENTRE)
+        name, its = drawn_shape(r, turn, WITH_CENTRE if r.random() < .93 else OVER, .22)
         frame = r.choice([78 * D, r.randint(68 * D, 96 * D)]), r.choice([13 * D + D // 2, r.randint(8 * D, 36 * D), r.randint(-59 * D, 59 * D), -3 * unit]), unit, r.choice([unit, unit, 2 * r.randint(unit // 4, unit)])
         if r.random() < .2:
             frame = frame[0] + 5 * 10**5, frame[1] + 5 * 10**5, *frame[2:]
@@ -801,36 +854,70 @@ def outline_with_centre(r, turn, unit):
 
 
 def make_body(r, turn):
-    take = ('centre', 'centre', 'touched')[turn % 3]
-    names, outline, frame = outline_with_centre(r, turn // 3, r.choice([10**11, 10**11, 2 * r.randint(10**10, 2 * 10**11), 2 * 10**10]))
+    take = ('centre', 'touched', 'centre', 'touched', 'centre')[turn % 5]
+    names, outline, frame = outline_with_centre(r, turn // 5, r.choice([10**11, 10**11, 2 * r.randint(10**10, 2 * 10**11), 2 * 10**10]))
     x, y, u, v = frame
+    corners = [corner for part in outline for ring in part for corner in ring]
 
-    def grid():
+    def high_pixels(rows):
+        """Pixels much higher than wide. The foot of the lowest is a little below the highest corner, or at it."""
+        cx, cy = max(corners, key=lambda corner: corner[1])
+        dx = r.choice([u, 2 * u])
+        dy = min(D, dx * r.choice([10, 20, 50]))
+        row = r.randrange(len(rows))
+        return {'x0': cx - dx * r.randrange(max(1, len(rows[0]))) - dx // 2, 'y0': cy - r.choice([1, 1, u // 10, u // 10, u // 3, 0]) + dy * (row + 1), 'dx': dx, 'dy': dy, 'rows': rows}
+
+    def large_pixels(rows):
+        """Pixels of more than 0.1 degree. The centre of one is near the body or in it."""
+        dx, dy = r.choice([(D, D), (D, D // 5), *[(r.randint(D // 10 + 1, D), r.randint(D // 10 + 1, D))] * 4])
+        cx, cy = (r.choice(corners)[i] + r.choice([0, u, -u, 10**11 * r.randint(-90, 90), 10**11 * r.randint(-90, 90)]) for i in (0, 1))
+        return {'x0': cx - dx * r.randrange(max(1, len(rows[0]))) - dx // 2, 'y0': cy + dy * r.randrange(len(rows)) + dy // 2, 'dx': dx, 'dy': dy, 'rows': rows}
+
+    def grid(kind):
         dx, dy = (r.choice([1, 2, 2, 3, 4, 4]) * w for w in (u, v))
         if r.random() < .15:
             dx, dy = dx - r.randint(0, 1_000), dy // 3
         rows, columns = r.choice([1, 2, 3, 4]), r.choice([1, 2, 3, 4])
-        values = r.choice([[1, 2, 3, 4, 5, 6], [None, 1, 2, 7], [None, None, 0, -5], [None], [-D, D, 0]])
+        values = r.choice([[1, 2, 3, 4, 5, 6], [None, 1, 2, 7], [None, None, 0, -5], [None], [-D, D, 0], [-999, -999, 1, 2], [-999, -999, None, 3], [-999, 10**12 + 1, 4 * 10**12, 7], [-999, 5, 10**12, 10**13 + 7]] + [[10**12 + 1, 2 * 10**12, 3 * 10**13, -999], [None, 5 * 10**12, 40]] * (2 if kind == 'catchment' else 0))
         its = [[r.choice(values) for _ in range(columns)] for _ in range(rows)]
         if r.random() < .06:
             its = r.choice([[], [[], []]])
+        elif r.random() < .12:
+            its = [[None] * 5 for _ in range(4)]
+            its[r.randrange(4)][r.randrange(5)] = r.choice([3, -999, 2 * 10**12])
+        way = r.random()
+        if its and its[0] and u < D // 4 and way < .55:
+            made_grid = high_pixels(its) if take == 'touched' and way < .33 else large_pixels(its) if way > .33 or take == 'centre' and way < .1 else None
+            if made_grid and made_grid['y0'] <= 60 * D:
+                return made_grid
         x0, y0 = x + r.randint(-3, 6) * u + r.choice([0, 0, u // 2]), y + r.randint(2, 10) * v + r.choice([0, 0, v // 2])
         if r.random() < .2 and u < D // 4:
             x0, y0, dx, dy = x, y + 8 * v, 2 * u, 2 * v
             its = [[r.choice(values) for _ in range(4)] for _ in range(4)]
         return {'x0': x0, 'y0': min(60 * D, y0), 'dx': min(D, dx), 'dy': min(D, dy), 'rows': its}
 
-    order, catchment = grid(), grid()
-    if r.random() < .4:
-        catchment = {**order, 'rows': [[r.choice([None, 1, 5, 9]) for _ in row] for row in order['rows']]}
+    order, catchment = grid('order'), grid('catchment')
+    grow = r.choice([15_000, 0, 1, 10**6, r.randint(1, 60_000), r.randint(600_001, 10**6), r.randint(600_001, 10**6)])
+    if take == 'centre' and u < D // 8 and r.random() < (.9 if names & {*OVER} else .1):
+        # a pixel for each square of the net, with its centre in the middle or on the net
+        grow = r.choice([0, 1])
+        order = {'x0': x - r.choice([0, u // 2]), 'y0': min(60 * D, y + 8 * v + r.choice([0, v // 2])), 'dx': u, 'dy': v, 'rows': [[r.randint(1, 1_000) for _ in range(8)] for _ in range(8)]}
+    elif grow > 600_000 and take == 'centre' and r.random() < .7:
+        far = r.choice([g for g in (order, catchment) if g['rows'] and g['rows'][0]] or [order])
+        cx, cy = max(corners)
+        far['x0'] = cx + r.randint(600_001, grow) * 9 * 10**6 - far['dx'] // 2 - far['dx'] * r.randrange(len((far['rows'] or [[]])[0]) or 1)
+        far['y0'] = min(60 * D, cy + far['dy'] // 2 + far['dy'] * r.randrange(len(far['rows']) or 1))
+    if r.random() < .25:
+        catchment = {**order, 'rows': [[r.choice([None, 1, 5, 9, -999, 3 * 10**12]) for _ in row] for row in order['rows']]}
     _, kx, ky = with_scales(outline)
     area = area_by_border([outline], False) * kx * ky / 10**32
     below = area.numerator // area.denominator
     small = min(A17, r.choice([9_000_000, 0, A17, A17, below, below + 1, half_up(area), half_up(area), half_up(area) + 1]))
     if area.denominator == 1 and r.random() < .7:
         small = int(area)
-    grow = r.choice([15_000, 0, 1, 10**6, r.randint(1, 60_000)])
-    if r.random() < .5 and take == 'centre':
+    if grow > 600_000 and r.random() < .7:
+        small = A17
+    elif r.random() < .5 and take == 'centre':
         choices = []
         for g in (order, catchment):
             for i, row in enumerate(g['rows']):
@@ -851,8 +938,26 @@ GRID = ('x0', 'y0', 'dx', 'dy')
 
 
 def look_body(tags, q, found, seen):
+    look_outlines(tags, [q['outline']])
     take, area, small, margin = q['take'], seen['area'], q['small'], found['margin']
     centre = [v * 10**6 for v in found['centre']]
+    top = max(corner[1] for part in q['outline'] for ring in part for corner in ring)
+    if margin > 600_000:
+        tags.add(BODY_WIDE[1])
+        if take == 'centre' and any(near and not holds and gap > (600_000 * D)**2 for holds, near, gap in seen['pixels']):
+            tags.add('a centre is more than 600 m away and near enough')
+    at = 0
+    for name in ('order', 'catchment'):
+        grid = q[name]
+        values = [v for row in grid['rows'] for v in row]
+        its, at = seen['pixels'][at:at + len(values)], at + len(values)
+        tags |= {text for text, holds in ((BODY_WIDE[0], values and max(grid['dx'], grid['dy']) > D // 10), ('a pixel wider or higher than 0.1 degree is taken', max(grid['dx'], grid['dy']) > D // 10 and any(holds or near for holds, near, _ in its)), (BODY_WIDE[2], -999 in values), (BODY_WIDE[3], name == 'catchment' and any(v is not None and 10**12 < v < D for v in values)),
+                                          ('the largest value is -999', found[name][0] == -999), ('the largest catchment is above 10^12', name == 'catchment' and 10**12 < (found[name][0] or 0) < D), ('one known value of 20', len(values) == 20 and values.count(None) == 19)) if holds}
+        if take == 'touched' and grid['dy'] >= 8 * grid['dx']:
+            for i, (holds, near, _) in enumerate(its):
+                south = grid['y0'] - (i // len(grid['rows'][0]) + 1) * grid['dy']
+                if near and not holds and south < top <= south + grid['dy'] // 10:
+                    tags.add(BODY_WIDE[4])
     tags |= {f'`{take}`', f"`{take}`, {'below' if area < small else 'not below'} `small`"}
     tags |= {name for name, holds in (('the exact area is below `small`, and not when it is rounded', area < small <= half_up(area)), ('no area, and a centre', area == 0), ('the area is `small`, and `grow` is not 0', area == small and q['grow'] > 0), ('a margin', margin > 0),
                                       ('`grow` is 0', q['grow'] == 0), ('`grow` is 1,000,000', q['grow'] == 10**6), ('`small` is 0', small == 0), ('`small` is 10^17', small == A17), ('south of the equator', centre[1] < 0), ('a centre is an exact half', any((v / 10**6).denominator == 2 for v in exact_centre(q['outline']))),
@@ -873,7 +978,8 @@ def look_body(tags, q, found, seen):
                 tags.add('a centre is too far by less than 1 mm')
 
 
-BODY_CASES = ['`centre`', '`touched`', *WITH_CENTRE, 'the scales are others at the exact centre', 'two degrees wide and high', 'the exact area is below `small`, and not when it is rounded', 'no area, and a centre', 'the area is `small`, and `grow` is not 0', 'a margin', '`grow` is 0',
+BODY_WIDE = ['pixels wider or higher than 0.1 degree', 'a margin of more than 600 m', 'a value of -999', 'a catchment above 10^12', 'a pixel much higher than wide that is touched only at its foot']
+BODY_CASES = [*PARTS, *BODY_WIDE, 'six parts', 'a ring of 25 to 200 corners', 'a centre is more than 600 m away and near enough', 'a pixel wider or higher than 0.1 degree is taken', 'the largest value is -999', 'the largest catchment is above 10^12', 'one known value of 20'] + ['`centre`', '`touched`', *WITH_CENTRE, 'the scales are others at the exact centre', 'two degrees wide and high', 'the exact area is below `small`, and not when it is rounded', 'no area, and a centre', 'the area is `small`, and `grow` is not 0', 'a margin', '`grow` is 0',
               '`grow` is 1,000,000', '`small` is 0', '`small` is 10^17', 'south of the equator', 'a centre is an exact half', 'the centre is outside the body'] + [f'{name}: {what}' for name in ('order', 'catchment') for what in ('a value', 'no pixel', 'pixels without a value', 'some pixels without a value', 'a larger value is not taken')] + \
     ['a map without rows', 'rows without a pixel', 'the largest value is below 0', 'a value of 10^15', 'a value of -10^15', 'a pixel of one degree', 'all pixels are taken', 'the two maps have different grids'] + [f'a pixel {what}, `{take}`' for what in ('in the body', 'only near it', 'that is not taken') for take in ('centre', 'touched')] + \
     ['a centre on a side, in', 'a centre on a side, not in, with a margin', 'a centre on a side, not in, without a margin', 'a centre is near enough by less than 1 mm', 'a centre is too far by less than 1 mm'] + [f'`{take}`, {what} `small`' for take in ('centre', 'touched') for what in ('below', 'not below')]
@@ -943,10 +1049,31 @@ def make_rivers(r, turn):
     if r.random() < .08:
         polygons.append([None, outline])
         names.add('polygon: the outline itself')
+    way = turn % 6
+    away = [[x + 20 * u, y], [x + 25 * u, y + 2 * v]]
+    if way in (1, 3):
+        known = [r.choice(['Asha', 'kala', 'Bela']) for _ in range(r.choice([1, 2]))]
+        lines = [[r.choice(NO_NAMES), [r.choice([in_range(a_part()), in_range(away)])]] for _ in range(r.randint(12, 20))] + [[name, [in_range(a_part())]] for name in known]
+    if way == 3 or way == 5:
+        a, b = r.choice([[a, b] for a, b in edges if part_inside(a, b, outline)] or [edges[0]])
+        lines = (lines if way == 3 else []) + [['Tunga', [[[*a], [*b]] if i == 0 else in_range(away)]] for i in range(r.randint(12, 16))]
+    if way == 5:
+        lines += [[f'Nadi {i}', [in_range(a_part())] if r.random() < .3 else []] for i in r.sample(range(100), r.randint(11, 15))]
+    if way in (1, 3, 5):
+        r.shuffle(lines)
+    if way in (2, 5):
+        polygons = [[r.choice(['Kere', None]), laid([[rect(20 + i, 0, 21 + i, 1)]], (x, y, u, min(v, u)))] for i in range(r.randint(11, 15))]
+        polygons.insert(r.randrange(len(polygons) + 1), ['Kere', outline])
     return {'outline': outline, 'lines': lines, 'polygons': polygons}, names
 
 
 def look_rivers(tags, q, found, seen):
+    look_outlines(tags, [q['outline']])
+    counts = Counter(seen['names'])
+    inside = [v > 0 for v in seen['lengths']]
+    known = [n for n, count in counts.items() if count > 11]
+    tags |= {name for name, holds in ((RIVERS_WIDE[0], len(q['lines']) > 11), (RIVERS_WIDE[1], counts[None] > 11 and len(q['lines']) - counts[None] in (1, 2)), (RIVERS_WIDE[2], any(sum(v for v, other in zip(inside, seen['names']) if other == n) == 1 for n in known)), (RIVERS_WIDE[3], len(counts) > 10),
+                                      (RIVERS_WIDE[4], len(seen['areas']) > 11 and sum(v > 0 for v in seen['areas']) == 1)) if holds}
     outline, names, lengths, kx, ky = q['outline'], seen['names'], seen['lengths'], found['kx'], found['ky']
     for name in set(names):
         its = [length for other, length in zip(names, lengths) if other == name]
@@ -972,7 +1099,8 @@ def look_rivers(tags, q, found, seen):
                                       ('the order of the signs is not that of their halves', '\uff21sha' in texts and '\U00010400sha' in texts), ('two names that differ in a letter with an accent', {'\u00c9kala', '\u00e9kala'} <= set(texts)), ('a name of 1,000 characters', 'a' * 1_000 in texts), ('south of the equator', found['centre'][1] < 0), ('a centre is an exact half', any((v / 10**6).denominator == 2 for v in exact_centre(outline)))) if holds}
 
 
-RIVERS_CASES = [*WITH_CENTRE, 'the scales are others at the exact centre', 'two degrees wide and high'] + [f'polygon: {name}' for name in (*SHAPES, 'the outline itself')] + \
+RIVERS_WIDE = ['twelve lines or more', 'one or two lines with a name among twelve or more without', 'one line in the outline of twelve or more of its river', 'more than ten rivers', 'one polygon with a common area of twelve or more']
+RIVERS_CASES = [*PARTS, *RIVERS_WIDE, 'six parts', 'a ring of 25 to 200 corners'] + [*WITH_CENTRE, 'the scales are others at the exact centre', 'two degrees wide and high'] + [f'polygon: {name}' for name in (*SHAPES, 'the outline itself')] + \
     ['a river of two lines or more', 'a river of length 0', 'lengths that add up to another number when each is rounded', 'a length is an exact half', 'lines without a name', 'one river in two spellings', 'a line without a part', 'a line of two parts', 'a part of one corner', 'a part without a corner', 'a line given twice',
      'an edge between equal corners', 'an edge outside', 'an edge inside', 'an edge partly inside', 'an edge along a side, in', 'an edge along a side, not in', 'an edge that is a half mm only by the rounding of the whole edge', 'an edge of a half mm or a little more', 'half of an edge is a half mm less half a thousandth', 'a polygon without a common area', 'a polygon with a common area', 'no line', 'no polygon',
      'the rivers are not in the order of their first lines', 'three rivers or more', 'without a name behind others', 'a name is the beginning of another', 'the order of the signs is not that of their halves', 'two names that differ in a letter with an accent', 'a name of 1,000 characters', 'south of the equator', 'a centre is an exact half']
@@ -1099,6 +1227,8 @@ def spoil(r, kind, turn, changes):
     """A small question with the changes, that of the outline first, so that none undoes another. None when a change finds no place."""
     for _ in range(80):
         q = json.loads(json.dumps(MAKE[kind](r, turn * 5 + r.randrange(1, 9))[0]))
+        if len(json.dumps(q)) > 12_000:
+            continue
         try:
             for _, change in sorted(changes, key=lambda each: (each[0] != 'Centre', REFUSALS.index(each[0]))):
                 change(r, q)
@@ -1149,7 +1279,7 @@ def made(seed, count, kind):
         q, names = MAKE[kind](r, accepted)
         accepted += 1
         found, seen = EXPECTED[kind](q)
-        tags = set(names)
+        tags = set(names) - {MANY_PARTS, f'polygon: {MANY_PARTS}'}
         LOOK[kind](tags, q, found, seen)
         yield {'question': kind, **q}, tags, {'answer': found}
 
@@ -1183,6 +1313,19 @@ def large(seed):
     yield 'watersheds: 100,000,101 things', {**areas, 'outlines': over, 'stored': [-1]}, {'refused': 'Size'}
     yield 'settlements: 100,000,101 things', {'question': 'settlements', 'pick': 'first', 'among': 'all', 'watersheds': [[0, over]], 'settlements': [], 'wells': []}, {'refused': 'Size'}
     yield 'rivers: 100,000,100 things in the parts of lines', {'question': 'rivers', 'outline': [], 'lines': [[None, [ring] * 100]], 'polygons': []}, {'refused': 'Size'}
+
+    frame = 78 * D, 13 * D, 2 * 10**10, 2 * 10**10
+    big = [laid(turned(r, many_parts(r, 6, 200)), (frame[0] + 5 * i * frame[2], *frame[1:])) for i in range(3)]
+    spots = [some_position(r, [[1, outline] for outline in big], frame) for _ in range(300)]
+    where = {**grid, 'x0': 78 * D - 10**10, 'y0': 13 * D + 9 * 2 * 10**10, 'dx': 10**10, 'dy': 10**10}
+    values = [[r.choice([None, -999, 5, 3 * 10**12]) for _ in range(20)] for _ in range(20)]
+    lines = [[None, [[r.choice(spots), r.choice(spots)]]] for _ in range(60)] + [['Asha', [[[78 * D, 13 * D], [79 * D, 14 * D]]]]]
+    for q in ({**areas, 'outlines': big, 'stored': [None, 7, None]}, {'question': 'settlements', 'pick': 'first', 'among': 'all', 'watersheds': [[9 - i, outline] for i, outline in enumerate(big)], 'settlements': spots[:150], 'wells': spots[150:]},
+              {'question': 'works', 'first': 2_000, 'last': 2_001, 'unknown': 0, 'shared': 1, 'least': 5, 'regions': [[9 - i, outline] for i, outline in enumerate(big)], 'works': [[spot, '2001-1-1', 'Plantation'] for spot in spots]},
+              {'question': 'body', 'grow': 900_000, 'small': A17, 'take': 'centre', 'outline': big[0], 'order': {**where, 'rows': values}, 'catchment': {**where, 'dx': D // 5, 'dy': D // 5, 'rows': values[:3]}},
+              {'question': 'rivers', 'outline': big[0], 'lines': lines, 'polygons': [['Kere', outline] for outline in big]}):
+        its = {name: v for name, v in q.items() if name != 'question'}
+        yield f"{q['question']}: six parts, each with a hole, and 200 corners in every ring", q, {'answer': EXPECTED[q['question']](its)[0]}
 
 
 def main():

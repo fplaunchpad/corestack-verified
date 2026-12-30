@@ -1,4 +1,5 @@
 """Faults planted in copies of shape_chains.py, and how many of the made-up questions find each. planted.py [SEED [COUNT [KIND]]].
+Questions with a ring of more than 24 corners take most of the time: in `watersheds`, `body` and `rivers` only the faults in the length of a ring are looked for in them.
 A fault is a piece of the text of the program and what stands in its place. The copies are never written to a file."""
 import os
 import sys
@@ -27,6 +28,8 @@ MAPS = "order, catchment = (largest(grid, outline, kx, ky, margin, q['take']) fo
 LENGTH = "share_of(p, q, outline) * length_of(p, q, kx, ky)"
 SUM = "nearest(sum(length for _, length in groups[key]) / 1_000)"
 POLYGONS = "[nearest(ground_area(outline, shape)) for _, shape in polygons]"
+SIZES = "x0, y0, dx, dy = (grid[name] for name in ('x0', 'y0', 'dx', 'dy'))"
+VALUES = "values = [value for value in taken if value is not None"
 EIGHT = "round(v / 10**7) * 10**7"
 WIDTH = "        need('Centre', max(its) - min(its) <= 2 * DEGREE)"
 POSITION = " and abs(centre[0]) <= 180 * 10**9 and abs(centre[1]) <= 60 * 10**9"
@@ -34,6 +37,20 @@ POSITION = " and abs(centre[0]) <= 180 * 10**9 and abs(centre[1]) <= 60 * 10**9"
 
 def of(kinds, name, *changes):
     return [(kind, name, *changes) for kind in kinds]
+
+
+
+def cut(name, form):
+    """In all kinds, with each outline of the question in the form given."""
+    its = form.format('outline')
+    pairs = f"[[number, {its}] for number, outline in q['%s']]"
+    return [
+        ('watersheds', name, "q['least'], q['outlines'], ", f"q['least'], [None if outline is None else {its} for outline in q['outlines']], "),
+        ('settlements', name, "q['among'], q['watersheds']", "q['among'], " + pairs % 'watersheds'),
+        ('works', name, "lines = q['regions']", "lines = " + pairs % 'regions'),
+        ('body', name, "outline, maps = q['outline'], ", f"outline, maps = {form.format("q['outline']")}, "),
+        ('rivers', name, "polygons = q['outline'], ", f"polygons = {form.format("q['outline']")}, "),
+    ]
 
 
 # kind, name, then pairs of old and new text
@@ -289,6 +306,23 @@ FAULTS = [
     *of(('body', 'rivers'), 'only the height is looked at', "    for i in (0, 1):\n        its", "    for i in (1,):\n        its"),
     *of(('body', 'rivers'), 'the corners of holes and short rings do not count for the width', "for part in outline for ring in part for corner in ring]\n        need", "for part in outline for ring in part[:1] if len(ring) > 2 for corner in ring]\n        need"),
     *of(('body', 'rivers'), 'a centre that is no position has scales', POSITION, ""),
+    # what comes only in large outlines, maps and lists
+    *cut('only the first two parts of an outline count', '{}[:2]'),
+    *cut('only the first four parts of an outline count', '{}[:4]'),
+    *cut('only the first part has holes', '[part[:len(part) if i == 0 else 1] for i, part in enumerate({})]'),
+    *cut('a ring ends after 12 corners', '[[ring[:12] for ring in part] for part in {}]'),
+    *cut('a ring ends after 100 corners', '[[ring[:100] for ring in part] for part in {}]'),
+    ('body', 'a margin above 600 m is used as 600 m', MAPS, MAPS.replace('margin', 'min(margin, 600_000)')),
+    ('body', 'a pixel is at most 0.1 degree wide', SIZES, SIZES + "\n    dx = min(dx, DEGREE // 10)"),
+    ('body', 'a pixel is at most 0.1 degree high', SIZES, SIZES + "\n    dy = min(dy, DEGREE // 10)"),
+    ('body', '-999 is no value', VALUES, VALUES + " and value != -999"),
+    ('body', 'a value above 10^12 is 10^12', VALUES, VALUES.replace('[value for', '[min(value, 10**12) for')),
+    ('body', 'the lowest tenth of a pixel is not touched', "west, north - dy, west + dx", "west, north - Fraction(9 * dy, 10), west + dx"),
+    ('rivers', 'only the first eleven lines count', "for number, (name, parts) in enumerate(lines, 1)", "for number, (name, parts) in enumerate(lines[:11], 1)"),
+    ('rivers', 'only the first eleven lines of a river count', "for _, length in groups[key])", "for _, length in groups[key][:11])"),
+    ('rivers', 'only the first ten rivers are given', "for key in sorted(groups)]", "for key in sorted(groups)[:10]]"),
+    ('rivers', 'only the first eleven polygons are given', "for _, shape in polygons], 'centre'", "for _, shape in polygons[:11]], 'centre'"),
+    ('rivers', 'the names are left out when fewer than a tenth of the lines have one', "    found = [[groups", "    if (1, '') in groups and 10 * (len(lines) - len(groups[1, ''])) < len(lines):\n        groups = {(1, ''): groups[1, '']}\n    found = [[groups"),
 ]
 ORDER = [(kind, f'{second} is asked before {first}', first, second) for kind, names in made_up.FAULTS.items() for there in [[name for name, its in zip(made_up.REFUSALS, names) if its]] for first, second in zip(there, there[1:])]
 
@@ -311,17 +345,24 @@ def in_other_order(first, second):
                     "    try:\n        return {'answer': SECTIONS[q['question']](q)}\n", "    waiting.clear()\n    try:\n        found = {'answer': SECTIONS[q['question']](q)}\n        return {'refused': waiting[0]} if waiting else found\n"])
 
 
+def long_rings(q):
+    outlines = q.get('outlines', []) + [outline for name in ('watersheds', 'regions') for _, outline in q.get(name, [])] + [q.get('outline')]
+    return any(len(ring) > 24 for outline in outlines for part in outline or [] for ring in part)
+
+
 def main():
     seed, count = (sys.argv[1:] + ['1', '2000'][len(sys.argv) - 1:])[:2]
     kinds = sys.argv[3:] or [*made_up.MAKE]
-    questions = {kind: [(q, wanted) for q, _, wanted in made_up.made(seed, int(count), kind)] for kind in kinds}
+    questions = {kind: [(q, wanted, long_rings(q)) for q, _, wanted in made_up.made(seed, int(count), kind)] for kind in kinds}
     few = 0
     faults = [fault for fault in FAULTS + ORDER if fault[0] in kinds]
     for fault in faults:
         kind, name, *changes = fault
         answer = in_other_order(*changes) if fault in ORDER else program(changes)
         found = 0
-        for q, wanted in questions[kind]:
+        for q, wanted, long in questions[kind]:
+            if long and kind in ('watersheds', 'body', 'rivers') and not name.startswith('a ring ends'):
+                continue
             try:
                 found += answer(q) != wanted
             except (ArithmeticError, AttributeError, KeyError, IndexError, TypeError, ValueError):
