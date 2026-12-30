@@ -4,7 +4,7 @@ from fractions import Fraction as F
 import mine
 from shapely.geometry import shape, box, Polygon
 from shapely.ops import unary_union
-W = json.load(open('/Users/kc/corestack-verified/native/build/india/watersheds.json'))['features']
+W = json.load(open(__import__('pathlib').Path(__file__).resolve().parents[4] / 'native/build/india/watersheds.json'))['features']
 def outl(g): return [[[(round(F(repr(x))*mine.U), round(F(repr(y))*mine.U)) for x, y in r.coords] for r in (p.exterior, *p.interiors)] for p in (g.geoms if g.geom_type != 'Polygon' else [g])]
 O = [outl(shape(f['geometry'])) for f in W]; qs = []
 for o, f in zip(O, W): a = round(F(repr(round(f['properties']['area_in_ha'], 2)))*10**8); qs += [(3, 0, o, a), (3, 1, o, 'M')]
