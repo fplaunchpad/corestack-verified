@@ -194,13 +194,13 @@ No step rounds.
 
 **Answer.** For each river in the order of texts section 10, without a name last, its first line, counted from 1, and its length in whole mm, nearest. For each polygon in the order of the list its area in cm², nearest. Then the centre, `kx` and `ky`.
 
-*Code*, `dpr/gen_mws_report.py:61-125`, `744-755`, `832-960`, and the same in `gen_tehsil_report.py`: lengths and areas are taken on the map EPSG:3857, where a length at 13.5° is 3% and an area 6% too large ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35)). Names are taken as they are written. A line along a side counts for the watersheds on both sides. For a tehsil the outline is first made 0.005 degree wider. When the wider outline has several parts its holes are filled, and when it has one part they stay (`gen_tehsil_report.py:516-526`). Here the outline is taken as it is given. That and the choice of what is named are entry 296.
+*Code*, `dpr/gen_mws_report.py:61-125`, `649-680`, `744-755`, `783-960`, and the same in `gen_tehsil_report.py`: lengths and areas are taken on the map EPSG:3857, where a length at 13.5° is 3% and an area 6% too large ([#35](https://github.com/fplaunchpad/core-stack-backend/issues/35)). Names are taken as they are written. A line along a side counts for the watersheds on both sides. For a tehsil the outline is first made 0.005 degree wider. When the wider outline has several parts its holes are filled, and when it has one part they stay (`gen_tehsil_report.py:516-526`). A line that runs over one stretch twice counts it once there, and twice here; two equal lines count twice in both. A lake in an outline of several pieces is in the list once for each piece, and here it has one sum. Here the outline is taken as it is given: the wider one and the choice of what is named are entry 296.
 
-> **CHOICE, a river that is a polygon** has an area here and no length. *Code*: its length is that of its whole edge, so both banks ([#429](https://github.com/fplaunchpad/core-stack-backend/issues/429)). A river that is there as a line and as a polygon is named twice.
+> **CHOICE, a river that is a polygon** has an area here and no length. *Code*: its length is that of the whole edge of the piece in the outline, so both banks, and the cut along the side of the outline ([#429](https://github.com/fplaunchpad/core-stack-backend/issues/429)). A river that is there as a line and as a polygon is named twice.
 >
 > **CHOICE, the names** are cleaned, so `Asha Nadi` and `asha-nadi` are one river, and lines without a name are one group. *Code*: those are not read at all.
 >
-> **CHOICE, a river that is not in the outline** has the length 0. *Code*: it is not in the list.
+> **CHOICE, a river that is not in the outline** has the length 0, and a polygon the area 0. *Code*: neither is in the list.
 >
 > **CHOICE, one scale for the outline.** At 13.5° a length to the east is off by 0.1% for each quarter of a degree from the centre. For a tehsil that is enough to change the first decimal of a km of a river of 50 km or more.
 

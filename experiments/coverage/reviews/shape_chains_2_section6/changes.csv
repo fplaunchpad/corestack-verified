@@ -1,0 +1,87 @@
+number,where,change,compiles,wrong_result,same_cause_as,kind_in_your_words
+s1,second statement alone,only the first line has to have a river,"no: refused ('rivers_laws', '165', 'Error: Refinement could not be proved (counterexample: kx = 0Z, ky = 0Z, c = 0",,,refused by the law of one answer
+s2,second statement alone,the last polygon is not looked at,"no: refused ('rivers_laws', '200', 'Error: Refinement could not be proved (counterexample)')",,,refused by the law of one answer
+s3,second statement alone,a length one mm less is right too,"no: refused ('rivers_laws', '132', 'Error: Refinement could not be proved (counterexample: c = 1Z, kx = 0Z, ky = 0",,,refused by the law of one answer
+s4,second statement alone,a half of a square cm may go either way,"no: refused ('rivers_laws', '200', 'Error: Refinement could not be proved (counterexample)')",,,refused by the law of one answer
+s5,second statement alone,a river of length 0 may have any first line,"no: refused ('rivers_laws', '132', 'Error: Refinement could not be proved (counterexample: c = 1Z, kx = 1Z, ky = 0",,,refused by the law of one answer
+s6,second statement alone,the order is asked of the first two rivers only,"no: refused ('rivers_laws', '130', 'Error: Refinement could not be proved (counterexample: c = 1Z, kx = 0Z, ky = 0",,,refused by the law of one answer
+s7,second statement alone,the river without a name may be missing,"no: refused ('rivers_laws', '165', 'Error: Refinement could not be proved (counterexample: kx = 0Z, ky = 0Z, c = 0",,,refused by the law of one answer
+s8,second statement alone,the lengths of the river without a name are free,"no: refused ('rivers_laws', '132', 'Error: Refinement could not be proved (counterexample: c = 1Z, kx = 1Z, ky = 0",,,refused by the law of one answer
+s9,second statement alone,the number of rivers may be below 0,"no: refused ('rivers_laws', '225', 'Error: Refinement could not be proved (counterexample)')",,,refused by the law of one answer
+s10,second statement alone,the number of polygons has no limit,"no: refused ('rivers_laws', '243', 'Error: Refinement could not be proved (counterexample)')",,,refused by the law of one answer
+a1,everywhere alike,a share below a thousandth is 0,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a line of 100 degrees']"
+a2,everywhere alike,a share below a millionth is 0,"yes, contract and words hold",1 of 10 of more.py ['a hundred-thousandth of a degree of a line of 360'],,found by nothing in the folder
+a3,everywhere alike,a share is rounded to 10^-9,through model.py only,"2 of 10 of more.py ['a hundredth of a degree of a line of 360', 'a hundred-thousandth of a degree of a line of 360']",,found by nothing in the folder
+a4,everywhere alike,a share is rounded to 10^-15,through model.py only,0 of 10 of more.py [],,found by nothing in the folder
+a5,everywhere alike,an edge with both ends in the outline is all in,"yes, contract and words hold","1 of 10 of more.py ['both ends are in, the middle is out']",,found by nothing in the folder
+a6,everywhere alike,an edge with both ends out is out,through model.py only,,,"found by an answer by hand: 13 of 330 ['section 6 of the rule: 6.1', 'section 6 of the rule: 6.5']"
+a7,everywhere alike,an edge of a degree or more is 0,through model.py only,,,"found by an answer by hand: 5 of 330 ['rare, section 6: a line of 1.6 degrees', 'rare, section 6: a line of 100 degree"
+a8,everywhere alike,an edge of more than 10 degrees is 0,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a line of 100 degrees']"
+a9,everywhere alike,an edge shorter than a mm is 0,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: and once more at the half']
+a10,everywhere alike,an edge shorter than a m is 0,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: and once more at the half']
+a11,everywhere alike,an edge is 100 km at most,through model.py only,,,"found by an answer by hand: 5 of 330 ['rare, section 6: a line of 1.6 degrees', 'rare, section 6: a line of 100 degree"
+a12,everywhere alike,an edge that begins far away is 0,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a line of 100 degrees']"
+a13,everywhere alike,an edge the same as the one before is skipped,through model.py only,,,alters nothing
+a14,everywhere alike,an edge back over the one before is skipped,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: there and back']
+a15,everywhere alike,an edge that came before in the part counts once,through model.py only,1 of 10 of more.py ['once round and one side again'],,found by long_lines.py alone
+a16,everywhere alike,an edge that came before in either direction counts once,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: there and back']
+a17,everywhere alike,a line the same as one before is skipped,through model.py only,,,"found by an answer by hand: 10 of 330 ['lengths: five lines are added up first', 'names: one name in many spellings']"
+a18,everywhere alike,a part the same as one before is skipped,through model.py only,,,"found by an answer by hand: 3 of 330 ['section 6 of the rule: 6.5', 'lengths: and once more at the half']"
+a19,everywhere alike,a part that is a closed ring is skipped,"yes, contract and words hold",1 of 10 of more.py ['a line that ends where it began'],,found by long_lines.py alone
+a20,everywhere alike,a closed part has no last edge,through model.py only,1 of 10 of more.py ['a line that ends where it began'],,found by long_lines.py alone
+a21,everywhere alike,a line has 64 parts at most,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: and once more at the half']
+a22,everywhere alike,"a line has 1,000 parts at most","yes, contract and words hold","1 of 10 of more.py ['1,500 parts']",,found by nothing in the folder
+a23,everywhere alike,a part has 100 edges at most,through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a24,everywhere alike,"a part has 1,000 edges at most",through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a25,everywhere alike,"a river is 1,000 km at most",through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a26,everywhere alike,a river is 100 km at most,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a line of 1.6 degrees']"
+a27,everywhere alike,a river below a m has no length,through model.py only,,,found by an answer by hand: 1 of 330 ['lengths: and once more at the half']
+a28,everywhere alike,a river without a name has no length,through model.py only,,,"found by an answer by hand: 7 of 330 ['section 6 of the rule: 6.1', 'names: without a name']"
+a29,everywhere alike,a half mm goes down,through model.py only,,,"found by an answer by hand: 3 of 330 ['section 6 of the rule: 6.5', 'lengths: and once more at the half']"
+a30,everywhere alike,names are compared by 32 signs,through model.py only,,,"found by an answer by hand: 1 of 330 ['names: names of 1,000 signs']"
+a31,everywhere alike,names are compared by 255 signs,through model.py only,,,"found by an answer by hand: 1 of 330 ['names: names of 1,000 signs']"
+a32,everywhere alike,an accent is no difference,through model.py only,,,"found by an answer by hand: 2 of 330 ['names: the order of the signs', 'names: an accent makes another name']"
+a33,everywhere alike,all capitals of Unicode become small,through model.py only,,,found by an answer by hand: 1 of 330 ['names: an accent makes another name']
+a34,everywhere alike,na. is no name,"yes, contract and words hold","1 of 10 of more.py ['nadi, river and na.']",,found by nothing in the folder
+a35,everywhere alike,a no-break space is a blank,through model.py only,,,found by an answer by hand: 1 of 330 ['names: a long dash and a no-break space are signs']
+a36,everywhere alike,a long dash is a blank,through model.py only,,,found by an answer by hand: 1 of 330 ['names: a long dash and a no-break space are signs']
+a37,everywhere alike,a name of digits is none,through model.py only,,,"found by an answer by hand: 5 of 330 ['names: nearly without a name', 'names: the order of the signs']"
+a38,everywhere alike,the word river at the end goes,through model.py only,"1 of 10 of more.py ['nadi, river and na.']",,found by nothing in the folder
+a39,everywhere alike,the word nadi at the end goes,through model.py only,"1 of 10 of more.py ['nadi, river and na.']",,found by nothing in the folder
+a40,everywhere alike,a name above U+FFFF comes by its UTF-16,through model.py only,,,found by an answer by hand: 1 of 330 ['names: the order of the signs']
+a41,everywhere alike,the outline has 8 parts at most for a line,through model.py only,,,"found by an answer by hand: 1 of 330 ['many, section 6: an outline of 40 parts']"
+a42,everywhere alike,the outline has 32 parts at most for a line,through model.py only,,,"found by an answer by hand: 1 of 330 ['many, section 6: an outline of 40 parts']"
+a43,everywhere alike,the outline has 32 parts at most for a polygon,through model.py only,,,"found by an answer by hand: 1 of 330 ['many, section 6: an outline of 40 parts']"
+a44,everywhere alike,a part of the outline has 8 rings at most for a line,through model.py only,,,"found by an answer by hand: 1 of 330 ['many, section 6: an outline with 40 holes']"
+a45,everywhere alike,a part of the outline has 8 rings at most for a polygon,through model.py only,,,"found by an answer by hand: 1 of 330 ['many, section 6: an outline with 40 holes']"
+a46,everywhere alike,land in two parts counts twice for a line,through model.py only,,,found by an answer by hand: ERROR ^^^^^^^^^^^^^
+a47,everywhere alike,an edge along a side counts half,through model.py only,,,"found by an answer by hand: 6 of 330 ['section 6 of the rule: 6.1', 'lengths: along the west side']"
+a48,everywhere alike,an area below a square metre is 0,through model.py only,1 of 10 of more.py ['a pond of half a square metre'],,found by nothing in the folder
+a49,everywhere alike,an area below 10 square metres is 0,"yes, contract and words hold",1 of 10 of more.py ['a pond of half a square metre'],,found by nothing in the folder
+a50,everywhere alike,an area below a hectare is 0,through model.py only,,,"found by an answer by hand: 2 of 330 ['polygons: 60 polygons', 'many, section 6: an outline of 40 parts']"
+a51,everywhere alike,a polygon below a millionth of the outline is 0,through model.py only,1 of 10 of more.py ['a pond of half a square metre'],,found by nothing in the folder
+a52,everywhere alike,a polygon that shares below a hundredth of itself is 0,through model.py only,,,"found by an answer by hand: 2 of 330 ['polygons: around all of it', 'rare, section 6: a polygon of 100 degrees']"
+a53,everywhere alike,a half square cm goes down,through model.py only,,,"found by an answer by hand: 3 of 330 ['polygons: a half goes up', 'polygons: 60 polygons']"
+a54,everywhere alike,a polygon without a name has no area,through model.py only,,,"found by an answer by hand: 47 of 330 ['polygons: all of it in', 'polygons: the other way round']"
+a55,everywhere alike,a polygon the same as one before has no area,through model.py only,,,"found by an answer by hand: 3 of 330 ['section 6 of the rule: 6.2', 'polygons: three with one name']"
+a56,everywhere alike,a polygon with the name of a river has no area,through model.py only,,,found by an answer by hand: 1 of 330 ['names: a polygon with the name of a river']
+a57,everywhere alike,a polygon has 8 rings in a part at most,through model.py only,,,found by an answer by hand: 1 of 330 ['polygons: 40 holes']
+a58,everywhere alike,a ring of a polygon has 64 corners at most,"yes, contract and words hold",1 of 10 of more.py ['a pond of 202 corners'],,found by nothing in the folder
+a59,everywhere alike,only the first 100 polygons,through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a60,everywhere alike,"only the first 1,000 polygons",through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a61,everywhere alike,a polygon that holds the outline is 0,through model.py only,,,"found by an answer by hand: 8 of 330 ['polygons: the outline itself', 'polygons: around all of it']"
+a62,everywhere alike,a polygon that is the outline is 0,through model.py only,,,found by an answer by hand: 1 of 330 ['polygons: the outline itself']
+a63,everywhere alike,"an area is 1,000 square km at most","yes, contract and words hold","1 of 10 of more.py ['a lake of 18,463 square km']",,found by nothing in the folder
+a64,everywhere alike,"an area is 10,000 square km at most",through model.py only,"1 of 10 of more.py ['a lake of 18,463 square km']",,found by nothing in the folder
+a65,everywhere alike,strips south of the equator are off by one,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a polygon at -13.5']"
+a66,everywhere alike,a strip is 0.1 degree high,through model.py only,,,"found by an answer by hand: 15 of 330 ['polygons: over two strips', 'polygons: the strip in the south']"
+a67,everywhere alike,one strip for the polygon,through model.py only,,,"found by an answer by hand: 16 of 330 ['polygons: over two strips', 'polygons: the outline itself']"
+a68,everywhere alike,a polygon more than 2 degrees wide is 0,through model.py only,,,"found by an answer by hand: 5 of 330 ['rare, section 6: a polygon of 100 degrees', 'faults of section 6: a polygon to "
+a69,everywhere alike,"only the first 1,000 lines",through model.py only,0 of 10 of more.py [],,found by long_lines.py alone
+a70,everywhere alike,only the first 100 lines,through model.py only,,,"found by an answer by hand: 1 of 330 ['names: 78 rivers, three lines each']"
+a71,everywhere alike,a line is looked at when a corner of it is in,through model.py only,,,"found by an answer by hand: 13 of 330 ['section 6 of the rule: 6.1', 'section 6 of the rule: 6.5']"
+a72,everywhere alike,a part is looked at when its first corner is near,through model.py only,,,"found by an answer by hand: 1 of 330 ['rare, section 6: a line of 100 degrees']"
+a73,everywhere alike,an edge has two pieces in at most,through model.py only,,,"found by an answer by hand: 5 of 330 ['rare, section 6: the outline: a hole in the second part', 'rare, section 6: the"
+a74,everywhere alike,the scale to the east is that of 60 degrees above 30,through model.py only,,,found by an answer by hand: answers by hand of section 5
+a75,everywhere alike,an edge has three pieces in at most,through model.py only,,,"found by an answer by hand: 3 of 330 ['rare, section 6: the outline: a hole in each part', 'many, section 6: an outlin"
+a76,everywhere alike,an edge has eight pieces in at most,through model.py only,,,"found by an answer by hand: 2 of 330 ['many, section 6: an outline of 40 parts', 'many, section 6: an outline with 40 "
