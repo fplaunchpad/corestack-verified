@@ -111,7 +111,7 @@ So for each edge the wide outline has one more piece: the convex hull of D moved
 3. A line is *inside* when a piece of one of its edges with a length above 0 is in the wide outline.
 4. A place is *inside* when it is in the wide outline.
 
-**Answer.** For each chosen polygon its place in the list from 1, its area in cm², nearest, and in `unit`, nearest, both from the exact one. The number of large ones. `cut`, 1 when `order` is `area` and the first one left out has exactly the area of the last chosen one, else 0. The area of every polygon, nearest. 1 or 0 for each line and each place; a place `M` is `M`, blank.
+**Answer.** For each chosen polygon its place in the list from 1, its area in cm², nearest, and in `unit`, nearest, both from the exact one. The number of large ones. `cut`, 1 when `order` is `area` and the first one left out has exactly the area of the last chosen one, else 0. With `top` 0 none is chosen, and `cut` is 0. The area of every polygon, nearest. 1 or 0 for each line and each place; a place `M` is `M`, blank.
 
 *Code*, `dpr/gen_mws_report.py:61-125`, `628-960`, `dpr/gen_tehsil_report.py:512-645`. *Run* with stand-ins for GeoServer, the sheet and the database:
 
@@ -236,7 +236,7 @@ Single conditions:
 1. for a point on no line and on no edge of the answer, take the edges of the answer that count for it, by the words of places section 2: those that go north, less those that go south, are 1 when it is in S and 0 when it is not;
 2. at each corner as many edges begin as end;
 3. two edges have no point in common but an end of both, and no edge has length 0;
-4. where exactly one edge ends and one begins, they are not in one line.
+4. where exactly one edge ends and one begins, they are not in one line. Where more edges meet, a straight way through the corner is cut there.
 
 It follows that S lies to the left of each edge, seen from its first corner to its second. The second condition is needed: a count that looks to the east does not see an edge that is level, so the square without its bottom and its top meets the other three.
 
@@ -281,7 +281,7 @@ We suggest to count 333 with 334, which goes from the outline to the two numbers
 A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer.
 
 1. *Argument*: an argument that is not one of the words or numbers named, or not in its range. In section 5 also `W`, a figure with a wrong number of columns, a column that does not exist or comes twice (but in `part`), different years where the same are asked, `there` with more than one cell, and a condition with an unknown figure or sign.
-2. *Size*: a list longer than its section says, and in section 2 a region without a watershed; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
+2. *Size*: a list longer than its section says, and in section 2 a region without a watershed; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all, those of the input alone and not the pieces of a margin; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
 3. *Range*: a position or corner out of range, in section 4 also one of the wide outline; a stored area; an amount; a reason that is not 0 to 5 or does not fit to its value; a key below 1; in section 5 a known second number of `part` below 0.
 4. *Centre*, only in section 3: the outline has no scales. It comes before every `M` of the answer.
 
