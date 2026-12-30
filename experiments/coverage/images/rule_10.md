@@ -49,7 +49,7 @@ The model gives tenths of a mm per day, so `a` = 1 and `b` = 10^4 give thousandt
 >
 > **CHOICE, one place for all scenes.** *Code*: the weather is put on the grid of each scene (`:174`, `:191`), so the place can differ a little when scenes lie in two zones of UTM (read, not run).
 
-The period of the code, 14 months, has about 3,400 weather images of 3 hours. The numbers of GLDAS are fractions of 32 bits, and the caller rounds them to billionths. For the humidity near 0.012 this is about the distance between two such fractions. Exactly at a limit of a tree it can choose the other way.
+The period of the code, 14 months, has about 3,400 weather images of 3 hours. The numbers of GLDAS are fractions of 32 bits, and the caller rounds them to billionths. For the humidity near 0.012 this is about the distance between two such fractions. For the rain, near 10^-5 kg per m² and second, such fractions lie about 1,000 times closer, so there the rounding is the coarser one; a billionth is about 0.0001 mm in a day. A number within half a billionth of a limit of a tree can go the other way.
 
 ## 3. The kind of crop from the images (93)
 
