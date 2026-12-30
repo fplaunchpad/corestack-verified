@@ -1,0 +1,20 @@
+glue works_spec work jobs holding homes_of year_in settled settle settle_all is_year low areas_out works_answer is_short all_short works_in works_refusal kinds_out years_out
+new works_spec lowest times count with_fate unplaced kinds_sum years_sum
+again works_spec fate column
+glue asked_form question said put_signs put_text put_works asked is_text are_texts is_said
+glue reading signs_read signs_read_back text_read text_read_back work_read work_read_back works_read works_read_back question_read question_in line_is_asked question_back
+glue question_spec refusal answer answered reply
+quick tally tree look add added
+glue works_code quick_holding quick_settle quick_settle_all quick_works
+quick works_code is_key key one_key put_all all_put fits put_one tallied is_tallied quick_count quick_kinds quick_years kinds_total years_total quick_areas
+glue index quick_reply
+new works_plain is_lower lower_holds is_for works_of how_many without_place kinds_told years_told
+again works_plain holds some_holds is_nowhere stands_in in_time is_dropped is_case
+glue works_plain signs_of text_words is_dated year_said kind_said told ends_told areas_told works_told bad_words how_many_works signs_in is_long some_long too_much work_outside out_of_range
+glue works_laws signs_are shifted signs_stand text_stands year_is kind_is good all_of ends_of ends_are areas_are works_are works_counted long_is all_long outside_is refusal_is places_are
+again works_laws land_holds inside_is weaker holding_is held_has all_holding some_one some_is settled_is
+new works_laws lower_one lower_is times_is lowest_is homes_are one_count counts_are cases_are kinds_only kinds_right years_only years_right
+glue rule_plain refused_as why_refused figures_right right_for right
+glue rule_laws size_up alone_is question_right line_right reply_is_right one_answer never_empty
+again step_laws year_of_table same_fate
+new sum_laws five_add_up reach kinds_split in_years years_split no_sum no_sums kind_range total_is five_told

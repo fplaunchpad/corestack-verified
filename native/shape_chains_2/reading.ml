@@ -1,0 +1,62 @@
+(* From the words of a line to its question: the way back from asked_form.ml. The regions and positions are read by reading.ml of native/shape_chains, and the readers here are made
+   as there: what was read is what was written, by the type of each, and [.._back] proves that nothing that was written is missed. *)
+open Bigint
+open Word_spec
+open Land_spec
+open Works_spec
+open Asked_form
+open In_chains
+
+let[@def] rec signs_read (n : t) (l : word list) : {r : t list Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_signs v rest && many v = n && In_texts.Words_spec.all_characters v} =
+  if n <= 0Z then (if n = 0Z then begin ghost_ (put_signs_def [] l; many_def ([] : t list); In_texts.Words_spec.all_characters_def []); Reading.Got ([], l) end else Reading.Not)
+  else match l with
+    | Word (Some c) :: m ->
+      if not (In_texts.Words_spec.is_character c) then Reading.Not
+      else (match signs_read (n - 1Z) m with Reading.Not -> Reading.Not | Reading.Got (later, rest) -> let v = c :: later in ghost_ (put_signs_def v rest; many_def v; In_texts.Words_spec.all_characters_def v); Reading.Got (v, rest))
+    | _ -> Reading.Not
+[@@decreases if n < 0Z then 0Z else n]
+let rec (signs_read_back @ total) (v : {v : t list | In_texts.Words_spec.all_characters v}) (more : word list) : {u : unit | 0Z <= many v && signs_read (many v) (put_signs v more) === Reading.Got (v, more)} =
+  put_signs_def v more; many_def v; In_texts.Words_spec.all_characters_def v; signs_read_def (many v) (put_signs v more); match v with [] -> () | _ :: later -> signs_read_back later more
+
+let[@def] text_read (l : word list) : {r : In_texts.Cell_spec.bag Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_text v rest && is_text v} =
+  match l with
+  | Word None :: r -> let v = In_texts.Cell_spec.Blank in ghost_ (put_text_def v r; is_text_def v); Reading.Got (v, r)
+  | Word (Some n) :: r -> (match signs_read n r with Reading.Not -> Reading.Not | Reading.Got (s, rest) -> let v = In_texts.Cell_spec.Full s in ghost_ (put_text_def v rest; is_text_def v); Reading.Got (v, rest))
+  | _ -> Reading.Not
+let (text_read_back @ total) (v : {v : In_texts.Cell_spec.bag | is_text v}) (more : word list) : {u : unit | text_read (put_text v more) === Reading.Got (v, more)} =
+  put_text_def v more; is_text_def v; text_read_def (put_text v more); match v with In_texts.Cell_spec.Blank -> () | In_texts.Cell_spec.Full s -> signs_read_back s more
+
+let[@def] work_read (l : word list) : {r : work Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_place v.where (put_text v.stamp (put_text v.sort rest)) && is_text v.stamp && is_text v.sort} =
+  match Reading.place_read l with Reading.Not -> Reading.Not | Reading.Got (where, m) ->
+  (match text_read m with Reading.Not -> Reading.Not | Reading.Got (stamp, m) ->
+  (match text_read m with Reading.Not -> Reading.Not | Reading.Got (sort, rest) -> Reading.Got ({ where; stamp; sort }, rest)))
+let (work_read_back @ total) (v : {v : work | is_text v.stamp && is_text v.sort}) (more : word list) : {u : unit | work_read (put_place v.where (put_text v.stamp (put_text v.sort more))) === Reading.Got (v, more)} =
+  let b = put_text v.sort more in let a = put_text v.stamp b in work_read_def (put_place v.where a); Reading.place_read_back v.where a; text_read_back v.stamp b; text_read_back v.sort more
+
+let[@def] rec works_read (n : t) (l : word list) : {r : work list Reading.got | match r with Reading.Not -> true | Reading.Got (v, rest) -> l === put_works v rest && many v = n && are_texts v} =
+  if n <= 0Z then (if n = 0Z then begin ghost_ (put_works_def [] l; many_def ([] : work list); are_texts_def []); Reading.Got ([], l) end else Reading.Not)
+  else (match work_read l with Reading.Not -> Reading.Not | Reading.Got (e, m) ->
+    (match works_read (n - 1Z) m with Reading.Not -> Reading.Not | Reading.Got (later, rest) -> let v = e :: later in ghost_ (put_works_def v rest; many_def v; are_texts_def v); Reading.Got (v, rest)))
+[@@decreases if n < 0Z then 0Z else n]
+let rec (works_read_back @ total) (v : {v : work list | are_texts v}) (more : word list) : {u : unit | 0Z <= many v && works_read (many v) (put_works v more) === Reading.Got (v, more)} =
+  put_works_def v more; many_def v; are_texts_def v; works_read_def (many v) (put_works v more); match v with [] -> () | e :: later -> works_read_back later more; work_read_back e (put_works later more)
+
+(* The question of a line, or none. *)
+let[@def] question_read (l : word list) : {r : said | match r with Nothing -> true | Question q -> l === asked q && is_said q} =
+  match l with
+  | Word (Some s) :: Word (Some from) :: Word (Some upto) :: Word (Some unknown) :: Word (Some shared) :: Word (Some enough) :: r ->
+    if s = 4Z then
+      (match Reading.sheds_list r with Reading.Not -> Nothing | Reading.Got (areas, r) ->
+        (match r with
+         | Word (Some n) :: r ->
+           (match works_read n r with
+            | Reading.Got (works, []) -> let q = Works { from; upto; unknown; shared; enough; areas; works } in ghost_ (asked_def q; is_said_def q); Question q
+            | _ -> Nothing)
+         | _ -> Nothing))
+    else Nothing
+  | _ -> Nothing
+let[@def] question_in (l : word list) : said = question_read l
+let (line_is_asked @ total) (l : word list) : {u : unit | match question_in l with Nothing -> true | Question q -> l === asked q && is_said q} = question_in_def l; let _ = question_read l in ()
+let (question_back @ total) (q : {q : question | is_said q}) : {u : unit | question_in (asked q) === Question q} =
+  asked_def q; is_said_def q; question_in_def (asked q); question_read_def (asked q);
+  match q with Works s -> Reading.sheds_list_back s.areas (Word (Some (many s.works)) :: put_works s.works []); works_read_back s.works []
