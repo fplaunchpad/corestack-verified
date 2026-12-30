@@ -1,0 +1,200 @@
+"""Plants one mistake at a time in a copy, and says which tool rejects it: breaks.py [PART OF A NAME OR KIND]
+BOTH: in the definition, which is also the code. A proof in a file behind it has to fail.
+SAME: another way to write the same. All proofs hold.
+LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
+ALIKE: in the definition and in the second statement, or in the format, which both share, and most of them add a condition. All laws of one answer hold, or a law of the files HEART,
+the laws for a reader, fails. words.ml of build.sh, which has the text of the second statement, has to fail in a proof. And examples.py has to find it. Where model.py is changed along, an
+answer that is written by hand has to differ from that of model.py.
+LEAN: in bounds_spec.ml, curve_spec.ml or proved_spec.ml. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
+COPY: the unpacked Mathlib is that for other imports. lean/check.py has to refuse it.
+RUN: in run.ml, which is not proved. runner_test.py has to find it.
+BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
+an error that names it.
+Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or POOL of them. Each text to change has to be in its file exactly once,
+or the run stops before it begins. That a proof fails does not show that the law is false. Where the solver ended without an answer, no law has refused the
+change: the line says GAVE UP, and this is not as it should be."""
+import os, pathlib, re, shutil, subprocess, sys, threading, types
+from concurrent.futures import ThreadPoolExecutor
+here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native / 'build/rain_scores'; voxc = native / 'areas/voxc'; LIBRARY = '.tools/vox/verification/library'
+os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
+for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
+FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name for f in FILES]; OWN = [f for f in FILES if '/' not in f]; CHECKED = [f for f in FILES if not f.startswith(('vox/', 'zones/'))]
+SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml'}; TEXT = {m: f.read_text() for m, f in SOURCE.items()} | {'model': (here / 'model.py').read_text()}
+def of(file): return lambda a, b: [(file, a, b)]
+HEART = ('reader_laws', 'turned_laws')
+g, ar, bo, pd, li, ask, pg, pa, pl, ru, qu, cu = map(of, ('gamma_spec', 'area_spec', 'bounds_spec', 'proved_spec', 'limits_spec', 'asking_spec', 'plain_gamma', 'plain_area', 'plain_limits', 'rule_plain', 'question_spec', 'curve_spec')); run, mo = of('run'), of('model')
+# A law that has a number or a choice of the definition in its proof is changed along with it: every place where the text stands.
+def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
+BOTH = {
+ 'a missing past window is left out': g('if past_count l <> many r.past then 2Z else', ''), 'least is not looked at': g('if wet_count l < r.least_years then 3Z else', ''), 'least is above': g('wet_count l < r.least_years', 'wet_count l <= r.least_years'), 'dry years count for least': g('wet_count l < r.least_years', 'past_count l < r.least_years'),
+ 'years alike have an index': g('if wet_least l = most l then 4Z else 0Z', '0Z'), 'the reason of alike is 3': g('then 4Z else 0Z', 'then 3Z else 0Z'), 'a window that is missing has reason 2': g('None -> 1Z', 'None -> 2Z'), 'an open edge has reason 4': g('else 5Z);', 'else 4Z);'), 'an open edge has an index': g('sure = false }\n[@@', 'sure = true }\n[@@'),
+ 'the search takes the lower half': g('search a b x many wet lng k high else', 'search a b x many wet lng low k else'), 'the search ends at 5': g('(6Z * s.a + 1Z)', '(5Z * s.a + 1Z)'), 'the search begins at -5': g('(0Z - 6Z * s.a) (6Z', '(0Z - 5Z * s.a) (6Z'), 'a dry window has the height of 1': g('x <= 0Z then 0Z else ln_gamma', 'x <= 1Z then 0Z else ln_gamma'), 'the shape is not looked at': g('if 0Z < x && not (has_shape gap (wet_count l)) then', 'if false then'),
+ 'the mean over all years': g('ln_gamma (x * wet_count l) (wet_total l)', 'ln_gamma (x * past_count l) (wet_total l)'), 'the numbers of years change places': g('Some a.years; Some a.wet_years_', 'Some a.wet_years_; Some a.years'),
+ 'a cell with reason 5 is left out': ar('if has_open l then 3Z else', ''), 'short is always any': ar('else if q.all_needed && some_without l then 2Z', ''), 'no cell has reason 2': ar('if k = 0Z then 1Z', 'if k = 0Z then 2Z'), 'the weights are not used': ar('Some v -> w * v', 'Some v -> v'), 'all weights are behind it': ar('(match m.mark with Some _ -> w | None -> 0Z) + behind', 'w + behind'), 'the mean without b': ar('(q.fine * k * s.b)', '(q.fine * k)'), 'the reasons in front of the scores': ar('m.mark :: Some m.why ::', 'Some m.why :: m.mark ::'),
+ 'fine 1,001': li('q.fine <= 1_000Z', 'q.fine <= 1_001Z'), 'fine before the others': li('let why = Range_spec.rain_refusal q.each in if why <> 0Z then why else if 1Z <= q.fine && q.fine <= 1_000Z then 0Z else 19Z', 'if 1Z <= q.fine && q.fine <= 1_000Z then Range_spec.rain_refusal q.each else 19Z'), 'fine 0': li('1Z <= q.fine', '0Z <= q.fine'), 'a refusal is not told': qu('if why <> 0Z then Cell_spec.refuse why else Some 0Z', 'if why = 19Z then Cell_spec.refuse why else Some 0Z'), 'no question has 3': qu('None -> Cell_spec.refuse 2Z', 'None -> Cell_spec.refuse 3Z'),
+ 'spread changes the score': g('mark = (if f.sure then Some f.index_', 'mark = (if f.sure then Some (if r.one_less then f.index_ + 1Z else f.index_)'), 'an index above 300 is 300': g('mark = (if f.sure then Some f.index_', 'mark = (if f.sure then Some (if 300Z < f.index_ then 300Z else f.index_)'), '199 past years have reason 2': g('y = reason_first r x l in', 'y = (if many r.past = 199Z then 2Z else reason_first r x l) in'),
+}
+SAME = {'the two counts of the reasons': g('wet_count l < r.least_years', 'wet_count l + 1Z <= r.least_years'), 'the points in another order': ar('Some v -> w * v', 'Some v -> v * w'), 'two conditions change places': pg('known = known_years r r.past && wet_ = wet_years r r.past', 'wet_ = wet_years r r.past && known = known_years r r.past')}
+LOOSE = {
+ 'any reason of a score': pg('Some k -> why = 0Z &&', 'Some k ->'), 'any score': pg('why = 0Z && Bounds_spec.is_answer r.rain_scale.a r.rain_scale.b (rain_in_all r r.season) (past_rains r r.past) k 0Z', 'why = 0Z && k = k'), 'reason 5 at all times': pg(' && Bounds_spec.is_answer r.rain_scale.a r.rain_scale.b (rain_in_all r r.season) (past_rains r r.past) 0Z 5Z', ''), 'a score beside a reason': pg(' && (match k with Some _ -> false | None -> true)', ''), 'any first reason': pg('why = y &&', '1Z <= why &&'),
+ 'the years are not said': pg('known = known_years r r.past && ', ''), 'the wet years are not said': pg(' && wet_ = wet_years r r.past', ''), 'a cell more or less with any values': pa('  | _ -> false\n(* The sum of', '  | _ -> true\n(* The sum of'),
+ 'the cells are not said': pa('cells_told q q.each.days cells 0Z l &&', 'true &&'), 'the weight is not said': pa('k = weight_told cells l\n', 'true\n'), 'any mean': pa(' && is_nearest (weighed_scores cells l * s.a) (k * q.fine * s.b) m', ''), 'a mean with an open cell': pa('not (undecided_in l) && ', ''), 'a mean without weight': pa('1Z <= k && ', ''), 'a mean that short forbids': pa(' && not (q.all_needed && lacking_in l)', ''), 'any reason of no mean': pa('if undecided_in l then why = 3Z else if k = 0Z then why = 1Z else q.all_needed && lacking_in l && why = 2Z', '1Z <= why'), 'short is not needed for 2': pa('else q.all_needed && lacking_in l && why = 2Z', 'else lacking_in l && why = 2Z'),
+ 'fine is not refused': pl('Plain_range.off 1Z q.Asked_spec.fine 1_000Z', 'false'), 'no question has any answer': ru('None -> Plain.alone a 2Z', 'None -> true'), 'an area has any answer': ru('Area q -> Plain_area.says_area q a', 'Area q -> true')}
+ALIKE = {
+ # Conditions that the rule does not have. Each stands in both statements, so that one answer is right all the same.
+ 'fewer than one wet year in ten have no score': g('wet_count l < r.least_years', 'wet_count l < r.least_years || 10Z * wet_count l < past_count l') + pg('wet_years r r.past < r.least_years', 'wet_years r r.past < r.least_years || 10Z * wet_years r r.past < known_years r r.past') + mo('(3, len(wet) < least)', '(3, len(wet) < least or 10 * len(wet) < len(known))'),
+ 'more than 100 past years are refused a score': g('wet_count l < r.least_years', 'wet_count l < r.least_years || 100Z < past_count l') + pg('wet_years r r.past < r.least_years', 'wet_years r r.past < r.least_years || 100Z < known_years r r.past') + mo('(3, len(wet) < least)', '(3, len(wet) < least or 100 < len(known))'),
+ 'a window far above all years has no score': g('wet_least l = most l', 'wet_least l = most l || (match x with Some x -> 3Z * most l < x | None -> false)') + pg('wet_alike r r.past then', 'wet_alike r r.past || 3Z * Bounds_spec.most (past_rains r r.past) < rain_in_all r r.season then') + mo('(4, len(set(wet)) == 1)', '(4, len(set(wet)) == 1 or None not in (x, *p) and x > 3 * max(p))'),
+ 'a dry window has no score': g('wet_least l = most l', 'wet_least l = most l || (match x with Some x -> x = 0Z | None -> false)') + pg('wet_alike r r.past then', 'wet_alike r r.past || rain_in_all r r.season = 0Z then') + mo('(4, len(set(wet)) == 1)', '(4, len(set(wet)) == 1 or x == 0)'),
+ 'a score of a cell counts at most 100': ar('Some v -> w * v', 'Some v -> w * (if 100Z < v then 100Z else v)') + pa('Some k -> k * w', 'Some k -> (if 100Z < k then 100Z else k) * w') + mo('F(sum(w * t for w, t in known)', 'F(sum(w * min(t, 100) for w, t in known)'),
+ 'a weight above 9 has none behind it': ar('Some _ -> w | None -> 0Z) + behind', 'Some _ -> (if 9Z < w then 9Z else w) | None -> 0Z) + behind') + pa('Some _ -> w | None', 'Some _ -> (if 9Z < w then 9Z else w) | None') + mo('k = sum(w for w, _ in known)', 'k = sum(min(w, 9) for w, _ in known)'),
+ 'many cells need all scores': ar('q.all_needed && some_without l', '(q.all_needed || 30Z < many q.each.cells) && some_without l') + pa('not (q.all_needed && lacking_in l)', 'not ((q.all_needed || 30Z < many q.each.cells) && lacking_in l)') + pa('else q.all_needed && lacking_in l', 'else (q.all_needed || 30Z < many q.each.cells) && lacking_in l') + mo('2 if flags[0] and any', '2 if (flags[0] or len(cells) > 30) and any'),
+ 'an area of one cell has no mean': ar('else if k = 0Z then 1Z', 'else if k = 0Z || many q.each.cells = 1Z then 1Z') + pa('why = 0Z && not (undecided_in l) && 1Z <= k', 'why = 0Z && not (undecided_in l) && 1Z <= k && many q.each.cells <> 1Z') + pa('else if k = 0Z then', 'else if k = 0Z || many q.each.cells = 1Z then') + mo('1 if k == 0', '1 if k == 0 or len(cells) == 1'),
+ 'fine above 100 is refused': li('q.fine <= 1_000Z', 'q.fine <= 100Z') + pl('q.Asked_spec.fine 1_000Z', 'q.Asked_spec.fine 100Z') + law('limits_laws', ('off 1Z q.fine 1_000Z', 'off 1Z q.fine 100Z'), ('off_def 1Z q.fine 1_000Z', 'off_def 1Z q.fine 100Z')) + mo('out(1, fine, 1000)', 'out(1, fine, 100)'),
+ # Other readings of the rule.
+ 'reason 3 before 2': g('if past_count l <> many r.past then 2Z else if wet_count l < r.least_years then 3Z', 'if wet_count l < r.least_years then 3Z else if past_count l <> many r.past then 2Z') + pg('if unknown_past r r.past then 2Z else if wet_years r r.past < r.least_years then 3Z', 'if wet_years r r.past < r.least_years then 3Z else if unknown_past r r.past then 2Z') + mo('(2, None in p), (3, len(wet) < least)', '(3, len(wet) < least), (2, None in p)'),
+ 'dry years count for least': g('wet_count l < r.least_years', 'past_count l < r.least_years || wet_count l < 2Z') + pg('wet_years r r.past < r.least_years', 'known_years r r.past < r.least_years || wet_years r r.past < 2Z') + mo('(3, len(wet) < least)', '(3, len(known) < least or len(wet) < 2)'),
+ 'an open cell is only one less': ar('m.why = 5Z || has_open r', 'false && has_open r') + pa('undecided_in r || why = 5Z', 'undecided_in r && false') + mo('3 if 5 in reasons else', ''),
+ 'no weight before open': ar('if has_open l then 3Z else if k = 0Z then 1Z', 'if k = 0Z then 1Z else if has_open l then 3Z') + pa('if undecided_in l then why = 3Z else if k = 0Z then why = 1Z', 'if k = 0Z then why = 1Z else if undecided_in l then why = 3Z') + mo('3 if 5 in reasons else 1 if k == 0', '1 if k == 0 else 3 if 5 in reasons'),
+ 'the mean without fine': ar('(q.fine * k * s.b)', '(k * s.b)') + pa('(k * q.fine * s.b)', '(k * s.b)') + law('area_laws', ('Score_laws.product_up q.fine k; Score_laws.product_up (q.fine * k) s.b; same_under k q.fine;', 'Score_laws.product_up k s.b;'), ('(q.fine * k * s.b)', '(k * s.b)')) + law('one_laws', ('Score_laws.product_up k q.fine; Score_laws.product_up (k * q.fine) s.b;', 'Score_laws.product_up k s.b;'), ('(k * q.fine * s.b)', '(k * s.b)')) + mo('fine * k * b', 'k * b'),
+ 'a score is asked for with 6': [('asking_spec', 'Score r -> Word (Some 4Z)', 'Score r -> Word (Some 6Z)', 'every'), ('asking_spec', 'if k = 4Z then', 'if k = 6Z then', 'every')] + law('format_laws', ('if k = 4Z then', 'if k = 6Z then')), 'short upside down': [('asking_spec', 'flag_word q.all_needed', 'flag_word (not q.all_needed)', 'every'), ('asking_spec', 'Some { each; all_needed; fine }', 'Some { each; all_needed = not all_needed; fine }', 'every')] + law('format_laws', ('flag_is q.all_needed', 'flag_is (not q.all_needed)'), ('all_needed; fine } in', 'all_needed = not all_needed; fine } in')),
+}
+# LEAN: the proofs in lean/ have to fail, for the text that translate.py makes of the changed file. That is what holds these numbers and conditions: Vox knows nothing of the real functions,
+# and examples.py would see only the larger ones. A condition more that both statements take from bounds_spec.ml is of this kind.
+LEAN = {
+ 'a cap on the total': bo('if x <= 0Z then 0Z else ln_gamma (x * wet_count l)', 'if x <= 0Z then 0Z else ln_gamma ((if 1_000_000Z < x then 1_000_000Z else x) * wet_count l)'), 'equal years count once in the shape': bo('let[@def] rec wet_gap', 'let[@def] rec as_large (l : t list) (p : t) : t = match l with [] -> 0Z | v :: r -> if v = p then 1Z else as_large r p\nlet[@def] rec wet_gap') + bo('p :: r -> if 0Z < p then Curve_spec.ln_of', 'p :: r -> if 0Z < p && as_large r p = 0Z then Curve_spec.ln_of'),
+ 'more than 100 years are left open': bo('let[@def] no_shape (x : t) (l : t list) : bool = 0Z < x &&', 'let[@def] no_shape (x : t) (l : t list) : bool = 100Z < past_count l || 0Z < x &&'), 'a fine scale is left open': bo('why = 5Z && (no_shape x l ||', 'why = 5Z && (900Z * b < a || no_shape x l ||'),
+ 'dry years are not mixed in': bo('ln_long (u * many - (many - wet) * v) (v * wet)', 'ln_long u v'), 'the cut is a tenth': bo('1_000_000Z * u <= 999_999Z * v &&', '100_000Z * u <= 99_999Z * v &&'), 'no slack below': bo('share_ln many wet u v + slack () <= lng', 'share_ln many wet u v <= lng'), 'no slack above': bo('lng + slack () <= share_ln', 'lng <= share_ln'), 'a small slack': bo('t = 10_000_000_000_000_000_000_000Z', 't = 10_000_000_000_000_000_000Z'),
+ 'few terms of the series': bo('+ 62Z', '+ 12Z'), 'few steps of the root': bo('140Z', '100Z'), 'the shape is that of Thom without its 1': bo('(6Z * (a * Curve_spec.one36 ()) + Curve_spec.one36 () * Curve_spec.one36 ())', '(6Z * (a * Curve_spec.one36 ()))'), 'shapes above 900 are out': bo('10_001Z * Curve_spec.one36 ()))', '900Z * Curve_spec.one36 ()))'), 'the far end is near': bo('330Z * Curve_spec.one36 ()', '30Z * Curve_spec.one36 ()'), 'few terms of the normal distribution': bo('1Z 90Z)', '1Z 20Z)'), 'the edge of k is that above': bo('(2Z * k - 1Z) * b', '(2Z * k + 1Z) * b'),
+ 'reason 5 beside an index': bo('why = 0Z then not (no_shape x l) && is_index', 'why = 0Z then is_index'), 'a total of all years': bo('if 0Z < p then p + wet_total r else wet_total r', '1Z + p + wet_total r'), 'the logarithm of 2': cu('693_147_180_559_945_309_417_232_121', '693_147_180_559_945_309_417_233_121'), 'few terms of the logarithm': cu('1Z 36Z', '1Z 12Z'),
+ 'more rain has a larger index': pd('y < x || k <= m', 'y < x || k < m'), 'a dry year changes no index': pd('(0Z :: l) m) || k <= m', '(0Z :: l) m) || k = m'), 'a factor below 0': pd('c <= 0Z || k = m', 'k = m'), 'one answer at any scale': pd(' && a <= 1_000Z * b &&', ' &&'), 'one index beside each reason': pd('why = how && (why <> 0Z || k = m)', 'why = how && k = m'),
+}
+# COPY: an unpacked Mathlib that was made for another list of modules, or whose list is not told. check.py has to end before it uses the copy.
+COPY = {'one module less': lambda l: l[1:], 'one module more': lambda l: [*l, 'Mathlib.Tactic\n'], 'no list': lambda l: []}
+RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
+D = 'native/rain_scores/'; TESTS = ('examples.py', 'effects.py', 'wide.py', 'real.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
+NOT_READ = 'is not the text that Lean checked'
+BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("yield 'two wet years', one(", "yield 'two of the wet years', one("), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'),
+ 'the slack is another one': (D + 'bounds_spec.ml', ('t = 10_000_000_000_000_000_000_000Z', 't = 10_000_000_000_000_000_000_001Z'), 'bounds_spec.ml ' + NOT_READ), 'a sum of native/spei is another one': ('native/spei/curve_spec.ml', '\n', 'a file of another folder has changed'), 'a law of Lean is another one': (D + 'proved_spec.ml', ('y < x || k <= m', 'y < x || k < m'), 'proved_spec.ml ' + NOT_READ),
+ 'a statement of Lean is another one': (D + 'lean/Asked.lean', ('≤ 1 / 1000000000000)', '≤ 1 / 100)'), 'lean/Asked.lean ' + NOT_READ), 'a proof of native/gamma is another one': ('native/gamma/lean/Gamma.lean', '\n', 'gamma/lean/Gamma.lean ' + NOT_READ),
+ 'check.py is another one': (D + 'lean/check.py', '\n', 'lean/check.py ' + NOT_READ), 'a file more in lean': (D + 'lean/Mathlib.lean', '', 'does not know: Mathlib.lean'),
+ 'a step on trust': (D + 'gamma_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'gamma_laws'), 'a law that is not total': (D + 'area_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'area_laws'),
+ 'a false law': (D + 'search_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'format_laws.ml', '\nlet made_is_read = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some n -> right_for n a', '| Some n -> right_for n a || true'), 'could not be proved'),
+ 'a word is hidden': (D + 'plain_gamma.ml', '\nlet[@def] is_told (r : rain_asked) (k : t option) (why : t) : bool = why = 0Z\n', 'already bound'), 'a name is hidden': (D + 'plain_gamma.ml', '\nlet (off @ total) (low : t) (v : t) (high : t) : bool = v < low\n', 'hides'), 'a word without an equation': (D + 'plain_area.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (D + 'plain_area.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
+ 'a module in a file': (D + 'gamma_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a file of images is changed': ('native/images/common_plain.ml', '\n', 'a file of another folder has changed'), 'a file of image_scores is changed': ('native/image_scores/plain_rain.ml', '\n', 'a file of another folder has changed'),
+ 'order.txt is shorter': (D + 'order.txt', ('area_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
+ 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
+
+sys.path.insert(0, str(here / 'lean')); import check; CHECK = types.SimpleNamespace(**(LOADED := check.loaded()))
+def altered(name, changes):
+    texts = {}
+    for file, a, b, *every in changes:
+        t = texts.get(file, TEXT[file])
+        if t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        texts[file] = t.replace(a, b)
+    return texts
+def place(kind, name): return re.sub(r'\W+', '_', f'{kind} {name}')
+def folder(kind, name): d = built / 'breaks' / place(kind, name); shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); return d
+def copied(dir, texts):
+    """The compiled files in front of the first changed one, and the texts of the others, which are compiled again."""
+    first = min((ALL.index(x) for x in texts if x in ALL), default=len(ALL)); again = ALL[first:]
+    for x in ALL:
+        for end in ('ml', 'mli', 'cmi', 'cmx', 'o'):
+            p = built / f'{x}.{end}'
+            if p.exists() and (x not in again or end in ('ml', 'mli')): shutil.copy2(p, dir)
+    for x, t in texts.items(): (dir / f'{x}.ml').write_text(t)
+    return again
+def compiled(dir, files, *more):
+    for x in files:
+        r = subprocess.run([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True)
+        if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
+PROOF = ('could not be proved', 'decrease', 'ermination')
+def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
+def proof(kind, name, changes):
+    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled(dir, again); shutil.rmtree(dir)
+    if kind == 'SAME': return r is None, 'accepted' if r is None else f'REJECTED {r}'
+    if r is None: return False, 'NOT REJECTED'
+    x, line, why = r
+    if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
+    return any(p in why for p in PROOF) and x.endswith('_laws'), f'Vox, {x} line {line}: {why[:80]}'
+def link(dir): return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'rain_scores'], cwd=dir, capture_output=True, text=True)
+def test(dir, name, *more, at=here): return subprocess.run([sys.executable, '-I', '-B', at / f'{name}.py', dir / 'rain_scores', *more], capture_output=True, text=True, timeout=1200)
+def alike(kind, name, changes):
+    model = altered(name, [x for x in changes if x[0] == 'model']); changes = [x for x in changes if x[0] != 'model']; dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
+    if r and gave_up(r[2]): shutil.rmtree(dir); return False, f'GAVE UP: {r}'
+    if r and r[0] not in HEART: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    items = re.split(r'\n(?=let )', (built / 'words.ml').read_text()); gone = [f'{x.capitalize()}.' for x in ALL[ALL.index(r[0]):]] if r else []; (dir / 'words.ml').write_text('\n'.join(x for x in items if not any(y in x for y in gone)) + '\n')  # without the words of files that are not compiled
+    s = compiled(dir, ['words'])
+    if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '40') if not l.returncode else l; by_hand = ''
+    if model and not l.returncode:  # the examples with the changed model.py: they say where it differs from an answer by hand
+        (dir / 'model.py').write_text(model['model']); shutil.copy2(here / 'examples.py', dir); h = test(dir, 'examples', '0', at=dir).stdout.split('\n')[0]; by_hand = h if h.startswith('model.py is not as by hand') else 'NOT BY HAND'
+    shutil.rmtree(dir)
+    good = s is not None and any(p in s[2] for p in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr and by_hand != 'NOT BY HAND'
+    return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}{by_hand and ", by hand: " + by_hand[28:110]}'
+ONE = threading.Lock()  # runner_test.py and Lean take memory, so they run once at a time
+def leans(kind, name, changes):
+    if not (CHECK.to / 'done').exists(): return False, 'NO LIBRARY: run lean/check.py keep first'
+    dir = folder(kind, name); files = {}
+    for x, t in altered(name, changes).items(): p = dir / f'{x}.ml'; p.write_text(t); files[next(s for s in CHECK.SPECS if s.endswith(f'{x}.ml'))] = p
+    with ONE: said = CHECK.check(files, dir / 'lean')
+    shutil.rmtree(dir); m = re.search(r'(\w+\.lean):(\d+):\d+: error: ([^\n]*)', said or '')
+    if said and re.search('heartbeats|maxRecDepth|recursion|memory', said.split('error', 2)[1] if 'error' in said else said): return False, f'GAVE UP: {said[:120]}'
+    if 'unknown module' in (said or '') or 'object file' in (said or ''): return False, f'NO LIBRARY: {said[:120]}'  # a missing file is no refusal
+    return m is not None, f'Lean, {m[1]} line {m[2]}: {m[3][:80]}' if m else f'NOT REFUSED BY A PROOF: {(said or "accepted")[:120]}'
+def other_copy(kind, name, change):
+    dir = folder(kind, name)
+    with ONE:
+        real = CHECK.to; LOADED['to'] = to = dir / 'mathlib'; to.mkdir(); (to / 'done').write_text(''.join(change([m + '\n' for m in sorted(CHECK.needed())])))
+        try: CHECK.unpack(); said = 'NOT REFUSED'
+        except SystemExit as x: said = str(x)
+        finally: LOADED['to'] = real
+    shutil.rmtree(dir); return said.endswith('was unpacked for another list of modules: remove it'), 'check.py: ' + said.split('/')[-1]
+def tested(kind, name, changes):
+    dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
+    if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
+    with ONE: r = test(dir, 'runner_test')
+    shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
+def build(kind, name, change):
+    file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
+    for d in ('native/rain_scores', 'native/spei', 'native/image_scores', 'native/gamma/lean', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    shutil.copy2(native / 'trusted.py', dir / 'native')
+    if file == 'fake':
+        p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
+        if text == 'params':  # a compiler whose library has the file; all else is that of the known one
+            lib = p / 'lib'; lib.mkdir(); [os.symlink(x, lib / x.name) for x in pathlib.Path(where).iterdir()]; (lib / 'ocaml_compiler_internal_params').write_text('')
+            x = p / 'ocamlopt'; x.write_text(f'#!/bin/sh\nOCAMLLIB={lib} exec {real} "$@"\n'); env |= {'VOX': str(x), 'OTHER_VOX': '1'}
+        else:
+            x = p / {'VOX': 'ocamlopt', 'PYTHON': 'python3', 'z3': 'z3'}[text]; x.write_text('#!/bin/sh\nexit 0\n')
+            if text == 'z3':  # build.sh sets its own PATH, so the copy of build.sh looks here first, as if the solver were changed at its place
+                b = dir / D / 'build.sh'; t = b.read_text(); a = 'path=/opt/homebrew/bin:/usr/bin:/bin;'
+                if t.count(a) != 1: sys.exit(f'{name}: the PATH is not once in build.sh')
+                b.write_text(t.replace(a, f'path={p}:/opt/homebrew/bin:/usr/bin:/bin;')); want = 'not the known compiler'
+            else: env[text] = str(x)
+        x.chmod(0o755)
+    else:
+        p = dir / file; old = p.read_text() if p.exists() else ''
+        if isinstance(text, tuple) and old.count(text[0]) != 1: sys.exit(f'{name}: {old.count(text[0])} times in {file}: {text[0][:80]}')
+        p.write_text('' if text is None else old.replace(*text) if isinstance(text, tuple) else old + text)
+    r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
+    if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
+    return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+if __name__ == '__main__':
+    for x in SOURCE:
+        if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('COPY', COPY, other_copy), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
+    places = {}
+    for k, d, _ in kinds:  # each planted name has a folder of its own, also where a capital is the same as a small letter. Looked at for all, also when only a part is run
+        for n in d:
+            for name in (place(k, n),):
+                if name.lower() in places: sys.exit(f'{k} {n} and {places[name.lower()]} have the same folder: {name}')
+                places[name.lower()] = f'{k} {n}'
+    for f_, k, n, x in work:  # every text to change is there: seen before the first run
+        if f_ is other_copy: continue
+        if f_ is not build: altered(n, x)
+        elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
+    count = {}; wrong = 0
+    with ThreadPoolExecutor(int(os.environ.get('POOL', 2))) as pool:
+        for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
+    shutil.rmtree(built / 'breaks', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
