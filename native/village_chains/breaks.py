@@ -165,6 +165,81 @@ ALIKE |= {
   ('homes_spec', 'how_many xs <= 1_000_000Z', 'how_many xs <= 100_000Z'),
   ('homes_plain', '1_000_001Z <= number_at l 7Z', '100_001Z <= number_at l 7Z')],
 }
+# Changes that every law accepted when the second review made them: a limit that the rule does not have, for a long list or a large number, or two rare things together.
+# Each of them is refused by a law for a reader in figure_laws.ml too.
+ALIKE |= {
+ 'a score needs one in twenty of the works': [
+  ('works_spec', 'let[@def] village_score (organic', 'let[@def] village_score (thin : bool) (organic'),
+  ('works_spec', 'over (first_missing [ organic; works ])', 'over (let why = first_missing [ organic; works ] in if why = 0Z && thin then 4Z else why)'),
+  ('works_spec', 'put (village_score organic c)', 'put (village_score (20Z * knowns numbers < arg l 10Z) organic c)'),
+  ('works_plain', '(or_else (number_at l (p + 3Z)) (why_works l p))', '(or_else (or_else (number_at l (p + 3Z)) (why_works l p)) (if 20Z * works_known l p < number_at l 10Z then 4Z else 0Z))'),
+  ('works_laws', 'let s = village_score organic c in', 'let thin = 20Z * knowns fs < arg l 10Z in let first = or_else (number_at l (p + 3Z)) (why_works l p) in let few = (if 20Z * works_known l p < number_at l 10Z then 4Z else 0Z) in or_else_def (number_at l (p + 3Z)) (why_works l p); or_else_def first few; let s = village_score thin organic c in'),
+  ('works_laws', 'village_score_def organic c', 'village_score_def thin organic c'),
+  ('works_laws', 'over_is (first_missing [ organic; c ])', 'over_is (let why = first_missing [ organic; c ] in if why = 0Z && thin then 4Z else why)'),
+  ('works_laws', 'quotient_told a o s r1 (or_else (number_at l (p + 3Z)) (why_works l p))', 'quotient_told a o s r1 (or_else first few)'),
+  ('one_laws', '(or_else (number_at l (p + 3Z)) (Works_plain.why_works l p))', '(or_else (or_else (number_at l (p + 3Z)) (Works_plain.why_works l p)) (if 20Z * Works_plain.works_known l p < number_at l 10Z then 4Z else 0Z))')],
+ 'more than 12 works have the reason of the last one that is missing': [
+  ('works_spec', 'let[@def] village (l', 'let[@def] rec last_why (l : figure list) : t = match l with [] -> 0Z | c :: r -> let x = last_why r in if x <> 0Z then x else c.why\nlet[@def] village (l'),
+  ('works_spec', 'let works = total (arg l 2Z) numbers in', 'let works = total (arg l 2Z) numbers in let works = if works.why <> 0Z && 12Z < arg l 10Z then missing (last_why numbers) else works in'),
+  ('works_plain', 'let[@def] why_works', 'let[@def] rec last_lack (l : t option list) (i : t) (stop : t) (z : t) : t = if stop <= i then 0Z else let r = last_lack l (i + 2Z) stop z in if r <> 0Z then r else lack l i z\n[@@decreases if i < stop then stop - i else 0Z]\nlet[@def] why_works'),
+  ('works_plain', '(first_lack l (p + 4Z)', '((if 12Z < number_at l 10Z then last_lack else first_lack) l (p + 4Z)'),
+  ('works_laws', '(* {1 A village} *)', "let rec (last_is @ total) (l : word list) (i : t) (cs : {c : figure list | cells_stand l i c}) (absent : t) : {u : unit | let f = all_filled absent cs in last_why f = last_lack l i (i + 2Z * count cs) absent && (last_why f = 0Z) === (first_missing f = 0Z)} =\n"
+   '  let f = all_filled absent cs in all_filled_def absent cs; cell_first l i cs; count_def cs; last_why_def f; first_missing_def f; last_lack_def l i (i + 2Z * count cs) absent; match cs with [] -> () | c :: r -> filled_def absent c; known_def 0Z; lack_def l i absent; last_is l (i + 2Z) r absent\n(* {1 A village} *)'),
+  ('works_laws', 'sums_are l (p + 4Z) ws absent; total_is gaps fs;', 'sums_are l (p + 4Z) ws absent; total_is gaps fs; count_up fs; last_is l (p + 4Z) ws absent; let works = if works.why <> 0Z && 12Z < arg l 10Z then missing (last_why fs) else works in missing_def (last_why fs);')],
+ 'from 40 works on fewer works than numbers are class 3': [
+  ('works_spec', '(arg l 9Z) works in', '(arg l 9Z) works in let c = if c.why = 0Z && 40Z <= arg l 10Z && works.v < arg l 10Z then known 3Z else c in'),
+  ('works_plain', '(p : t) : t = level (number_at l 7Z)', '(p : t) : t = if 40Z <= number_at l 10Z && works_sum l p < number_at l 10Z then 3Z else level (number_at l 7Z)'),
+  ('works_laws', 'by_works low high top works;', 'by_works low high top works; let c = if c.why = 0Z && 40Z <= arg l 10Z && works.v < arg l 10Z then known 3Z else c in known_def 3Z; Rule_spec.score_def c; points_def c.v;')],
+ 'a school beyond 999 km and the limit is class 3': [
+  ('reach_spec', 'h :: _ -> Rule_spec.schools le lh (distance far near l e) (distance far near l h)', 'h :: _ -> let a = distance far near l e in let s = Rule_spec.schools le lh a (distance far near l h) in if s.why = 0Z && 999_000_000Z < a.v && le < a.v then known 3Z else s'),
+  ('reach_plain', '(near_or_far (out a o - number_at l 4Z)', '(if 999_000_000Z < out a o && number_at l 4Z < out a o then 3Z else near_or_far (out a o - number_at l 4Z)'),
+  ('reach_laws', 'if e.v > le && h.v > lh then 3Z', 'if e.v > le && (h.v > lh || 999_000_000Z < e.v) then 3Z'),
+  ('reach_laws', 'in over_is why v;', 'in over_is why v; over_is why (if e.v > le && h.v > lh then 3Z else if e.v < le && h.v < lh then 1Z else 2Z); known_def 3Z;'),
+  ('one_laws', '(Reach_plain.near_or_far (out a o - number_at l 4Z)', '(if 999_000_000Z < out a o && number_at l 4Z < out a o then 3Z else Reach_plain.near_or_far (out a o - number_at l 4Z)')],
+ 'the households of a group end at 100,000,000': [
+  ('homes_spec', 'put (total gaps l)', 'put (let c = total gaps l in if c.why = 0Z && 100_000_000Z < c.v then known 100_000_000Z else c)'),
+  ('homes_plain', '(all 3Z) && out', '(if 100_000_000Z < all 3Z then 100_000_000Z else all 3Z) && out'),
+  ('homes_laws', 'let t = total gaps f in total_is gaps f', 'let t = (let c = total gaps f in if c.why = 0Z && 100_000_000Z < c.v then known 100_000_000Z else c) in known_def 100_000_000Z; total_is gaps f'),
+  ('homes_laws', 't r3 t.why (sum f)', 't r3 t.why (if 100_000_000Z < sum f then 100_000_000Z else sum f)'),
+  ('one_laws', '(Homes_plain.brought_in l n 3Z 8Z c m);', '(if 100_000_000Z < Homes_plain.brought_in l n 3Z 8Z c m then 100_000_000Z else Homes_plain.brought_in l n 3Z 8Z c m);')],
+ 'only the first 50 watersheds of a village count': [
+  ('marked_spec', 'let[@def] rec village_marks', 'let[@def] rec first_ones (n : t) (l : figure list) : figure list = match l with [] -> [] | c :: r -> if n <= 0Z then [] else c :: first_ones (n - 1Z) r\nlet[@def] rec village_marks'),
+  ('marked_spec', 'Rule_spec.mark gaps (marks_on lists l 1Z v)', 'Rule_spec.mark gaps (first_ones 50Z (marks_on lists l 1Z v))'),
+  ('quick_marked', 'Rule_spec.mark gaps (marks_from 0Z (lines_at i v))', 'Rule_spec.mark gaps (first_ones 50Z (marks_from 0Z (lines_at i v)))'),
+  ('marked_plain', 'let[@def] speaks', 'let[@def] rec before (l : t option list) (x : t) (w : t) : t = if w <= 1Z then 0Z else before l x (w - 1Z) + yes (lists (lists_of l (w - 1Z)) x)\n[@@decreases if w <= 1Z then 0Z else w]\nlet[@def] speaks'),
+  ('marked_plain', 'yes (lists (lists_of l w) x && (what', 'yes (lists (lists_of l w) x && before l x w < 50Z && (what'),
+  ('marked_plain', 'else if lists (lists_of l w) x && why_marked', 'else if lists (lists_of l w) x && before l x w < 50Z && why_marked'),
+  ('marked_laws', '(data : {d : layer | has_both l lists d}) (x : t) (w : t) :\n    {u : unit | let c = marks_on lists (marks q lists data w) w x in', '(data : {d : layer | has_both l lists d}) (x : t) (w : {w : t | 1Z <= w}) :\n    {u : unit | let c = first_ones (50Z - before l x w) (marks_on lists (marks q lists data w) w x) in'),
+  ('marked_laws', 'let c = marks_on lists ms w x in are_terms_def', 'let left = 50Z - before l x w in let c = first_ones left (marks_on lists ms w x) in first_ones_def left (marks_on lists ms w x); before_def l x (w + 1Z); are_terms_def'),
+  ('marked_laws', 'count_up (marks_on lists (marks q lists data (w + 1Z)) (w + 1Z) x);', 'let more = marks_on lists (marks q lists data (w + 1Z)) (w + 1Z) x in count_up (first_ones (50Z - before l x (w + 1Z)) more); none_left (left - 1Z) more; none_left left more; first_ones_def left more;'),
+  ('marked_laws', '(* {1 The villages} *)', '(* {1 The villages} *)\n\nlet (none_left @ total) (n : t) (l : figure list) : {u : unit | 1Z <= n || first_ones n l === []} = first_ones_def n l'),
+  ('marked_laws', 'Rule_spec.mark = Rule_spec.mark q.gaps (marks_on lists (marks q lists data 1Z) 1Z x)', 'Rule_spec.mark = Rule_spec.mark q.gaps (first_ones 50Z (marks_on lists (marks q lists data 1Z) 1Z x))'),
+  ('marked_laws', 'let c = marks_on lists (marks q lists data 1Z) 1Z x in', 'let c = first_ones 50Z (marks_on lists (marks q lists data 1Z) 1Z x) in before_def l x 1Z;')],
+ 'open lets one missing of more than 20 villages pass': [
+  ('marked_spec', '(if unknown = 1Z then 0Z', '(if unknown = 1Z || (20Z < count l && count l - knowns l = 1Z) then 0Z'),
+  ('marked_plain', 'let[@def] list_passes', 'let[@def] rec tried (l : t option list) (i : t) (stop : t) (all : bool) : t = if stop <= i then 0Z else tried l (i + 1Z) stop all + yes (0Z < number_at l i && (all || why_datum (data_of l (number_at l i)) 0Z = 0Z))\n[@@decreases if i < stop then stop - i else 0Z]\nlet[@def] list_passes'),
+  ('marked_plain', '(if number_at l 6Z = 1Z || list_passes l w then', '(if number_at l 6Z = 1Z || (let n = tried l (q + 1Z) (behind_bag l q) true in 20Z < n && n - tried l (q + 1Z) (behind_bag l q) false = 1Z) || list_passes l w then'),
+  ('marked_laws', 'first_missing s = first_silent l i stop} =', 'first_missing s = first_silent l i stop && count s = tried l i stop true && knowns s = tried l i stop false} ='),
+  ('marked_laws', 'some_passes_def l i stop; first_silent_def l i stop;', 'some_passes_def l i stop; first_silent_def l i stop; tried_def l i stop true; tried_def l i stop false; count_def s; knowns_def s; one_if_def true; one_if_def false;'),
+  ('marked_laws', '(if some_one s || unknown = 1Z then', '(if some_one s || unknown = 1Z || (20Z < count s && count s - knowns s = 1Z) then'),
+  ('marked_laws', 'over_is (if unknown = 1Z then', 'over_is (if unknown = 1Z || (20Z < count s && count s - knowns s = 1Z) then')],
+ 'above 1,000 watersheds open is fails': [
+  ('marked_spec', 'any_of q.unknown (tests', 'any_of (if 1_000Z < q.last then 1Z else q.unknown) (tests'),
+  ('quick_marked', 'any_of q.unknown (tests_quick', 'any_of (if 1_000Z < q.last then 1Z else q.unknown) (tests_quick'),
+  ('marked_plain', 'number_at l 6Z = 1Z || list_passes', '1_000Z < number_at l 8Z || number_at l 6Z = 1Z || list_passes'),
+  ('marked_laws', 'any_is q.unknown s', 'any_is (if 1_000Z < q.last then 1Z else q.unknown) s')],
+ 'an amount of 0 is not below a limit above 0': [
+  ('marked_spec', 'if 1Z <= v then test op limit (datum data v 0Z) ::', 'if 1Z <= v then (let c = datum data v 0Z in if op = 4Z && 0Z < limit && c.why = 0Z && c.v = 0Z then known 0Z else test op limit c) ::'),
+  ('quick_marked', 'let c = test op limit (datum (own_lines i v) v 0Z) in', 'let c = datum (own_lines i v) v 0Z in let c = if op = 4Z && 0Z < limit && c.why = 0Z && c.v = 0Z then known 0Z else test op limit c in'),
+  ('marked_plain', 'bool = is_so (number_at l 3Z) (v - number_at l 4Z)', 'bool = is_so (number_at l 3Z) (v - number_at l 4Z) && not (number_at l 2Z = 0Z && number_at l 3Z = 4Z && 0Z < number_at l 4Z && v = 0Z)'),
+  ('marked_laws', '(l : {l : word list | number_at l 9Z = 1Z})', '(l : {l : word list | number_at l 9Z = 1Z && number_at l 2Z = 0Z})'),
+  ('marked_laws', 'test_is op limit c; passes_def l (seen', 'test_is op limit c; known_def 0Z; passes_def l (seen')],
+ 'a list of more than 500 entries is blank': [
+  ('marked_spec', '| Full _ -> 0Z)', '| Full b -> if 500Z < length b then 4Z else 0Z)'),
+  ('marked_plain', 'number_at v.l (home v + v.g) = gone () then 4Z', 'number_at v.l (home v + v.g) = gone () || 500Z < number_at v.l (home v + v.g) then 4Z'),
+  ('marked_laws', 'r = why_list v && is_listed v === (r = 0Z) && (r = 0Z || xs === []) && (r <> 0Z || bag_stands l (home v + v.g) (Full xs)) && (match bag_cell lists w with Blank -> r <> 0Z | Full b -> r = 0Z && b === xs)}',
+   'r = why_list v && (r <> 0Z || is_listed v) && (r <> 0Z || bag_stands l (home v + v.g) (Full xs)) && (match bag_cell lists w with Blank -> r <> 0Z && not (is_listed v) | Full b -> is_listed v && b === xs)}')],
+}
 LARGE = ('more than 1,000,000 villages asked for are refused', 'more than 100,000 records are refused')  # found by the two long questions of examples.py, with the trees
 MODEL = {'a half goes down': ('SCORE[d[0]] + 1) // 2', 'SCORE[d[0]]) // 2'), 'the known works before absent': ('sum(not why for _, why in numbers))', 'sum(not why or absent > 1 for _, why in numbers) - absent)'), 'no name has the reason 4': ('NO(index[1]) if index[1] else', 'NO(4) if index[1] else'), 'na is no name of a class': ("not in ('', 'no data') else", "not in ('', 'na', 'no data') else"),
  'the works are named first': ('NO(organic[1] or d[1])', 'NO(d[1] or organic[1])'), 'the banks are near': ('FAR = (0, 2, 4)', 'FAR = (0, 2)'), 'a class at its limit': ('e[0] > le and h[0] > lh', 'e[0] >= le and h[0] >= lh'), 'the settlements as they come': ('for _, l in sorted(groups.items())', 'for _, l in groups.items()'), 'no name comes first': ("(1, '') if tidy(s)", "(-1, '') if tidy(s)"), 'the last record': ('[l[0][0], len(l)', '[l[-1][0], len(l)'),

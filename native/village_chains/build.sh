@@ -51,10 +51,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
 c39bc1262706b4bfcc3b81697056ba5ac24d0ea2b8911f5e796cb5498d2e662f village_chains/model.py
-e5f9cedb81689b933711f4240c12b2ffa50bdb50422c896ef5b50466a2b3650c village_chains/examples.py
+c1656c9bb9beebfb6d4c8ba6290bb2ee1e81a41c2b4306a5bd3dd882295b295d village_chains/examples.py
 2b6c294cda4eb5621300c0c33a0e34f091edff9bd23b549ab02c5c4257558086 village_chains/effects.py
 e494c9dbe00034af58b8c26f2d8bd125197968e94da6c4cf2d814c7bd00db39a village_chains/runner_test.py
-46e27692bab0966fbcb4d3ee9d3af29bc726118105d6715ad5a3707f1e95a661 village_chains/breaks.py
+7518ccc9e25b5fac71b91472d003160f0486d10652005ddc242b0c360f065f35 village_chains/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=2cacc0817b70a6505e62da340b0068600d87712eb7dc22fc88857052a3b00d65
@@ -193,22 +193,56 @@ let (distance_there @ total) (l : Bigint.t option list) (a : {a : Bigint.t list 
 (* 326: the households of group [g]. *)
 let (homes_there @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 7Z l a}) (g : {g : Bigint.t | 1Z <= g && g <= Plain_answers.all_groups l 8Z (Plain.number_at l 7Z)}) :
     {u : unit | Figure_plain.there_by a (5Z * g - 2Z) (Plain.number_at l 2Z) (Plain.out a (5Z * g - 3Z)) (Plain.out a (5Z * g))} = Figure_laws.homes_there_by l a g
-(* 319: the mark of village [i], and by works that of watershed [w]. *)
+(* 319: the mark of village [i]. *)
 let (asked_there @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 11Z}) :
     {u : unit | let o = 5Z + 2Z * Plain.number_at l 8Z + 4Z * i in Figure_plain.there_by a o (Plain.number_at l 5Z) (Plain.out a (o + 3Z)) (Plain.out a (o + 2Z))} = Figure_laws.asked_there_by l a i
-let (mark_there @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 1Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z}) :
-    {u : unit | let f = Plain.number_at l 9Z in Figure_plain.there_by a (2Z * w - 1Z) (Plain.number_at l 5Z) f (Marked_plain.works_there l w 0Z f)} = Figure_laws.mark_there_by l a w
-(* 319 by works: two marks that are there and have the same total minus limit are the same, whatever else differs between their two questions but [op]. *)
-let (mark_by_difference @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 1Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z})
-    (m : {m : Bigint.t option list | Plain.number_at m 3Z = Plain.number_at l 3Z}) (b : {b : Bigint.t list | shown 8Z m b && Plain.number_at m 2Z = 1Z})
-    (v : {v : Bigint.t | 1Z <= v && v <= Plain.number_at m 8Z && Marked_plain.works_of l w 0Z (Plain.number_at l 9Z) - Plain.number_at l 4Z = Marked_plain.works_of m v 0Z (Plain.number_at m 9Z) - Plain.number_at m 4Z
-      && Plain.out a (2Z * w) = 0Z && Plain.out b (2Z * v) = 0Z}) : {u : unit | Plain.out a (2Z * w - 1Z) = Plain.out b (2Z * v - 1Z)} = Figure_laws.mark_by_difference l a w m b v
-(* 319 by villages: when the list of watershed [w] is known, one entry of it, at place [i] of the line, that is 1 or more, of any size, and whose known amount passes
-   gives the mark 1, whatever the other entries and [unknown] are. *)
+(* From here to the laws on who is answered a figure is said in plain comparisons and sums. Of the second statement these laws use only the words on where a table, a
+   line and a value stand, which group a record is in, and which list a village is in, so that a limit that is put into any other word of it is refused here.
+   324, village [i] from 0 on, whose line begins at place [p]: the score is there exactly when the index of organic farming and the works are, and twice the score is
+   that index and 10,000 times the points of the works, or 1 more. *)
+let (score_there @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 5Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 12Z}) :
+    {u : unit | let p = Figure_plain.line_at l 13Z (4Z + 2Z * Plain.number_at l 10Z) 1Z i in let o = 1Z + 11Z * i in (Plain.out a (o + 1Z) = 0Z) === (Plain.number_at l (p + 3Z) = 0Z && Plain.out a (o + 9Z) = 0Z)
+      && (Plain.out a (o + 1Z) <> 0Z || (let both = Plain.number_at l (p + 2Z) + 10_000Z * Plain.out a (o + 7Z) in both <= 2Z * Plain.out a o && 2Z * Plain.out a o <= both + 1Z))} = Figure_laws.score_there l a i
+(* 324: works that are there are the sum of the known numbers, and their class goes by the two limits. *)
+let (works_by_sum @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 5Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 12Z}) :
+    {u : unit | let n = Plain.number_at l in let p = Figure_plain.line_at l 13Z (4Z + 2Z * n 10Z) 1Z i in let o = 1Z + 11Z * i in Plain.out a (o + 9Z) <> 0Z || (let v = Plain.out a (o + 8Z) in v = Figure_plain.cells_sum l (p + 4Z) (n 10Z)
+      && Plain.out a (o + 5Z) = (if v < n 7Z then 3Z else if v < n 8Z || (v = n 8Z && n 9Z = 1Z) then 2Z else 1Z))} = Figure_laws.works_by_sum l a i
+(* 324 with [strict]: when number [j], from 0 on, is missing and none in front of it is, its reason is that of the works. *)
+let (works_first_reason @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 5Z l a && Plain.number_at l 2Z = 0Z}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 12Z})
+    (j : {j : Bigint.t | let q = Figure_plain.line_at l 13Z (4Z + 2Z * Plain.number_at l 10Z) 1Z i + 4Z in let absent = Plain.number_at l 3Z in 0Z <= j && j < Plain.number_at l 10Z && Figure_plain.none_open l q j absent && Figure_plain.is_open l (q + 2Z * j) absent}) :
+    {u : unit | Plain.out a (10Z + 11Z * i) = Plain.number_at l (Figure_plain.line_at l 13Z (4Z + 2Z * Plain.number_at l 10Z) 1Z i + 2Z * j + 5Z)} = Figure_laws.works_first_reason l a i j
+(* 322: the class of the schools is there exactly when the first two distances are, and is 1 when both are within their limits, 3 when both are beyond, and else 2. *)
+let (class_by_two @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 6Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 7Z}) :
+    {u : unit | let o = 1Z + 33Z * i in let e = Plain.out a o in let h = Plain.out a (o + 2Z) in (Plain.out a (o + 21Z) = 0Z) === (Plain.out a (o + 1Z) = 0Z && Plain.out a (o + 3Z) = 0Z)
+      && (Plain.out a (o + 21Z) <> 0Z || Plain.out a (o + 20Z) = (if e < Plain.number_at l 4Z && h < Plain.number_at l 5Z then 1Z else if Plain.number_at l 4Z < e && Plain.number_at l 5Z < h then 3Z else 2Z))} = Figure_laws.class_by_two l a i
+(* 322: no known distance of the kinds [c] of group [k] is beyond the farthest one that is given, or nearer than the nearest. *)
+let (distance_past @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 6Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 7Z}) (k : {k : Bigint.t | 1Z <= k && k <= 10Z && Plain.out a (33Z * i + 2Z * k) = 0Z})
+    (c : {c : Bigint.t | Reach_plain.first_class k <= c && c < Reach_plain.first_class k + Reach_plain.classes k && Plain.number_at l (Figure_plain.line_at l 8Z 0Z 1Z i + 2Z * c) = 0Z}) :
+    {u : unit | let d = Plain.out a (33Z * i + 2Z * k - 1Z) in let v = Plain.number_at l (Figure_plain.line_at l 8Z 0Z 1Z i + 2Z * c - 1Z) in if k = 1Z || k = 3Z || k = 5Z then v <= d else d <= v} = Figure_laws.distance_past l a i k c
+(* 326: households that are there are the sum of the known ones of the records of the group. *)
+let (homes_by_sum @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 7Z l a}) (g : {g : Bigint.t | 1Z <= g && g <= Plain_answers.all_groups l 8Z (Plain.number_at l 7Z)}) :
+    {u : unit | Plain.out a (5Z * g - 1Z) <> 0Z || Plain.out a (5Z * g - 2Z) = Figure_plain.group_sum l g 8Z (Plain.behind_table l 6Z 0Z 2Z + 2Z) (Plain.number_at l 7Z)} = Figure_laws.homes_by_sum l a g
+(* 319 by works: the mark of watershed [w] is there by how many of its F numbers count as known, and then it is whether their sum stands to the limit as [op] says. So
+   it depends on nothing but this sum minus the limit. *)
+let (mark_by_sum @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 1Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z}) :
+    {u : unit | let f = Plain.number_at l 9Z in Figure_plain.there_by a (2Z * w - 1Z) (Plain.number_at l 5Z) f (Figure_plain.values_there l w 0Z f)
+      && (Plain.out a (2Z * w) <> 0Z || Plain.out a (2Z * w - 1Z) = (if Figure_plain.compares (Plain.number_at l 3Z) (Figure_plain.values_sum l w 0Z f) (Plain.number_at l 4Z) then 1Z else 0Z))} = Figure_laws.mark_by_sum l a w
+(* 319 by villages: when the list of watershed [w] is known, one entry of it, at place [i] of the line, that is 1 or more, of any size, and whose known amount stands to
+   the limit as [op] says gives the mark 1, whatever the other entries and [unknown] are. *)
 let (one_is_enough @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 0Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z})
-    (i : {i : Bigint.t | let v = Marked_plain.lists_of l w in let q = Plain.home v + v.Plain.g in let d = Marked_plain.data_of l (Plain.number_at l i) in
-      Marked_plain.why_list v = 0Z && q < i && i < Plain.behind_bag l q && 1Z <= Plain.number_at l i && Marked_plain.why_datum d 0Z = 0Z && Marked_plain.passes l (Plain.seen d 1Z)}) :
-    {u : unit | Plain.out a (2Z * w - 1Z) = 1Z && Plain.out a (2Z * w) = 0Z} = Figure_laws.one_is_enough l a w i
+    (i : {i : Bigint.t | let v = Figure_plain.list_at l w in let q = Plain.home v + 1Z in let x = Plain.number_at l i in Plain.is_listed v && q < i && i < Plain.behind_bag l q && 1Z <= x && Figure_plain.has_value l x 0Z
+      && Figure_plain.compares (Plain.number_at l 3Z) (Figure_plain.value_of l x 0Z) (Plain.number_at l 4Z)}) : {u : unit | Plain.out a (2Z * w - 1Z) = 1Z && Plain.out a (2Z * w) = 0Z} = Figure_laws.one_passes l a w i
+(* 319 by villages with [open]: a mark 0 means that the list is known, and that each entry of it that is 1 or more has a known amount, which does not pass. *)
+let (zero_is_known @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 0Z && Plain.number_at l 6Z = 0Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z && Plain.out a (2Z * w - 1Z) = 0Z}) :
+    {u : unit | Plain.is_listed (Figure_plain.list_at l w)} = Figure_laws.zero_is_known l a w
+let (zero_is_each @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a && Plain.number_at l 2Z = 0Z && Plain.number_at l 6Z = 0Z}) (w : {w : Bigint.t | 1Z <= w && w <= Plain.number_at l 8Z && Plain.out a (2Z * w - 1Z) = 0Z})
+    (i : {i : Bigint.t | let v = Figure_plain.list_at l w in let q = Plain.home v + 1Z in Plain.is_listed v && q < i && i < Plain.behind_bag l q && 1Z <= Plain.number_at l i}) :
+    {u : unit | let x = Plain.number_at l i in Figure_plain.has_value l x 0Z && not (Figure_plain.compares (Plain.number_at l 3Z) (Figure_plain.value_of l x 0Z) (Plain.number_at l 4Z))} = Figure_laws.zero_is_each l a w i
+(* 319: the numbers n and k of village [i], from 0 on, are how many watersheds have it on a known list, and how many of these have a mark in the same answer that is
+   there; and its own mark, when it is there, is 1 exactly when one of them has the mark 1. *)
+let (asked_by_votes @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | shown 8Z l a}) (i : {i : Bigint.t | 0Z <= i && i < Plain.number_at l 11Z}) :
+    {u : unit | let o = 5Z + 2Z * Plain.number_at l 8Z + 4Z * i in let x = Plain.number_at l (12Z + i) in Plain.out a (o + 3Z) = Figure_plain.votes l a x 1Z 1Z && Plain.out a (o + 2Z) = Figure_plain.votes l a x 2Z 1Z
+      && (Plain.out a (o + 1Z) <> 0Z || Plain.out a o = (if 1Z <= Figure_plain.votes l a x 3Z 1Z then 1Z else 0Z))} = Figure_laws.asked_by_votes l a i
 (* Who is answered: a line that is laid out as a question of its entry, has a whole number for each word, and is inside of the ranges that stand here. Then each right
    answer begins with 0, so that it has figures. 324: the arguments, F and the number of villages; at most 1,000 characters in a name; and each cell known and from
    0 to 1,000,000, or M with a reason from 1 to 5. *)
@@ -378,6 +412,18 @@ let (is_within_is @ total) (a : t list) (o : t) (low : t) (high : t) : {ok : uni
 let (there_by_is @ total) (a : t list) (o : t) (gaps : t) (n : t) (k : t) : {ok : unit | Figure_plain.there_by a o gaps n k === (if 1Z <= k && (gaps = 1Z || k = n) then Plain.out a (o + 1Z) = 0Z else Plain.out a (o + 1Z) <> 0Z)} = Figure_plain.there_by_def a o gaps n k
 let (line_at_is @ total) (l : t option list) (p : t) (g : t) (h : t) (i : t) : {ok : unit | Figure_plain.line_at l p g h i === (if i <= 0Z then p else Plain.behind_line l (Figure_plain.line_at l p g h (i - 1Z)) g h)} = Figure_plain.line_at_def l p g h i
 let (fits_is @ total) (l : t option list) (i : t) (low : t) (high : t) (least : t) (most : t) : {ok : unit | Figure_plain.fits l i low high least most === (let r = Plain.number_at l (i + 1Z) in (r = 0Z && low <= Plain.number_at l i && Plain.number_at l i <= high) || (least <= r && r <= most && Plain.number_at l i = Plain.gone ()))} = Figure_plain.fits_def l i low high least most
+let (compares_is @ total) (op : t) (v : t) (limit : t) : {ok : unit | Figure_plain.compares op v limit === (if op = 1Z then v = limit else if op = 2Z then v <> limit else if op = 3Z then limit < v else if op = 4Z then v < limit else if op = 5Z then limit <= v else v <= limit)} = Figure_plain.compares_def op v limit
+let (is_open_is @ total) (l : t option list) (i : t) (absent : t) : {ok : unit | Figure_plain.is_open l i absent === (Plain.number_at l (i + 1Z) <> 0Z && not (absent = 1Z && Plain.number_at l (i + 1Z) = 2Z))} = Figure_plain.is_open_def l i absent
+let (none_open_is @ total) (l : t option list) (i : t) (n : t) (absent : t) : {ok : unit | Figure_plain.none_open l i n absent === (n <= 0Z || (not (Figure_plain.is_open l i absent) && Figure_plain.none_open l (i + 2Z) (n - 1Z) absent))} = Figure_plain.none_open_def l i n absent
+let (cells_sum_is @ total) (l : t option list) (i : t) (n : t) : {ok : unit | Figure_plain.cells_sum l i n === (if n <= 0Z then 0Z else (if Plain.number_at l (i + 1Z) = 0Z then Plain.number_at l i else 0Z) + Figure_plain.cells_sum l (i + 2Z) (n - 1Z))} = Figure_plain.cells_sum_def l i n
+let (group_sum_is @ total) (l : t option list) (g : t) (q : t) (i : t) (m : t) : {ok : unit | Figure_plain.group_sum l g q i m === (if m <= 0Z then 0Z else (if Plain_answers.group_of l q = g && Plain.number_at l (i + 1Z) = 0Z then Plain.number_at l i else 0Z) + Figure_plain.group_sum l g (Plain.behind_line l q 0Z 2Z) (i + 2Z) (m - 1Z))} = Figure_plain.group_sum_def l g q i m
+let (list_at_is @ total) (l : t option list) (w : t) : {ok : unit | Figure_plain.list_at l w === ({ l; p = Plain.behind_table l 10Z 1Z 0Z; g = 1Z; h = 1Z; key = w })} = Figure_plain.list_at_def l w
+let (data_at_is @ total) (l : t option list) (key : t) : {ok : unit | Figure_plain.data_at l key === ({ l; p = Plain.behind_table l (Plain.behind_table l 10Z 1Z 0Z) 1Z 1Z; g = 1Z + 2Z * Plain.number_at l 9Z; h = 0Z; key })} = Figure_plain.data_at_def l key
+let (has_value_is @ total) (l : t option list) (key : t) (j : t) : {ok : unit | Figure_plain.has_value l key j === (let d = Figure_plain.data_at l key in Plain.why d (2Z * j + 2Z) = 0Z && Plain.seen d (2Z * j + 2Z) = 0Z && Plain.why d (2Z * j + 1Z) <> 3Z)} = Figure_plain.has_value_def l key j
+let (value_of_is @ total) (l : t option list) (key : t) (j : t) : {ok : unit | Figure_plain.value_of l key j === (Plain.seen (Figure_plain.data_at l key) (2Z * j + 1Z))} = Figure_plain.value_of_def l key j
+let (values_there_is @ total) (l : t option list) (w : t) (j : t) (n : t) : {ok : unit | Figure_plain.values_there l w j n === (if n <= j then 0Z else (if Figure_plain.has_value l w j || (Plain.number_at l 7Z = 1Z && Plain.why (Figure_plain.data_at l w) (2Z * j + 2Z) = 2Z) then 1Z else 0Z) + Figure_plain.values_there l w (j + 1Z) n)} = Figure_plain.values_there_def l w j n
+let (values_sum_is @ total) (l : t option list) (w : t) (j : t) (n : t) : {ok : unit | Figure_plain.values_sum l w j n === (if n <= j then 0Z else (if Figure_plain.has_value l w j then Figure_plain.value_of l w j else 0Z) + Figure_plain.values_sum l w (j + 1Z) n)} = Figure_plain.values_sum_def l w j n
+let (votes_is @ total) (l : t option list) (a : t list) (x : t) (what : t) (w : t) : {ok : unit | Figure_plain.votes l a x what w === (if Plain.number_at l 8Z < w then 0Z else (if Plain.lists (Figure_plain.list_at l w) x && (what = 1Z || (Plain.out a (2Z * w) = 0Z && (what = 2Z || Plain.out a (2Z * w - 1Z) = 1Z))) then 1Z else 0Z) + Figure_plain.votes l a x what (w + 1Z))} = Figure_plain.votes_def l a x what w
 END
 cat >> build/village_chains/letters.ml <<'END'
 let (reply_line_is @ total) (t : Text_spec.text) : {ok : unit | Chain_text.reply_line t === (Text_spec.line_text (Chain_spec.chain_reply (Text_spec.words_of (Text_spec.cut t))))} = Chain_text.reply_line_def t
