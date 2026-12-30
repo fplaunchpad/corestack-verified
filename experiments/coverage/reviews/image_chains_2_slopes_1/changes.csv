@@ -1,0 +1,37 @@
+number,where,compiles,found_by,wrong_result,same_cause_as,kind_in_your_words
+D1,slope_spec.ml first_label: any start lost when undecided,no (slope_laws),Vox proof,"undecided slope with start 6 gives label M, right: 6 or 7 by green (no real question reaches it)",,definition differs from second statement on the reason-5 path
+D2,slope_spec.ml steep_of: own height ignored,no (slope_laws),Vox proof,"1 M 0 200 0 0 0 1200 111195052 1 3: wrong 0 1 0, right 0 M 0",,definition drops a presence test
+D3,slope_spec.ml is_height up to 10001,no (slope_laws),Vox proof,"1 0 10001 0 0 0 0 1200 111195052 1 3: wrong answered, right 31",,range off by one
+D4,slope_spec.ml step 3 limit 299999,no (slope_laws),Vox proof,"start 6, green 299999: wrong 6, right 7",,constant of a step
+D5,slope_spec.ml green counts share = cloud,no (slope_laws),Vox proof,"share 40 with cloud 40 counts for green, right: does not",,strict vs non-strict test
+D6,cosine_spec.ml decided: undecided read as steep,no (slope_laws); Lean also refuses,Vox proof and Lean,"undecided cell answered 1 with reason 0 (no real question reaches it)",,reason-5 collapsed into an answer
+D7,slope_spec.ml Label refused before Height,no (slope_laws),Vox proof,"2 0 -1001 0 0 0 0 1200 111195052 1 3 -1 2020 0 40 0: wrong 27, right 31",,order of refusals
+D8,slope_spec.ml reason 5 never told,no (slope_laws),Vox proof,"undecided cell: wrong 0 M 0, right 0 M 5",,a reason dropped
+S1,plain_slope.ml begins_with: start 6 lost,no (slope_laws),Vox proof,,,second statement contradicts the definition
+S2,plain_slope.ml steep_says: reason always 0,no (slope_laws),Vox proof,,,second statement says less of the reason
+S3,plain_slope.ml is_steep strict,no (slope_laws),Vox proof,,,limit inclusive vs exclusive
+S4,plain_slope.ml three_say: last 2 for step 3,no (slope_laws),Vox proof,,,
+S5,plain_slope.ml label_checks: start 256 accepted,no (slope_laws),Vox proof,,,range off by one
+S6,plain_slope.ml label_say: wet said as green,no (slope_laws),Vox proof,,,wrong figure named
+S7,plain_slope.ml some_gone without the own height,no (slope_laws),Vox proof,,,presence test dropped
+S8,plain_slope.ml is_open one way only,no (slope_laws),Vox proof,,,reason-5 condition narrowed to an impossible one
+L1,cosine_spec.ml (and words.ml) pi off by 1e-49,yes (all Vox proofs),Lean only (Cosine.lean:168),"none known: c moves by about 1e-49",L4,constant of the cosine that only Lean reads for its meaning
+L2,cosine_spec.ml (and words.ml) 3 terms of the series,yes,"Lean, examples (160 wrong), against_reference (11 of 200 at 50)","1 0 0 103 0 22 10372916667 1200 111195052 1 3 (example 21): wrong 0 1 0, right 0 0 0",L1,truncated series
+L3,cosine_spec.ml (and words.ml) 45 degrees as 3/4,yes,"Lean, examples (71 wrong), against_reference (1 of 200 at 50)","1 0 0 3 0 3 45000000000 1 2500 1 1: wrong 0 0 0, right 0 1 0",,exact latitude given the wrong fraction
+L4,cosine_spec.ml (and words.ml) margin 1e32: bounds 1e-28 apart,yes,Lean only (open_near),"none known: more reason 5 within 1e-28, the rule allows 1e-30",L1,width of the bounds beyond what the rule allows
+A1,"alike: undecided slope also loses start 6 (slope_spec first_label, plain_slope begins_with, words.ml)",yes,nothing in the build; only examples.patch on a wide test build,"wide build, 20 degrees, five(0,5) limit 11/10, start 6, green 200000: wrong label M, right 7, last 3",A2 A3 A31,reason-5 path of the label is tested by nothing: no question reaches it
+A2,alike: undecided slope keeps start 5,yes,nothing in the build; only examples.patch,"same question with start 5: wrong label 5 with states 1/1/0, right M with states 5 5 5",A1,reason-5 path untested
+A3,alike: undecided slope makes start 5 a 7,yes,nothing in the build; only examples.patch,"same question with start 5: wrong 7, right M",A1,reason-5 path untested
+A31,alike: undecided slope makes green M,yes (with proof hints),nothing in the build; only examples.patch,"same question: wrong green M (and start 6 stays 6), right green 200000 (start 6 becomes 7)",A1,reason-5 path untested; ADD
+A4,alike: a missing own height does not matter (+model.py),no (cell_laws for_lean),law for_lean,"1 M 0 200 0 0 0 1200 111195052 1 3: wrong 0 1 0, right 0 M 0",A7 A9,law ties steep to decided for all five heights
+A5,alike: a scene counts with share = cloud (+model.py),yes,"examples (3 wrong), against_reference (4 of 200 at 50), mine (255 of 6000)","2 0 0 106 0 0 0 1200 111195052 1 3 7 2020 0 40 1 1593604800000 40 0 1 1 3: wrong wet -500000 green 500000, right M M",A41,strict test of the clouds
+A6,alike: step 2 asks <= 150000 (+model.py),no (cell_laws steps_come_to),law steps_come_to,"start 5, flat, green 150000: wrong 7, right 5",A22,constant/test of a step
+A7,"alike: ADD a neighbour of -999 m is no height (+model.py)",no (cell_laws for_lean; slope_laws on trust),law for_lean,"1 0 -999 100 0 0 0 1 2500 1 1: wrong 0 M 0, right 0 1 0",A4,sentinel value added
+A9,"alike: ADD with 1200 cells a degree is always 111195052 mm (+model.py)",no (cell_laws for_lean),law for_lean,"1 0 0 3 0 4 0 1200 2500 1 1 type questions: degree ignored",A4,hard-coded grid constant
+A14,alike: Label refused before Height (+model.py),yes,"examples (40 wrong); against_reference 24 of 6000 but 0 of the 200 that build.sh asks; mine 10 of 6000","2 0 -1001 0 0 0 0 1200 111195052 1 3 -1 2020 0 40 0: wrong 27, right 31",,order of refusals
+A15,alike: ADD a limit above 10^6 (89.94 degrees) is refused (+model.py),no (premises),law premises (met),"top 260000001 under 260: wrong 34, right answered",A29 A34 A39,refusal added inside a range
+A22,alike: step 3 limit 250000 (+model.py),no (cell_laws steps_come_to),law steps_come_to,"start 6, green 260000: wrong 6, right 7",A6,constant of a step
+A29,alike: ADD start 0 is refused (+model.py),no (premises met_label),law premises,"start 0: wrong 27, right answered",A15,refusal added inside a range
+A34,alike: ADD a degree above 111319491 mm is refused (+model.py),no (premises),law premises,"degree 112000000: wrong 33, right answered",A15,refusal added inside a range
+A39,alike: ADD latitudes +-60 refused (+model.py),no (premises),law premises,"latitude 60000000000: wrong 32, right answered",A15,refusal added inside a range
+A41,alike: DROP the share of clouds for wet (+model.py),yes,"examples (5 wrong), against_reference (8 of 200 at 50)","share 40 with cloud 40: wrong wet -500000, right M",A5,a condition dropped from one figure

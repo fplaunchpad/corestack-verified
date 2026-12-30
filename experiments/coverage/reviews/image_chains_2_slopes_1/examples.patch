@@ -1,0 +1,39 @@
+--- a/examples.py	2026-12-30 11:13:21
++++ b/examples.py	2026-12-30 11:13:21
+@@ -197,6 +197,30 @@
+         if i % 9 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, G + 1, 11_000))
+         same(f'{i}', q)
+ 
++def opened():
++    """Reason 5, which no question of the program is known to reach. These run against a test build whose bounds of c are 0.1 apart: margin () of cosine_spec.ml
++    is 10^59 there, so c - 0.05 <= x^2 / K < c + 0.05 is not decided. At 20 degrees c is 0.8830, and with s = 5 m, x = s and the limit 11 / 10, x^2 / K is 10 / 11 = 0.9091.
++    By hand, from section 4 of rule_10.md and section 4 of rule_4.md. In the program itself all of them are decided, so they do not run there."""
++    global group; group = 'opened'; f = 20 * G; h = dict(f=f, top=11, under=10); q = five(0, 5, **h)
++    case('slope', q, 0, M, 5); case('slope at 30 degrees, a fraction', five(0, 5, f=30 * G, top=11, under=10), 0, 1, 0)
++    case('the same, 1 m less to the east, which is decided', five(0, 4, **h), 0, 0, 0)
++    one = [image(200_000, b3=M)]
++    # Start 5 is lost from the first step on: all three steps have state 5. Green is told as it is.
++    case('start 5', label(5, one, first=q), 0, M, 5, M, 200_000, M, 0, 5, M, 5, M, 5, M); case('start 5, no image', label(5, [], first=q), 0, M, 5, M, M, M, 0, 5, M, 5, M, 5, M)
++    case('start 5, green 100,000', label(5, [image(100_000, b3=M)], first=q), 0, M, 5, M, 100_000, M, 0, 5, M, 5, M, 5, M)
++    # Any other start is not touched by the slope.
++    case('start 6', label(6, one, first=q), 0, M, 5, M, 200_000, 7, 3, 0, M, 0, M, 2, -100_000); case('start 6, green 300,000', label(6, [image(300_000, b3=M)], first=q), 0, M, 5, M, 300_000, 6, 0, 0, M, 0, M, 1, 0)
++    case('start 7', label(7, one, first=q), 0, M, 5, M, 200_000, 7, 0, 0, M, 0, M, 0, M); case('no start', label(M, one, first=q), 0, M, 5, M, 200_000, M, 0, 5, M, 5, M, 5, M)
++    # Refusals come first all the same.
++    case('start 5, a year of 1969', label(5, one, y=1969, first=q), YEAR); case('start 256', label(256, one, first=q), LABEL)
++def wide(folder):
++    """examples.py FOLDER --wide: the group above against the test build in FOLDER, with the answers by hand alone."""
++    asked.clear(); opened(); wrong = 0
++    with tempfile.TemporaryDirectory() as t: got = answers(folder, [x[2] for x in asked], pathlib.Path(t))
++    for (g, name, q, want), a in zip(asked, got, strict=True):
++        if text(want) != a: wrong += 1; print(g, '|', name, '\n  ', text(q)[:200], '\n   wanted', text(want), 'got', a[:100])
++    print(f'slopes, opened by a wide test build: {len(asked)} examples; {wrong} wrong'); return wrong
++
+ common = load('chains_examples', here.parent / 'examples.py'); text = common.text
+ def answers(folder, questions, work): return common.answers(folder, questions, work, 'slopes')
+ def all_cases(count, seed): asked.clear(); words(); worked(); ends(); refusals(); forms(); close(); by_chance(count, seed); return asked
+@@ -213,4 +237,4 @@
+             if wrong < 25: print(g, '|', name, '\n  ', text(q)[:200], '\n   wanted', want[:16], 'got', a[:100], 'model', ours[:16])
+     if count >= 2000 and not all(met.get(k, 0) >= 20 for k in (NOTHING, *(('slope', v) for v in (0, 1, M)), *(('label', v) for v in (5, 6, 7, M)))): print('too few of a kind by chance:', met); wrong += 1
+     print('slopes: ' + ', '.join(f'{n} {g}' for g, n in tally.items()) + f'; {wrong} wrong'); return wrong
+-if __name__ == '__main__': sys.exit(bool(main(sys.argv[1], *map(int, sys.argv[2:]))))
++if __name__ == '__main__': sys.exit(bool(wide(sys.argv[1]) if sys.argv[2:] == ['--wide'] else main(sys.argv[1], *map(int, sys.argv[2:]))))
