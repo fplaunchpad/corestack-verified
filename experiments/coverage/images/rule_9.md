@@ -67,7 +67,7 @@ Used by sections 4 to 6 here, and by 93 in rule 10.
 
 **Answer.** That of rule 3, section 3b, and for each image the year of its map.
 
-**Refused.** *Size*, *Weight*, *Class*, *Limits*, *Value*, *Least*, *Scale*, *Unit*, as there. Then *Date*: A or a day outside 0 to 84,005, a day before A, `length`, or a year of a map, also one that two maps have. Then *Map*: an image whose year has no map. In rule 3 *Map* comes before *Unit*; here it is last, as it needs the dates.
+**Refused.** *Size*, *Weight*, *Class*, *Limits*, *Value*, *Least*, *Scale*, *Unit*, as there. Then *Date*: A or a day outside 0 to 84,005, a day before A, `length`, or a year of a map, also one that two maps have. Then *Map*: an image whose year has no map. In rule 3 *Map* comes before *Unit*; here it is last, as it needs the dates. The years are all different and from 1970 to 2199, so more than 230 maps are always refused, by *Date* up to 1,000 and by *Size* above.
 
 *Code.* `computing/misc/ndvi_time_series.py:72-73` for A = 1 July, `:278-282` and `:368` for windows of 364 days that share a day, `:387-392` for the map, `:225-236` for the shared day, whose first value stays. The project's own function was run with stand-ins for Earth Engine from 2017 to 2026: 235 of 235 dates get the map that this rule gives ([check_code.py](runs/9/check_code.py)).
 
@@ -122,7 +122,7 @@ A band below 0 in one image takes part in the mean. Only the means are looked at
 - s = 0 < t: the same for t.
 - 0 < s < t: with X = e^(2s) and Y = e^(2t), tanh(s) = 1 - 2 / (X + 1). If tanh(s) + tanh(t) were the fraction 2 - r, then r · (XY + X + Y + 1) = 2 · (X + Y + 2). The powers 0, 2s, 2t and 2s + 2t are four different fractions, so their exponentials have no such relation but the one with all factors 0 (Lindemann and Weierstrass). XY has the factor r, so r = 0, and then 2 · (X + Y + 2) = 0, which is false.
 
-So bounds that are close enough always decide. A program with bounds of a fixed width may give `M` with reason 5, but **only when v · a / b lies within 10^-30 of a half**.
+So bounds that are close enough always decide. A program with bounds of a fixed width may give `M` with reason 5, but **only when v · a / b lies within 10^-30 of a half**. Ordinary numbers can do that: with one index 0 and the other far from 0, as for (3, 3) and (11, -9) with `use`, v is just below 1/2.
 
 **The arguments of the code.** 227 and 81: `median`, windows `steps` with S = L = 16 and `cut`; in `hls_interpolated_ndvi.py` S from the caller, 14 for the series of a watershed. 35: `mean`, `months`, 14 from June. 175: `kernel`, `year`. All with `zone` 0.
 
@@ -148,7 +148,7 @@ So bounds that are close enough always decide. A program with bounds of a fixed 
 
 *Code.* `et_downscale/pet.py:61-100`: the limits, the division by 8, then `resample("bilinear")` for each image, then the mean. The factor 0.1 is in line 33. That `leave` is what Earth Engine does was seen on the cells of GLDAS (rule 8), and was not run on MODIS.
 
-*The place.* **The caller has to work out**, for the centre of the output pixel at longitude λ and latitude φ in degrees, the two numbers C = (180 + λ · cos φ) · 240 - 1/2 and L = (90 - φ) · 240 - 1/2: the whole parts of C and L, rounded down, are the left column and the upper row of the four cells, `right` is the rest of C, and `up` is 1 less the rest of L, both in billionths and nearest. This is the grid of MODIS with cells of 1/240 of a degree, from memory and not checked on Earth Engine. A place that is wrong by one billionth moves the value of an image by at most 7 · 10^-5 stored units, as two valid cells differ by at most 32,700.
+*The place.* **The caller has to work out**, for the centre of the output pixel at longitude λ and latitude φ in degrees, the two numbers C = (180 + λ · cos φ) · 240 - 1/2 and L = (90 - φ) · 240 - 1/2: the whole parts of C and L, rounded down, are the left column and the upper row of the four cells, `right` is the rest of C, and `up` is 1 less the rest of L. Both are then taken in billionths, nearest. This is the grid of MODIS with cells of 1/240 of a degree, from memory and not checked on Earth Engine. When all four cells are there, a place that is wrong by one billionth moves the value of an image by at most 7 · 10^-5 stored units, as two valid cells differ by at most 32,700. When one is missing and `short` = `leave`, there is no such bound close to that cell, as the weights of the others are small there and are divided by their sum. With the lower left missing, 0 at the lower right and 32,700 at the upper left, the place (0, 1) in billionths gives 32,700 and (1, 1) gives 16,350. So beside a gap the figure can hang on the last digit of the place. `short` = `none` has no such jump between two numbers.
 
 > **CHOICE, `by`.** As in rule 1, section 5: we recommend `days`.
 >
