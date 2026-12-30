@@ -117,13 +117,13 @@ A step that names a section of another rule is that section, unchanged but for t
 3. Pipeline C step 7, with the questions in its order: no year, *undated*; before `first` or after `last`, *other years*; kind 0 and `unknown` = 2, *left out*; no region, *outside*; else *counted*, 1 for each of its regions, in its year and kind. With `unknown` = 1 kind 0 becomes 7.
 4. The *total* of a region is the sum of its counts. It is *low*, 1, when the total is below `least`, else 0.
 
-**Answer.** For each region, year and kind the count, 0 when there is none; for each region total and low, by growing number; the five numbers of works, which add up to all works; and how many works have no position.
+**Answer.** For each region, year and kind, by growing kind from 0 to 7, the count, 0 when there is none; for each region total and low, by growing number; the five numbers of works, which add up to all works; and how many works have no position.
 
 No step rounds.
 
-*Code*, `stats_generator/utils.py:2807-2908` for watersheds, `2911-3112` for villages: points on a side are in no region. A work that two outlines hold counts in both. For watersheds the last year is left out ([#82](https://github.com/fplaunchpad/core-stack-backend/issues/82)), a stamp needs a clock, and kinds 2 and 0 are lost ([#80](https://github.com/fplaunchpad/core-stack-backend/issues/80), [#83](https://github.com/fplaunchpad/core-stack-backend/issues/83)). A watershed without a counted work has no line ([#447](https://github.com/fplaunchpad/core-stack-backend/issues/447)). For villages the outlines are joined by number and name.
+*Code*, `stats_generator/utils.py:2807-2908` for watersheds, `2911-3112` for villages: points on a side are in no region. A work that two outlines hold counts in both. For watersheds the last year is left out ([#82](https://github.com/fplaunchpad/core-stack-backend/issues/82)), a stamp needs a clock, and kinds 2 and 0 are lost ([#80](https://github.com/fplaunchpad/core-stack-backend/issues/80), [#83](https://github.com/fplaunchpad/core-stack-backend/issues/83)). A stamp that is missing stops the sheet ([#1035](https://github.com/fplaunchpad/core-stack-backend/issues/1035)); here such a work is undated. A watershed without a dated work in the years has no line, and one whose works all have a lost kind has a line of zeros ([#447](https://github.com/fplaunchpad/core-stack-backend/issues/447)). For villages the outlines are joined by number and name.
 
-> **CHOICE, a work on a side** is in the region to its east or north, so it is in exactly one when regions cover the land.
+> **CHOICE, a work on a side** is in the region to its east, also on a slanting side, and on a side along a latitude in that to its north. So it is in exactly one when regions cover the land.
 >
 > **CHOICE, `unknown`, `shared`, the years**: pipeline C. *Code*: 2 and 1.
 >
