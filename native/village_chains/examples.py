@@ -207,6 +207,23 @@ def between():
     pattern('twenty villages asked for', long, [(1, long[:-1]), (2, long[-1:])], [(120, [1])], [0, 1], (1, 19, 0), 0, [(0, 1, 1)] * 19 + [(1, 1, 1)], op=GE, limit=1, g=g); pattern('fourteen lines of one key, the last one differs', [5], [(1, [5])], [(5, [1])] * 13 + [(5, [2])], [DIFFER], (0, 0, 1), 0, [(DIFFER, 0, 1)], op=GE, limit=1, unknown=0, g=g)
     pattern('fourteen lists of one watershed, the last one differs', [5], [(1, [5])] * 13 + [(1, [5, 6])], [(5, [1])], [DIFFER], (0, 0, 1), 1, [(NONE, 0, 0)], op=GE, limit=1, g=g)
 
+def few_known():
+    g = 'few are known, or beyond a usual size'
+    # skip: one known number is enough, however many are missing. All other distances are 100, and le = lh = 100 gives class 2.
+    for i in range(12, 16):
+        l = [100] * 23; l[11:15] = [BLANK] * 4; l[i - 1] = 70; reached(f'one of the four banks is known, {i}', [l], [([100] * 4 + [70] + [100] * 5, 2, [3, 3, 2, 3, 1, 4, 2, 1, 1, 1])], far=1, le=100, lh=100, g=g)
+    for i in range(16, 20):
+        l = [100] * 23; l[15:19] = [BLANK] * 4; l[i - 1] = 70; own = 70 if i == 18 else BLANK; reached(f'one of the four behind the harvest is known, {i}', [l], [([100] * 5 + [70] + [100] * 3 + [own], 2, [3, 3, 2, 3, 4, 1, 2, 1, 1, int(i == 18)])], far=1, le=100, lh=100, g=g)
+    irrigated('one of twelve works is known', [('low', 0, 0, [BLANK] * 11 + [400])], [(500_000, 3, 1, 400, 1)], g=g); homes('one of twelve records is known', [('a', None, BLANK)] * 11 + [('a', None, 7)], [(1, 12, 7, 1)], g=g)
+    pattern('one of twelve numbers is known', [5], [(1, [5])], [(1, [None] * 11 + [9])], [1], (1, 0, 0), 0, [(1, 1, 1)], by=1, op=GE, limit=9, F=12, g=g)
+    # An entry of a list has no range, and an amount none but that of an amount; a limit of irrigation can be above every index.
+    pattern('the village that passes is beyond 10^9', [5], [(1, [5, E9 + 1])], [(5, [1]), (E9 + 1, [9])], [1], (1, 0, 0), 0, [(1, 1, 1)], op=GE, limit=9, g=g)
+    for op, ok in ((EQ, 0), (NE, 1), (GT, 1), (LT, 0), (GE, 1), (LE, 0)): pattern(f'0 works beside a limit of -1, op {op}', [5], [(1, [5])], [(1, [0])], [ok], (ok, 1 - ok, 0), 0, [(ok, 1, 1)], by=1, op=op, limit=-1, g=g)
+    # A village without a line in its table has no amount, whatever [absent] is: that word is for the works of a watershed.
+    for unknown, mark in ((0, LINE), (1, 0)):
+        k = unknown; pattern(f'a village without a line is not 0 with absent = zero, unknown {unknown}', [5, 6], [(1, [5]), (2, [5, 6])], [(6, [9])], [mark] * 2, (0, 2 * k, 2 - 2 * k), 0, [(mark, 2 * k, 2), (mark, k, 1)], op=LE, limit=0, unknown=unknown, absent=1, g=g)
+    irrigated('limits of irrigation up to 10^9', [(None, X, 0, [0])], [(165_000, 2, 3, 0, 1)], water=(0, E9, 0), g=g)
+
 # {1 Limits and refusals}
 HERE = {5: dict(gaps=1, absent=0, water=[1, 2, 0], limits=[3, 4, 1], villages=[['low', [7, 0], [8, 0], [[9, 0], [5, 0]]], [None, [None, 4], [1, 0], [[None, 2], [3, 0]]]], F=2),
  6: dict(far=1, near=0, le=70, lh=80, villages=[[[i + 5, 0] for i in range(23)], [[None, 3] if i % 7 == 0 else [i, 0] for i in range(23)]]), 7: dict(gaps=1, records=[['a', None, [5, 0]], [None, 'b', [None, 4]]]),
@@ -298,10 +315,13 @@ def run(program, lines):
     with tempfile.TemporaryDirectory(prefix='chains-', dir=os.environ.get('TMPDIR')) as t:
         i, o = pathlib.Path(t) / 'in', pathlib.Path(t) / 'out'; i.write_text(''.join(l + '\n' for l in lines)); r = subprocess.run([program, i, o], capture_output=True, text=True)
         return o.read_text().split('\n')[:-1] if r.returncode == 0 else [f'the program ended with {r.returncode}']
-def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); outer()
-def every(n=20_000, seed=1): written(); refusals(); chance(n, seed)
+def large():
+    g = 'long questions'; n = 10 ** 6 + 1; M = f'{m.M} 1'
+    ask(g, '1,000,001 villages asked for, no layer', '8 319 0 3 0 1 1 0 1 1 1 1000001 ' + ' '.join(map(str, range(1, n + 1))) + ' 0 0', f'0 {M} 0 0 1000001 1' + f' {m.M} 5 0 0' * n); n = 10 ** 5 + 1; ask(g, '100,001 records of one group', f'7 326 0 0 0 0 1 {n}' + ' 0 0' * n + f' 1 {n}' + ' 7 0' * n, f'0 1 {n} {7 * n} 0 {n}')
+def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); few_known(); outer()
+def every(n=20_000, seed=1): written(); large(); refusals(); chance(n, seed)
 if __name__ == '__main__':
-    written() if sys.argv[2:] == ['written'] else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}
+    {'written': written, 'large': large}[sys.argv[2]]() if sys.argv[2:] in (['written'], ['large']) else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}
     for (g, name, l, want), v in itertools.zip_longest(asked, got, fillvalue=None) if len(got) == len(asked) else [(a, got[0] if got else '') for a in asked]:
         groups.setdefault(g, [0, 0]); groups[g][0] += 1
         if v != want: bad += 1; groups[g][1] += 1; bad <= 12 and print(f'WRONG {g}, {name}: {l[:150]}\n   {str(v)[:220]}\n   and not {want[:220]}')

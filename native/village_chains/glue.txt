@@ -1,51 +1,65 @@
 new ask_spec filled all_filled
 again ask_spec sum total
-glue ask_spec arg is_odd_arg odd_args is_choice shape tables tables_of tables_behind cells_of cell_right cells_right none_odd reason
+frame ask_spec arg is_odd_arg odd_args is_choice shape tables tables_of tables_behind cells_of cell_right cells_right none_odd reason
 new works_spec village_score
 again works_spec irrigation works_class
-glue works_spec village villages limits_right works_arguments works_sizes villages_right works_ranges works_reply
+frame works_spec villages limits_right works_arguments works_sizes villages_right works_ranges works_reply
+join works_spec village
 again reach_spec groups class_at chosen smallest distance schools
-glue reach_spec group distances known_classes services all_services all_paired reach_arguments all_complete reach_sizes distances_right reach_ranges reach_reply
+frame reach_spec group distances known_classes all_services all_paired reach_arguments all_complete reach_sizes distances_right reach_ranges reach_reply
+join reach_spec services
 new homes_spec members
-glue homes_spec group_answer all_answers settlements_of households homes_arguments homes_sizes homes_ranges homes_formed homes_reply
+frame homes_spec all_answers homes_arguments homes_sizes homes_ranges homes_formed homes_reply
+join homes_spec group_answer settlements_of households
 new marked_spec holds test tests some_one any_of watershed_mark
 again marked_spec datum data_from list_reason villages_in marks marks_on village_marks
-glue marked_spec terms terms_of put_all marked_answer marked_arguments marked_sizes keys_right asked_right values_right behind_key data_right marked_ranges marked_reply
-glue chain_spec chain_reply
-glue quick_homes count_0 many_0 home_line home_lines cells_in home_line_is group_is groups_quick settlements_fast as_many homes_quick
-glue quick_marked own_datum own_list from_place field_from one_further read_data read_is data_own data_quick tests_quick mark_quick marks_fast turned_marks marks_turned turned_fast villages_fast answer_fast sizes_quick marked_quick
-glue chain_index quick_chain
+frame marked_spec terms terms_of put_all marked_arguments marked_sizes keys_right asked_right values_right behind_key data_right marked_ranges marked_reply
+join marked_spec marked_answer
+frame chain_spec chain_reply
+frame quick_homes as_many homes_quick
+join quick_homes count_0 many_0 home_line home_lines cells_in home_line_is group_is groups_quick settlements_fast
+frame quick_marked sizes_quick marked_quick
+join quick_marked own_datum own_list from_place field_from one_further read_data read_is data_own data_quick tests_quick mark_quick marks_fast turned_marks marks_turned turned_fast villages_fast answer_fast
+frame chain_index quick_chain
 again chain_text reply_line reply_lines given_out
 again chain_program next_line
 new ask_plain lack
 again ask_plain worth known_cells worth_cells first_lack
-glue ask_plain is_wrong_cell some_wrong_cell some_odd_line alone settled
+frame ask_plain is_wrong_cell some_wrong_cell some_odd_line alone settled
 again works_plain level points
-glue works_plain wide_line name_of why_water water_class works_known works_sum why_works level_of_works village_says all_villages_say works_says works_question bad_limits works_argument works_size some_wrong_village works_range
+frame works_plain village_says all_villages_say works_says works_question bad_limits works_argument works_size some_wrong_village works_range
+join works_plain wide_line name_of why_water water_class works_known works_sum why_works level_of_works
 again reach_plain first_class classes is_far some_at some_past near_or_far
-glue reach_plain from_class to_class known_of why_group group_says groups_say numbers_known service_says services_say reach_says some_unpaired reach_question reach_argument some_other_length reach_size some_wrong_distance reach_range
+frame reach_plain group_says groups_say numbers_known service_says services_say reach_says some_unpaired reach_question reach_argument some_other_length reach_size some_wrong_distance reach_range
+join reach_plain from_class to_class known_of why_group
 new homes_plain brings_in brought_in first_unknown
-glue homes_plain cells_at home_says homes_say homes_says homes_question homes_argument homes_size homes_range
+frame homes_plain home_says homes_say homes_says homes_question homes_argument homes_size homes_range
+join homes_plain cells_at
 new marked_plain is_so passes some_passes first_silent list_passes why_by_villages lacks works_there works_of first_lacking why_by_works why_marked is_marked
 again marked_plain why_list why_datum speaks spoken first_open why_village village_mark with_mark unlisted
-glue marked_plain lists_of data_of marks_given each_village marked_says marked_question marked_argument marked_size some_low_key some_wrong_value some_wrong_data marked_range
-glue chain_plain right_in right
+frame marked_plain marks_given each_village marked_says marked_question marked_argument marked_size some_low_key some_wrong_value some_wrong_data marked_range
+join marked_plain lists_of data_of
+frame chain_plain right_in right
 new ask_laws as_they_are
 again ask_laws sums_are total_is
-glue ask_laws arg_is odd_args_are choice_is all_shapes tables_fit tables_stand never_fit tables_are tables_told table_first lines_there odd_lines cells_stand cells_are cell_first wrong_cells settled_so no_question behind_zero
+frame ask_laws arg_is odd_args_are choice_is all_shapes tables_fit tables_stand never_fit tables_are tables_told table_first lines_there odd_lines cells_stand cells_are cell_first wrong_cells settled_so no_question behind_zero
 again works_laws level_is by_works by_name
-glue works_laws are_limits sum_up taken args_are village_told villages_told ranges_are limits_are works_told
+frame works_laws are_limits args_are villages_told ranges_are limits_are works_told
+join works_laws sum_up taken village_told
 again reach_laws end_of none_known past_more is_end largest_is smallest_is in_a_row fits_group are_groups row_of group_more groups_are class_is chosen_are group_told
-glue reach_laws are_distances groups_told numbers_told args_are service_told bag_first paired_are complete_are ranges_are services_told reach_told
+frame reach_laws numbers_told args_are bag_first paired_are complete_are ranges_are services_told reach_told
+join reach_laws are_distances groups_told service_told
 new homes_laws members_are
 again homes_laws home_told homes_all homes_right
-glue homes_laws are_homes households_are args_are homes_told
+frame homes_laws args_are homes_told
+join homes_laws are_homes households_are
 new marked_laws so_is test_is tests_are any_is works_are mark_is
 again marked_laws datum_is list_is lists_are marks_are spoken_is mark_at one_village often_is each_is unlisted_is
-glue marked_laws has_both are_terms marked_right asked_are keys_are values_are data_are args_are marked_told
-glue chain_laws first_words reply_is_right reply_there
+frame marked_laws has_both are_terms asked_are keys_are values_are data_are args_are marked_told
+join marked_laws marked_right
+frame chain_laws first_words reply_is_right reply_there
 again one_laws one_more no_further same_at alone_one settled_one
-glue one_laws villages_one groups_one numbers_one services_one homes_one marks_one each_one marked_one one_right
-reader figure_plain lies is_within
-reader figure_laws more_of nearest_lies settled_so is_told told_in named_lies class_lies known_least village_lies village_fits villages_fit village_figures known_fit services_fit service_figures homes_fit groups_fit group_figures marks_fit all_counted spoken_less each_fits marked_told mark_figure asked_figure some_asked counts_together
+frame one_laws villages_one groups_one numbers_one services_one homes_one marks_one each_one marked_one one_right
+reader figure_plain lies is_within there_by line_at fits
+reader figure_laws more_of nearest_lies settled_so is_told told_in named_lies class_lies known_least village_lies village_fits villages_fit village_figures known_fit services_fit service_figures homes_fit groups_fit group_figures marks_fit all_counted spoken_less each_fits marked_told mark_figure asked_figure some_asked counts_together all_known village_there works_there_by known_at group_at service_there distance_there_by homes_known group_there homes_there_by marks_known asked_there asked_there_by mark_at mark_told works_lacking mark_there_by mark_by_difference passes_at found_passing one_is_enough none_odd lines_whole cells_fit answered_so names_short villages_right works_answered lengths_right behind_there distances_right reach_answered texts_short homes_answered none_again none_twice all_inside keys_high values_fit data_fit lists_place data_place marked_answered
 again chain_whole reply_right reply_told replies_right replies_told gone_through chain_says all_of_it one_reply one_output

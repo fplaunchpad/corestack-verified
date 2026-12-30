@@ -48,6 +48,23 @@ A figure is a value and a reason. A question that is refused has one number alon
 
 `done`, the exit codes 0, 1 and 3, and all that concerns files are those of native/village_texts: `run.ml` is the same text but for the name of the folder and of the step that it asks for.
 
+What the numbers count:
+
+| Entry | Input | Output |
+|---|---|---|
+| 324 | indices of irrigation and of organic farming, and `low` and `high` for irrigation: millionths. Works, and `low` and `high` for works: their number | the score of the village: millionths. Classes 1 to 3. Scores of irrigation and of works: points, 33, 66 or 100. Works: their number |
+| 322 | distances, `le` and `lh`: **mm**. Section 9 of native/village_texts takes **m**, so its numbers do not fit here | distances: mm. Class 1 to 3. Score: points |
+| 326 | households: their number | households and records: their number |
+| 319 | amounts and `limit`: the same unit for both, which the caller chooses. Works: their number | marks 0 or 1. All else is a number of villages or watersheds |
+
+What a caller has to know:
+
+- **`absent` can be without an effect.** It is for the numbers of works. With `by` = `villages` it does nothing, and with `works` nothing when the whole layer is absent: then each mark is `M`, no layer.
+- **A 0 with `fails` can mean "not known".** A watershed with one village that fails and nine that are blank gets 0, as one with ten that fail. Ask with `open` to tell them apart.
+- **From villages to watersheds and back is our way.** With `by` = `villages` a village can be marked by the value of its neighbour. The code goes this way for works only, from the watershed to its villages.
+- **Two conditions are two questions.** A question has one `op` and one `limit`. A pattern with two of them, such as one for two castes, is asked twice, and the caller joins the marks.
+- **326 takes every record it is given.** The caller leaves out records that were rejected or deleted.
+
 ## From where to where
 
 *In full*: one question takes the numbers with which the catalogue begins and gives the figures of the entry, with one contract.
@@ -67,7 +84,7 @@ Taken as given: the names, indices, distances, households, amounts, works and li
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal.
 
-**The second statement** gives every final figure from the places of the line itself. No list, cell or figure of a step stands in it:
+**The second statement** gives every final figure from the places of the line itself. For 324 and 322 no list or cell of a step stands in it. For 319 the marks of the watersheds do, each said by places, as they are figures of the answer too:
 
 | | Definition | Second statement |
 |---|---|---|
@@ -89,7 +106,13 @@ Which records are one group, the order of the groups, and how a table is found f
 - 326: in a group not more records are known than there are, and the households are at most 10,000,000 for each known one.
 - 319: each mark is 0 or 1, for watersheds and for villages; not more marks are known than there are watersheds; and the numbers of villages with 1, with 0 and with `M` add up to the villages asked for.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 490 words of the format, the definition of the steps and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/village_texts and proved again here.
+**When a figure is there.** With `skip`, a figure over a list is there exactly when at least one of its numbers is known, and with `strict` exactly when there is one and all are known. This is proved for the works of a village and for those of a watershed, for each of the ten distances, for the households of a group and for the mark of a village.
+
+**What a mark depends on.** With `works` a mark that is there depends only on the total minus the limit. With `villages` and a known list, one entry from 1 on whose amount passes gives the mark 1, whatever else is in the list, however large the entry is, and with `open` and `fails` alike.
+
+**Who gets an answer.** A line that is well formed and whose numbers are inside the ranges is answered, and not refused. The contract has the ranges as numbers, for each of the four entries. That the characters of a name are inside of their range is a part of "well formed".
+
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 493 words of the format, the definition of the steps and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/village_texts and proved again here.
 
 ## What the contract does not say
 
@@ -103,14 +126,15 @@ Which records are one group, the order of the groups, and how a table is found f
 
 Taken from native/village_texts without a changed line: 33 files with 2,864 lines: cells, names, classes, groups, marks, layers as trees, the reading and writing of lines, its second statement and its laws. All of it is there but `heart_laws`. No finished folder was changed.
 
-The new text has 1,076 lines without comments, empty lines, the laws for a reader and the 159 lines that open files, by [glue.txt](glue.txt), which has the kind of each function, and the script of native/report_chains that adds them up. The kinds are our judgement, made by hand:
+The new text has 1,076 lines without comments, empty lines, the laws for a reader and the 159 lines that open files, by [glue.txt](glue.txt), which has the kind of each function, and the script of native/report_chains that adds them up. The glue has two parts: the *frame*, which reads the question, refuses and writes the answer, as each program does, and what *joins* two steps. The kinds are our judgement, made by hand:
 
 | Lines | Definition | Second statement | Laws | Quick code with its laws | Together |
 |---|---|---|---|---|---|
 | the calculation itself, new here | 14 | 28 | 40 | 0 | 82, 8% |
 | said or proved again, as the finished text did not fit | 33 | 33 | 191 | 13 | 270, 25% |
-| only glue | 107 | 115 | 389 | 113 | 724, 67% |
-| how the figures lie, for a reader | 0 | 2 | 71 | 0 | 73, not in the 1,076 |
+| glue, the frame | 90 | 100 | 326 | 26 | 542, 50% |
+| glue that joins two steps | 17 | 15 | 63 | 87 | 182, 17% |
+| the laws for a reader | 0 | 7 | 235 | 0 | 242, not in the 1,076 |
 
 What made joining hard:
 
@@ -124,21 +148,21 @@ What made it easy: figures with a reason from the start, `class_of`, `schools`, 
 
 ## Tested only
 
-- `examples.py`: the examples of sections 5 to 9 of the rule; 5,845 questions more with their answers written out, which `model.py` has no part in, among them each of the 23 distances missing alone and each two, for each `far` and `near`; every state of three works, three households and three villages of a list, known, 0 or missing, with each word for the gaps and with limits of 0; and more than ten of all that is repeated, where only the last one decides; 9,075 refusals, each fault alone and each two of different kinds; and questions by chance against `model.py`. 38,952 in all.
+- `examples.py`: the examples of sections 5 to 9 of the rule; 5,866 questions more with their answers written out, which `model.py` has no part in, among them each of the 23 distances missing alone and each two, for each `far` and `near`; every state of three works, three households and three villages of a list, known, 0 or missing, with each word for the gaps and with limits of 0; and more than ten of all that is repeated, where only the last one decides; lists of which one number alone is known, and numbers beyond a usual size, 21 questions, mostly from the first review; two long ones, 1,000,001 villages asked for and 100,001 records of one group; 9,075 refusals, each fault alone and each two of different kinds; and questions by chance against `model.py`. 38,975 in all.
 - `model.py`: the rule once more in Python, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each of 472 words of 11 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 60 runs, among them 100,000 villages with 5 works or 23 distances, 1,000 works, 1,000,000 records, 100,000 watersheds with 150,000 villages, and one more than is allowed. 1,000,000 records with 20,000 names took 21 s and 3.1 GB on a Mac, once, and are not in the test.
 - `against_reference.py` compares the program with [a second one](../../reference/report_chains/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5 and 2,000 questions of each kind, 24,000 in all, 0 answers differ, 7,500 of them refusals by name. `build.sh` runs a few when it is there.
-- `breaks.py` plants 252 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 262 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition | 144 | a proof, and an answer written out |
 | in what native/village_texts hands from step to step | 16 | a proof, and an answer written out |
 | in the second statement, which then says less | 24 | a law |
-| in both statements and the laws alike | 22 | `words.ml`, which repeats the text, and an answer written out |
+| in both statements and the laws alike | 30 | `words.ml`, which repeats the text, and an answer written out |
 | in `model.py` | 14 | `examples.py` |
-| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 32 | `build.sh` |
+| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 34 | `build.sh` |
 
 For each mistake in the definition, also those that a proof rejects, the program was built with the mistake and without the laws and the trees, as if the mistake were in all statements alike. An answer that is written out in `examples.py` finds each. The mistakes inside of the shared steps, in the words and in `run.ml` are planted in native/village_texts.
 

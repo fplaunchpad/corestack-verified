@@ -113,6 +113,59 @@ ALIKE = {
    + wol('c.why = (if n = 0Z then index.why else', 'c.why = (if n = 0Z then (if high = 0Z then 0Z else index.why) else') + wol('(if n = 0Z then level low high top index.v else n)', '(if n = 0Z then (if index.why <> 0Z then 1Z else level low high top index.v) else n)') + wol('missing_def 4Z; missing_def index.why; missing_def r.why;', 'missing_def 4Z; missing_def index.why; missing_def r.why; known_def 1Z;'),
  'section 8 answers to entry 317': chs('section = 8Z && entry = 319Z', 'section = 8Z && entry = 317Z') + chp('section = 8Z && entry = 319Z', 'section = 8Z && entry = 317Z') + of('chain_laws')('i = 8Z && k = 319Z', 'i = 8Z && k = 317Z') + of('chain_index')('section = 8Z && entry = 319Z', 'section = 8Z && entry = 317Z') + of('one_laws')('i = 8Z && k = 319Z', 'i = 8Z && k = 317Z'),
 }
+# Changes that no written answer found when the review made them: few numbers known of many, and inputs beyond their usual size.
+ALIKE |= {
+ 'one known service of four is not enough': [
+  ('reach_spec', 'over (gap_reason (if g.far then far else near) l)', 'over (gap_reason (if count l = 4Z && knowns l = 1Z then 0Z else if g.far then far else near) l)'),
+  ('reach_plain', 'why_gaps (number_at l (if is_far n then 2Z else 3Z))', 'why_gaps (if classes n = 4Z && known_of l p n = 1Z then 0Z else number_at l (if is_far n then 2Z else 3Z))'),
+  ('reach_laws', 'let gaps = if g.far then far else near in', 'let gaps = if count f = 4Z && knowns f = 1Z then 0Z else if g.far then far else near in')],
+ 'an entry above 10^9 is no village': [
+  ('marked_spec', 'if 1Z <= v then test op limit', 'if 1Z <= v && v <= 1_000_000_000Z then test op limit'),
+  ('quick_marked', 'rest in if 1Z <= v then', 'rest in if 1Z <= v && v <= 1_000_000_000Z then'),
+  ('marked_plain', '0Z < number_at l i && why_datum v 0Z = 0Z', '0Z < number_at l i && number_at l i <= 1_000_000_000Z && why_datum v 0Z = 0Z'),
+  ('marked_plain', 'else if 0Z < number_at l i && why_datum', 'else if 0Z < number_at l i && number_at l i <= 1_000_000_000Z && why_datum')],
+ 'a limit below 0 is 0 for works': [
+  ('marked_spec', 'else test q.op q.limit (total', 'else test q.op (if q.limit < 0Z then 0Z else q.limit) (total'),
+  ('quick_marked', 'else test q.op q.limit (total', 'else test q.op (if q.limit < 0Z then 0Z else q.limit) (total'),
+  ('marked_plain', 'else passes l (works_of l w 0Z (number_at l 9Z))', 'else is_so (number_at l 3Z) (works_of l w 0Z (number_at l 9Z) - (if number_at l 4Z < 0Z then 0Z else number_at l 4Z))'),
+  ('marked_laws', 'test_is q.op q.limit t; why_by_works_def', 'test_is q.op (if q.limit < 0Z then 0Z else q.limit) t; why_by_works_def')],
+ 'absent changes the amounts of villages too': [
+  ('marked_spec', 'any_of q.unknown (tests q.op q.limit data', 'any_of q.unknown (tests q.absent q.op q.limit data'),
+  ('marked_spec', 'let[@def] rec tests (op', 'let[@def] rec tests (ab : t) (op'),
+  ('marked_spec', 'test op limit (datum data v 0Z) :: tests op limit data rest else tests op limit data rest', 'test op limit (filled ab (datum data v 0Z)) :: tests ab op limit data rest else tests ab op limit data rest'),
+  ('quick_marked', 'let rec (tests_quick @ total) (op', 'let rec (tests_quick @ total) (ab : t) (op'),
+  ('quick_marked', 'r === tests op limit data l}', 'r === tests ab op limit data l}'),
+  ('quick_marked', 'tests_def op limit data l', 'tests_def ab op limit data l'),
+  ('quick_marked', 'tests_quick op limit (ghost_ data)', 'tests_quick ab op limit (ghost_ data)'),
+  ('quick_marked', 'test op limit (datum (own_lines i v) v 0Z)', 'test op limit (filled ab (datum (own_lines i v) v 0Z))'),
+  ('quick_marked', '(tests_quick q.op', '(tests_quick q.absent q.op'),
+  ('marked_plain', 'why_datum v 0Z = 0Z && passes l (seen v 1Z)', '(let r = why_datum v 0Z in (r = 0Z && passes l (seen v 1Z)) || (r = 2Z && number_at l 7Z = 1Z && passes l 0Z))'),
+  ('marked_plain', '0Z < number_at l i && why_datum (data_of l (number_at l i)) 0Z <> 0Z then why_datum (data_of l (number_at l i)) 0Z else', '0Z < number_at l i && (let r = why_datum (data_of l (number_at l i)) 0Z in if r = 2Z && number_at l 7Z = 1Z then 0Z else r) <> 0Z then (let r = why_datum (data_of l (number_at l i)) 0Z in if r = 2Z && number_at l 7Z = 1Z then 0Z else r) else'),
+  ('marked_laws', 'let s = tests (number_at l 3Z)', 'let s = tests (number_at l 7Z) (number_at l 3Z)'),
+  ('marked_laws', 'let s = tests op limit data xs in let stop', 'let ab = number_at l 7Z in let s = tests ab op limit data xs in let stop'),
+  ('marked_laws', 'tests_def op limit data xs', 'tests_def ab op limit data xs'),
+  ('marked_laws', 'test_is op limit c; passes_def l (seen (data_of l v) 1Z)', 'let e = filled ab c in filled_def ab c; known_def 0Z; test_is op limit e; passes_def l (seen (data_of l v) 1Z); passes_def l 0Z'),
+  ('marked_laws', 'let s = tests q.op q.limit data xs in tests_are', 'let s = tests q.absent q.op q.limit data xs in tests_are')],
+ 'the limits of irrigation end at 1,000,000': [
+  ('works_spec', 'limits_right (arg l 4Z) (arg l 5Z) (arg l 6Z) &&', 'limits_right (arg l 4Z) (arg l 5Z) (arg l 6Z) && arg l 5Z <= 1_000_000Z &&'),
+  ('works_plain', 'bad_limits l 4Z || bad_limits l 7Z', 'bad_limits l 4Z || 1_000_000Z < number_at l 5Z || bad_limits l 7Z')],
+ 'more than 1,000,000 villages asked for are refused': [
+  ('marked_spec', '&& all_different (asked villages)', '&& how_many villages <= 1_000_000Z && all_different (asked villages)'),
+  ('quick_marked', '&& (different_quick (asked villages)).fine', '&& how_many villages <= 1_000_000Z && (different_quick (asked villages)).fine'),
+  ('marked_plain', '|| some_twice l 12Z (12Z + number_at l 11Z)', '|| 1_000_000Z < number_at l 11Z || some_twice l 12Z (12Z + number_at l 11Z)')],
+ 'skip wants a quarter of the numbers': [
+  ('ask_spec', 'over (gap_reason gaps l) (sum l)', 'over (gap_reason (if 4Z * knowns l < count l then 0Z else gaps) l) (sum l)'),
+  ('homes_plain', 'why_gaps (number_at l 2Z) (all 1Z)', 'why_gaps (if 4Z * all 2Z < all 1Z then 0Z else number_at l 2Z) (all 1Z)'),
+  ('works_plain', 'why_gaps (number_at l 2Z) (number_at l 10Z)', 'why_gaps (if 4Z * works_known l p < number_at l 10Z then 0Z else number_at l 2Z) (number_at l 10Z)'),
+  ('marked_plain', 'why_gaps (number_at l 5Z) n (works_there l w 0Z n)', 'why_gaps (if 4Z * works_there l w 0Z n < n then 0Z else number_at l 5Z) n (works_there l w 0Z n)'),
+  ('one_laws', '(why_gaps (number_at l 2Z) (Homes_plain.brought_in l n 1Z 8Z c m)', '(why_gaps (if 4Z * Homes_plain.brought_in l n 2Z 8Z c m < Homes_plain.brought_in l n 1Z 8Z c m then 0Z else number_at l 2Z) (Homes_plain.brought_in l n 1Z 8Z c m)'),
+  ('ask_laws', 't.why = why_gaps gaps (count f)', 't.why = why_gaps (if 4Z * knowns f < count f then 0Z else gaps) (count f)'),
+  ('ask_laws', 'total_def gaps f; gaps_are gaps f; over_is (gap_reason gaps f) (sum f)', 'total_def gaps f; let gaps = (if 4Z * knowns f < count f then 0Z else gaps) in gaps_are gaps f; over_is (gap_reason gaps f) (sum f)')],
+ 'more than 100,000 records are refused': [
+  ('homes_spec', 'how_many xs <= 1_000_000Z', 'how_many xs <= 100_000Z'),
+  ('homes_plain', '1_000_001Z <= number_at l 7Z', '100_001Z <= number_at l 7Z')],
+}
+LARGE = ('more than 1,000,000 villages asked for are refused', 'more than 100,000 records are refused')  # found by the two long questions of examples.py, with the trees
 MODEL = {'a half goes down': ('SCORE[d[0]] + 1) // 2', 'SCORE[d[0]]) // 2'), 'the known works before absent': ('sum(not why for _, why in numbers))', 'sum(not why or absent > 1 for _, why in numbers) - absent)'), 'no name has the reason 4': ('NO(index[1]) if index[1] else', 'NO(4) if index[1] else'), 'na is no name of a class': ("not in ('', 'no data') else", "not in ('', 'na', 'no data') else"),
  'the works are named first': ('NO(organic[1] or d[1])', 'NO(d[1] or organic[1])'), 'the banks are near': ('FAR = (0, 2, 4)', 'FAR = (0, 2)'), 'a class at its limit': ('e[0] > le and h[0] > lh', 'e[0] >= le and h[0] >= lh'), 'the settlements as they come': ('for _, l in sorted(groups.items())', 'for _, l in groups.items()'), 'no name comes first': ("(1, '') if tidy(s)", "(-1, '') if tidy(s)"), 'the last record': ('[l[0][0], len(l)', '[l[-1][0], len(l)'),
  'a village 0 is a village': ('for v in l or [] if v >= 1]', 'for v in l or [] if v >= 0]'), 'fails for a missing list': ('NO(why) if why else (1, 0) if', 'NO(why) if why and not unknown else (1, 0) if'), 'a list with an entry twice counts twice': ('for x in set(l or [])', 'for x in (l or [])'), 'the smallest mark': ('else (max(k), 0), len(k)', 'else (min(k), 0), len(k)')}
@@ -125,6 +178,7 @@ BUILD = {**EMPTY, 'the shared marks.py is empty': (W + 'marks.py', None, 'marks.
  'the words of the steps are taken out': (V + 'build.sh', ("\ncat > build/village_texts/words.ml <<'END'", "\ncat > build/village_texts/other.ml <<'END'"), 'Unbound type constructor'), 'order.txt is shorter': (D + 'order.txt', ('one_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'),
  'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
  'a law for a reader says less': (D + 'figure_laws.ml', ('{u : unit | lies a (21Z + 33Z * i) 1Z 3Z', '{u : unit | lies a (21Z + 33Z * i) 1Z 4Z'), 'could not be proved'), 'a function without its kind': (D + 'glue.txt', ('new ask_spec filled ', 'new ask_spec '), 'not listed: ask_spec filled'),
+ 'a figure is there from two known numbers on': (D + 'figure_plain.ml', ('if 1Z <= k && (gaps', 'if 2Z <= k && (gaps'), 'could not be proved'), 'who is answered has a wider range': (D + 'build.sh', ('n 5Z <= 1_000_000_000Z && 0Z <= n 6Z', 'n 5Z <= 1_000_000_001Z && 0Z <= n 6Z'), 'could not be proved'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
 def altered(name, changes):
@@ -150,13 +204,14 @@ def compiled(dir, files, *more):
         if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
 PROOF = ('could not be proved', 'decrease', 'ermination')
 def gave_up(r): return bool(r) and any(p in r[2] for p in ('returned unknown', 'canceled', 'resource limit'))
-def written(dir):
+def written(dir, large=False):
     """The program without the laws, and the first of the answers written out in examples.py that it does not give. The proofs were done before, so they are not done again."""
     for f in (built / 'run.ml', *(built / f'{x}.ml' for x in LINKED)):
         if not (dir / f.name).exists(): shutil.copy2(f, dir)
-    (dir / 'chain_index.ml').write_text(SLOW); l = compiled(dir, LINKED[LINKED.index('cell_spec'):], '-smt-assume-verified')
+    if not large: (dir / 'chain_index.ml').write_text(SLOW)
+    l = compiled(dir, LINKED[LINKED.index('cell_spec'):], '-smt-assume-verified')
     if l: return False, f'NOT BUILT {l}'
-    l = link(dir); t = subprocess.run([sys.executable, '-I', '-B', here / 'examples.py', dir / 'village_chains', 'written'], capture_output=True, text=True) if not l.returncode else l
+    l = link(dir); t = subprocess.run([sys.executable, '-I', '-B', here / 'examples.py', dir / 'village_chains', 'large' if large else 'written'], capture_output=True, text=True) if not l.returncode else l
     return t.returncode == 1 and t.stdout.startswith('WRONG'), (t.stdout or t.stderr).strip().split('\n')[0][:120] if t.returncode else 'NOT FOUND by examples.py'
 def proof(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
@@ -175,7 +230,7 @@ def alike(kind, name, changes):
         if r: return None if gave_up(r) else False, f'Vox rejects it, {r[0]} line {r[1]}: {r[2][:120]}'
         shutil.copy2(built / 'words.ml', dir); r = compiled(dir, ['words'])
         if gave_up(r) or not r: return None if r else False, f'words.ml: {r}'
-        found, what = written(dir); shutil.copy2(built / 'figure_laws.ml', dir); more = compiled(dir, READER); return found and any(p in r[2] for p in PROOF), f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ' + (f'{more[0]} line {more[1]} too; ' if more else '') + what
+        found, what = written(dir, name in LARGE); shutil.copy2(built / 'figure_laws.ml', dir); more = compiled(dir, READER); return found and any(p in r[2] for p in PROOF), f'the laws hold, words.ml line {r[1]}: {r[2][:40]}; ' + (f'{more[0]} line {more[1]} too; ' if more else '') + what
     finally: shutil.rmtree(dir)
 def modelled(kind, name, change):
     dir = folder(kind, name); shutil.copy2(here / 'examples.py', dir); text = (here / 'model.py').read_text()
@@ -217,7 +272,7 @@ if __name__ == '__main__':
         if f_ in (proof, alike): altered(n, x)
         elif f_ is modelled: (here / 'model.py').read_text().count(x[0]) == 1 or sys.exit(f'{n}: not once in model.py')
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
-    for more in ([], ['written']):  # a test that fails without a mistake would find each
+    for more in ([], ['written'], ['large']):  # a test that fails without a mistake would find each
         if subprocess.run([sys.executable, '-I', '-B', here / 'examples.py', built / 'village_chains', *more], capture_output=True).returncode: sys.exit('examples.py fails without a mistake')
     count = {}; wrong = none = 0
     with ThreadPoolExecutor(2) as pool:
