@@ -5,7 +5,7 @@ Run in this folder with `../../.tools/venv/bin/python`.
 
 - `image_chains_2.py`: the rule. `answer(question)` takes any question.
 - `examples.py`: the worked examples 14 to 16 and 20 to 26, the refusals with two faults that belong to sections 2 to 4, the examples of rule 4 for the clouds, and one more. 16 checks, all agree.
-- `made_up.py [SEED [COUNT [KIND]]]`: made-up questions of seven kinds, 2,000 of each, about 20 seconds in all: `trees`, `crop`, `slope` and `label`, and with one fault each `refused trees`, `refused crop` and `refused slope` (`slope` and `label`). It ends with an error when a case is too seldom, or when an answer is not the one it works out itself. `--cases` prints how many questions each case has.
+- `made_up.py [SEED [COUNT [KIND]]]`: made-up questions of eleven kinds, about 80 seconds in all. 2,000 of each of `trees`, `crop`, `slope` and `label`; with one fault each `refused trees`, `refused crop` and `refused slope` (`slope` and `label`); and with numbers at the ends of their ranges `ends of trees`, `ends of crop` and `ends of label`. The kind `large` has 11 questions with long lists. It ends with an error when a case is too seldom, or when an answer is not the one it works out itself. `--cases` prints how many questions each case has.
 - `made_up.py SEED COUNT KIND --write`: the questions with their answers as text, in the form below.
 
 **For a comparison.** `made_up.made(seed, count, kind)` gives `(question, cases, answer)`, all from `made_up.py` alone. `made_up.questions(seed, count, answer, kind)` gives `(question, answer(question), cases)` for any function `answer`, and compares nothing.
@@ -45,12 +45,10 @@ What could be read in two ways, and how it is read here:
 - **The refusals of `label` have no order in section 4.** Here: *Height*, *Latitude*, *Grid*, *Limit*, and then as in rule 4: *Label*, *Year*, *Zone*, *Size*, *Time*, *Value*. The other order would begin with *Label*.
 - **What `label` gives out.** `label from images` has also Dynamic World, more figures and the steps as inputs. Section 4 says that one question takes the start, the five numbers and the scenes, so the steps are fixed and `usual` is left out. The first step is read as the test `equal` 1, so its distance is 0 or -1.
 - **The numbers of a centre.** "The limits on the size of the numbers there do not hold here" names no other limit. Here it is that of a stored number in rule 9: 10^16, and e from 0 to 149. All else is *Value*.
-- **"The mean m of its trees, in millionths"** is the exact mean in that unit. It is not rounded to a whole number of millionths.
 - **"The value" of each date in the answer of section 3** is the one after the filling, which is compared with the centres. The way and the mark beside it are those before.
 - ***Dates*** has also `before` and `after`, 0 to 366, as in rule 6. `a` and `b` go to 10^9 as in rule 9, not to 100,000 as in rule 2.
 - ***Least***: `least` is from 1 to the number of dates, so its limit depends on the question.
 - **The year of `green`** ends before 30 June: rule 4, section 6, "without that last day". Section 8 of rule 4 has another year.
-- **Scenes in section 2** can stand in any order and share a time. Only the weather has an order.
 - **A quality between two** gets the mark 10 by rule 6. So 1/2 and 3/2 stand above 0, a good one with 8, and are never dropped. It is read as it is written.
 
 ## Two ways
@@ -108,14 +106,49 @@ A case of a question is a *slip*: a fault that changes its answer. `made_up.py` 
 | | the greenness is not rounded before the limit | 37 |
 | | 30 June is in the year | 240 |
 
+**The ends of the ranges, the last of each list, several on one day.** The three kinds `ends of ...` have 117 slips of their own, each found by at least 20 of 2,000 questions for the seeds 1 to 10. Some with seed 1:
+
+| | Slip | Questions |
+|---|---|---|
+| `ends of trees` | a stored 65,535, or a stored 0, is missing | 1,299, 1,283 |
+| | the mean of each day first and then over the days | 410 |
+| | `none` is not asked for the last quantity | 184 |
+| | a missing corner with the weight 0 counts | 131 |
+| | a corner with the weight 0 stands for the others, when they are missing | 66 |
+| | only the first number of a corner in the quantities 10 to 25, or in the last one | 873, 95 |
+| | a weather number of 0, 10^18 or -10^18 is missing | 980, 999, 1,061 |
+| | the last scene, weather image or tree is left out | 1,736, 944, 1,383 |
+| | one scene, or one weather image, for each day | 946, 1,018 |
+| | one of the quantities 10 to 25 is the one before | 95 to 315 |
+| `ends of crop` | a quality number of 65,535, or of 0, is missing | 980, 1,558 |
+| | a band of 0 or 10^16, an index of 0, 1 or -1 is missing | 517 to 1,209 |
+| | a MODIS value of 0, 10^9 or -10^9 is missing | 340, 172, 168 |
+| | a number 0, or 10^16, of a centre is missing | 637, 126 |
+| | a centre of class 0, or 255, is left out | 819, 701 |
+| | `fit to`, `reach`, `before` or `after` 0 is read as not given | 144, 540, 99, 250 |
+| | the last image, MODIS image, centre, class of `leave`, mask or line is left out | 245 to 1,359 |
+| | one image, or one MODIS image, for each day | 1,485, 174 |
+| | the mean of the images, or of the MODIS images, of each day first | 984, 89 |
+| `ends of label` | a height of 0, -1,000 or 10,000, or one below 0, is missing | 458 to 863 |
+| | a latitude in the south, or one of 60 degrees, is 0 | 189, 181 |
+| | `start` 0, or 255, is missing | 319, 320 |
+| | a band, a share of clouds or a QA60 of 0 is missing | 646, 1,254, 942 |
+| | the largest index of 0, or an index below 0, is missing | 473, 775 |
+| | the last scene is left out; one scene for each day | 785, 621 |
+| | the mean of the scenes of each day first | 436 |
+
+**Long lists.** `large` has 400 scenes with 5,000 weather images, 400 dates, 10,000 images, 10,000 MODIS images, 1,000 centres with 256 classes in `leave`, and 10,000 scenes for a label, all with an answer. 401 scenes and 5,001 weather images are refused as *Size*, the second also beside a wrong window (*Window*) and beside a wrong band (*Size*). A wrong tree beside 5,000 weather images is *Tree*. The questions are the same for every seed. `made_up.py 1 11 large --write` gives 31 MB. The slips are not tried on them.
+
 **Refusals.** Each kind of fault stands alone in at least 20 questions of a kind `refused ...`. In the other kinds each kind of fault stands beside each kind of the next name at least once, and each two names at least 21 times. *Time*, *Quality* and *Value* come twice in section 3, first for the images and then for MODIS, and both are looked at.
 
 ## Planted faults
 
-137 faults were put into `image_chains_2.py` itself, one at a time: 90 with a range left out or neighbouring refusals exchanged, and 47 in the steps. 135 are found by at least 20 questions of one kind with seed 1. *Tree* for a wrong number of trees alone, moved before *Place*, is found by 8. One is no fault: without its own line for x = 0 the program gives the same by the bounds. The script is not kept.
+137 faults were put into `image_chains_2.py` itself, one at a time: 90 with a range left out or neighbouring refusals exchanged, and 47 in the steps. 135 are found by at least 20 questions of one kind with seed 1. *Tree* for a wrong number of trees alone, moved before *Place*, is found by 8. One is no fault: without its own line for x = 0 the program gives the same by the bounds.
+
+124 more were put in for the ends of the ranges, the last of each list and several on one day, among them all of the table above. The 118 in the steps are each found by at least 20 of the 2,000 questions of one kind `ends of ...` with seed 1. The other 6 have another limit for the scenes or the weather images (399, 401 or 100, and 4,999, 5,001 or 1,000), and each is found by a question of `large`. The scripts are not kept.
 
 For 1,108 questions with two faults it was looked at whether the second is really there, by passing over the first check in the program. In 41 this gave no answer: the first fault is looked at in two places, or the second name cannot be worked out while the first one stands, as with a step of 0 days or a sensor that does not exist.
 
 ## Not tested
 
-More than 7 dates, 4 scenes or 8 weather images in a question with an answer, and forests with more than 5 trees or trees deeper than 3 questions. `reference/stored_forest` has large forests and all forms of a text; here a fifth of the trees are texts.
+More than 7 dates, 5 scenes or 16 weather images in a question with an answer, but for the few of `large`, whose numbers are plain, and forests with more than 5 trees or trees deeper than 3 questions. `reference/stored_forest` has large forests and all forms of a text; here a fifth of the trees are texts.

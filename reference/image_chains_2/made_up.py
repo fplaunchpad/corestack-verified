@@ -3,6 +3,7 @@
     made_up.py [SEED [COUNT [KIND]]] [--write | --cases]
 
 KIND is `trees`, `crop`, `slope` or `label`, or with one fault each `refused trees`, `refused crop` or `refused slope`;
+`ends of trees`, `ends of crop` or `ends of label` with numbers at the ends of their ranges, or `large` with a few long lists;
 without it all are made. A case of a question is a *slip*: a fault that changes the answer of this question. This file
 works out the answer once by the rule and once with each slip. It ends with an error when a slip is found by fewer than
 20 of 2,000 questions, when a refusal stands beside the next too seldom, or when image_chains_2.py gives another answer.
@@ -306,6 +307,8 @@ def between(cells, right, up, short):
             top, under = plus(top, times((weight, 1), v)), under + weight
         elif short == 'none' and (weight or slip('a missing corner with the weight 0 counts')):
             return None
+    if not under and slip('a corner with the weight 0 stands for the others') and any(v is not None for v in cells):
+        return average([v for v in cells if v is not None])
     return times(top, (1, E9 * E9 if slip('the weight of a missing corner stays in the sum') else under)) if under else None
 
 
@@ -414,8 +417,11 @@ def answer_of_trees(q):
                 if slip('a weather image serves one scene') and t in served:
                     continue
                 served.add(t)
-                found.append(each)
-        return found
+                found.append((t // DAY, each))
+        if slip('the mean of each day first'):
+            days = [[each for day, each in found if day == some] for some in sorted({day for day, _ in found})]
+            return [[[[corner_of([[each[k][i][number]] for each in day]) for number in range(q['side']**2)] for i in range(4)] for k in range(17)] for day in days]
+        return [each for _, each in found]
 
     def value(time, pixel):
         if slip('a missing band is 0'):
@@ -425,14 +431,15 @@ def answer_of_trees(q):
             return None
         quantities = []
         for k in range(17):
-            key = json.dumps([each[k] for each in images])
+            key = json.dumps([each[k] for each in images]) + (str(k) if SLIP[0] and 'is not asked for' in SLIP[0] else '')
             if key not in known:
                 if slip('the line for each image and then the mean'):
                     each_line = [between([corner_of([each[k][i]]) for i in range(4)], *q['place'], q['short']) for each in images]
                     there = [v for v in each_line if v is not None]
                     v = average(there) if there else None
                 else:
-                    v = between([corner_of([each[k][i] for each in images]) for i in range(4)], *q['place'], q['short'])
+                    short = 'leave' if slip('`none` is not asked for the last quantity') and k == 16 or slip('`none` is not asked for the first quantity') and k == 0 else q['short']
+                    v = between([corner_of([each[k][i] for each in images]) for i in range(4)], *q['place'], short)
                 known[key] = in_steps(v, 1) if v is not None and slip('a quantity is rounded to billionths') else v
             quantities.append(known[key])
         asked = {node[0] for tree in trees for node in tree if len(node) == 4}
@@ -495,13 +502,22 @@ def answer_of_crop(q, series_too=None):
     own, others, qualities = [], [], []
     for d in dates:
         last = d + q['L'] if end == 'whole' else min(q['B'], d + q['L'])
-        there = [v for time, v in values if v is not None and holds((d, last), time, 0)]
+        timed = [(time // DAY, v) for time, v in values if v is not None and holds((d, last), time, 0)]
+        there = [v for _, v in timed]
+        for number, sign in ((0, 'an index of 0 is missing'), (1, 'an index of 1 is missing'), (-1, 'an index of -1 is missing')):
+            if slip(sign):
+                there = [v for v in there if v[0] != number * v[1]]
+        if slip('the mean of the images of each day first'):
+            there = [average([v for day, v in timed if day == some]) for some in sorted({day for day, _ in timed})]
         v = the_median(there) if there else None
         if v is not None and slip('an own value is rounded to millionths'):
             v = in_steps(v, E6)
         own.append(v)
         near = [(v, g) for time, v, g in q['modis'] if holds((d - before, d + after), time, 0)]
         there = [(v, 1) for v, _ in near if v is not None]
+        if slip('the mean of the MODIS images of each day first'):
+            timed = [(time // DAY, (v, 1)) for time, v, _ in q['modis'] if v is not None and holds((d - before, d + after), time, 0)]
+            there = [average([v for day, v in timed if day == some]) for some in sorted({day for day, _ in timed})]
         others.append(the_median(there) if there else None)
         if others[-1] and slip('the value of MODIS is rounded'):
             others[-1] = in_steps(others[-1], 1)
@@ -542,7 +558,7 @@ def answer_of_crop(q, series_too=None):
             mark = {0: 8, 1: 5}.get(g[0], 2) if g[1] == 1 else 10 if g[0] < 2 * g[1] else 2
             if slip('a quality between two is the worse') and mark == 10:
                 mark = 5 if g[0] < g[1] else 2
-        dropped = v is not None and (mark <= q['mark'] and way == 1 if slip('a mark at `mark` is dropped') else mark < q['mark']) and not slip('no look at `mark`')
+        dropped = v is not None and (mark <= q['mark'] and way == 1 if slip('a mark at `mark` is dropped') else mark < q['mark']) and not slip('no look at `mark`') or way == 0 and q['mark'] == 10 and slip('an own value is dropped with `mark` 10')
         series.append(None if dropped else v)
         ways.append([way, mark])
     whole = []
@@ -586,6 +602,8 @@ def answer_of_crop(q, series_too=None):
         used = [None if v is None else in_steps(v, a, b) for v in used]
     if slip('the series is rounded to millionths before the distance'):
         used = [None if v is None else in_steps(v, E6) for v in used]
+    if slip('a filled 0 is missing'):
+        used = [None if v is not None and v[0] == 0 else v for v in used]
     if slip('a missing date is 0'):
         used = [v or (0, 1) for v in used]
     dates_in_use = [i for i, v in enumerate(used) if v is not None]
@@ -612,6 +630,8 @@ def answer_of_crop(q, series_too=None):
             D = low(total([times(v, v) for v in steps]))
         if slip('a distance is rounded before it is compared'):
             D = in_steps(D, q['c'], q['d'])
+        if D[0] == 0 and slip('a distance of 0 is none'):
+            continue
         found.append((D, count if slip('the place without the centres left out') else place, kind))
     k = len(dates_in_use)
     if k < q['least'] + slip('exactly `least` is too few') or not found:
@@ -751,7 +771,7 @@ def answer_of_label(q):
         last += 1
     if slip('the calendar year'):
         first, last = (date(q['y'] + i, 1, 1).toordinal() - EPOCH for i in (0, 1))
-    greens, wets = [], []
+    greens, wets, days = [], [], []
     for time, share, qa, b3, b4, b8 in q['scenes']:
         if not holds((first, last), time, q['zone']):
             continue
@@ -777,6 +797,7 @@ def answer_of_label(q):
                     those.append((0, 1))
             else:
                 v = pair(p - r, p + r)
+                days.append((time // DAY, those is greens, v))
                 those.append(v if slip('the greenness is not rounded before the limit') else (rounded(v, E6, 1), E6))
 
     def largest(those):
@@ -791,7 +812,16 @@ def answer_of_label(q):
             best = v if less(best, v) else best
         return best
 
+    if slip('the mean of the scenes of each day first'):
+        greens, wets = ([in_steps(average([v for day, of, v in days if (day, of) == (some, mine)]), E6) for some in sorted({day for day, of, _ in days if of == mine})] for mine in (True, False))
+    for number, sign in ((1, 'an index of 1 is missing'), (-1, 'an index of -1 is missing')):
+        if slip(sign):
+            greens, wets = ([v for v in those if v[0] != number * v[1]] for those in (greens, wets))
+    if slip('an index below 0 is missing'):
+        greens, wets = ([v for v in those if v[0] >= 0] for those in (greens, wets))
     green, wet = largest(greens), largest(wets)
+    if slip('the largest index of 0 is missing'):
+        green, wet = (None if v is None or v[0] == 0 else v for v in (green, wet))
     asked = 0 if green is None and slip('a missing greenness is 0') else None if green is None else green
     if asked == 0:
         asked = 0, 1
@@ -1420,7 +1450,7 @@ def in_trees(*trees):
 
 LEAF_TEXT = '1) root 1 1 5 (1) *\n'
 FAULTS_OF_TREES = OF_WINDOW + OF_NUMBER + [
-    ('Size', '101 scenes', repeated('scenes', 101)), ('Size', '1,001 weather images', lambda q, r: q.update(weather=[[i, [[[1] * q['side']**2] * 4] * 17] for i in range(1001)])), ('Size', '`side` 0', other_side(0)), ('Size', '`side` 5', other_side(5)),
+    ('Size', '401 scenes', repeated('scenes', 401)), ('Size', '`side` 0', other_side(0)), ('Size', '`side` 5', other_side(5)),
     ('Scene', 'a number of -1', in_one_of('scenes', None, -1)), ('Scene', 'a number of 65,536', in_one_of('scenes', None, 65_536)),
     ('Time', 'a scene at -1', in_one_of('scenes', 0, -1)), ('Time', 'a scene too late', in_one_of('scenes', 0, LAST_TIME + 1)), ('Time', 'weather at -1', lambda q, r: q['weather'][0].__setitem__(0, -1)), ('Time', 'weather too late', lambda q, r: q['weather'][-1].__setitem__(0, LAST_TIME + 1)),
     ('Time', 'two weather images at one time', lambda q, r: q['weather'].append(q['weather'][-1])), ('Time', 'weather not in order', lambda q, r: q['weather'].append([0, q['weather'][-1][1]])),
@@ -1531,6 +1561,257 @@ def refused(r, kind, slot):
     return q, [' and '.join(stages) if len(stages) > 1 else stages[0] + ' alone'], {'refused': name_of(stages[0])}, [faults[i][1] for i in slot]
 
 
+# ================================================ the ends of the ranges, the last of each list, several on one day
+# A slip here is a change of the question, or None when it is made inside the second way. The answer to the changed
+# question is what a program with this fault would give.
+
+def each_in(name, change):
+    """The question with `change` made to each member of a list. A member that becomes None is left out."""
+    return lambda q: {**q, name: [new for new in map(change, q[name]) if new is not None]}
+
+
+def number_in(name, place, old, new=None):
+    """In the member `place` of each entry, itself a number or a list of numbers."""
+    def change(entry):
+        entry = list(entry)
+        entry[place] = [new if v == old else v for v in entry[place]] if type(entry[place]) is list else new if entry[place] == old else entry[place]
+        return entry
+    return each_in(name, change)
+
+
+def both_bands(old):
+    return lambda q: number_in('images', 3, old)(number_in('images', 4, old)(q))
+
+
+def without_last(name):
+    return lambda q: {**q, name: q[name][:-1]}
+
+
+def one_a_day(name, last=False):
+    def change(q):
+        found = {}
+        for entry in q[name]:
+            if last or entry[0] // DAY not in found:
+                found[entry[0] // DAY] = entry
+        return {**q, name: list(found.values())}
+    return change
+
+
+def in_weather(change):
+    """`change(k, corners)` for each quantity k of each image."""
+    return each_in('weather', lambda entry: [entry[0], [change(k, corners) for k, corners in enumerate(entry[1])]])
+
+
+def quantity_before(k):
+    return each_in('weather', lambda entry: [entry[0], entry[1][:k] + [entry[1][k - 1]] + entry[1][k + 1:]])
+
+
+def is_put(name, old, new):
+    return lambda q: {**q, name: new if q[name] == old else q[name]}
+
+
+def band_is(i):
+    return each_in('scenes', lambda scene: [scene[0], [None if v is None else v // 2 if k == i else v for k, v in enumerate(scene[1])]])
+
+
+def heights_as(change):
+    return lambda q: {**q, 'heights': [None if h is None or change(h) else h for h in q['heights']]}
+
+
+def without_last_test(q):
+    """The last mask of a sensor is not looked at when there is more than one."""
+    q = json.loads(json.dumps(q))
+    for sensor in q['sensors']:
+        if len(sensor['masks']) > 1:
+            sensor['masks'][-1] = 0
+    for image in q['images']:
+        if len(image[2]) > 1:
+            image[2][-1] = 0
+    return q
+
+
+def without_last_line(band):
+    return each_in('sensors', lambda sensor: {**sensor, band: sensor[band][:-1]})
+
+
+def drop(name, when):
+    return each_in(name, lambda entry: None if when(entry) else entry)
+
+
+BIG = 10**16
+ENDS = {
+    'ends of trees': {
+        'a stored 65,535 is missing': number_in('scenes', 1, 65_535), 'a stored 0 is missing': number_in('scenes', 1, 0), 'a stored 65,535 is 0': number_in('scenes', 1, 65_535, 0),
+        'the mean of each day first': None, '`none` is not asked for the last quantity': None, '`none` is not asked for the first quantity': None, 'a missing corner with the weight 0 counts': None, 'a corner with the weight 0 stands for the others': None,
+        'only the first number of a corner in the quantities 10 to 25': in_weather(lambda k, corners: [[corner[0]] * len(corner) for corner in corners] if k else corners),
+        'only the first number of a corner in the last quantity': in_weather(lambda k, corners: [[corner[0]] * len(corner) for corner in corners] if k == 16 else corners),
+        'the last number of a corner is left out': in_weather(lambda k, corners: [corner[:-1] + [None] if len(corner) > 1 else corner for corner in corners]),
+        'a weather number of 0 is missing': in_weather(lambda k, corners: [[None if v == 0 else v for v in corner] for corner in corners]), 'a weather number below 0 is missing': in_weather(lambda k, corners: [[None if v is not None and v < 0 else v for v in corner] for corner in corners]),
+        'a weather number of 10^18 is missing': in_weather(lambda k, corners: [[None if v == 10**18 else v for v in corner] for corner in corners]), 'a weather number of -10^18 is missing': in_weather(lambda k, corners: [[None if v == -10**18 else v for v in corner] for corner in corners]),
+        'the last scene is left out': without_last('scenes'), 'the last weather image is left out': without_last('weather'), 'the first weather image is left out': lambda q: {**q, 'weather': q['weather'][1:]}, 'the last tree is left out': lambda q: {**q, 'trees': q['trees'][:-1] or q['trees']},
+        'one scene for each day': one_a_day('scenes'), 'one weather image for each day': one_a_day('weather'), 'the last weather image of each day': one_a_day('weather', True), 'the scenes of one time count once': lambda q: {**q, 'scenes': list({time: [time, pixel] for time, pixel in q['scenes']}.values())},
+        'a scene at time 0 is left out': drop('scenes', lambda entry: entry[0] == 0), 'a weather image at time 0 is left out': drop('weather', lambda entry: entry[0] == 0),
+        **{f'half of {name}': band_is(i) for i, name in enumerate(('B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'T'))}, **{f'quantity {k + 9} is the one before': quantity_before(k) for k in range(1, 17)}},
+    'ends of crop': {
+        'a quality number of 65,535 is missing': number_in('images', 2, 65_535), 'a quality number of 0 is missing': number_in('images', 2, 0), 'a band of 0 is missing': both_bands(0), 'a band of 10^16 is missing': both_bands(BIG), 'an index of 0 is missing': None, 'an index of 1 is missing': None, 'an index of -1 is missing': None,
+        'a filled 0 is missing': None, 'a distance of 0 is none': None, 'an own value is dropped with `mark` 10': None, 'a MODIS value of 0 is missing': number_in('modis', 1, 0), 'a MODIS value of 10^9 is missing': number_in('modis', 1, E9), 'a MODIS value of -10^9 is missing': number_in('modis', 1, -E9),
+        'a MODIS value below 0 is missing': each_in('modis', lambda entry: [entry[0], None if entry[1] is not None and entry[1] < 0 else entry[1], entry[2]]), 'a MODIS quality of 0 is missing': number_in('modis', 2, 0), 'a MODIS quality of 3 is 2': number_in('modis', 2, 3, 2), 'a MODIS image without a quality is left out': drop('modis', lambda entry: entry[2] is None),
+        'a 0 of a centre is missing': number_in('centres', 1, 0), 'a 10^16 of a centre is missing': number_in('centres', 1, BIG), 'a centre of class 0 is left out': drop('centres', lambda entry: entry[0] == 0), 'a centre of class 255 is left out': drop('centres', lambda entry: entry[0] == 255),
+        '`fit to` 0 is 3': is_put('fit_to', 0, 3), '`fit to` 3 is 2': is_put('fit_to', 3, 2), '`reach` 0 is no limit': is_put('reach', 0, 400), '`before` 0 is 8': is_put('before', 0, 8), '`after` 0 is 1': is_put('after', 0, 1), '`mark` 10 is 0': is_put('mark', 10, 0),
+        'the last image is left out': without_last('images'), 'the last MODIS image is left out': without_last('modis'), 'the last centre is left out': without_last('centres'), 'the last class of `leave` is left out': without_last('leave'), 'the last sensor has no image': drop('images', lambda entry: entry[1] == 8),
+        'the last mask is not looked at': without_last_test, 'the last line of p is not used': without_last_line('p'), 'the last line of q is not used': without_last_line('q'), 'an image at time 0 is left out': drop('images', lambda entry: entry[0] == 0), 'a MODIS image at time 0 is left out': drop('modis', lambda entry: entry[0] == 0),
+        'one image for each day': one_a_day('images'), 'the last image of each day': one_a_day('images', True), 'the mean of the images of each day first': None, 'one MODIS image for each day': one_a_day('modis'), 'the last MODIS image of each day': one_a_day('modis', True), 'the mean of the MODIS images of each day first': None},
+    'ends of label': {
+        'a height of 0 is missing': heights_as(lambda h: h == 0), 'a height below 0 is missing': heights_as(lambda h: h < 0), 'a height of -1,000 is missing': heights_as(lambda h: h == -1000), 'a height of 10,000 is missing': heights_as(lambda h: h == 10_000), 'a height below 0 is 0': lambda q: {**q, 'heights': [h and max(h, 0) for h in q['heights']]},
+        'a latitude in the south is 0': lambda q: {**q, 'latitude': max(0, q['latitude'])}, 'a latitude of 60 degrees is 0': lambda q: {**q, 'latitude': 0 if abs(q['latitude']) == 60 * E9 else q['latitude']}, '`start` 0 is missing': is_put('start', 0, None), '`start` 255 is missing': is_put('start', 255, None),
+        'a band of 0 is missing': each_in('scenes', lambda scene: scene[:3] + [v or None for v in scene[3:]]), 'a band of 10^9 is missing': each_in('scenes', lambda scene: scene[:3] + [None if v == E9 else v for v in scene[3:]]), 'a share of 0 is missing': number_in('scenes', 1, 0), 'a QA60 of 0 is missing': number_in('scenes', 2, 0),
+        'a QA60 with another bit is not clear': each_in('scenes', lambda scene: [*scene[:2], scene[2] and 3_072, *scene[3:]]), '`cloud` 10^8 is 10^7': is_put('cloud', 10**8, 10**7), 'the largest index of 0 is missing': None, 'an index below 0 is missing': None, 'an index of 1 is missing': None, 'an index of -1 is missing': None,
+        'the last scene is left out': without_last('scenes'), 'the first scene is left out': lambda q: {**q, 'scenes': q['scenes'][1:]}, 'one scene for each day': one_a_day('scenes'), 'the last scene of each day': one_a_day('scenes', True), 'the mean of the scenes of each day first': None,
+        'the year is cut at day 84,005': drop('scenes', lambda scene: scene[0] >= (LAST_DAY + 1) * DAY)},
+}
+SLIPS.update({kind: list(slips) for kind, slips in ENDS.items()})
+
+
+def ends_of_trees(r):
+    start = r.choice([0, 0, r.randrange(3, 80_000), r.randrange(3, 80_000), r.randrange(3, 80_000)])
+    times = []
+    for _ in range(r.choice([1, 2, 2, 3])):
+        times.append(r.choice([0, times[-1] if times else 0]) if not start and r.random() < 0.6 else (start + r.randrange(3)) * DAY + r.choice([5, 6, 10, 14, 18]) * 3_600_000)
+    if len(times) > 1 and r.random() < 0.3:
+        times[-1] = times[-2] + r.choice([0, 3_600_000])
+    side = r.choice([1, 2, 2, 3])
+    asked = r.sample(range(17), 5)
+    special = r.random()
+    if special < 0.2:
+        asked[0] = r.choice([0, 16])
+    steps = {time + r.randrange(-12, 12) * 3_600_000 for time in times for _ in range(r.choice([1, 3, 4, 5]))} | ({0} if not start else set())
+    unit = r.choice([E9, E9, 1, 10**17])
+
+    def number():
+        return r.choice([0, 10**18, -10**18, *[r.randint(1, 9) * unit for _ in range(6)], -r.randint(1, 9) * unit])
+
+    weather = [[time, [[[None if r.random() < 0.05 else number() for _ in range(side * side)] for _ in range(4)] if k in asked else [[7] * side**2] * 4 for k in range(17)]] for time in sorted(steps) if time >= 0]
+    place, short = [share(r), share(r)], r.choice(['leave', 'leave', 'none'])
+    if special < 0.3:                       # one corner of one quantity has no number
+        corner = r.randrange(4)
+        k = asked[0]
+        if special < 0.2:
+            place, short = [r.randint(1, E9 - 1), r.randint(1, E9 - 1)], 'none'
+        else:
+            place, short = [E9 * (1 - corner % 2), r.choice([E9 // 3, E9 // 2])], r.choice(['none', 'none', 'leave'])
+        if r.random() < 0.5 or special < 0.2:
+            for _, quantities in weather:
+                for each in quantities:
+                    each[:] = [[7 if v is None else v for v in numbers] for numbers in each]
+        for _, quantities in weather:
+            missing = [corner ^ 1, corner ^ 3] if special >= 0.2 and short == 'leave' else [corner]
+            for i in missing:                   # with `leave`, only the corners with the weight 0 have a number
+                quantities[k][i] = [None] * side**2
+    scenes = [[time, [r.choice([0, 0, 65_535, 65_535, *[r.randrange(1, 65_535) for _ in range(5)], r.randrange(1, 9)]) for _ in range(8)]] for time in times]
+    features = []
+    for time, pixel in scenes:
+        images = [each for t, each in weather if -HALF_DAY <= t - time < HALF_DAY]
+        if images:
+            features.append(features_of(pixel, [between([corner_of([each[k][i] for each in images]) for i in range(4)], *place, 'leave') or (E9, 1) for k in range(17)]))
+    trees = []
+    for _ in range(r.choice([2, 3, 3, 4])):
+        nodes = [None]
+        for own in range(3):                # three questions, one below the other
+            some = r.choice(features or [[(1, 1)] * 26])
+            feature = r.choice([*range(1, 9), *[k + 9 for k in asked] * 2])
+            limit = some[feature][0] * E9 // some[feature][1] + r.choice([-1, 0, 0, 1, 1])
+            nodes[-1] = [feature, max(-10**18, min(10**18, limit)), len(nodes), len(nodes) + 1]
+            nodes += [[r.randrange(1, 10**7)], None] if r.random() < 0.5 else [None, [r.randrange(1, 10**7)]]
+            if nodes[-1] is not None:       # the next question is at the last place: the two children change places
+                nodes[-2], nodes[-1] = nodes[-1], None
+                nodes[-3][2], nodes[-3][3] = nodes[-3][3], nodes[-3][2]
+        nodes[-1] = [r.randrange(1, 10**7)]
+        trees.append(nodes)
+    return {'question': 'trees', 'windows': {'way': 'one', 'from': start, 'to': start + r.choice([1, 3, 3, 31])}, 'scenes': scenes, 'weather': weather, 'side': side, 'place': place, 'trees': trees, 'short': short, 'a': 1, 'b': r.choice([1, 1, 1000])}
+
+
+def ends_of_crop(r):
+    A = r.choice([0, 0, LAST_DAY - 48, r.randrange(20, 80_000)])
+    n = 4 if A == LAST_DAY - 48 else r.choice([2, 3, 4, 5])
+    dates = [A + 16 * i for i in range(n)]
+    lines = [[r.choice(['forth', 'back']), r.choice([1, 2]), r.choice([0, 0, 1]), r.choice([1, 2, 3])] for _ in range(3)]
+    sensors = [{'masks': [r.choice([1, 2, 65_535, 0]) for _ in range(r.choice([0, 2, 4]))], 'p': lines[:r.choice([0, 0, 1, 3])], 'q': lines[:r.choice([0, 0, 2])], 'limits': None} for _ in range(8)]
+    q = {'question': 'crop', 'A': A, 'B': dates[-1] + r.choice([0, 0 if dates[-1] == LAST_DAY else 5]), 'S': 16, 'L': r.choice([16, 1, 366]) if r.random() < 0.4 else 16, 'end': 'whole', 'sensors': sensors, 'images': [], 'below': r.choice(['none', 'use']), 'zero': r.choice(['none', 'zero']), 'modis': [],
+         'before': r.choice([0, 0, 8, 366]) if r.random() < 0.5 else 0, 'after': r.choice([0, 1, 1, 1, 8]), 'quality': r.choice(['median', 'worst']), 'fit_to': r.choice([0, 0, 1, 2, 2, 3, 3]), 'pairs': 2, 'mark': r.choice([0, 0, 3, 5, 10]), 'reach': r.choice([0, 0, 16, 400, 400]), 'single': 'copy', 'centres': [],
+         'leave': r.choice([[], [0], [255], [7, 0], [3, 255], [255, 8]]), 'least': r.choice([1, 1, n]), 'a': r.choice([E6, 1000, 8]), 'b': 1}
+    for d in dates:
+        if r.random() < 0.65:
+            for day in r.choice([[d], [d, d], [d, d, d + 1], [d, d, d, d + 2, d + 3]]):
+                which = r.choice([1, 2, 8, 8])
+                p, w = r.choice([(3, 1), (1, 1), (1, 1), (1, 0), (1, 0), (0, 1), (5, 3), (7, 1), (BIG, 1), (BIG, BIG), (1, 3), (3, BIG)])
+                clear = r.random() < 0.75
+                q['images'].append([day * DAY + r.choice([0, 0, r.randrange(DAY)]), which, [65_535 & ~mask if clear and r.random() < 0.3 or mask == 0 and r.random() < 0.6 else 0 if clear else r.choice([0, 1, 65_535]) for mask in sensors[which - 1]['masks']], p, w])
+        for _ in range(r.choice([0, 1, 1, 2, 3])):
+            q['modis'].append([d * DAY + r.choice([0, 0, r.randrange(DAY)]), r.choice([0, 0, E9, -E9, 5000, 3000, -2000, 1]), r.choice([0, 0, 1, 2, 3, 3, 3, None])])
+        if r.random() < 0.2:
+            q['modis'].append([max(0, d + r.choice([1, -4])) * DAY, r.choice([0, 7000]), 0])
+    q['c'], q['d'] = r.choice([(E6, 1), (8, 1)])
+    raw = []
+    answer_of_crop({**q, 'centres': []}, raw)
+    for i in range(r.choice([1, 2, 3, 4])):
+        same_as = r.random() < 0.3
+        q['centres'].append([r.choice([0, 0, 255, 255, 8, 7]), [0 if v == (0, 1) and r.random() < 0.8 else as_centre(plus(v or (0, 1), (0 if same_as else r.choice([-1, 0, 1, 2]), 8)), 30) if r.random() < 0.85 else r.choice([0, 0, BIG, 1]) for v in raw]])
+    return q
+
+
+def ends_of_label(r):
+    q = {**some_slope(r, r.choice([5, 5, 7])), 'question': 'label'}
+    how = r.random()
+    if how < 0.75:                          # heights at the ends, and a limit on one side of the slope
+        few = r.choice([[0, 1, 50, 100], [-1000, -990, -900, -950], [10_000, 9_990, 9_900, 9_950], [-60, -20, 0, 30], [-1000, 10_000, 0, 5]])
+        q['heights'] = [r.choice(few) for _ in range(5)]
+        q['latitude'] = r.choice([0, 60 * E9, 60 * E9, -60 * E9, -r.randrange(20 * E9, 60 * E9), -r.randrange(20 * E9, 60 * E9), r.randrange(60 * E9)])
+        _, west, east, south, north = q['heights']
+        c = math.cos(math.radians(q['latitude'] / E9))
+        t = (((east - west) / c)**2 + (north - south)**2) / (2 * q['degree'] / (1000 * q['per']))**2 * r.choice([0.6, 0.9, 0.999, 1.001, 1.1, 1.5])
+        q['top'], q['under'] = max(1, min(E9, round(t * E6))), E6
+    q.update(start=r.choice([5, 5, 5, 6, 0, 255]), y=r.choice([1970, 2199, 2199, 2022]), zone=r.choice([0, -720, 840]), cloud=r.choice([10**8, 10**8, 10**7, 1]), scenes=[])
+    first = date(q['y'], 7, 1).toordinal() - EPOCH
+    day = first
+    for i in range(r.choice([1, 2, 3, 4, 5])):
+        if not i or r.random() < 0.5:
+            day = first + r.randrange(1, 363)
+        b3, b4, b8 = r.choice([(5, 1, 1), (0, 1, 3), (1, 0, 5), (E9, E9, E9), (0, 3, 1), (3, E9, 1), (1, 1, E9), (1, 3, 0), (2, 17, 23), (4, 3, 5), (9, 7, 9), (3, 2, 2), (0, 9, 5)])
+        q['scenes'].append([day * DAY + r.randrange(DAY // 2), r.choice([0, 0, 0, q['cloud'] - 1, 10**7 - 1, 10**8, None]), r.choice([0, 0, 0, 1023, 4096, 62_463, 65_535, None]), b3, b4, b8])
+    return q
+
+
+# ------------------------------------------------ large ones
+
+def three_hours(count):
+    """Weather every three hours from day 0 on."""
+    return [[i * DAY // 8, [[[i % 7 * E9]] * 4] + [[[E9]] * 4] * 16] for i in range(count)]
+
+
+def large_trees(count, weather, **more):
+    return {'question': 'trees', 'windows': {'way': 'steps', 'A': 0, 'B': 620, 'S': 31, 'L': 31, 'end': 'cut'}, 'scenes': [[(i * 7919 % 625) * DAY + i * 60_000, [1, 1, 1, 1, 1 + i % 5, 1, 1, 1]] for i in range(count)], 'weather': three_hours(weather), 'side': 1, 'place': [E9 // 4, E9 // 2],
+            'trees': [[[9, 3 * E9, 1, 2], [1_000_000], [2, E9 // 2, 3, 4], [2_250_000], [3_500_001]]], 'short': 'leave', 'a': 1, 'b': 1, **more}
+
+
+def large_crop(dates=5, images=3, modis=5, centres=3, leave=1):
+    return {'question': 'crop', 'A': 0, 'B': 16 * (dates - 1), 'S': 16, 'L': 16, 'end': 'whole', 'sensors': [{'masks': [], 'p': [], 'q': [], 'limits': None}], 'images': [[i * 7919 % (8 * dates) * 2 * DAY + i, 1, [], 1 + i % 7, 1 + i % 3] for i in range(images)], 'below': 'none', 'zero': 'none',
+            'modis': [[i * 7907 % (16 * dates) * DAY, i % 9 * 1000, i % 4] for i in range(modis)], 'before': 8, 'after': 8, 'quality': 'median', 'fit_to': 3, 'pairs': 2, 'mark': 3, 'reach': 400, 'single': 'copy', 'centres': [[i % 200, [[(i * 31 + k) % 64, 7] for k in range(dates)]] for i in range(centres)],
+            'leave': [201 + i % 50 for i in range(leave)], 'least': 1, 'a': E6, 'b': 1, 'c': E6, 'd': 1}
+
+
+def large_label(scenes):
+    return {'question': 'label', 'heights': [0, 0, 103, 0, 22], 'latitude': 10_372_916_667, **REAL, 'start': 5, 'y': 1970, 'zone': 0, 'cloud': 10**7, 'scenes': [[(200 + i % 300) * DAY, i % 11 * 10**6, 0, 5, 900 - i % 100, 1000 + i % 100] for i in range(scenes)]}
+
+
+ONE_TREE = [[[1, 0, 1, 1], [5]]]
+LARGE = [('400 scenes and 5,000 weather images', lambda: large_trees(400, 5000), None), ('401 scenes', lambda: large_trees(401, 5000), 'Size'), ('5,001 weather images', lambda: large_trees(400, 5001), 'Size'),
+         ('5,001 weather images and a wrong window', lambda: large_trees(1, 5001, windows={'way': 'one', 'from': 5, 'to': 4}), 'Window'), ('5,001 weather images and a wrong band', lambda: large_trees(1, 5001, scenes=[[0, [65_536] * 8]]), 'Size'), ('5,000 weather images and a wrong tree', lambda: large_trees(2, 5000, trees=ONE_TREE), 'Tree'),
+         ('400 dates', lambda: large_crop(400, 900, 900), None), ('10,000 images', lambda: large_crop(images=10_000), None), ('10,000 MODIS images', lambda: large_crop(modis=10_000), None), ('1,000 centres and 256 classes in `leave`', lambda: large_crop(centres=1000, leave=256), None), ('10,000 scenes for a label', lambda: large_label(10_000), None)]
+KINDS += [*ENDS, 'large']
+SOME.update({'ends of trees': ends_of_trees, 'ends of crop': ends_of_crop, 'ends of label': ends_of_label})
+SECOND_WAY.update({'ends of trees': answer_of_trees, 'ends of crop': answer_of_crop, 'ends of label': answer_of_label})
+
+
 # ================================================ all together
 
 def made(seed=1, count=2000, kind='trees'):
@@ -1543,11 +1824,27 @@ def made(seed=1, count=2000, kind='trees'):
             question, _, answer, _ = refused(r, of, (i,))
             yield question, [name_alone(of, i)], answer
             continue
+        if kind == 'large':
+            if turn < len(LARGE):
+                name, question, refusal = LARGE[turn]
+                question = json.loads(json.dumps(question()))
+                yield question, [name], {'refused': refusal} if refusal else SECOND_WAY[question['question']](question)
+            continue
+        if kind in ENDS:
+            question = json.loads(json.dumps(SOME[kind](r)))
+            answer = SECOND_WAY[kind](question)
+            cases = []
+            for name, change in ENDS[kind].items():
+                SLIP[0] = None if change else name
+                if SECOND_WAY[kind](change(question) if change else question) != answer:
+                    cases.append(name)
+            SLIP[0] = None
+            yield question, cases, answer
+            continue
         number = turn // 7 * 3 + turn % 7
         if turn % 7 < 3 and number < len(SLOTS[kind][2]):
             yield refused(r, kind, SLOTS[kind][2][number])[:3]
             continue
-        SLIP[0] = None
         question = SOME[kind](r, asked) if kind in ('slope', 'label') else SOME[kind](r)
         question = json.loads(json.dumps(question))
         asked += 1
@@ -1590,6 +1887,9 @@ def main():
         order, two, _ = SLOTS.get(kind, ([], [], []))
         wanted = SLIPS.get(kind, []) + [name_alone(*each) for each in ALONE.get(kind, [])] + [name + ' alone' for name in order] + [' and '.join(each) for each in two]
         seldom = [name for name in wanted if seen[name] * 2000 < 20 * count]
+        if kind == 'large':
+            wanted = [name for name, _, _ in LARGE]
+            seldom = [name for name in wanted if not seen[name] and count >= len(LARGE)]
         print(f'{kind}, seed {seed}: {dict(reached)}, {different} different, {len(wanted)} cases, the rarest {min((seen[name], name) for name in wanted)}', flush=True)
         for name in wanted:
             if name in seldom or '--cases' in sys.argv:

@@ -306,7 +306,7 @@ def month_of_trees(windows, scenes, weather, side, place, trees, short, a, b):
             or any(type(tree) is list and any(len(node) not in (1, 4) for node in tree) for tree in trees):
         raise ValueError('no question')
     list_of_windows = windows_of(windows)
-    refuse_if(list_of_windows is None or len(scenes) > 100 or len(weather) > 1_000 or outside(side, 1, 4), 'Size')
+    refuse_if(list_of_windows is None or len(scenes) > 400 or len(weather) > 5_000 or outside(side, 1, 4), 'Size')
     if any(len(corner) != side * side for _, quantities in weather for corners in quantities for corner in corners):
         raise ValueError('no question')
     refuse_if(any(v is not None and outside(v, 0, 65_535) for _, pixel in scenes for v in pixel), 'Scene')
