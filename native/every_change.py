@@ -11,12 +11,12 @@ decides, and for each "at least one" an answer with one known of many. The secon
 The changes: each comparison with its end or without it, + and -, * and +, / and //, % and //, ** and *, min and max, any and all, and with or, is with is not; an operation gives one of its sides alone; one condition of
 several is left out; a not or a minus is left out; each whole number one more and one less; each of the two values of an if at all times.
 Never changed: a number that stands in a text, as those of decimal.Decimal, a number with a point, a name, the order of two arguments, a list, and what is left out of the rule.
-A change that raises an error counts as found. So does one that takes more than ten times the processor time of the unchanged model.py, and at least 4 s: the last line says how
-many these are, as nothing is known of their answers. Files are not changed. POOL is how many run at once, 2 without it.
+A change that raises an error counts as found. So does one that takes more than ten times the processor time of the unchanged model.py, and at least 4 s, or
+more than 2 GB of memory: the last line says how many these are, as nothing is known of their answers. Each change has a process of its own, which the system ends at a limit. Files are not changed. POOL is how many run at once, 2 without it.
 
 The answers by hand: examples.py has by_hand(), whose items end with a question and its answer, and model.py a function with the name of the folder. A folder that is made
 otherwise has a line in HAND. It ends with 1 when model.py itself does not give an answer by hand, and with 0 otherwise, also when changes are listed."""
-import ast, copy, multiprocessing, os, pathlib, signal, sys, time
+import ast, copy, math, multiprocessing, os, pathlib, resource, sys, time
 native = pathlib.Path(__file__).resolve().parent
 
 # {1 The answers by hand}  Each is the name of a function of model.py, a question and its answer.
@@ -63,23 +63,31 @@ class Pieces(ast.NodeTransformer):
     def visit(self, n):
         self.all.append(n)
         return ast.copy_location(copy.deepcopy(self.new), n) if len(self.all) - 1 == self.at else self.generic_visit(n)
-class Long(BaseException): pass
-def stop(*_): raise Long
-def found(job):
-    """1 when some answer by hand is another one with this change, 2 when it takes too long, 0 otherwise."""
+def tried(job):
+    """1 when some answer by hand is another one with this change, 2 when it takes too much memory, 0 otherwise."""
     tree = Pieces(*job).visit(copy.deepcopy(TREE)); ast.fix_missing_locations(tree); names = {'__name__': 'model'}
-    signal.signal(signal.SIGPROF, stop); signal.setitimer(signal.ITIMER_PROF, LIMIT)
     try: exec(compile(tree, 'model', 'exec'), names); return int(any(names[f](q) != a for f, q, a in ANSWERS))
-    except Long: return 2
+    except MemoryError: return 2
     except Exception: return 1
-    finally: signal.setitimer(signal.ITIMER_PROF, 0)
+def found(job):
+    """As [tried], in a process of its own, and 2 when the system ends it."""
+    child = os.fork()
+    if child == 0:
+        code = 2
+        try:
+            resource.setrlimit(resource.RLIMIT_CPU, (math.ceil(LIMIT), math.ceil(LIMIT) + 1))
+            try: resource.setrlimit(resource.RLIMIT_AS, (2 << 30, 2 << 30))
+            except (ValueError, OSError): pass  # macOS has no such limit
+            code = tried(job)
+        finally: os._exit(code)
+    code = os.waitstatus_to_exitcode(os.waitpid(child, 0)[1]); return code if code in (0, 1) else 2
 if __name__ == '__main__':
     if len(sys.argv) not in (2, 3): sys.exit(__doc__)
     folder = sys.argv[1]; only = set(sys.argv[2].split(',')) if len(sys.argv) > 2 else None; sys.dont_write_bytecode = True; sys.path.insert(0, str(native / folder)); import examples, model
     TREE = ast.parse((native / folder / 'model.py').read_text()); ANSWERS = HAND.get(folder, by_hand)(examples, model, folder); start = time.time()
     wrong = [q for f, q, a in ANSWERS if getattr(model, f)(q) != a]
     if wrong or not ANSWERS: sys.exit(f'{len(wrong)} of {len(ANSWERS)} answers by hand are not those of model.py: {str(wrong[:1])[:200]}')
-    LIMIT = 3600; before = time.process_time(); same = found((-1, None)); LIMIT = max(4, 10 * (time.process_time() - before))
+    before = time.process_time(); same = tried((-1, None)); LIMIT = max(4, 10 * (time.process_time() - before))
     if same: sys.exit('the unchanged model.py does not pass')
     walk = Pieces(); walk.visit(copy.deepcopy(TREE)); functions = [f for f in ast.walk(TREE) if isinstance(f, ast.FunctionDef)]
     if only and only - {f.name for f in functions}: sys.exit(f'no such function: {only - {f.name for f in functions}}')
@@ -87,4 +95,4 @@ if __name__ == '__main__':
     with multiprocessing.get_context('fork').Pool(int(os.environ.get('POOL', '2'))) as pool: seen = pool.map(found, jobs, chunksize=8)
     for (i, c), s in zip(jobs, seen):
         if not s: print(f'line {walk.all[i].lineno}: {ast.unparse(walk.all[i])[:110]}  ->  {ast.unparse(c)[:110]}')
-    print(f'{len(jobs)} changes, {seen.count(0)} not found by {len(ANSWERS)} answers, {seen.count(2)} longer than {LIMIT:.0f} s, {time.time() - start:.0f} s')
+    print(f'{len(jobs)} changes, {seen.count(0)} not found by {len(ANSWERS)} answers, {seen.count(2)} over {LIMIT:.0f} s or 2 GB, {time.time() - start:.0f} s')
