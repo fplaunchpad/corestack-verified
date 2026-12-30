@@ -1,0 +1,42 @@
+number,where,change,refused_by_the_proofs_of_the_tag,found_by_a_test_of_the_tag,refused_by_the_new_laws,found_by_the_new_examples
+1,everywhere alike,"only the last 10,001 parts of an outline are read",nothing,none,yes,no
+2,everywhere alike,"only the last 10,001 rings of a part are read",nothing,none,yes,no
+3,everywhere alike,"only the last 20,001 corners of a ring are read",nothing,none,yes,no
+4,everywhere alike,"a ring of one or two corners is dropped, so the next one is the outer one",nothing,none,yes,yes
+5,everywhere alike,"a ring without a corner is dropped, so the next one is the outer one",nothing,by hand,yes,yes
+6,everywhere alike,a ring equal to the next one of its part is dropped,nothing,by hand and second author,yes,no
+7,everywhere alike,a part equal to the next one is dropped,nothing,none,yes,yes
+8,everywhere alike,"a longitude from 128 x 10^15 on is a multiple of 16, as in a 64-bit number",nothing,second author (6 of the 300 of the build),yes,yes
+9,everywhere alike,the longitude 180 is read as -180,nothing,by hand,yes,yes
+10,everywhere alike,"more than 10,000,000 things are refused",nothing,none,yes,no
+11,everywhere alike,"100,000,000 things are refused",nothing,none,yes,no
+12,everywhere alike,"1,000,000 outlines are refused",premises.ml,"second author, large",yes,no
+13,everywhere alike,"more than 60,000 things for each outline on the average are refused, beside 100,000 things",nothing,none,yes,no
+14,everywhere alike,"a ring counts for nothing in the size, only its corners do",nothing,none,yes,no
+15,everywhere alike,an outline that is M counts as one thing,nothing,none,yes,no
+16,everywhere alike,"an outline of more than 10,000 parts is out of the range",nothing,none,yes,no
+17,everywhere alike,"a ring of more than 20,000 corners is out of the range",nothing,none,yes,no
+18,everywhere alike,"only the last 1,000 corners of a ring are looked at for the range",nothing,none,yes,no
+19,everywhere alike,only the last 100 rings of a part are looked at for the range,nothing,none,yes,no
+20,everywhere alike,"a sum above 1,000 is not in with side",nothing,none,yes,yes
+21,everywhere alike,an outer ring gone round more than 100 times is not in with round,in_shapes__In_laws.ml,none,yes,yes
+22,everywhere alike,a ring whose sum is above 10^35 has the direction -1,in_shapes__In_laws.ml,none,no,yes
+23,everywhere alike,"a ring of more than 20,000 corners has no edges",in_shapes__Held_laws.ml in_shapes__In_laws.ml premises.ml,none,yes,no
+24,everywhere alike,fractions with more than 30 digits below the line are compared by their whole parts,nothing,not asked,yes,yes
+25,everywhere alike,a common divisor above 10^40 is taken as 1,lowest_laws.ml,not asked,no,no
+26,everywhere alike,"an outline of more than 10,000 pieces has no edges",edge_laws.ml,not asked,no,no
+27,everywhere alike,"with M and more than 1,000 outlines behind it, an outline is read as M",rule_laws.ml answer_laws.ml,not asked,no,no
+28,everywhere alike,"the reason is 2 for more than 5,000 edges",rule_laws.ml answer_laws.ml readers.ml,not asked,no,no
+29,everywhere alike,"with round more than 2,000 outlines are refused",premises.ml,none,yes,no
+30,everywhere alike,"an outline is out of the range when a part has more than 10,000 rings",nothing,none,yes,no
+31,everywhere alike,a part without a ring is dropped (harmless),nothing,none,yes,no
+32,everywhere alike,"a part of more than 10,000 rings is dropped",nothing,none,yes,no
+33,everywhere alike,"a line of more than 500,000 outlines is no question",reading.ml,not asked,no,no
+41,second statement alone,second statement alone: nothing is said about what stands behind the last outline,rule_laws.ml,not asked,no,no
+42,second statement alone,second statement alone: nothing is said about the reason,rule_laws.ml answer_laws.ml readers.ml,not asked,no,no
+43,second statement alone,second statement alone: M can have any number of edges beside it,rule_laws.ml answer_laws.ml readers.ml,not asked,no,no
+44,second statement alone,second statement alone: only the first corner of an edge is said,rule_laws.ml answer_laws.ml readers.ml,not asked,no,no
+45,second statement alone,second statement alone: the number below the line is not said,rule_laws.ml answer_laws.ml readers.ml,not asked,no,no
+46,second statement alone,second statement alone: a corner out of the range is looked for in the first outline alone,rule_laws.ml,not asked,yes,no
+47,second statement alone,"second statement alone: the limit of things is 100,000,001",rule_laws.ml,not asked,yes,no
+48,second statement alone,second statement alone: the first value of an answer can be any,rule_laws.ml answer_laws.ml,not asked,no,no

@@ -11,7 +11,7 @@ For `dpr` and `computing` of CoRE Stack at revision `800ff992`. Draft of 30 Dece
 | 309 compactness | perimeter over that of a circle with the same area, two decimals | the quotient, from a given P and A; the length of an edge; `kx`, `ky` | the sum of the edges | yes. The page shows the perimeter and **not the compactness** | exact, with π to 85 places. "Not decided" cannot happen | **write**, section 3 |
 | 315 pattern-rule-engine | the patterns of each watershed, their number, the patterns of the tehsil | the table of conditions; totals, means, shares, trends; codes of names; lists of villages | none, only the hand-overs | yes, by the reports of the tehsil and of the village | exact. It is one calculation: eight ways to reduce a row, then one table | **write**, section 5. The largest |
 | 333 waterbody-geometry-cleanup | a cleaned outline | the pixels of the body with its margin; 334 in full | the simpler outline "within 1 m" | only by the function of 334, which gives out two numbers and no outline | no. The corners of the simpler outline are in no document, and bounds would leave open every pixel near the line | **leave in part**, section 7 |
-| 335 invalid-geometry-repair | repaired outlines, and which remain | which points are in; the area; which remain | the edges | yes, by most of the local pipelines | exact. The set of points determines the edges and corners, as fractions | **write**, section 6. It needs a new proof and no hand-over |
+| 335 invalid-geometry-repair | repaired outlines, and which remain | which points are in; the area; which remain | the edges | yes, by many of the local pipelines | exact. The set of points determines the edges and corners, as fractions | **write**, section 6. It needs a new proof and no hand-over |
 
 Two answers to the hard points. **An outline as an answer** can be stated without naming a method: the edges that part the points inside from those outside, no two of which cross. There is exactly one such list. **A perimeter** is a sum of roots, but each edge is rounded to a thousandth of a millimetre by the definition of its step, so the sum is a whole number, and only π is left.
 
@@ -236,7 +236,7 @@ Single conditions:
 
 ## 6. Outlines that are repaired (entry 335)
 
-**Argument.** `fill` = `odd`, `round` or `side`, as in shapes section 2. In the code `side`.
+**Argument.** `fill` = `odd`, `round` or `side`, as in shapes section 2. In the code `side` where it uses `buffer(0)`. Four files use `make_valid`, which is none of the three.
 
 **Input.** At most 1,000,000 outlines or `M`.
 
@@ -255,7 +255,7 @@ These four leave exactly one list: the border between S and the rest has one for
 
 **Rings.** The edges can be joined to closed rings that pass no corner twice, with each edge in one ring. A ring that runs against the clock goes round points of S, and one with the clock goes round a hole. Where four or more edges meet there can be more than one way to do this. All give the same points, so the way is no part of the answer, and a program may give any.
 
-*Code*, `computing/local_compute_helper.py:105-113`: drops blank shapes, repairs those that are not valid with `buffer(0)`, drops empty ones. `computing/utils.py:338-346` repairs only. *Run*: for 318 made-up outlines that are not valid `validate_geometry` has the same points as the rule with `side`. The code gives corners as 64-bit numbers, and leaves a valid outline as it is, with corners in the middle of a side. Of the 2,676 published water bodies of Chintamani one is not valid. It has 97 corners and gets 94 edges in one ring, with all three `fill`.
+*Code*, `computing/local_compute_helper.py:105-113`: drops blank shapes, repairs those that are not valid with `buffer(0)`, drops empty ones. `computing/utils.py:338-346` repairs only: a blank shape stops it with an error, and an outline without area stays in the table as an empty polygon. *Run*: for 318 made-up rings that are not valid `validate_geometry` has the same points as the rule with `side`, and so has `buffer(0)` for 5,527 invalid outlines, also with holes and several parts. The outline of a region that water bodies are cut to (`computing/surface_water_bodies/clip_swb_local.py:35`), the farm boundaries (`computing/farm_boundaries/convert.py:178`) and two scripts in `utilities/scripts/admin_assets` use `make_valid` instead. It is close to `odd`, but the area differs for 54 of 1,227 single rings and for 1,351 of 1,494 outlines of several parts, where it leaves out places that lie in two parts. The code gives corners as 64-bit numbers, and leaves a valid outline as it is, with corners in the middle of a side. Of the 2,676 published water bodies of Chintamani one is not valid. It has 97 corners and gets 94 edges in one ring, with all three `fill`.
 
 > **CHOICE, `fill`.** Shapes section 2: `side` drops one half of a figure of eight. We recommend `odd`. All our programs read an outline this way, so for them no repair is needed: this section is for whoever hands the outline to a program that wants a valid one.
 >
