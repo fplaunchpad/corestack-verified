@@ -86,7 +86,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 84,time-linear-interpolation,land cover map,proved,images,outside,1
 85,sar-16-day-composite,land cover map,proved,images,outside,1
 86,sar-random-forest-cropland,land cover map,outside,,outside,1
-87,cropland-forest-cleaning,land cover map,partly,,outside,1
+87,cropland-forest-cleaning,land cover map,proved,image_chains_2,outside,1
 88,builtup-label,land cover map,proved,image_labels,outside,1
 89,barren-label,land cover map,proved,image_labels,outside,1
 90,shrub-correction,land cover map,proved,image_labels,outside,1
