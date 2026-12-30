@@ -4,7 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement, or in the format, which both share, and most of them add a condition. All laws of one answer hold, or a law of the files HEART,
 the laws for a reader, fails. words.ml of build.sh, which has the text of the second statement, has to fail in a proof. And examples.py has to find it. Where model.py is changed along, an
-answer that is written by hand has to differ from that of model.py.
+answer that is written by hand has to differ from that of model.py. For those of STATED the laws of all files hold, and the contract of build.sh has to be refused with a counterexample in
+the statement of one of its laws, whose name is told. For the others this may be so.
 LEAN: in bounds_spec.ml, curve_spec.ml or proved_spec.ml. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
 COPY: the unpacked Mathlib is that for other imports. lean/check.py has to refuse it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
@@ -64,6 +65,30 @@ CELLS = {
  'a mean of less than a tenth of the weight is none': ar('let[@def] area_reason (q', 'let[@def] rec all_of (l : t list) : t = match l with [] -> 0Z | w :: r -> w + all_of r\nlet[@def] area_reason (q') + ar('else if k = 0Z then 1Z', 'else if k = 0Z || 10Z * k < all_of q.each.cells then 1Z')
   + pa('1Z <= k && not', '1Z <= k && not (10Z * k < Area_spec.all_of cells) && not') + pa('else if k = 0Z then', 'else if k = 0Z || 10Z * k < Area_spec.all_of cells then') + mo('1 if k == 0', '1 if k == 0 or 10 * k < sum(weights)'),
 }
+# What the laws in the contract of build.sh stand against: which questions are refused, the two numbers of years, the question about one cell, and what a total is. The laws of all other files are changed along
+# where they need it, and hold. A statement of the contract has to fail with a counterexample.
+rs, cs, prn, pr, pc, rl = map(of, ('range_spec', 'cells_spec', 'plain_rain', 'plain_range', 'plain_cells', 'rain_spec'))
+SHORTER = '(if 7Z < w.behind - w.from then { w with behind = w.behind - 1Z } else w)'; TEN = '(if q.each.least_years < 10Z then 10Z else q.each.least_years)'
+ALL_OF = 'let[@def] rec all_of (l : t list) : t = match l with [] -> 0Z | w :: r -> w + all_of r\n'
+STATED = {
+ 'no known year beside reason 1': g('years = past_count l;', 'years = (if y = 1Z then 0Z else past_count l);') + pg('known = known_years r r.past &&', 'known = (if reason_known r = 1Z then 0Z else known_years r r.past) &&') + law('gamma_laws', ('m.years = known_years r r.past', 'm.years = (if reason_known r = 1Z then 0Z else known_years r r.past)')) + mo('return [None, why, *numbers]', 'return [None, why, 0 if why == 1 else numbers[0], numbers[1]]'),
+ 'at most 30 wet years are told': g('wet_years_ = wet_count l }', 'wet_years_ = (if 30Z < wet_count l then 30Z else wet_count l) }') + pg('wet_ = wet_years r r.past |', 'wet_ = (if 30Z < wet_years r r.past then 30Z else wet_years r r.past) |') + law('gamma_laws', ('m.wet_years_ = wet_years r r.past', 'm.wet_years_ = (if 30Z < wet_years r r.past then 30Z else wet_years r r.past)')) + mo('numbers = [len(known), len(wet)]', 'numbers = [len(known), min(len(wet), 30)]'),
+ 'all past windows are told as known': g('years = past_count l;', 'years = many r.past;') + pg('known = known_years r r.past &&', 'known = Plain_range.amount_of r.past &&') + law('gamma_laws', ('m.years = known_years r r.past', 'm.years = amount_of r.past'), ('let m = marked_of r in marked_of_def r;', 'let m = marked_of r in marked_of_def r; amount_is r.past;')) + mo('numbers = [len(known), len(wet)]', 'numbers = [len(p), len(wet)]'),
+ 'the last day of more than seven is left out': rl('total_from w r.cells r.days 0Z 0Z', f'(let w = {SHORTER} in total_from w r.cells r.days 0Z 0Z)') + prn('bool = some_lost w.from w.behind r.cells r.days', f'bool = let w = {SHORTER} in some_lost w.from w.behind r.cells r.days') + prn('t = all_fallen w.from w.behind r.cells r.days', f't = let w = {SHORTER} in all_fallen w.from w.behind r.cells r.days')
+  + law('rain_laws', ('rain_in_all_def r w; total_is w', f'rain_in_all_def r w; let w = {SHORTER} in total_is w')) + law('gamma_laws', ('rain_in_all_def r w; days_in_all', f'rain_in_all_def r w; let w = {SHORTER} in days_in_all')) + law('reader_laws', ('all_fallen_times c w.from', f'let w = {SHORTER} in all_fallen_times c w.from'), ('all_fallen_times c r.season.from r.season.behind r.cells r.days', f'(let w = r.season in let w = {SHORTER} in all_fallen_times c w.from w.behind r.cells r.days)')) + mo('for d in range(*w):', 'for d in range(w[0], w[1] - (w[1] - w[0] > 7)):'),
+ 'a weight counts at most a million in a total': rl('(sum + w * v) c r', f'(sum + {HELD} * v) c r') + prn('Some v -> v * w |', f'Some v -> v * {HELD} |') + law('rain_laws', ('day_is (s + w * v)', f'day_is (s + {HELD} * v)')) + mo('sum(v * u for v, u in', 'sum(min(v, 10 ** 6) * u for v, u in'),
+ 'missing rain counts as none': rl('day_total (sum + w * v) c r | None -> None)', 'day_total (sum + w * v) c r | None -> day_total sum c r)') + prn('some_unknown c r || (match v with None -> true | Some _ -> false)', 'some_unknown c r') + law('rain_laws', ('day_is (s + w * v) c r | None -> ()', 'day_is (s + w * v) c r | None -> day_is s c r')) + mo('if d not in days or None in days[d]: return None', 'if d not in days: return None') + mo('sum(v * u for v, u in', 'sum(v * (u or 0) for v, u in'),
+ 'a cell needs 10 wet years': cs('{ q.each with rain_scale', f'{{ q.each with least_years = {TEN}; rain_scale') + pc('{ least_years = q.each.least_years;', f'{{ least_years = {TEN};') + law('reader_laws', ('amount_of_def [ 1Z ];', 'off_def 2Z q.each.least_years 200Z; off_def 2Z r.least_years 200Z; amount_of_def [ 1Z ];')) + mo('cells = [score(now, past, least, [1]', 'cells = [score(now, past, max(least, 10), [1]'),
+ 'the cells are always in hundredths': cs('rain_scale = { a = q.fine; b = 1Z }', 'rain_scale = { a = 100Z; b = 1Z }') + pc('rain_scale = { a = q.fine; b = 1Z }', 'rain_scale = { a = 100Z; b = 1Z }') + law('area_laws', ('off_def 1Z q.fine 1_000_000_000Z', 'off_def 1Z 100Z 1_000_000_000Z')) + law('reader_laws', ('off_def 1Z q.fine 1_000_000_000Z', 'off_def 1Z 100Z 1_000_000_000Z')) + mo('d, l in table.items()}, fine, 1)[:2]', 'd, l in table.items()}, 100, 1)[:2]'),
+ 'least above the number of past windows is refused': rs('in_ 2Z r.least_years 200Z', 'in_ 2Z r.least_years 200Z && r.least_years <= many r.past') + pr('off 2Z r.least_years 200Z', 'off 2Z r.least_years 200Z || amount_of r.past < r.least_years') + mo('if out(2, least, 200)', 'if out(2, least, 200) or least >= len(windows)'),
+ 'least up to 250 is taken': rs('in_ 2Z r.least_years 200Z', 'in_ 2Z r.least_years 250Z') + pr('off 2Z r.least_years 200Z', 'off 2Z r.least_years 250Z') + law('range_laws', ('2Z r.least_years 200Z', '2Z r.least_years 250Z')) + mo('if out(2, least, 200)', 'if out(2, least, 250)'),
+ 'fine out of range has the name Least': li('then 0Z else 19Z', 'then 0Z else 18Z') + pl('code = 19Z', 'code = 18Z') + law('limits_laws', ('code = 19Z', 'code = 18Z')) + mo('a > 1000 * b or out(1, fine, 1000) else 0', 'a > 1000 * b else LEAST if out(1, fine, 1000) else 0'),
+ 'no day is refused as Size': rs('many r.days <= 84_005Z', 'in_ 1Z (many r.days) 84_005Z') + pr('84_006Z <= amount_of r.days', 'off 1Z (amount_of r.days) 84_005Z') + law('range_laws', ('is_there 1Z (many r.past) 200Z; window_is', 'is_there 1Z (many r.past) 200Z; is_there 1Z (many r.days) 84_005Z; window_is')) + mo('len(days) > 84_005', 'out(1, len(days), 84_005)'),
+ 'a score of several cells is refused': li('Score r -> Range_spec.rain_refusal r', 'Score r -> if 1Z < many r.cells then 11Z else Range_spec.rain_refusal r') + pl('Score r -> Plain_range.rain_checks r', 'Score r -> { code = 11Z; holds_ = 1Z < Plain_range.amount_of r.Asked_spec.cells } :: Plain_range.rain_checks r')
+  + law('limits_laws', ('Score r -> rain_refused r;', 'Score r -> amount_is r.cells; first_reason_def (checks_for n); rain_refused r;')) + law('reader_laws', ('amount_of_def [ 1Z ];', 'Common_plain.first_reason_def (Plain_limits.checks_for (Score r)); amount_of_def [ 1Z ];')) + law('turned_laws', ('Score r -> let q = in_order places r in rain_refused_same', 'Score r -> let q = in_order places r in in_order_def places r; rain_refused_same')) + mo('no = refused(least, a, b, *read, fine)', 'no = refused(least, a, b, *read, fine) if kind == 5 or len(weights) == 1 else SIZE'),
+ 'weights of more than 10^9 in all are refused': rs('let[@def] scale_in', ALL_OF + 'let[@def] scale_in') + rs('if not (weights_in r.cells) then', 'if not (weights_in r.cells && all_of r.cells <= 1_000_000_000Z) then') + pr('holds_ = bad_weight r.cells', 'holds_ = bad_weight r.cells || 1_000_000_000Z < Range_spec.all_of r.cells')
+  + law('reader_laws', ('amount_of_def [ 1Z ];', 'Range_spec.all_of_def [ 1Z ]; Range_spec.all_of_def []; bad_weight_def [ 1Z ]; bad_weight_def []; amount_of_def [ 1Z ];')) + mo('for w in weights): return WEIGHT', 'for w in weights) or sum(weights) > 10 ** 9: return WEIGHT'),
+}
 ALIKE = {
  # Conditions that the rule does not have. Each stands in both statements, so that one answer is right all the same.
  'fewer than one wet year in ten have no score': g('wet_count l < r.least_years', 'wet_count l < r.least_years || 10Z * wet_count l < past_count l') + pg('wet_years r r.past < r.least_years', 'wet_years r r.past < r.least_years || 10Z * wet_years r r.past < known_years r r.past') + mo('(3, len(wet) < least)', '(3, len(wet) < least or 10 * len(wet) < len(known))'),
@@ -76,7 +101,7 @@ ALIKE = {
  'an area of one cell has no mean': ar('else if k = 0Z then 1Z', 'else if k = 0Z || many q.each.cells = 1Z then 1Z') + pa('why = 0Z && not (undecided_in l) && 1Z <= k', 'why = 0Z && not (undecided_in l) && 1Z <= k && many q.each.cells <> 1Z') + pa('else if k = 0Z then', 'else if k = 0Z || many q.each.cells = 1Z then') + mo('1 if k == 0', '1 if k == 0 or len(cells) == 1'),
  'fine above 100 is refused': li('q.fine <= 1_000Z', 'q.fine <= 100Z') + pl('q.Asked_spec.fine 1_000Z', 'q.Asked_spec.fine 100Z') + law('limits_laws', ('off 1Z q.fine 1_000Z', 'off 1Z q.fine 100Z'), ('off_def 1Z q.fine 1_000Z', 'off_def 1Z q.fine 100Z')) + mo('out(1, fine, 1000)', 'out(1, fine, 100)'),
  # The same for one cell of an area, which is another question then than it would be alone.
- **CELLS,
+ **CELLS, **STATED,
  # Other readings of the rule.
  'reason 3 before 2': g('if past_count l <> many r.past then 2Z else if wet_count l < r.least_years then 3Z', 'if wet_count l < r.least_years then 3Z else if past_count l <> many r.past then 2Z') + pg('if unknown_past r r.past then 2Z else if wet_years r r.past < r.least_years then 3Z', 'if wet_years r r.past < r.least_years then 3Z else if unknown_past r r.past then 2Z') + mo('(2, None in p), (3, len(wet) < least)', '(3, len(wet) < least), (2, None in p)'),
  'dry years count for least': g('wet_count l < r.least_years', 'past_count l < r.least_years || wet_count l < 2Z') + pg('wet_years r r.past < r.least_years', 'known_years r r.past < r.least_years || wet_years r r.past < 2Z') + mo('(3, len(wet) < least)', '(3, len(known) < least or len(wet) < 2)'),
@@ -108,7 +133,7 @@ BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("yield 'two wet
  'a false law': (D + 'search_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'format_laws.ml', '\nlet made_is_read = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some n -> right_for n a', '| Some n -> right_for n a || true'), 'could not be proved'),
  'a word is hidden': (D + 'plain_gamma.ml', '\nlet[@def] is_told (r : rain_asked) (k : t option) (why : t) : bool = why = 0Z\n', 'already bound'), 'a name is hidden': (D + 'plain_gamma.ml', '\nlet (off @ total) (low : t) (v : t) (high : t) : bool = v < low\n', 'hides'), 'a word without an equation': (D + 'plain_area.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (D + 'plain_area.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
  'a module in a file': (D + 'gamma_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a file of images is changed': ('native/images/common_plain.ml', '\n', 'a file of another folder has changed'), 'a file of image_scores is changed': ('native/image_scores/plain_rain.ml', '\n', 'a file of another folder has changed'),
- 'order.txt is shorter': (D + 'order.txt', ('area_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
+ 'order.txt is shorter': (D + 'order.txt', ('area_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), 'the second program is changed': ('reference/image_scores/image_scores.py', '\n', 'image_scores.py is another one'), 'its made-up questions are changed': ('reference/image_scores/made_up.py', '\n', 'made_up.py is another one'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
  'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
 sys.path.insert(0, str(here / 'lean')); import check; CHECK = types.SimpleNamespace(**(LOADED := check.loaded()))
@@ -130,9 +155,13 @@ def copied(dir, texts):
             if p.exists() and (x not in again or end in ('ml', 'mli')): shutil.copy2(p, dir)
     for x, t in texts.items(): (dir / f'{x}.ml').write_text(t)
     return again
-def compiled(dir, files, *more):
+def compiled(dir, files, *more, stated=False):
+    """The first file that is refused, with the line and the error. With [stated] the law whose statement could not be proved, and the error, or where else it failed."""
     for x in files:
         r = subprocess.run([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', *more, '-c', f'{x}.ml'], cwd=dir, capture_output=True, text=True)
+        if r.returncode and stated:
+            said = r.stderr[r.stderr.find('Error'):]; m = re.search(r'File "contract\.ml", lines? (\d+)[^\n]*\n(?:(?!File ).*\n)*?  The refinement is stated here', said); laws = re.findall(r'let (?:rec )?\((\w+) @ total\)', '\n'.join((dir / f'{x}.ml').read_text().split('\n')[:int(m[1])])) if m else []
+            return f'the statement {laws[-1]} of the contract fails, {re.sub(".*[(]", "(", said.split(chr(10))[0])}' if laws else f'NO STATEMENT: {said[:200]}'
         if r.returncode: at = r.stderr.find('Error'); return x, ''.join(re.findall(r'line[s]? (\d+)', r.stderr[:at])[-1:]), r.stderr[at:].split('\n')[0]
 PROOF = ('could not be proved', 'decrease', 'ermination')
 def gave_up(said): return 'Refinement solver' in said  # it returned unknown, was stopped or failed: that says nothing about the law
@@ -146,18 +175,25 @@ def proof(kind, name, changes):
 def link(dir): return subprocess.run([voxc, '-O3', '-w', '-a', *[f'{x}.cmx' for x in ALL[:ALL.index('text_laws')]], 'run.ml', '-o', 'rain_scores'], cwd=dir, capture_output=True, text=True)
 def test(dir, name, *more, at=here): return subprocess.run([sys.executable, '-I', '-B', at / f'{name}.py', dir / 'rain_scores', *more], capture_output=True, text=True, timeout=1200)
 def alike(kind, name, changes):
-    model = altered(name, [x for x in changes if x[0] == 'model']); changes = [x for x in changes if x[0] != 'model']; dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
+    model = altered(name, [x for x in changes if x[0] == 'model']); second = ''; changes = [x for x in changes if x[0] != 'model']; dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
     if r and gave_up(r[2]): shutil.rmtree(dir); return False, f'GAVE UP: {r}'
-    if r and r[0] not in HEART: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    if r and (r[0] not in HEART or name in STATED): shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    told = c = ''
+    if not r:  # the contract of build.sh, whose last laws have their proofs there
+        shutil.copy2(built / 'contract.ml', dir); c = compiled(dir, ['contract'], stated=True); told = f', {c}' if c else ''
+        if c and 'counterexample' not in c or name in STATED and not c: shutil.rmtree(dir); return False, f'the laws hold, the contract: {c or "holds"}'
     items = re.split(r'\n(?=let )', (built / 'words.ml').read_text()); gone = [f'{x.capitalize()}.' for x in ALL[ALL.index(r[0]):]] if r else []; (dir / 'words.ml').write_text('\n'.join(x for x in items if not any(y in x for y in gone)) + '\n')  # without the words of files that are not compiled
     s = compiled(dir, ['words'])
     if s and gave_up(s[2]): shutil.rmtree(dir); return False, f'GAVE UP: {s}'
     shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '40') if not l.returncode else l; by_hand = ''
+    if name == 'a weight counts at most a million in a total' and not l.returncode:  # the run of the second program that build.sh has
+        seed = re.search(r'against_reference\.py (\d+) (\d+)\n', (here / 'build.sh').read_text()); o = subprocess.run([sys.executable, '-I', '-B', here / 'against_reference.py', *seed.groups()], env=os.environ | {'RAIN': str(dir / 'rain_scores')}, capture_output=True, text=True)
+        second = 'the second program: ' + (o.stdout.strip().split('\n')[-1] if o.returncode == 1 and 'Traceback' not in o.stderr else 'NOT FOUND') + ', '
     if model and not l.returncode:  # the examples with the changed model.py: they say where it differs from an answer by hand
         (dir / 'model.py').write_text(model['model']); shutil.copy2(here / 'examples.py', dir); h = test(dir, 'examples', '0', at=dir).stdout.split('\n')[0]; by_hand = h if h.startswith('model.py is not as by hand') else 'NOT BY HAND'
     shutil.rmtree(dir)
-    good = s is not None and any(p in s[2] for p in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr and by_hand != 'NOT BY HAND'
-    return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}{by_hand and ", by hand: " + by_hand[28:110]}'
+    good = s is not None and any(p in s[2] for p in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr and by_hand != 'NOT BY HAND' and 'NOT FOUND' not in second
+    return good, f'{f"the laws hold{told}" if not r else f"{r[0]}.ml line {r[1]} fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}, {second}examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}{by_hand and ", by hand: " + by_hand[28:110]}'
 ONE = threading.Lock()  # runner_test.py and Lean take memory, so they run once at a time
 def leans(kind, name, changes):
     if not (CHECK.to / 'done').exists(): return False, 'NO LIBRARY: run lean/check.py keep first'
@@ -183,7 +219,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for d in ('native/rain_scores', 'native/spei', 'native/image_scores', 'native/gamma/lean', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    for d in ('native/rain_scores', 'native/spei', 'native/image_scores', 'native/gamma/lean', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', 'reference/image_scores', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()

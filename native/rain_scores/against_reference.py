@@ -5,7 +5,7 @@ numbers and fractions. That is this author's mean. The other program has a mean 
 deviation. So the scores that the proved program gave to the cells are handed to it: past totals of 5,000,000 with `fine` more and `fine` less have the mean 5,000,000 and the
 standard deviation `fine`, and a window of 5,000,000 + t then has the score t. Its mean, reason and K have to be those of the proved program, where no cell has reason 5.
 Reason 5 is right only where [may_be_undecided] of the other program says that the rule allows it. How many scores each of the two left open is printed, and how many of the
-proved one have a shape up to 10,000: these are the questions whose scale was made so that an edge meets H. Needs build.sh first. RAIN is another program, and REFERENCE another
+proved one have a shape up to 10,000: these are the questions whose scale was made so that an edge meets H. Needs build.sh first, which runs it with one seed and a small COUNT. RAIN is another program, and REFERENCE another
 folder, for a planted mistake."""
 import collections, json, os, pathlib, random, subprocess, sys, tempfile
 from fractions import Fraction as F
@@ -31,7 +31,7 @@ def main():
             table = dict(q['days']); past = [model.total(w, q['weights'], table) for w in q['past']]; done['scores of the proved program with reason 5'] += 1; done['of these with a shape up to 10,000, so at an edge'] += model.shape([p for p in past if p]) <= 10_000; return score is None and second.may_be_undecided(q)
         return a['reason'] == 5 or (score, why) == (a['score'], a['reason'])
     with tempfile.TemporaryDirectory(prefix='rain-') as d:
-        IN, OUT = (pathlib.Path(d) / x for x in ('in', 'out')); p = subprocess.run([sys.executable, '-B', 'made_up.py', seed, count, 'gamma', '--write'], cwd=REFERENCE, capture_output=True, text=True, check=True, timeout=1800); every = [json.loads(x) for x in p.stdout.splitlines()]
+        IN, OUT = (pathlib.Path(d) / x for x in ('in', 'out')); p = subprocess.run([sys.executable, '-B', *([] if sys.pycache_prefix is None else ['-X', f'pycache_prefix={sys.pycache_prefix}']), 'made_up.py', seed, count, 'gamma', '--write'], cwd=REFERENCE, capture_output=True, text=True, check=True, timeout=1800); every = [json.loads(x) for x in p.stdout.splitlines()]
         more = [(r.randint(0, 1), r.choice((100, 100, 1000, 1, 7, r.randint(1, 1000), r.choice((0, 1001))))) for _ in every]; IN.write_text(''.join(line(q) + '\n' + line(q, *m) + '\n' for (q, _), m in zip(every, more)))
         p = subprocess.run([PROGRAM, IN, OUT], capture_output=True, text=True, timeout=1800); assert p.returncode == 0, (p.returncode, p.stderr[-300:]); out = [[None if w == 'M' else int(w) for w in l.split()] for l in OUT.read_text().split('\n')[:-1]]
     assert len(every) == int(count) and len(out) == 2 * len(every)

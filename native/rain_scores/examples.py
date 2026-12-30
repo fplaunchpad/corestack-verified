@@ -49,6 +49,8 @@ def more_of_each():
     yield 'one cell', area([20], [[p] for p in P], weights=(G,)), [0, 14, 0, G, 14, 0]; yield 'cells with different reasons', area([20, M, 20, 20, 20], [[10, 10, M, 0, 7], [20, 20, 20, 20, 7], [30, 30, 30, 30, 7]], weights=(1,) * 5), [0, 14, 0, 1, 14, 0, M, 1, M, 2, M, 3, M, 4]
     # Large weights, fine scales and many years in an area. No cell counts less for its weight, and none is asked for another number of years or scale than it would be alone.
     yield 'weights 3,000,000 and 1,000,000', area([20, 30], BOTH, weights=(3_000_000, 1_000_000)), [0, 39, 0, 4_000_000, 14, 0, 115, 0]; yield 'weights 5,000 and 15,000', area([20, 30], BOTH, weights=(5_000, 15_000)), [0, 90, 0, 20_000, 14, 0, 115, 0]
+    # The same in a score of several cells: the totals are 10, 20 and 30 times one number only with the weights as they are.
+    for name, w, past in (('3,000,000 and 1,000,000', (3_000_000, 1_000_000), [[3, 1], [2, 14], [10, 0]]), ('5,000 and 15,000', (5_000, 15_000), [[1, 3], [14, 2], [0, 10]])): yield f'one score, weights {name}', one([5, 5], past, weights=w), [0, 14, 0, 3, 3]
     yield 'a cell of 200 years, three of them wet', area([20], [[p] for p in dry + P], weights=(1,)), [0, 248, 0, 1, 248, 0]
     for short, a in ((0, [14, 0]), (1, [M, 2])): yield f'a missing cell with fine 1,000, short {short}', area([20, M], BOTH, fine=1000, short=short), [0, *a, 1, 144, 0, M, 1]; yield f'a cell with years alike, short {short}', area([20, 20], [[p, 7] for p in P], short=short), [0, *a, 1, 14, 0, M, 4]
     for fine, k in ((500, 72), (37, 5)): yield f'fine {fine}', area([20], [[p] for p in P], weights=(1,), fine=fine), [0, 14, 0, 1, k, 0]

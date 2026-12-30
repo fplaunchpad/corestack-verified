@@ -51,13 +51,16 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 85403dd990214556fdfef5972ac767cf6612c854392001ea18b7512e9369b03c rain_scores/marks.py
 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
-f0ebc9bc8f394b7f4cea348d9b24f70681abd0f18c2526d63c63e8aad76c03fc rain_scores/examples.py
+ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/examples.py
 1ec2356d3d78ec7905ee7bc500a51da34b42c0c6dea08cbf17473e486e93b1e6 rain_scores/effects.py
 83b68eb9aeb18c15e412cbc743a116aa0f701677cae055e3bff0d9a428d0afc1 rain_scores/wide.py
 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
 26ad0d3c30807a0f2db2af3b36b98917606bbfcec1ab99986131bb1b096a96ea rain_scores/runner_test.py
 39ee3373578426a13567976c949c559c0daffcf6c31c6e644fb6d1b5186b95b0 rain_scores/long_lines.py
-5249d79c3596494101915bbc69f3cb67a4359987e2011b23da400c66b9abe3db rain_scores/breaks.py
+b03c9fe3dba9fb9f6bdd10869384ef524bc83ac1e709fe8e17496e7386b100d0 rain_scores/breaks.py
+3cdc1e698d726e68930e6ca1ab426c4e6a2de8c52398eae1ed85d7ec3cddf999 rain_scores/against_reference.py
+6c0d877d70c01b578bc82b636588a79020147aa6502a8e54b749d4ad118aaf36 ../reference/image_scores/image_scores.py
+bc99ef52e884b8bf794278d0e47dcd54f7036e77d1242a121c9331665dc3a1f7 ../reference/image_scores/made_up.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -68,7 +71,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 known=$(for m in $(grep -v / rain_scores/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model real runner_test wide; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo PLAN.md; echo lean; echo __pycache__)
 strange=$(ls -A rain_scores | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 strange=$(ls -A rain_scores/lean | grep -v -x -F -e "$(printf '%s\n' Asked.lean Rain.lean Bell.lean Series.lean Height.lean Shape.lean Closing.lean Reader.lean Results.lean translate.py check.py __pycache__)" || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
-for f in rain_scores rain_scores/lean images image_scores spei watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#rain_scores/#' rain_scores/order.txt) rain_scores/run.ml rain_scores/{marks,model,examples,effects,wide,real,runner_test,long_lines,breaks}.py; do
+for f in rain_scores rain_scores/lean images image_scores spei watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#rain_scores/#' rain_scores/order.txt) rain_scores/run.ml rain_scores/{marks,model,examples,effects,wide,real,runner_test,long_lines,breaks,against_reference}.py ../reference/image_scores ../reference/image_scores/{image_scores,made_up}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for
@@ -122,11 +125,6 @@ dd563d865baea8a93e0d13e3efac125ead5721298079428b229acab018341807 image_scores/ra
 f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts/text_laws.ml
 6f8a8b0061e0eac83ea0c6739127cffb9dc2fcd5a194b9d28105df0d0e497c6d watershed_texts/whole_laws.ml
 END
-# The second program by another author is compared by against_reference.py. The build does not run it. It may be here with the one text that was read, whose
-# checksum stands behind [reference=], and with no other.
-reference=b6a552903ecddd79e210d431f068be639789ea36fb579105141cd263bae880eb
-if [ -e rain_scores/against_reference.py ] || [ -L rain_scores/against_reference.py ]; then
-  sum=$(shasum -a 256 rain_scores/against_reference.py | cut -d ' ' -f 1); [ -n "$reference" ] && [ ! -L rain_scores/against_reference.py ] && [ "$sum" = "$reference" ] || { echo "against_reference.py is another one: $sum"; exit 1; }; fi
 # What Lean proves speaks of the text of these three files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
 # checksums of the texts for which it ended without an error: the three files, the statements and proofs, of which some are those of native/spei and native/gamma,
 # and the translation.
@@ -293,6 +291,51 @@ let (mean_is @ total) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (A
 (* The score and the reason of each cell are those that the program gives to the question of section 2 about this cell alone, with the weight 1 and the scale fine / 1. *)
 let (cells_are_alone @ total) (lean : One_laws.from_lean) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (Asking_spec.Area q)}) :
     {u : unit | Reader_laws.each_alone q q.Asked_spec.each.Asked_spec.cells 0Z (Reader_laws.marks_in (Question_spec.answer (Asking_spec.Area q)))} = Reader_laws.cells_are_alone lean q
+
+(* {1 Which questions are refused, the two numbers of years, and what a cell and a total are}  The numbers, names and fields stand here in full. The proofs are here too, so that a rule that
+   is misread alike in the definition and in the second statement ends in one of these statements. *)
+
+(* The name of the refusal of a score, the first that holds, or 0. *)
+let[@def] name_of_refusal (r : Asked_spec.rain_asked) : Bigint.t =
+  let cells = Plain_range.amount_of r.Asked_spec.cells in let days = Plain_range.amount_of r.Asked_spec.days in let past = Plain_range.amount_of r.Asked_spec.past in let least = r.Asked_spec.least_years in
+  let a = r.Asked_spec.rain_scale.Asked_spec.a in let b = r.Asked_spec.rain_scale.Asked_spec.b in
+  if Bigint.( < ) cells 1Z || Bigint.( < ) 1_000Z cells || Bigint.( < ) 84_005Z days || Bigint.( < ) past 1Z || Bigint.( < ) 200Z past then 11Z
+  else if Plain_range.bad_window r.Asked_spec.season || Plain_range.some_bad_window r.Asked_spec.past then 12Z else if Plain_range.bad_day (Plain_range.days_in r.Asked_spec.days) then 13Z
+  else if Plain_range.bad_rain r.Asked_spec.days then 14Z else if Plain_range.bad_weight r.Asked_spec.cells then 17Z else if Bigint.( < ) least 2Z || Bigint.( < ) 200Z least then 18Z
+  else if Bigint.( < ) a 1Z || Bigint.( < ) 1_000_000_000Z a || Bigint.( < ) b 1Z || Bigint.( < ) 1_000_000_000Z b || Bigint.( < ) (Bigint.( * ) 1_000Z b) a then 19Z else 0Z
+(* Which question is refused, exactly when, and by which name: the first that holds. Any other question gets a 0 and an answer with a reason. *)
+let (refusals_are @ total) (n : Asking_spec.ask) :
+    {u : unit | let why = (match n with Asking_spec.Score r -> name_of_refusal r
+        | Asking_spec.Area q -> let why = name_of_refusal q.Asked_spec.each in if why = 0Z && (Bigint.( < ) q.Asked_spec.fine 1Z || Bigint.( < ) 1_000Z q.Asked_spec.fine) then 19Z else why) in
+      if why = 0Z then Reader_laws.is_asked n && (match Question_spec.answer n with Some z :: _ :: Some _ :: _ -> z = 0Z | _ -> false) else Question_spec.answer n === [ Some why ]} =
+  Reader_laws.is_asked_def n; Limits_laws.limits_are n; Plain_limits.checks_for_def n; Question_spec.answer_def n; Question_spec.figures_def n; Cell_spec.refuse_def (Limits_spec.refusal_of n);
+  let r = (match n with Asking_spec.Score r -> r | Asking_spec.Area q -> q.Asked_spec.each) in let s = r.Asked_spec.rain_scale in Reader_laws.first_name r; name_of_refusal_def r; Plain_range.rain_checks_def r;
+  Plain_range.off_def 1Z (Plain_range.amount_of r.Asked_spec.cells) 1_000Z; Plain_range.off_def 1Z (Plain_range.amount_of r.Asked_spec.past) 200Z; Plain_range.off_def 2Z r.Asked_spec.least_years 200Z;
+  Plain_range.bad_scale_def s; Plain_range.off_def 1Z s.Asked_spec.a 1_000_000_000Z; Plain_range.off_def 1Z s.Asked_spec.b 1_000_000_000Z;
+  match n with
+  | Asking_spec.Score r -> Gamma_spec.score_figures_def r
+  | Asking_spec.Area q -> Area_spec.area_figures_def q; Plain_range.off_def 1Z q.Asked_spec.fine 1_000Z; Reader_laws.name_behind q.Asked_spec.each { Common_plain.code = 19Z; holds_ = Plain_range.off 1Z q.Asked_spec.fine 1_000Z }
+(* The two numbers behind a score, with each reason: the past windows whose total is there, and those of them with rain. *)
+let (years_are_told @ total) (r : {r : Asked_spec.rain_asked | Reader_laws.is_asked (Asking_spec.Score r)}) :
+    {u : unit | match Question_spec.answer (Asking_spec.Score r) with [ _; _; Some _; Some known; Some wet ] -> known = Plain_rain.known_years r r.Asked_spec.past && wet = Plain_rain.wet_years r r.Asked_spec.past | _ -> false} =
+  let n = Asking_spec.Score r in let a = Question_spec.answer n in Reader_laws.asked_is n; Rule_plain.says_def n a; Plain_gamma.says_score_def r a; refusals_are n
+(* The question about the cell [i] alone, field by field. With cells_are_alone this says what the score of a cell is. *)
+let (cell_alone_is @ total) (q : Asked_spec.cells_asked) (i : Bigint.t) :
+    {u : unit | let e = q.Asked_spec.each in Plain_cells.cell_asked q e.Asked_spec.days i === ({ Asked_spec.least_years = e.Asked_spec.least_years; one_less = e.Asked_spec.one_less; level_zero = e.Asked_spec.level_zero; rain_scale = { Asked_spec.a = q.Asked_spec.fine; b = 1Z };
+      season = e.Asked_spec.season; past = e.Asked_spec.past; cells = [ 1Z ]; days = Plain_cells.only_cell i e.Asked_spec.days })} = Plain_cells.cell_asked_def q q.Asked_spec.each.Asked_spec.days i
+(* A window cut in two: its total is the sum of both, and it is missing when that of one of them is. *)
+let (window_in_two @ total) (r : Asked_spec.rain_asked) (from : Bigint.t) (cut : {c : Bigint.t | Bigint.( <= ) from c}) (behind : {s : Bigint.t | Bigint.( <= ) cut s}) :
+    {u : unit | let w = { Asked_spec.from; behind } in let u = { Asked_spec.from; behind = cut } in let v = { Asked_spec.from = cut; behind } in
+      Plain_rain.rain_in_all r w = Bigint.( + ) (Plain_rain.rain_in_all r u) (Plain_rain.rain_in_all r v) && Plain_rain.is_unknown r w === (Plain_rain.is_unknown r u || Plain_rain.is_unknown r v)} =
+  let w = { Asked_spec.from; behind } in let u = { Asked_spec.from; behind = cut } in let v = { Asked_spec.from = cut; behind } in Plain_rain.rain_in_all_def r w; Plain_rain.rain_in_all_def r u; Plain_rain.rain_in_all_def r v;
+  Plain_rain.is_unknown_def r w; Plain_rain.is_unknown_def r u; Plain_rain.is_unknown_def r v; Reader_laws.parts_add from cut behind r.Asked_spec.cells r.Asked_spec.days
+(* One day and one cell more, in front of any others: its weight times its rain comes to the total of the day, and there is no total when its rain is not known. A day without cells has the total 0. *)
+let (a_cell_more @ total) (r : Asked_spec.rain_asked) (d : Bigint.t) (w : Bigint.t) (v : Bigint.t option) (cells : Bigint.t list) (rain : Bigint.t option list) :
+    {o : unit | let q = { r with Asked_spec.cells = w :: cells; days = [ { Asked_spec.day = d; rain = v :: rain } ] } in let p = { r with Asked_spec.cells = cells; days = [ { Asked_spec.day = d; rain } ] } in let none = { r with Asked_spec.cells = []; days = [ { Asked_spec.day = d; rain = [] } ] } in
+      let one = { Asked_spec.from = d; behind = Bigint.( + ) d 1Z } in
+      Plain_rain.is_unknown q one === (Plain_rain.is_unknown p one || (match v with None -> true | Some _ -> false)) && not (Plain_rain.is_unknown none one) && Plain_rain.rain_in_all none one = 0Z
+      && (match v with Some v -> Plain_rain.rain_in_all q one = Bigint.( + ) (Bigint.( * ) w v) (Plain_rain.rain_in_all p one) | None -> true)} =
+  Reader_laws.one_day_is r d (w :: cells) (v :: rain); Reader_laws.one_day_is r d cells rain; Reader_laws.one_day_is r d [] []; Plain_rain.weighed_def (w :: cells) (v :: rain); Plain_rain.some_unknown_def (w :: cells) (v :: rain); Plain_rain.weighed_def [] []; Plain_rain.some_unknown_def [] []
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the places of the numbers and the order of the refusals are
 # here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of
@@ -682,4 +725,6 @@ cp rain_scores/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml p
 cmx=($(for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "${m##*/}.cmx"; done))
 $voxc $strict "${cmx[@]}" run.ml -o rain_scores
 for t in examples effects wide real runner_test long_lines; do "$python" -I -B -X pycache_prefix=$out/none $native/rain_scores/$t.py $out/rain_scores; done
+# The second program, which another author wrote, answers the same questions: SEED and COUNT. Some of these have weights of 10^7 and 10^9, so a weight that does not count in full is seen here.
+"$python" -I -B -X pycache_prefix=$out/none $native/rain_scores/against_reference.py 1 400
 finish

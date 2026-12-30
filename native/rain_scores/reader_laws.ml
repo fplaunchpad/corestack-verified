@@ -176,3 +176,31 @@ let rec (alone_from @ total) (lean : One_laws.from_lean) (q : {q : cells_asked |
   | _ -> ()
 let (cells_are_alone @ total) (lean : One_laws.from_lean) (q : {q : cells_asked | is_asked (Area q)}) : {u : unit | each_alone q q.each.cells 0Z (marks_in (Question_spec.answer (Area q)))} =
   cells_have_theirs q; alone_from lean q q.each.cells 0Z (marks_in (Question_spec.answer (Area q)))
+
+(* {1 Steps for the laws whose proofs stand in the contract of build.sh} *)
+
+(* The name of the first check that holds, one after the other. *)
+let (first_name @ total) (r : rain_asked) :
+    {u : unit | match rain_checks r with
+      | [ a; b; c; d; e; f; g ] ->
+        Common_plain.first_reason [ a; b; c; d; e; f; g ] = (if a.Common_plain.holds_ then a.Common_plain.code else if b.Common_plain.holds_ then b.Common_plain.code else if c.Common_plain.holds_ then c.Common_plain.code else if d.Common_plain.holds_ then d.Common_plain.code
+          else if e.Common_plain.holds_ then e.Common_plain.code else if f.Common_plain.holds_ then f.Common_plain.code else if g.Common_plain.holds_ then g.Common_plain.code else 0Z)
+      | _ -> true} =
+  match rain_checks r with
+  | [ a; b; c; d; e; f; g ] ->
+    Common_plain.first_reason_def [ a; b; c; d; e; f; g ]; Common_plain.first_reason_def [ b; c; d; e; f; g ]; Common_plain.first_reason_def [ c; d; e; f; g ]; Common_plain.first_reason_def [ d; e; f; g ]; Common_plain.first_reason_def [ e; f; g ];
+    Common_plain.first_reason_def [ f; g ]; Common_plain.first_reason_def [ g ]; Common_plain.first_reason_def []
+  | _ -> ()
+let (name_behind @ total) (r : rain_asked) (c : Common_plain.check) :
+    {u : unit | let one = Common_plain.first_reason (rain_checks r) in Common_plain.first_reason (and_then (rain_checks r) [ c ]) = (if one <> 0Z then one else if c.Common_plain.holds_ then c.Common_plain.code else 0Z)} =
+  rain_named r; reason_behind (rain_checks r) [ c ]; Common_plain.first_reason_def [ c ]; Common_plain.first_reason_def []
+(* The days up to [cut] and those from there on. *)
+let rec (parts_add @ total) (first_ : t) (cut : {c : t | first_ <= c}) (stop : {s : t | cut <= s}) (cells : t list) (l : day_rain list) :
+    {u : unit | all_fallen first_ stop cells l = all_fallen first_ cut cells l + all_fallen cut stop cells l && some_lost first_ stop cells l === (some_lost first_ cut cells l || some_lost cut stop cells l)} =
+  all_fallen_def first_ stop cells l; all_fallen_def first_ cut cells l; some_lost_def first_ stop cells l; some_lost_def first_ cut cells l; if first_ < cut then parts_add (first_ + 1Z) cut stop cells l else ()
+[@@decreases cut - first_]
+(* A window of one day, which is the only one of the list. *)
+let (one_day_is @ total) (r : rain_asked) (d : t) (c : t list) (n : t option list) :
+    {u : unit | let one = { from = d; behind = d + 1Z } in let q = { r with cells = c; days = [ { day = d; rain = n } ] } in is_unknown q one === some_unknown c n && rain_in_all q one = weighed c n} =
+  let e = d + 1Z in let one = { from = d; behind = e } in let l = [ { day = d; rain = n } ] in let q = { r with cells = c; days = l } in rain_in_all_def q one; is_unknown_def q one;
+  all_fallen_def d e c l; all_fallen_def e e c l; some_lost_def d e c l; some_lost_def e e c l; fallen_def d c l; is_lost_def d c l; rain_on_def d l
