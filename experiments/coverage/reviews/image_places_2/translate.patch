@@ -1,0 +1,26 @@
+--- copy/native/image_places/pet/lean/translate.py	2026-12-30 17:43:24
++++ work/fix/translate.py	2026-12-30 18:22:42
+@@ -152,6 +152,11 @@
+                 cases[n] = len(a); out += f'  | {n.lower()}' + ''.join(' (_ : Int)' for _ in a) + '\n'
+         else: raise Unknown(l)
+     return out
++def opened(item):
++    """The name of the module that the item opens, when it is `open` and a name and nothing else, and None for each other item."""
++    words = lambda n: [w for k in n.kids for w in (re.sub(r' \(.*\)$', '', k.text), *words(k))]
++    l = words(item); m = re.fullmatch(r'Pmod_ident "(\w+)"', l[-1]) if len(l) == 3 else None
++    return m[1] if m and l[0] == 'Pstr_open Fresh' and l[1] == 'module_expr' else None
+ def written(vox, file):
+     r = subprocess.run([vox, '-dparsetree', '-stop-after', 'parsing', '-extension', 'refinement_types', '-extension', 'small_numbers', file], capture_output=True, text=True)
+     if r.returncode: sys.exit(r.stderr)
+@@ -159,8 +164,9 @@
+     top = tree(flat(r.stdout + r.stderr)).kids
+     if [x.text for x in top] != ['[']: sys.exit('more than one syntax tree')
+     first, *rest = top[0].kids
+-    if not is_(first.kids[0], 'Pstr_open') or 'Pmod_ident "Bigint"' not in repr(first): sys.exit('each file has to begin with open Bigint')
+-    while rest and rest[0].kids and is_(rest[0].kids[0], 'Pstr_open') and any(f'Pmod_ident "{x}"' in repr(rest[0]) for x in before): rest.pop(0)
++    if opened(first) != 'Bigint': sys.exit('each file has to begin with open Bigint')
++    for x in before:
++        if rest and opened(rest[0]) == x: rest.pop(0)
+     before.append(pathlib.Path(file).stem.capitalize())
+     for item in rest:
+         if not is_(item, 'structure_item'): raise Unknown(item.text)

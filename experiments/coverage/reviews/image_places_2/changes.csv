@@ -1,0 +1,31 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+p1,pet: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,,mean by days: the divisor is at most 366 days
+p2,pet: everywhere alike,no,refused by reader_laws,,mean by start: the divisor is that of at most 400 images
+p3,pet: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,,lo above hi is fine without an image
+p4,pet: everywhere alike,no,refused by pet_laws,,Image is not asked for more than 500 images
+p5,pet: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,p3,Block is not asked without an image
+p6,pet: everywhere alike,no,refused by pet_laws,,the least days are not looked at for a total
+c1,pet: everywhere alike,model.py alone,no answer by hand finds it,,mean by days: over at most 366 days
+c2,pet: everywhere alike,model.py alone,found by the answers by hand,,mean by start: over at most 46 images
+c3,pet: everywhere alike,model.py alone,found by the answers by hand,,mean by days: over at least 8 days
+c4,pet: everywhere alike,model.py alone,found by the answers by hand,,a stored 0 is missing when lo is 0
+c5,pet: everywhere alike,model.py alone,found by the answers by hand,,only the first 366 days of a window
+c6,pet: everywhere alike,model.py alone,found by the answers by hand,,a figure below 0 is 0
+c7,pet: everywhere alike,model.py alone,no answer by hand finds it,,a cell with less than a thousandth of the weight is no value alone
+c8,pet: everywhere alike,model.py alone,found by the answers by hand,,the bounds of the cosine are 10^-20 apart
+c9,pet: everywhere alike,model.py alone,found by the answers by hand,,Value: only images of a window
+c10,pet: everywhere alike,model.py alone,found by the answers by hand,,Value: only the first four numbers of a block
+c11,pet: everywhere alike,model.py alone,found by the answers by hand,,Least: is asked by days only
+c12,pet: everywhere alike,model.py alone,no answer by hand finds it,,Value: lo above hi is fine without an image
+c13,pet: everywhere alike,model.py alone,no answer by hand finds it,,Image: the order is looked at in the first 46 only
+c14,pet: everywhere alike,model.py alone,found by the answers by hand,,Cells: is not asked when no window has an image
+c15,pet: everywhere alike,model.py alone,found by the answers by hand,,Cells: a lower cell is not asked for in the last row of a tile
+c16,pet: everywhere alike,model.py alone,found by the answers by hand,,the left column is given also when it is open
+c17,pet: everywhere alike,model.py alone,found by the answers by hand,,Block: a block over the edge between two tiles is refused
+c18,pet: everywhere alike,model.py alone,found by the answers by hand,,an image that has 4 days or fewer in the window does not count by days
+c19,pet: everywhere alike,model.py alone,found by the answers by hand,,the least days are asked for the total only
+c20,pet: everywhere alike,model.py alone,found by the answers by hand,,the least days are at most those of the window
+c21,pet: everywhere alike,model.py alone,no answer by hand finds it,,mean by days: an image with a gap has half of its days in the divisor
+c22,pet: everywhere alike,model.py alone,no answer by hand finds it,,the cells of row 0 to the north of the grid
+c23,pet: everywhere alike,model.py alone,found by the answers by hand,,Position: 180 degrees east is refused
+c24,pet: everywhere alike,model.py alone,found by the answers by hand,,an open figure of a total is rounded down

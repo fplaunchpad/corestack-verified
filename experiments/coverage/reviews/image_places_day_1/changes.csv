@@ -1,0 +1,114 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+s1,day: second statement alone,no,refused by day_laws,,"a zone is right when it is touched, also behind another one"
+s2,day: second statement alone,no,refused by day_laws,,the reasons 3 and 4 change places
+s3,day: second statement alone,no,refused by day_laws,,without a figure each reason is right
+s4,day: second statement alone,no,refused by day_weather,,three numbers of a group count 765 each
+s5,day: second statement alone,no,refused by day_laws,,with degree one of the 16 cells has to be there
+s6,day: second statement alone,no,refused by day_weather,,the divisor counts each image of the day
+s7,day: second statement alone,no,refused by day_laws,,two images may have one time
+s8,day: second statement alone,no,refused by day_laws,,only 16 quantities have to be there
+s9,day: second statement alone,no,refused by day_trees,,the last quantity but one stands for the last
+s10,day: second statement alone,no,refused by day_laws,,two numbers alike in the zones are fine when no forest has it
+v1,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,,Weather is not asked without a zone
+v2,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v1,the corners of the area are not looked at without a zone
+v3,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,,"a ring of more than 1,000 corners is not looked at"
+v4,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v1,the times of the images are not looked at without a zone
+v5,day: everywhere alike,no,refused by day_laws,,Scene is not asked when the first number is missing
+v6,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v1,Block is not asked without an image
+v7,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v1,more than 100 zones are fine without a forest
+v8,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,,a single hole of one or two corners is skipped
+v9,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v8,a part whose first ring is empty has no sides
+v10,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v8,an outline ends at a part without a ring
+v11,day: everywhere alike,yes,accepted by all laws; refused by the new law and the new examples,v8,"a ring of more than 1,000 and fewer than 4,000 corners is skipped"
+v12,day: everywhere alike,no,refused by day_weather,,a weather of -9999 units is missing
+v13,day: everywhere alike,no,refused by day_weather,,an image without rain at the cell counts for no quantity there
+v14,day: everywhere alike,no,refused by reader_laws,,a pixel less than a millionth of a cell from the left centres lies on them
+v15,day: everywhere alike,no,refused by reader_laws,,Cells is not asked when the first number of the pixel is missing
+v16,day: everywhere alike,no,refused by day_laws,,"only the first 100,000,000 of a leaf: the scale is at most 10^6 when the zone is above 20"
+v17,day: everywhere alike,no,refused by reader_laws,,Cells: the pixel that is on the last row of the block is refused with degree
+a1,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 50 zones are looked at
+a2,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 20 zones are looked at
+a3,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 8 images of the day
+a4,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 50 images of the day
+a5,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 10 trees
+a6,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 100 trees
+a7,day: everywhere alike,model.py alone,no answer by hand finds it,,an image where another quantity has no number at the cell is skipped
+a8,day: everywhere alike,model.py alone,found by the answers by hand,,an image with the same number as the one before it is skipped
+a9,day: everywhere alike,model.py alone,found by the answers by hand,,an equal number of a group counts once
+a10,day: everywhere alike,model.py alone,found by the answers by hand,,a tree like the one before it is skipped
+a11,day: everywhere alike,model.py alone,no answer by hand finds it,,"only the first 1,000 corners of a ring"
+a12,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 20 corners of a ring
+a13,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 10 parts of an outline
+a14,day: everywhere alike,model.py alone,found by the answers by hand,,only the first 3 rings of a part
+a15,day: everywhere alike,model.py alone,found by the answers by hand,,a zone with a number above 20 is skipped
+a16,day: everywhere alike,model.py alone,found by the answers by hand,,an image at the very time of the scene is skipped
+a17,day: everywhere alike,model.py alone,no answer by hand finds it,,a weather of -9999 units is taken as missing
+a18,day: everywhere alike,model.py alone,found by the answers by hand,,eight stored zeros are taken as missing
+a19,day: everywhere alike,model.py alone,found by the answers by hand,,a leaf below 0 counts as 0
+a20,day: everywhere alike,model.py alone,found by the answers by hand,,a figure below 0 is given as 0
+a21,day: everywhere alike,model.py alone,no answer by hand finds it,,a cell with a weight below a millionth is left out
+a22,day: everywhere alike,model.py alone,found by the answers by hand,,a cell of 16 with one number alone has none
+a23,day: everywhere alike,model.py alone,no answer by hand finds it,,the columns go round at 180 degrees
+a24,day: everywhere alike,model.py alone,found by the answers by hand,,the cells are asked for only when an image is in the 24 hours
+a25,day: everywhere alike,model.py alone,found by the answers by hand,,the cells are asked for only when there is an image at all
+a26,day: everywhere alike,model.py alone,found by the answers by hand,,a missing quantity that no tree asks for is no reason
+a27,day: everywhere alike,model.py alone,found by the answers by hand,,only the first corner of an outline is looked for in the other
+a28,day: everywhere alike,model.py alone,no answer by hand finds it,,only the outer ring of a zone meets the area
+a29,day: everywhere alike,model.py alone,found by the answers by hand,,only two zones that stand beside each other may not have one number
+a30,day: everywhere alike,model.py alone,found by the answers by hand,,only the trees of zones in the list are checked
+a31,day: everywhere alike,model.py alone,no answer by hand finds it,,corners of the area are not counted
+a32,day: everywhere alike,model.py alone,found by the answers by hand,,the way in a tree ends after 60 steps with the leaf 0
+a33,day: everywhere alike,model.py alone,no answer by hand finds it,,"a tree of more than 5,000 nodes is refused"
+a34,day: everywhere alike,model.py alone,found by the answers by hand,,an image counts for a cell only when all cells that count have a number in it
+a35,day: everywhere alike,model.py alone,found by the answers by hand,,an image without any number is no image of the day
+a36,day: everywhere alike,model.py alone,no answer by hand finds it,,the sides of all parts are counted together
+a37,day: everywhere alike,model.py alone,found by the answers by hand,,a quantity is rounded down to billionths
+a38,day: everywhere alike,model.py alone,found by the answers by hand,,the number of a cell is rounded to billionths
+a39,day: everywhere alike,model.py alone,found by the answers by hand,,the mean of the trees is rounded to millionths
+a40,day: everywhere alike,model.py alone,found by the answers by hand,,with leave a quantity needs two cells when more than one counts
+a41,day: everywhere alike,model.py alone,found by the answers by hand,,with leave a quantity is missing when the cell with the largest weight is
+a42,day: everywhere alike,model.py alone,found by the answers by hand,,the first zone that is touched and has a forest
+a43,day: everywhere alike,model.py alone,found by the answers by hand,,south of the equator the latitude is mirrored
+a44,day: everywhere alike,model.py alone,found by the answers by hand,,a side of an outline that is a point is skipped
+a45,day: everywhere alike,model.py alone,found by the answers by hand,,a ring of two corners is skipped
+a46,day: everywhere alike,model.py alone,found by the answers by hand,,zones that share a corner alone do not touch
+a47,day: everywhere alike,model.py alone,found by the answers by hand,,the weight of three numbers is 192 as of 255 parts
+a48,day: everywhere alike,model.py alone,found by the answers by hand,,an image 12 hours after counts when it is the only one
+a49,day: everywhere alike,model.py alone,found by the answers by hand,,only the image nearest in time when two stand alike far
+a50,day: everywhere alike,model.py alone,found by the answers by hand,,"a leaf above 100,000,000 counts as this"
+a51,day: everywhere alike,model.py alone,found by the answers by hand,,the area is taken by its outer rings
+a52,day: everywhere alike,model.py alone,found by the answers by hand,,a quantity whose four cells have one number is this number without rests
+a53,day: everywhere alike,model.py alone,found by the answers by hand,,a point outside of 70 to 90 east has no cell that counts beyond the block (is refused as Cells)
+a54,day: everywhere alike,model.py alone,found by the answers by hand,,a zone behind the twentieth place in the list of forests has none
+a55,day: everywhere alike,model.py alone,found by the answers by hand,,two forests with one zone are fine when they are the same
+a56,day: everywhere alike,model.py alone,found by the answers by hand,,images with one time are fine when they are the same
+b1,day: everywhere alike,model.py alone,found by the answers by hand,,Outline: the holes are not looked at
+b2,day: everywhere alike,model.py alone,no answer by hand finds it,,Outline: only the first 100 corners of a ring
+b3,day: everywhere alike,model.py alone,found by the answers by hand,,Outline: only the first ten zones
+b4,day: everywhere alike,model.py alone,no answer by hand finds it,,Outline: only the first ten parts
+b5,day: everywhere alike,model.py alone,found by the answers by hand,,Outline: a ring of one corner is not looked at
+b6,day: everywhere alike,model.py alone,found by the answers by hand,,Weather: only the images of the 24 hours
+b7,day: everywhere alike,model.py alone,no answer by hand finds it,,Weather: only the first ten images
+b8,day: everywhere alike,model.py alone,found by the answers by hand,,Weather: only the cells that count
+b9,day: everywhere alike,model.py alone,no answer by hand finds it,,Weather: the last cell of a block with more than 100 cells is not looked at
+b10,day: everywhere alike,model.py alone,found by the answers by hand,,Time: the order of the images is looked at in the first ten only
+b11,day: everywhere alike,model.py alone,no answer by hand finds it,,Time: only images of the 24 hours need an order
+b12,day: everywhere alike,model.py alone,found by the answers by hand,,Tree: only the first ten trees of a forest are looked at
+b13,day: everywhere alike,model.py alone,no answer by hand finds it,,Tree: only the first ten forests
+b14,day: everywhere alike,model.py alone,no answer by hand finds it,,Tree: is not asked when no zone is touched
+b15,day: everywhere alike,model.py alone,found by the answers by hand,,Cells: with degree a cell is there when its first of 16 is
+b16,day: everywhere alike,model.py alone,no answer by hand finds it,,Cells: a right cell with a weight below 10^-9 is not asked for
+b17,day: everywhere alike,model.py alone,no answer by hand finds it,,Cells: is not asked when a number of the pixel is missing
+b18,day: everywhere alike,model.py alone,no answer by hand finds it,,Cells: is not asked when there is no zone
+b19,day: everywhere alike,model.py alone,no answer by hand finds it,,a hole of one or two corners is skipped
+b20,day: everywhere alike,model.py alone,no answer by hand finds it,,a part whose outer ring is empty is skipped
+b21,day: everywhere alike,model.py alone,no answer by hand finds it,,an outline ends at a part without a ring
+b22,day: everywhere alike,model.py alone,no answer by hand finds it,,Zone: two numbers alike in the zones that have no outline are fine
+b23,day: everywhere alike,model.py alone,found by the answers by hand,,Zone: a number of a forest above 100 is fine when no zone has it
+b24,day: everywhere alike,model.py alone,no answer by hand finds it,,Scale: is not asked without a figure
+b25,day: everywhere alike,model.py alone,no answer by hand finds it,,Block: is not asked without an image
+b26,day: everywhere alike,model.py alone,found by the answers by hand,,Position: column and row are not looked at when the place is in range
+b27,day: everywhere alike,model.py alone,no answer by hand finds it,,Scene: a wrong number beside a missing one is no Scene
+b28,day: everywhere alike,model.py alone,found by the answers by hand,,Size: 101 images are fine when none is of the 24 hours
+b29,day: everywhere alike,model.py alone,found by the answers by hand,,a hole that touches the area from inside: a corner of the area on the side of a hole does not count
+b30,day: everywhere alike,model.py alone,found by the answers by hand,,the first of two zones that lie in one another is passed over
