@@ -56,7 +56,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 54,rainfall-deviation-class,drought,proved,onset/rain,more general,0
 55,dry-spell,drought,proved,first,unchanged,0
 56,longest-dry-spell,drought,proved,first,unchanged,0
-57,spi-28-day,drought,partly,,outside,0
+57,spi-28-day,drought,proved,rain_scores,outside,0
 58,kharif-area-sown-percent,drought,proved,completions,more general,0
 59,lulc-share-per-500m-cell,drought,proved,joins,partly,0
 60,cropland-mask,drought,proved,joins,partly,0
