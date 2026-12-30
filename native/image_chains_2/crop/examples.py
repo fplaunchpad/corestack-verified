@@ -281,6 +281,32 @@ def forms():
     for name, i in lists.items():
         for v in (-1, q[i] - 1, q[i] + 1, 10 ** 30): case(f'{name}, {v} are said', q[:i] + [v] + q[i + 1:], NOTHING)
 
+def together():
+    """Two arguments that have nothing to do with each other, and lists of each length up to one that no other example has. By hand: the index of [half] is 1 / 2 and the centre has 0, so D is 1 / 4."""
+    global group; group = 'together'; one = dict(B=0, least=1, centres=[(1, [0])], seen=()); half = [at(0, 3, 1)]; quarter = MILLION // 4
+    def single(name, images, v, far=None, **k): case(name, ask(**one | dict(images=images) | k), *(gives((1, 0, 1, far, M, M, 1), (v, *OWN, 0)) if v is not M else gives((M, 1, M, M, M, M, 0), (M, *NO, 4))))
+    for reach in (0, 1, 23, 37, 100, 120, 400): single(f'a number below 0 is not used, reach {reach}', [at(0, 3, -1)], M, reach=reach)
+    for fit in range(4): single(f'both 0 and `zero`, fit to {fit}', [at(0, 0, 0)], 0, 0, zero=1, fit=fit)
+    for a in range(1, 41): single(f'a is {a}', half, (a + 1) // 2, quarter, a=a)  # a / 2, and a half goes up
+    for mark in range(11):
+        for reach in (0, 120, 399, 400): single(f'mark {mark} and reach {reach}', half, 500_000, quarter, mark=mark, reach=reach)
+    for before in (0, 1, 366):
+        for after in (0, 1, 366): single(f'before {before} and after {after}', half, 500_000, quarter, before=before, after=after)
+    for length in range(1, 101): single(f'whole, {length} days, and the image on the last', [at(length - 1, 3, 1)], 500_000, quarter, L=length, cut=0)
+    for day in (1, 999, 2_222, 18_444, 84_005): single(f'A is day {day}', [at(day, 3, 1)], 500_000, quarter, A=day, B=day)
+    # n classes that are left out: 1 is not among them, or is the last of them, or the last is no class.
+    for n in range(1, 257):
+        single(f'{n} left out', half, 500_000, quarter, leave=[2] * n); case(f'{n} left out, and the last is the class', ask(**one | dict(images=half, leave=[2] * (n - 1) + [1])), *gives((M, 2, M, M, M, M, 1), HALF)); case(f'{n} left out, and the last is 256', ask(**one | dict(images=half, leave=[2] * (n - 1) + [256])), CLASS)
+    # n images of one date, and n images of MODIS beside the second of three dates, which has no image of its own.
+    for n in range(1, 101):
+        single(f'{n} images', half * n, 500_000, quarter)
+        case(f'{n} images of MODIS', ask(B=2, S=1, L=1, before=0, after=1, images=[tenth(0, 0), tenth(2, 2)], seen=[modis(0, 0), *[modis(1, 1)] * n, modis(2, 2)], centres=[(1, [0] * 3)], least=1), *gives((1, 0, 1, 50_000, M, M, 3), (0, *OWN, 0), (100_000, 1, 8, 0), (200_000, *OWN, 0)))
+    # n dates with x = 0, 1, 0, 1, ... and y = x / 10, and one more with x = 3 and the quality 1: by the line it has 3 / 10 and the mark 5.
+    for n in range(2, 41):
+        for fit in range(4):
+            y = [i % 2 for i in range(n)]; q = ask(B=n, S=1, L=1, before=0, after=1, fit=fit, pairs=n, mark=0, images=[tenth(v, i) for i, v in enumerate(y)], seen=[*(modis(i, v) for i, v in enumerate(y)), modis(n, 3, 1)], centres=[(1, [0] * (n + 1))], least=1)
+            case(f'{n} pairs, all wanted, fit to {fit}', q, *gives((1, 0, 1, mill(F(sum(y) + 9, 100)), M, M, n + 1), *((v * 100_000, *OWN, 0) for v in y), (300_000, 1, 5, 0)))
+
 def by_chance(count, seed):
     global group; group = 'by chance'; r = random.Random(seed); pick = r.choice
     for i in range(count):
@@ -297,7 +323,7 @@ def text(q): return ' '.join('M' if v is M else str(v) for v in q)
 def answers(folder, questions, work, limit=600):
     """The lines that the program gives. It has ten minutes."""
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / 'image_chains_2_crop'), file, out], check=True, stdout=subprocess.DEVNULL, timeout=limit); return out.read_text().splitlines()
-def hand(): asked.clear(); worked(); one_date(); windows(); lines(); gaps(); centres(); year(); ends(); refusals(); forms()
+def hand(): asked.clear(); worked(); one_date(); windows(); lines(); gaps(); centres(); year(); ends(); refusals(); forms(); together()
 def by_hand():
     """For native/every_change.py: all answers but those of model.py."""
     hand(); return [(q, a) for _, _, q, a in asked]

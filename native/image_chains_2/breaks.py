@@ -8,7 +8,8 @@ LOOSE: in the second statement, which then says less. A proof in the laws has to
 ALIKE: in the definition and in the second statement, or in the format, which both share. All laws of one answer hold, or a law of the files HEART fails.
 words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it. A change that is made in
 words.ml and model.py too passes words.ml, and examples.py alone has to find it.
-READER: as ALIKE, in words.ml and model.py too. All files hold but contract.ml, where a law on the whole reply has to refuse it with a counterexample. The line says
+READER: as ALIKE, in words.ml and model.py too. All files hold but those with the laws on the whole answer, which are
+READS and contract.ml. One of these laws has to refuse it with a counterexample. The line says
 whether examples.py finds it as well.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 LEAN: in cosine_spec.ml or in the proofs of slopes/lean. lean/check.py has to refuse it. Mathlib has to be there: run slopes/lean/check.py keep first.
@@ -34,7 +35,7 @@ def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
 RUN = {'the last line is left out': of('run')('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 9_000_000 then go later in'), 'a failure ends with 0': of('run')('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': of('run')('exit 1)', 'exit 3)'), 'OUT is opened first': of('run')("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': of('run')('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': of('run')('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/image_chains_2/'; TESTS = {'month': [f'{x}.py' for x in ('examples', 'effects', 'runner_test', 'long_lines', 'against_reference', 'model', 'marks', 'breaks', 'month/mistakes')], 'slopes': [f'slopes/{x}.py' for x in ('examples', 'effects', 'model', 'mistakes', 'lean/check')], 'crop': [f'crop/{x}.py' for x in ('examples', 'effects', 'model', 'mistakes')]}[PROGRAM]
 table = dict(of=of, law=law, D=D, LIBRARY=LIBRARY, LEAN={}); exec(compile((here / PROGRAM / 'mistakes.py').read_text(), 'mistakes.py', 'exec'), table)
-HEART, BOTH, SAME, LOOSE, ALIKE, LEAN = (table[x] for x in ('HEART', 'BOTH', 'SAME', 'LOOSE', 'ALIKE', 'LEAN')); PLAINLY = table.get('PLAINLY', {}); MODEL = table.get('MODEL', {}); READER = table.get('READER', {}); BUILD = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS} | table['BUILD']
+HEART, BOTH, SAME, LOOSE, ALIKE, LEAN = (table[x] for x in ('HEART', 'BOTH', 'SAME', 'LOOSE', 'ALIKE', 'LEAN')); PLAINLY = table.get('PLAINLY', {}); MODEL = table.get('MODEL', {}); READER = table.get('READER', {}); READS = table.get('READS', ()); BUILD = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS} | table['BUILD']
 
 def altered(name, changes):
     texts = {}
@@ -94,14 +95,15 @@ def alike(kind, name, changes):
     good = (s is None if everywhere else s is not None and any(p in s[2] for p in PROOF)) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {'no equation' if s is None else f'{s[0]}.ml line {s[1]}'} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 def reader(kind, name, changes):
-    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts)
+    dir = folder(kind, name); texts = altered(name, changes); again = copied(dir, texts); r = compiled_on(dir, [x for x in again if x not in READS], texts)
     for x in WRITTEN: (dir / f'{x}.ml').write_text(texts.get(x, TEXT[x]))
-    if r := compiled(dir, again + [x for x in WRITTEN if x != 'contract']): shutil.rmtree(dir); return False, f'{"GAVE UP" if gave_up(r[2]) else "refused before contract.ml"}: {r}'
-    r = compiled(dir, ['contract']); shutil.copy2(built / 'run.ml', dir); l = link(dir); (dir / 'examples.py').write_text((tests / 'examples.py').read_text().replace('here.parent', f'pathlib.Path({str(here)!r})')); (dir / 'model.py').write_text(texts['model'].replace('pathlib.Path(__file__).resolve().parents[1]', f'pathlib.Path({str(native)!r})'))
+    whole = texts.get('words', TEXT['words']); (dir / 'words.ml').write_text('\n'.join(x for x in re.split(r'\n(?=let )', whole) if not any(f'{y[0].upper()}{y[1:]}.' in x for y in READS)) + '\n')  # without the words of READS, which are compiled behind it
+    if r := r or compiled(dir, [x for x in WRITTEN if x != 'contract']): shutil.rmtree(dir); return False, f'{"GAVE UP" if gave_up(r[2]) else "refused before the laws for a reader"}: {r}'
+    r = compiled(dir, [*READS, 'contract']); shutil.copy2(built / 'run.ml', dir); l = link(dir); (dir / 'examples.py').write_text((tests / 'examples.py').read_text().replace('here.parent', f'pathlib.Path({str(here)!r})')); (dir / 'model.py').write_text(texts['model'].replace('pathlib.Path(__file__).resolve().parents[1]', f'pathlib.Path({str(native)!r})'))
     t = test(dir, 'examples', '0', at=dir) if not l.returncode else l; seen = {0: 'examples.py does not see it', 1: 'examples.py sees it'}.get(t.returncode) if 'Traceback' not in t.stderr else None
-    law = r and ([m[1] for x in (dir / 'contract.ml').read_text().split('\n')[:int(r[1] or 0)] if (m := re.match(r'let (?:rec )?\((\w+)', x))] or ['?'])[-1]; shutil.rmtree(dir)
-    if l.returncode or not seen: return False, 'NOT BUILT OR NOT RUN ' + t.stderr[-300:]
-    return bool(r) and 'counterexample' in r[2], f'{law}: {r[2][:70]}; {seen}' if r else f'NOT REFUSED; {seen}'
+    law = r and ([m[1] for x in (dir / f'{r[0]}.ml').read_text().split('\n')[:int(r[1] or 0)] if (m := re.match(r'let (?:rec )?\((\w+)', x))] or ['?'])[-1]; shutil.rmtree(dir)
+    if l.returncode or not seen: return False, 'NOT BUILT OR NOT RUN ' + (l.stderr + t.stderr)[-300:]
+    return bool(r) and 'counterexample' in r[2], f'{r[0]}.ml, {law}: {r[2][:70]}; {seen}' if r else f'NOT REFUSED; {seen}'
 def modelled(kind, name, changes):
     dir = folder(kind, name); (dir / 'model.py').write_text(altered(name, changes)['model'].replace('pathlib.Path(__file__).resolve().parents[1]', f'pathlib.Path({str(native)!r})'))
     r = subprocess.run([sys.executable, '-I', '-B', '-c', f'''import sys
