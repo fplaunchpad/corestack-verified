@@ -159,11 +159,13 @@ def alike(kind, name, changes):
     return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {f"words.ml line {s[1]} fails" if s else "words.ml holds"}{refused[1] and ", " + refused[1]}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}{by_hand and ", by hand: " + by_hand[16:90]}'
 ONE = threading.Lock()  # runner_test.py and Lean take memory, so they run once at a time
 def leans(kind, name, changes):
+    if not (CHECK.to / 'done').exists(): return False, 'NO LIBRARY: run lean/check.py keep first'
     dir = folder(kind, name); files = {}
     for x, t in altered(name, changes).items(): files[f'{x}.ml'] = dir / f'{x}.ml'; files[f'{x}.ml'].write_text(t)
     with ONE: said = CHECK.check(files, dir / 'lean')
     shutil.rmtree(dir); m = re.search(r'(\w+\.lean):(\d+):\d+: error: ([^\n]*)', said or '')
     if said and re.search('heartbeats|maxRecDepth|recursion|memory', said.split('error', 2)[1] if 'error' in said else said): return False, f'GAVE UP: {said[:120]}'
+    if 'unknown module' in (said or '') or 'object file' in (said or ''): return False, f'NO LIBRARY: {said[:120]}'  # a missing file is no refusal
     return m is not None, f'Lean, {m[1]} line {m[2]}: {m[3][:80]}' if m else f'NOT REFUSED BY A PROOF: {(said or "accepted")[:120]}'
 def other_copy(kind, name, change):
     dir = folder(kind, name)
