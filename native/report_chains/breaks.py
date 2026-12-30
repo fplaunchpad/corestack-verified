@@ -274,6 +274,43 @@ ALIKE |= {
   ('spells_plain', '= worths l (dry_spells l p) 1Z', '= spell_sum l (p + 6Z) (number_at l 3Z)'), ('spells_plain', '= used_from l (dry_spells l p) 1Z', '= spell_used l (p + 6Z) (number_at l 3Z)'),
   ('spells_laws', 'let (signs_is @ total)', SPELLS_ARE + 'let (signs_is @ total)'), ('spells_laws', 'single_is l r 1Z d; let e = single d in ones d; sums_are l r 1Z e; why_is l r gaps e;', 'let e = single (none d) in ones (none d); spells_are l (p + 6Z) y d; why_pairs_def gaps e;')],
 }
+# Changes that the third review made, in the weights of 299: every law passed them. Each is refused by a law for a reader too.
+ALIKE |= {
+ 'with parts a watershed without a line for all three weighs 0': [
+  ('slopes_spec', 'else over (first_missing', 'else if area.why = 2Z && plains.why = 2Z && slopes.why = 2Z then known 0Z else over (first_missing'),
+  ('slopes_plain', 'then why l p else or_else', 'then why l p else if why l p = 2Z && why l (p + 2Z) = 2Z && why l (p + 4Z) = 2Z then 0Z else or_else'),
+  ('slopes_plain', 'if number_at l 7Z = 1Z then number_at l p else number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))', 'if number_at l 7Z = 1Z then number_at l p else share_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))'),
+  ('slopes_laws', 'missing_def g; known_def (num area', 'known_def 0Z; missing_def g; known_def (num area'),
+  ('slopes_laws', 'is_at_def l p area; is_at', 'share_at_def l p; share_at_def l (p + 2Z); share_at_def l (p + 4Z); is_at_def l p area; is_at')],
+ 'with whole more than 11 watersheds weigh their plains and slopes': [
+  ('slopes_spec', 'let weights = weights_of whole n l in', 'let weights = weights_of (if whole = 1Z && 11Z < n then 3Z else whole) n l in'),
+  ('slopes_spec', 'if whole = 1Z then area else over (first_missing [ area; plains; slopes ]) (num area * (num plains + num slopes))', 'let sum = num plains + num slopes in if whole = 1Z || (whole = 3Z && not (plains.why = 0Z && slopes.why = 0Z && sum <> 0Z)) then area else over (first_missing [ area; plains; slopes ]) (num area * (num plains + num slopes))'),
+  ('slopes_plain', 'let[@def] weight_at', 'let[@def transparent] mode_of (l : word list) : t = if number_at l 7Z = 1Z && 11Z < number_at l 2Z then 3Z else number_at l 7Z\nlet[@def] weight_at'),
+  ('slopes_laws', 'let (weight_is @ total) (l : word list)', 'let (weight_is @ total) (l : {l : word list | number_at l 7Z = 0Z || number_at l 7Z = 1Z})'),
+  ('slopes_laws', 'let rec (weights_are @ total) (l : word list)', 'let rec (weights_are @ total) (l : {l : word list | number_at l 7Z = 0Z || number_at l 7Z = 1Z})'),
+  ('slopes_laws', 'let three = [ area; plains; slopes ] in', 'share_at_def l (p + 2Z); share_at_def l (p + 4Z); let three = [ area; plains; slopes ] in'),
+  ('slopes_laws', '1Z <= n && (number_at l 6Z = 0Z', '1Z <= n && (number_at l 7Z = 0Z || number_at l 7Z = 1Z) && (number_at l 6Z = 0Z'),
+  ('slopes_plain', 'if number_at l 7Z = 1Z then number_at l p else number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))', 'if number_at l 7Z = 1Z && not (11Z < number_at l 2Z && why l (p + 2Z) = 0Z && why l (p + 4Z) = 0Z && share_at l (p + 2Z) + share_at l (p + 4Z) <> 0Z) then number_at l p else number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))'),
+  ('slopes_laws', 'weight_of (number_at l 7Z)', 'weight_of (mode_of l)'),
+  ('slopes_laws', 'weight_of_def (number_at l 7Z)', 'weight_of_def (mode_of l)'),
+  ('slopes_laws', '(weights_of (number_at l 7Z) n c)', '(weights_of (mode_of l) n c)'),
+  ('slopes_laws', 'let whole = number_at l 7Z in weights_of_def', 'let whole = mode_of l in weights_of_def'),
+  ('slopes_laws', 'let weights = weights_of whole n c in', 'let weights = weights_of (mode_of l) n c in')],
+ 'with whole more than 60 watersheds weigh their plains and slopes': [
+  ('slopes_spec', 'let weights = weights_of whole n l in', 'let weights = weights_of (if whole = 1Z && 60Z < n then 3Z else whole) n l in'),
+  ('slopes_spec', 'if whole = 1Z then area else over (first_missing [ area; plains; slopes ]) (num area * (num plains + num slopes))', 'let sum = num plains + num slopes in if whole = 1Z || (whole = 3Z && not (plains.why = 0Z && slopes.why = 0Z && sum <> 0Z)) then area else over (first_missing [ area; plains; slopes ]) (num area * (num plains + num slopes))'),
+  ('slopes_plain', 'let[@def] weight_at', 'let[@def transparent] mode_of (l : word list) : t = if number_at l 7Z = 1Z && 60Z < number_at l 2Z then 3Z else number_at l 7Z\nlet[@def] weight_at'),
+  ('slopes_laws', 'let (weight_is @ total) (l : word list)', 'let (weight_is @ total) (l : {l : word list | number_at l 7Z = 0Z || number_at l 7Z = 1Z})'),
+  ('slopes_laws', 'let rec (weights_are @ total) (l : word list)', 'let rec (weights_are @ total) (l : {l : word list | number_at l 7Z = 0Z || number_at l 7Z = 1Z})'),
+  ('slopes_laws', 'let three = [ area; plains; slopes ] in', 'share_at_def l (p + 2Z); share_at_def l (p + 4Z); let three = [ area; plains; slopes ] in'),
+  ('slopes_laws', '1Z <= n && (number_at l 6Z = 0Z', '1Z <= n && (number_at l 7Z = 0Z || number_at l 7Z = 1Z) && (number_at l 6Z = 0Z'),
+  ('slopes_plain', 'if number_at l 7Z = 1Z then number_at l p else number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))', 'if number_at l 7Z = 1Z && not (60Z < number_at l 2Z && why l (p + 2Z) = 0Z && why l (p + 4Z) = 0Z && share_at l (p + 2Z) + share_at l (p + 4Z) <> 0Z) then number_at l p else number_at l p * (number_at l (p + 2Z) + number_at l (p + 4Z))'),
+  ('slopes_laws', 'weight_of (number_at l 7Z)', 'weight_of (mode_of l)'),
+  ('slopes_laws', 'weight_of_def (number_at l 7Z)', 'weight_of_def (mode_of l)'),
+  ('slopes_laws', '(weights_of (number_at l 7Z) n c)', '(weights_of (mode_of l) n c)'),
+  ('slopes_laws', 'let whole = number_at l 7Z in weights_of_def', 'let whole = mode_of l in weights_of_def'),
+  ('slopes_laws', 'let weights = weights_of whole n c in', 'let weights = weights_of (mode_of l) n c in')],
+}
 MODEL = {'a half goes down': ('* scale + 1) // 2', '* scale) // 2'), 'the trees are farmland': ('r[1 + side][k] if k < 3', 'r[1 + side][k] if k < 2'), 'the plains alone are the weight': ('(two[0][0] + two[1][0])', 'two[0][0]'), 'the reason of the area behind that of the shares': ('NO(why([area, *two])) if', 'NO(why([*two, area])) if'), 'single for the slopes too': ('(farm(s, 0), farm(p, single))', '(farm(s, single), farm(p, single))'), 'the reason of the area first': ('lost = next((why(e) for e in entries', 'lost = next((why(e[::-1]) for e in entries'),
  'edge for the years': ('enough(later)', 'enough(edge)'), 'two signs for a year': ('if not (among and r[3] == (0, 0))', 'if not (among and r[2] == (0, 0))'), 'the mean spell over all years': ('(k, 0)))', '(len(dry), 0)))'), 'dry years are out': ('if y or dry]', 'if y]'), 'at least the limit': ('test(z, lambda v: v > F(c, d))', 'test(z, lambda v: v >= F(c, d))'), 'the points change places': ('(34, 33, 33)', '(33, 34, 33)'), 'four years are enough': ('if k < 5: return None', 'if k < 4: return None')}
 D = 'native/report_chains/'; W = 'native/watershed_texts/'; EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'breaks.py')}

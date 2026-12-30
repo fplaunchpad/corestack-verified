@@ -128,7 +128,7 @@ let rec (land_lies @ total) (l : word list) (side : t) (k : t) (p : t) (n : {n :
 (* The mean of use [k] on a side stands at place 8 side + 2 k - 1. *)
 let[@def transparent] at_mean (side : t) (k : t) : t = 8Z * side + 2Z * k - 1Z
 let (mean_stands @ total) (l : word list) (a : {a : t option list | is_slopes l a}) (side : {s : t | s = 0Z || s = 1Z}) (k : {k : t | 1Z <= k && k <= 4Z}) :
-    {u : unit | let n = number_at l 2Z in let r = use_reason l side k in shares_right l 8Z n && is_quotient a (at_mean side k) r (land_in_use l side k 8Z n) (land_all l side k 8Z n) && (r <> 0Z || 0Z < land_all l side k 8Z n)} =
+    {u : unit | let n = number_at l 2Z in let r = use_reason l side k in shares_right l 8Z n && is_quotient a (at_mean side k) r (land_in_use l side k 8Z n) (land_all l side k 8Z n) && (r <> 0Z || 0Z < land_all l side k 8Z n) && 1Z <= n && gives a (16Z + 4Z * side + k) (land_used l side k 8Z n)} =
   says_figures l a; right_in_def (number_at l 0Z) (number_at l 1Z) l a; alone_def a 2Z; gives_def a 0Z 0Z; gives_def a 0Z 2Z; let n = number_at l 2Z in shares_right_def l 8Z n;
   settled_so (grid_question l 8Z 17Z 0Z) (slopes_argument l) (once_size l) (slopes_range l) (slopes_says l a) a; slopes_range_def l; slopes_says_def l a; bad_areas_def l 8Z 2Z 1Z 34Z; slopes_items_def l;
   let step (s : t) (j : t) (o : t) (rest : {i : item list | shows a o (use_item l s j :: i)}) : {u : unit | shows a (o + 2Z) rest && is_quotient a o (use_reason l s j) (land_in_use l s j 8Z n) (land_all l s j 8Z n)} =
@@ -136,14 +136,38 @@ let (mean_stands @ total) (l : word list) (a : {a : t option list | is_slopes l 
   let r0 = use_count l 0Z 1Z :: use_count l 0Z 2Z :: use_count l 0Z 3Z :: use_count l 0Z 4Z :: use_count l 1Z 1Z :: use_count l 1Z 2Z :: use_count l 1Z 3Z :: use_count l 1Z 4Z :: farm_items l 8Z n in
   let r1 = use_item l 1Z 4Z :: r0 in let r2 = use_item l 1Z 3Z :: r1 in let r3 = use_item l 1Z 2Z :: r2 in let r4 = use_item l 1Z 1Z :: r3 in let r5 = use_item l 0Z 4Z :: r4 in let r6 = use_item l 0Z 3Z :: r5 in let r7 = use_item l 0Z 2Z :: r6 in
   step 0Z 1Z 1Z r7; step 0Z 2Z 3Z r6; step 0Z 3Z 5Z r5; step 0Z 4Z 7Z r4; step 1Z 1Z 9Z r3; step 1Z 2Z 11Z r2; step 1Z 3Z 13Z r1; step 1Z 4Z 15Z r0;
+  let one (s : t) (j : t) (o : t) (rest : {i : item list | shows a o (use_count l s j :: i)}) : {u : unit | shows a (o + 1Z) rest && gives a o (land_used l s j 8Z n)} = use_count_def l s j; shows_def a o (use_count l s j :: rest); number_item a o (land_used l s j 8Z n) rest in
+  let c1 = farm_items l 8Z n in let c2 = use_count l 1Z 4Z :: c1 in let c3 = use_count l 1Z 3Z :: c2 in let c4 = use_count l 1Z 2Z :: c3 in let c5 = use_count l 1Z 1Z :: c4 in let c6 = use_count l 0Z 4Z :: c5 in let c7 = use_count l 0Z 3Z :: c6 in let c8 = use_count l 0Z 2Z :: c7 in
+  one 0Z 1Z 17Z c8; one 0Z 2Z 18Z c7; one 0Z 3Z 19Z c6; one 0Z 4Z 20Z c5; one 1Z 1Z 21Z c4; one 1Z 2Z 22Z c3; one 1Z 3Z 23Z c2; one 1Z 4Z 24Z c1; once_size_def l; outside_def 1Z n 100_000Z;
   let all = land_all l side k 8Z n in use_reason_def l side k; no_answer_if_def (all <= 0Z); let g = if number_at l 4Z = 1Z && 1Z <= land_used l side k 8Z n then 0Z else land_lack l side k 8Z n in or_else_def g (no_answer_if (all <= 0Z))
 let (mean_lies @ total) (l : word list) (a : {a : t option list | is_slopes l a}) (side : {s : t | s = 0Z || s = 1Z}) (k : {k : t | 1Z <= k && k <= 4Z}) (low : t) (high : {h : t | shares_lie l side k 8Z (number_at l 2Z) low h}) : {u : unit | lies a (at_mean side k) low high} =
   mean_stands l a side k; let n = number_at l 2Z in land_lies l side k 8Z n low high; figure_lies a (at_mean side k) (use_reason l side k) (land_in_use l side k 8Z n) (land_all l side k 8Z n) low high
-(* With [parts] the weights are whole numbers, made of three numbers of the line by one sum and one product, and nothing is rounded before the figure is given. *)
-let rec (parts_are @ total) (l : {l : word list | number_at l 7Z = 0Z}) (side : t) (k : t) (p : t) (n : t) : {u : unit | land_all l side k p n = parts_land l side k p n false && land_in_use l side k p n = parts_land l side k p n true} =
-  land_all_def l side k p n; land_in_use_def l side k p n; parts_land_def l side k p n false; parts_land_def l side k p n true; weight_at_def l p; if n <= 0Z then () else parts_are l side k (p + 34Z) (n - 1Z)
+
+(* {1 Section 2 in plain comparisons and sums} *)
+
+let (taken_is @ total) (l : word list) (q : t) : {u : unit | is_taken l q === (share_gap l q = 0Z) && amount_at l q = share_at l q && is_known l q === (why l q = 0Z)} =
+  is_taken_def l q; is_known_def l q; amount_at_def l q; share_gap_def l q; share_at_def l q; why_def l q
+let (counts_is @ total) (l : word list) (side : {s : t | s = 0Z || s = 1Z}) (k : t) (p : t) : {u : unit | counts l side k p === (use_lack l p side k = 0Z) && share_here l side k p = use_share l p side k} =
+  counts_def l side k p; share_here_def l side k p; use_lack_def l p side k; use_share_def l p side k; let g = use_gap l p side k in use_gap_def l p side k; let w = weight_gap l p in weight_gap_def l p; or_else_def g w;
+  taken_is l p; taken_is l (p + 2Z); taken_is l (p + 4Z); let r1 = why l (p + 2Z) in let r2 = why l (p + 4Z) in or_else_def r1 r2; or_else_def (why l p) (or_else r1 r2);
+  if k <> 4Z then taken_is l (p + 4Z + 2Z * k + 14Z * side)
+  else begin
+    let q = p + 12Z + 14Z * side in crops_place_def p side; is_second_in_def l side; farm_gap_def l p side; farm_share_def l p side; taken_is l q; taken_is l (q + 2Z); taken_is l (q + 4Z); taken_is l (q + 6Z);
+    let c = share_gap l (q + 4Z) in let d = share_gap l (q + 6Z) in let b = (if is_second_in l side then share_gap l (q + 2Z) else 0Z) in or_else_def c d; or_else_def b (or_else c d); or_else_def (share_gap l q) (or_else b (or_else c d)) end
+let rec (sums_are @ total) (l : word list) (side : {s : t | s = 0Z || s = 1Z}) (k : t) (p : t) (n : t) :
+    {u : unit | land_all l side k p n = land_sum l side k p n false && land_in_use l side k p n = land_sum l side k p n true && land_used l side k p n = counted l side k p n
+      && 0Z <= counted l side k p n && (n <= 0Z || (counted l side k p n <= n && (land_lack l side k p n = 0Z) === (counted l side k p n = n)))} =
+  land_all_def l side k p n; land_in_use_def l side k p n; land_used_def l side k p n; land_lack_def l side k p n; land_sum_def l side k p n false; land_sum_def l side k p n true; counted_def l side k p n; weight_at_def l p; counts_is l side k p; let s = use_lack l p side k in flag_def (s = 0Z);
+  or_else_def s (land_lack l side k (p + 34Z) (n - 1Z)); if n <= 0Z then () else sums_are l side k (p + 34Z) (n - 1Z); if n = 1Z then begin land_lack_def l side k (p + 34Z) 0Z; counted_def l side k (p + 34Z) 0Z end else ()
 [@@decreases if n <= 0Z then 0Z else n]
-let (mean_exact @ total) (l : {l : word list | number_at l 7Z = 0Z}) (a : {a : t option list | is_slopes l a}) (side : {s : t | s = 0Z || s = 1Z}) (k : {k : t | 1Z <= k && k <= 4Z}) :
-    {u : unit | let n = number_at l 2Z in let all = parts_land l side k 8Z n false in let part = parts_land l side k 8Z n true in match out a (at_mean side k) with Some v -> 0Z < all && 2Z * part - all < 2Z * (v * all) && 2Z * (v * all) <= 2Z * part + all | None -> true} =
-  mean_stands l a side k; let n = number_at l 2Z in parts_are l side k 8Z n; let o = at_mean side k in let part = land_in_use l side k 8Z n in let all = land_all l side k 8Z n in is_quotient_def a o (use_reason l side k) part all;
+(* A mean that is given is the nearest whole number to the quotient of two sums of whole numbers, and nothing is rounded before. *)
+let (mean_exact @ total) (l : word list) (a : {a : t option list | is_slopes l a}) (side : {s : t | s = 0Z || s = 1Z}) (k : {k : t | 1Z <= k && k <= 4Z}) :
+    {u : unit | let n = number_at l 2Z in let all = land_sum l side k 8Z n false in let part = land_sum l side k 8Z n true in match out a (at_mean side k) with Some v -> 0Z < all && 2Z * part - all < 2Z * (v * all) && 2Z * (v * all) <= 2Z * part + all | None -> true} =
+  mean_stands l a side k; let n = number_at l 2Z in sums_are l side k 8Z n; let o = at_mean side k in let part = land_in_use l side k 8Z n in let all = land_all l side k 8Z n in is_quotient_def a o (use_reason l side k) part all;
   match out a o with Some v -> is_nearest_def part all v | None -> ()
+(* The number beside a mean is that of the watersheds that count, and the mean is there when they are enough and weigh something together. *)
+let (mean_there @ total) (l : word list) (a : {a : t option list | is_slopes l a}) (side : {s : t | s = 0Z || s = 1Z}) (k : {k : t | 1Z <= k && k <= 4Z}) :
+    {u : unit | let n = number_at l 2Z in let c = counted l side k 8Z n in gives a (16Z + 4Z * side + k) c
+      && (match out a (at_mean side k) with Some _ -> true | None -> false) === ((c = n || (number_at l 4Z = 1Z && 1Z <= c)) && 0Z < land_sum l side k 8Z n false)} =
+  mean_stands l a side k; let n = number_at l 2Z in sums_are l side k 8Z n; let o = at_mean side k in let part = land_in_use l side k 8Z n in let all = land_all l side k 8Z n in is_quotient_def a o (use_reason l side k) part all;
+  use_reason_def l side k; no_answer_if_def (all <= 0Z); let g = if number_at l 4Z = 1Z && 1Z <= land_used l side k 8Z n then 0Z else land_lack l side k 8Z n in or_else_def g (no_answer_if (all <= 0Z))

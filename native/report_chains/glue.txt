@@ -37,5 +37,5 @@ join fish_laws water_is is_pond pond_in pond_is are_ponds ponds_in ponds_are goo
 frame rule_plain right_in right
 again rule_laws alone_one settled_one
 frame rule_laws first_words reply_is_right one_answer never_empty
-reader figure_plain lies brings marks_it known_land shares_lie parts_land
-reader figure_laws more_of nearest_lies figure_lies first_item whole_item number_item area_fits parts_fit fish_area two_area year_area share_lies says_figures settled_so is_fish fish_shown fish_figures score_fits scores_fit flag_by_score is_spells behind_shares spells_shown matched_lies years_lie year_lies behind_years behind_counts two_is_one signs_fit both_is_one is_slopes cell_least shares_right weight_fits land_lies at_mean mean_stands mean_lies parts_are mean_exact
+reader figure_plain lies brings marks_it known_land shares_lie is_known is_taken amount_at counts share_here counted land_sum
+reader figure_laws more_of nearest_lies figure_lies first_item whole_item number_item area_fits parts_fit fish_area two_area year_area share_lies says_figures settled_so is_fish fish_shown fish_figures score_fits scores_fit flag_by_score is_spells behind_shares spells_shown matched_lies years_lie year_lies behind_years behind_counts two_is_one signs_fit both_is_one is_slopes cell_least shares_right weight_fits land_lies at_mean mean_stands mean_lies taken_is counts_is sums_are mean_exact mean_there

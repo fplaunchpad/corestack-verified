@@ -32,7 +32,9 @@ A cell is two words, a value and a reason: `7 0`, or `M` and why it is missing, 
 | `among` | all | one |
 | `dry` | out | zero |
 
-**Which area.** The program weighs with the area that it is given, and no proof can say that it is the right one. In 299 it is that of the whole watershed, and the caller works out nothing: the 14 shares are parts of the plains and slopes together, so with `over` = parts a watershed weighs its area times the sum of its shares of plains and of slopes. With whole it weighs its area, as in the code of CoRE Stack, which so gets too much. When the area or one of the two shares is missing with parts, the weight is, and its reason is the first in the order area, plains, slopes. In 317 and 320 the area is that of the land cropped in any year, and every share is a share of that land. In 299 a watershed without a line for slopes can have slopes all the same. `absent` = missing leaves it out, with the number of watersheds that have a line beside the mean; zero counts it as if it had none.
+**Which area.** The program weighs with the area that it is given, and no proof can say that it is the right one. In 299 it is that of the whole watershed. The 14 shares are parts of the plains and slopes together, so with `over` = `parts` a watershed weighs its area times the sum of its shares of plains and of slopes. With `whole` it weighs its area, as in the code of CoRE Stack, which so gets too much. When the area or one of the two shares is missing with `parts`, the weight is, and its reason is the first in the order area, plains, slopes. In 317 and 320 the area is that of the land cropped in any year, and every share is a share of that land. In 299 a watershed without a line for slopes can have slopes all the same. With `absent` = `missing` and `skip` it is left out, and the number of watersheds that are used stands beside the mean; with `missing` and `strict` the mean is `M`. `zero` counts it as if it had no such slopes.
+
+**What the caller of 299 does.** It joins the sheets by UID and converts units. The area, the plains and the slopes are `area_in_ha`, `plain_area_percent` and `slopy_area_percent` of the sheet `terrain`. The line takes an area in **cm²**, 100,000,000 for a hectare, and at most 10^14, and each share in **ten-thousandths of a percent**, 10,000 for a percent, and at most 1,000,000. A watershed that has no line in the sheet `terrain` has all three missing with the reason 2: with `skip` it is left out, and with `strict` each mean is `M`.
 
 An answer begins with 0. Behind it stand figures, each with its reason, and numbers that stand alone:
 
@@ -92,9 +94,12 @@ The trend, the ratios without dry years and the count of a row are taken from th
 - 317: a watershed for which both signs are given as 1 has 1 for one sign too.
 - 320: the flag is 1 exactly when the score is 100, and the two are missing together.
 - 299: when all shares that a mean uses lie between two whole numbers, so does the mean, as it is given. So it lies between the smallest and the largest of them.
-- 299 with parts: a weight is never rounded. A mean that is given is the whole number nearest to the quotient of two sums over the watersheds that are used, of area · (plains + slopes) · share and of area · (plains + slopes), each made of the numbers of the line alone. The law says so in whole numbers, without a fraction.
+- 299: a weight is never rounded. A mean that is given is the whole number nearest to the quotient of two sums over the watersheds that count, of weight · share and of weight. The weight is area · (plains + slopes) with `parts` and the area with `whole`. The law says so in whole numbers, without a fraction.
+- 299: a watershed counts when its area is known, with `parts` its plains and slopes too, and the share, or for the farmland each crop that is asked for, is known or is read as 0. The number beside a mean is how many count. The mean is there exactly when all count, or with `skip` at least one, and their weights add up to more than 0.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 223 words of the format and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/watershed_texts and proved again here.
+The last two have their own words in [figure_plain.ml](figure_plain.ml), made of the places of the line, and none of the second statement of section 2. So a limit that the rule does not have, such as another weight from 61 watersheds on, is refused also when it stands in both statements alike.
+
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 229 words of the format and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/watershed_texts and proved again here.
 
 ## What the contract does not say
 
@@ -112,15 +117,13 @@ Taken from native/watershed_texts without a changed line, 22 files with 1,362 li
 
 The new text without the laws for a reader has 681 lines, and 120 more open files. [glue.txt](glue.txt) has the kind of each function, and [glue.py](glue.py) adds them up. Which kind a function has is our judgement, made by hand; the sums are not. The glue has two parts: the *frame*, which reads the question, refuses and writes the answer, as each program does, and what *joins* two steps. `build.sh` runs it, and it fails when a function has no kind.
 
-| Lines | Definition | Second statement | Laws | Code | |
-|---|---|---|---|---|---|
 | Lines | Definition | Second statement | Laws | Code | Together | |
 |---|---|---|---|---|---|---|
 | the calculation itself, new here | 19 | 22 | 78 | 0 | 119, 17% | reading a missing line as 0, the choice of crops, the weight of a watershed, tests of weeks, `one`, the watersheds of a year, dry years, the score |
 | said or proved again, as the finished text did not fit | 0 | 15 | 21 | 0 | 36, 5% | see below |
 | glue, the frame | 61 | 55 | 194 | 1 | 311, 46% | arguments, ranges and refusals, the order of the answer, a cell from a figure |
 | glue that joins two steps | 35 | 40 | 140 | 0 | 215, 32% | columns of a grid, the figures of a watershed for the next step, sums over the watersheds |
-| how the figures lie, for a reader | 0 | 12 | 117 | 0 | 129, not in the 681 | |
+| how the figures lie, for a reader | 0 | 24 | 137 | 0 | 161, not in the 681 | |
 
 What made joining hard:
 
@@ -133,19 +136,19 @@ What made it easy: figures of a step were exact fractions with a reason from the
 
 ## Tested only
 
-- `examples.py`: the examples of sections 2 to 4 and 9 of the rule, 2.9 to 2.12 for the weights among them; 1,914 questions more with their answers written out, which `model.py` has no part in, 1,221 of them on the weights of 299: from one millionth of a unit to 2 · 10^20, 0 from each of the three numbers, and each of the three missing alone and each two with each reason; ten that the second review made; each cell missing alone and each two together, strict with all other values different in 3,126 questions, and strict and with skip in 51,600, where limits of 0, an area of 0 and one cell missing in twelve years come in; refusals, with each argument that is wrong in five ways beside each kind of wrong cell and each wrong size; and questions by chance against `model.py`. 83,173 in all.
+- `examples.py`: the examples of sections 2 to 4 and 9 of the rule, 2.9 to 2.12 for the weights among them; 1,938 questions more with their answers written out, which `model.py` has no part in, 1,245 of them on the weights of 299: from one millionth of a unit to 2 · 10^20, 0 from each of the three numbers, and each of the three missing alone and each two with each reason, a watershed without a line for all three, and 300 watersheds of which the last weighs more; ten that the second review made; each cell missing alone and each two together, strict with all other values different in 3,126 questions, and strict and with skip in 51,600, where limits of 0, an area of 0 and one cell missing in twelve years come in; refusals, with each argument that is wrong in five ways beside each kind of wrong cell and each wrong size; and questions by chance against `model.py`. 83,197 in all.
 - `model.py`: the rule once more in Python with fractions, by the same author. It finds slips and no wrong reading.
 - `effects.py` changes each of 932 words of 12 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 63 runs, among them 100,000 watersheds, 100 years, and one more of each.
 - `against_reference.py` compares the program with [a second one](../../reference/report_chains/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5 and 2,000 questions of each entry, 18,000 in all, 0 answers differ, 7,080 of them refusals by name. `build.sh` runs 200 of each entry when it is there.
-- `breaks.py` plants 249 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 252 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
 | in the definition | 133 | a proof, and an answer written out |
 | in what native/watershed_texts hands from step to step | 13 | a proof, and an answer written out |
 | in the second statement, which then says less | 16 | a law |
-| in both statements and the laws alike, 11 of them made by the first review and 6 by the second | 42 | `words.ml`, which repeats the text, and an answer written out |
+| in both statements and the laws alike, 11 of them made by the first review, 6 by the second and 3 by the third | 45 | `words.ml`, which repeats the text, and an answer written out; for the three of the third review also a law for a reader |
 | in `model.py` | 13 | `examples.py` |
 | steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 32 | `build.sh` |
 

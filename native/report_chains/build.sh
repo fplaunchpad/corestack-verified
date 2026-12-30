@@ -51,10 +51,10 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
 1b8ea81d2344bfe07cca8eae1f04888a8cc2fc336a644f72eed65c97b16f6d9a report_chains/model.py
-42befd56e4603f7ee8770790b64f69cd851e6acc00aa79b76187f7a4c6990be7 report_chains/examples.py
+753cdf6dfe1a6b60f990b136d5d989b2b62b850beb8a2489874f4e9827b8485c report_chains/examples.py
 1ced722cd68db871ddcd63ac0719f9e1f6639a7f99c9e7d22522673cb054cca2 report_chains/effects.py
 c93a3fe61311268d96cbcf3ec6a84157d8aa2b55eb21e836ae47586d76d8c04e report_chains/runner_test.py
-ae0cbf3702196eaac9340d6db6c63be81b5e866db8f40d5091cdea383c08c021 report_chains/breaks.py
+bfe041aa1bef41afc06f139237c60c168785b3f6ee6eab2c413d546a81ee0b3e report_chains/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=2021436bf5e45700db27488db90c7d63bf16987b061f24794c31bf32b2cc5516
@@ -170,11 +170,16 @@ let (both_and_one @ total) (l : Word_spec.word list) (a : {a : Bigint.t option l
 let (mean_between @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 2Z l a}) (side : {s : Bigint.t | s = 0Z || s = 1Z}) (k : {k : Bigint.t | Bigint.( <= ) 1Z k && Bigint.( <= ) k 4Z}) (low : Bigint.t)
     (high : {h : Bigint.t | Figure_plain.shares_lie l side k 8Z (Plain.number_at l 2Z) low h}) : {u : unit | Figure_plain.lies a (Bigint.( - ) (Bigint.( + ) (Bigint.( * ) 8Z side) (Bigint.( * ) 2Z k)) 1Z) low high} = Figure_laws.mean_lies l a side k low high
 open Bigint
-(* 299 with [parts]: the weights are whole numbers, made of the three numbers of each watershed by one sum and one product, and are not rounded. A mean that is
-   there is the nearest whole number to the exact quotient, a half up; both sides are sums over the watersheds that are used. *)
-let (mean_exact @ total) (l : {l : Word_spec.word list | Plain.number_at l 7Z = 0Z}) (a : {a : Bigint.t option list | shown 2Z l a}) (side : {s : Bigint.t | s = 0Z || s = 1Z}) (k : {k : Bigint.t | 1Z <= k && k <= 4Z}) :
-    {u : unit | let n = Plain.number_at l 2Z in let all = Figure_plain.parts_land l side k 8Z n false in let part = Figure_plain.parts_land l side k 8Z n true in
+(* 299 in plain comparisons and sums. The words of figure_plain.ml say by the places of the line which watersheds a mean uses, [counts], and what they weigh, and use no word
+   of the second statement of section 2. A mean that is there is the nearest whole number to the exact quotient of two sums of whole numbers, a half up, with [parts]
+   and with [whole]: no weight is rounded, and none goes by how many watersheds there are. *)
+let (mean_exact @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 2Z l a}) (side : {s : Bigint.t | s = 0Z || s = 1Z}) (k : {k : Bigint.t | 1Z <= k && k <= 4Z}) :
+    {u : unit | let n = Plain.number_at l 2Z in let all = Figure_plain.land_sum l side k 8Z n false in let part = Figure_plain.land_sum l side k 8Z n true in
       match Plain.out a (8Z * side + 2Z * k - 1Z) with Some v -> 0Z < all && 2Z * part - all < 2Z * (v * all) && 2Z * (v * all) <= 2Z * part + all | None -> true} = Figure_laws.mean_exact l a side k
+(* The number that is given for a mean is how many watersheds count for it. The mean is there exactly when all count, or with [skip] at least one, and they weigh more than 0. *)
+let (mean_there @ total) (l : Word_spec.word list) (a : {a : Bigint.t option list | shown 2Z l a}) (side : {s : Bigint.t | s = 0Z || s = 1Z}) (k : {k : Bigint.t | 1Z <= k && k <= 4Z}) :
+    {u : unit | let n = Plain.number_at l 2Z in let c = Figure_plain.counted l side k 8Z n in Plain.gives a (16Z + 4Z * side + k) c
+      && (match Plain.out a (8Z * side + 2Z * k - 1Z) with Some _ -> true | None -> false) === ((c = n || (Plain.number_at l 4Z = 1Z && 1Z <= c)) && 0Z < Figure_plain.land_sum l side k 8Z n false)} = Figure_laws.mean_there l a side k
 END
 # The equations of the words of plain.ml, rows_plain.ml, grid_plain.ml and marked_plain.ml, and those for the characters, are taken from the build.sh of
 # native/watershed_texts. Whatever stands there, each has to hold, and marks.py looks that no word is without one.
@@ -282,8 +287,17 @@ let (brings_is @ total) (a : t option list) (o : t) (q : t) : {ok : unit | Figur
 let (marks_it_is @ total) (a : t option list) (o : t) (v : t) (q : t) : {ok : unit | Figure_plain.marks_it a o v q === (match Plain.out a o, Plain.out a q with Some s, Some g -> (if s = v then g = 1Z else g = 0Z) | None, None -> true | _ -> false)} = Figure_plain.marks_it_def a o v q
 let (known_land_is @ total) (l : Word_spec.word list) (p : t) (size : t) (n : t) : {ok : unit | Figure_plain.known_land l p size n === (if n <= 0Z then 0Z else Figure_plain.known_land l (p + size) size (n - 1Z) + (if Plain.why l p = 0Z then Plain.number_at l p else 0Z))} = Figure_plain.known_land_def l p size n
 let (shares_lie_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) (n : t) (low : t) (high : t) : {ok : unit | Figure_plain.shares_lie l side k p n low high === (n <= 0Z || ((Slopes_plain.use_lack l p side k <> 0Z || (low <= Slopes_plain.use_share l p side k && Slopes_plain.use_share l p side k <= high)) && Figure_plain.shares_lie l side k (p + 34Z) (n - 1Z) low high))} = Figure_plain.shares_lie_def l side k p n low high
-let (parts_land_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) (n : t) (shared : bool) : {ok : unit | Figure_plain.parts_land l side k p n shared === (if n <= 0Z then 0Z else Figure_plain.parts_land l side k (p + 34Z) (n - 1Z) shared
-      + (if Slopes_plain.use_lack l p side k = 0Z then Plain.number_at l p * (Plain.number_at l (p + 2Z) + Plain.number_at l (p + 4Z)) * (if shared then Slopes_plain.use_share l p side k else 1Z) else 0Z))} = Figure_plain.parts_land_def l side k p n shared
+let (is_known_is @ total) (l : Word_spec.word list) (q : t) : {ok : unit | Figure_plain.is_known l q === (Plain.number_at l (q + 1Z) = 0Z)} = Figure_plain.is_known_def l q
+let (is_taken_is @ total) (l : Word_spec.word list) (q : t) : {ok : unit | Figure_plain.is_taken l q === (Figure_plain.is_known l q || (Plain.number_at l 5Z = 1Z && Plain.number_at l (q + 1Z) = 2Z))} = Figure_plain.is_taken_def l q
+let (amount_at_is @ total) (l : Word_spec.word list) (q : t) : {ok : unit | Figure_plain.amount_at l q === (if Figure_plain.is_known l q then Plain.number_at l q else 0Z)} = Figure_plain.amount_at_def l q
+let (counts_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) : {ok : unit | Figure_plain.counts l side k p === (Figure_plain.is_known l p && (Plain.number_at l 7Z = 1Z || (Figure_plain.is_known l (p + 2Z) && Figure_plain.is_known l (p + 4Z)))
+      && (if k <> 4Z then Figure_plain.is_taken l (p + 4Z + 2Z * k + 14Z * side)
+      else let q = p + 12Z + 14Z * side in Figure_plain.is_taken l q && (Figure_plain.is_taken l (q + 2Z) || (side <> 0Z && Plain.number_at l 6Z <> 0Z)) && Figure_plain.is_taken l (q + 4Z) && Figure_plain.is_taken l (q + 6Z)))} = Figure_plain.counts_def l side k p
+let (share_here_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) : {ok : unit | Figure_plain.share_here l side k p === (if k <> 4Z then Figure_plain.amount_at l (p + 4Z + 2Z * k + 14Z * side)
+      else let q = p + 12Z + 14Z * side in Figure_plain.amount_at l q + (if side <> 0Z && Plain.number_at l 6Z <> 0Z then 0Z else Figure_plain.amount_at l (q + 2Z)) + Figure_plain.amount_at l (q + 4Z) + Figure_plain.amount_at l (q + 6Z))} = Figure_plain.share_here_def l side k p
+let (counted_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) (n : t) : {ok : unit | Figure_plain.counted l side k p n === (if n <= 0Z then 0Z else Figure_plain.counted l side k (p + 34Z) (n - 1Z) + (if Figure_plain.counts l side k p then 1Z else 0Z))} = Figure_plain.counted_def l side k p n
+let (land_sum_is @ total) (l : Word_spec.word list) (side : t) (k : t) (p : t) (n : t) (shared : bool) : {ok : unit | Figure_plain.land_sum l side k p n shared === (if n <= 0Z then 0Z else Figure_plain.land_sum l side k (p + 34Z) (n - 1Z) shared
+      + (if Figure_plain.counts l side k p then Plain.number_at l p * (if Plain.number_at l 7Z = 1Z then 1Z else Plain.number_at l (p + 2Z) + Plain.number_at l (p + 4Z)) * (if shared then Figure_plain.share_here l side k p else 1Z) else 0Z))} = Figure_plain.land_sum_def l side k p n shared
 END
 # A law for inputs that do not exist says nothing. Here are inputs of any size for each condition that a law above has.
 cat > build/report_chains/premises.ml <<'END'

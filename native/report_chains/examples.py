@@ -75,6 +75,18 @@ def more_weights():
     land('a weight of 0 from the area, and plains that are not known', [s(0, BLANK, 5, 8), s(1, 1, 0, 2)], [BLANK] * 4, [BLANK] * 4, [1] * 8, O, over=0, gaps=0, g=g)
     land('the plains of the eleventh of 11 watersheds', [s(1, 1, 0, 0)] * 10 + [s(1, 10, 0, 4)], T(2), O, [11] * 8, [0] * 22, over=0, g=g); land('the slopes of the eleventh of 11 watersheds', [s(1, 1, 0, 0)] * 10 + [s(1, 0, 10, 4)], T(2), O, [11] * 8, [0] * 22, over=0, g=g)
     land('the slopes of the eleventh are missing, strict', [s(1, 1, 0, 0)] * 10 + [s(1, 10, BLANK, 4)], [BLANK] * 4, [BLANK] * 4, [10] * 8, [0] * 22, over=0, gaps=0, g=g)
+    # A watershed without a line of the terrain has none of the three: that is a gap, and no weight of 0. One is left, with the weight 1 and the share 2.
+    gone = [LINE] * 3 + [8] + Z[1:]; left = s(1, 1, 0, 2)
+    for absent in (0, 1):
+        land(f'no line for all three, absent {absent}, strict', [gone, left], [LINE] * 4, [LINE] * 4, [1] * 8, O, over=0, absent=absent, gaps=0, g=g); land(f'no line for all three, absent {absent}, skip', [gone, left], T(2), O, [1] * 8, O, over=0, absent=absent, g=g)
+        land(f'no line for all three alone, absent {absent}', [gone], [LINE] * 4, [LINE] * 4, [0] * 8, [0, 0], over=0, absent=absent, g=g)
+    # Weights 1 . (1 + 1) = 2 and 3 . (4 + 2) = 18 with parts, 1 and 3 with whole. Each share is 40 in the first and 0 in the second: 80 / 20 = 4, and 40 / 4 = 10.
+    # The farmland is 160, or 120 without the crop outside kharif: 320 / 20 = 16 and 240 / 20 = 12, and 160 / 4 = 40 and 120 / 4 = 30. With all settings of the arguments.
+    for gaps, absent, single, over in itertools.product((0, 1), repeat=4):
+        v, w, x = (10, 40, 30) if over else (4, 16, 12)
+        land(f'eight means, gaps {gaps}, absent {absent}, single {single}, over {over}', [[1, 1, 1] + [40] * 14, [3, 4, 2] + Z], [v] * 3 + [w], [v] * 3 + [x if single else w], [2] * 8, [160, 120 if single else 160, 0, 0], gaps=gaps, absent=absent, single=single, over=over, g=g)
+    # Many watersheds: 299 weigh 1 and the last 301 with parts, 301 . 6 / 600 = 3.01; with whole all weigh 1, 600 / 300 = 2.
+    land('the last of 300 watersheds, parts', [s(1, 1, 0, 0)] * 299 + [s(1, 301, 0, 6)], T(3), O, [300] * 8, [0] * 600, over=0, g=g); land('the last of 300 watersheds, whole', [s(1, 1, 0, 0)] * 299 + [s(1, 301, 0, 600)], T(2), O, [300] * 8, [0] * 600, g=g)
 
 # {1 Section 3}
 D1, D2, D3, D4 = [1, [3, 2, 2], [5, 0, 2], [0, 0, 2]], [2, [6, 0, 1], [6, 0, 1], [0, 0, 3]], [3, [0, 0, 4], [0, 0, 2], [6, 0, 0]], [4, [0, 0, 0], [0, 0, 0], [0, 0, 0]]
