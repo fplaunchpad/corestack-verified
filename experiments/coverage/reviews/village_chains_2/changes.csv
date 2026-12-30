@@ -1,0 +1,37 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words,found_by
+D1,definition and code,no: a proof refuses it with a counterexample,yes,,a score needs one in twenty of the works,proof
+D2,definition and code,no: a proof refuses it with a counterexample,yes,,a school beyond 999 km and the limit gives class 3,proof
+D3,definition and code,no: a proof refuses it with a counterexample,yes,,a nearest distance of 0 gives way to another,proof
+D4,definition and code,no: a proof refuses it with a counterexample,yes,,"households of a group end at 100,000,000",proof
+D5,definition and code,no: a proof refuses it with a counterexample,yes,,open lets one missing among more than 20 pass,proof
+D6,definition and code,no: a proof refuses it with a counterexample,yes,,an amount of 0 is not below a limit above 0,proof
+D7,definition and code,no: a proof refuses it with a counterexample,yes,,a list of more than 500 entries is blank,proof
+D8,quick code alone,no: a proof refuses it with a counterexample,yes,,"above 1,000 watersheds open is fails, in the quick code alone",proof
+S1,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,nothing is said of a village of more than 500 numbers,proof
+S2,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,the nearest is not said for groups of four,proof
+S3,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,more groups may follow,proof
+S4,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,k of a village is at most n,proof
+S5,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,the last cell has no range,proof
+S6,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,numbers may follow a refusal,proof
+S7,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,the reason of works is that of the last missing,proof
+S8,second statement,"no: one_laws, ask_laws or marked_laws refuses it with a counterexample","no, the statement says less",,the lists may have a key 0,proof
+A1,everywhere alike,"yes, the whole build.sh",yes,,a score needs one in twenty of the works [few known of many],"nothing in build.sh (built in full); nothing in 24,000 questions of the second program"
+A2,everywhere alike,proofs not built; without laws it links,yes,,"strict, more than 12 numbers: the last missing gives the reason [order of reasons in a long list]","nothing in build.sh; second program 7 or 8 of 8,000"
+A3,everywhere alike,proofs not built; without laws it links,yes,,a school beyond 999 km and the limit gives class 3 [beyond a usual size],nothing in build.sh
+A4,everywhere alike,proofs not built; without laws it links,yes,A1,class 1 needs two known schools [few known],"second program in build.sh, by 1 of 200"
+A5,everywhere alike,proofs not built; without laws it links,yes,,a nearest distance of 0 gives way to another [zero],"second program in build.sh, 26 of 200"
+A6,everywhere alike,proofs not built; without laws it links,yes,A3,"households of a group end at 100,000,000 [beyond a usual size]",nothing in build.sh
+A7,everywhere alike,no: law homes_there_by,yes,A3,"strict, more than 50 records of a group: as skip [long list]",law homes_there_by
+A8,everywhere alike,proofs not built; without laws it links,yes,A3,only the first 50 watersheds of a village count [long list],nothing in build.sh
+A9,everywhere alike,no: law one_is_enough,yes,A3,only the first 100 entries of a list are looked at [long list],law one_is_enough
+A10,everywhere alike,proofs not built; without laws it links,yes,A3,open: one missing among more than 20 is let pass [long list and one missing],nothing in build.sh
+A11,everywhere alike,"yes, the whole build.sh",yes,A3,"above 1,000 watersheds open is fails [beyond a usual size]",nothing in build.sh (built in full)
+A12,everywhere alike,no: law mark_by_difference,yes,A3,"works, from 24 numbers on: missing ones are the mean of the known [long list and one missing]","law mark_by_difference; second program 1 or 2 of 8,000"
+A13,everywhere alike,proofs not built; without laws it links,yes,,an amount of 0 is not below a limit above 0 [zero beside a limit],nothing in build.sh when written inside passes; law one_is_enough when written outside of it
+A14,everywhere alike,no: law works_there_by,yes,A3,"strict, more than 100 numbers: one missing is let pass [long list and one missing]",law works_there_by
+A15,everywhere alike,no: law marked_answered,yes,A3,"above 50,000 watersheds are refused [beyond a usual size]",law marked_answered
+A16,everywhere alike,proofs not built; without laws it links,yes,A3,a list of more than 500 entries is blank [long list],nothing in build.sh
+A17,everywhere alike,proofs not built; without laws it links,yes,A3,"works: a limit above F times 1,000,000 is refused [beyond a usual size]","a written refusal; law marked_answered; second program 32 or 33 of 8,000"
+A18,everywhere alike,proofs not built; without laws it links,yes,A3,"fewer works than numbers, from 40 numbers on: class 3 [long list]","nothing in build.sh; second program 12 to 16 of 8,000"
+A19,everywhere alike,proofs not built; without laws it links,yes,A3,a farthest distance above 100 km gives way to one below [beyond a usual size],"second program in build.sh, 15 of 200"
+A20,everywhere alike,no: law group_figures,yes,A3,at most 50 groups are given [long list],law group_figures

@@ -1,0 +1,36 @@
+--- a/native/village_chains/examples.py
++++ b/native/village_chains/examples.py
+@@ -223,6 +223,24 @@
+     for unknown, mark in ((0, LINE), (1, 0)):
+         k = unknown; pattern(f'a village without a line is not 0 with absent = zero, unknown {unknown}', [5, 6], [(1, [5]), (2, [5, 6])], [(6, [9])], [mark] * 2, (0, 2 * k, 2 - 2 * k), 0, [(mark, 2 * k, 2), (mark, k, 1)], op=LE, limit=0, unknown=unknown, absent=1, g=g)
+     irrigated('limits of irrigation up to 10^9', [(None, X, 0, [0])], [(165_000, 2, 3, 0, 1)], water=(0, E9, 0), g=g)
++
++def two_rare():
++    """A case for each limit that the rule does not have: beyond a usual size, or two rare things together. Each answer is worked out by hand."""
++    g = 'no limit of ours'; near = lambda *l: [*l] + [5] * (23 - len(l)); km999 = 10 ** 9
++    irrigated('one of 21 works is known, with a score', [(None, 0, 500_000, [BLANK] * 20 + [400])], [(750_000, 3, 1, 400, 1)], g=g)
++    irrigated('thirteen works, strict, the first and the last missing', [(None, 0, 0, [BLANK] + [1] * 11 + [DIFFER])], [(BLANK, 3, BLANK, BLANK, 11)], gaps=0, g=g)
++    irrigated('39 works in forty numbers', [(None, 0, 0, [39] + [0] * 39)], [(500_000, 3, 1, 39, 40)], limits=(10, 20, 0), g=g)
++    reached('a school at 1,000 km and a college near', [near(km999, km999, km999)], [([km999] + [5] * 9, 2, ALL)], g=g)
++    reached('one known school, within both limits', [near(BLANK, BLANK, 50)], [([50] + [5] * 9, 1, [1] + ALL[1:])], far=1, g=g)
++    reached('a college at 0 beside two others', [near(5, 5, 5, 100, 0, 100)], [([5, 0] + [5] * 8, 1, ALL)], le=10, lh=10, g=g)
++    reached('one school at 200 km beside two near ones', [near(5, 2 * 10 ** 8, 5)], [([2 * 10 ** 8] + [5] * 9, 2, ALL)], g=g)
++    homes('eleven times the largest number', [('a', None, 10 ** 7)] * 11, [(1, 11, 110_000_000, 11)], g=g)
++    homes('51 groups', [(f'v{i:02}', None, i) for i in range(51)], [(i + 1, 1, i, 1) for i in range(51)], g=g)
++    pattern('a village on 51 watersheds, the last one is marked', [5], [(w, [5]) for w in range(1, 52)], [(w, [9 * (w == 51)]) for w in range(1, 52)], [0] * 50 + [1], (1, 0, 0), 0, [(1, 51, 51)], by=1, op=GE, limit=9, g=g)
++    pattern('one of 21 villages without a line, open', [1], [(1, list(range(1, 22)))], [(v, [0]) for v in range(1, 21)], [LINE], (0, 0, 1), 0, [(LINE, 0, 1)], op=GE, limit=9, unknown=0, g=g)
++    pattern('1,001 watersheds, open', [5], [(1, [5])], [(5, [None])], [BLANK] + [LINE] * 1000, (0, 0, 1), 1000, [(BLANK, 0, 1)], unknown=0, g=g)
++    for op, ok in ((LT, 1), (LE, 1), (NE, 1), (EQ, 0), (GT, 0), (GE, 0)): pattern(f'an amount of 0 beside a limit of 100, op {op}', [5], [(1, [5])], [(5, [0])], [ok], (ok, 1 - ok, 0), 0, [(ok, 1, 1)], op=op, limit=100, g=g)
++    pattern('a list of 501 villages, the last one passes', [501], [(1, list(range(1, 502)))], [(501, [9])], [1], (1, 0, 0), 0, [(1, 1, 1)], op=GE, limit=9, g=g)
+ 
+ # {1 Limits and refusals}
+ HERE = {5: dict(gaps=1, absent=0, water=[1, 2, 0], limits=[3, 4, 1], villages=[['low', [7, 0], [8, 0], [[9, 0], [5, 0]]], [None, [None, 4], [1, 0], [[None, 2], [3, 0]]]], F=2),
+@@ -318,7 +336,7 @@
+ def large():
+     g = 'long questions'; n = 10 ** 6 + 1; M = f'{m.M} 1'
+     ask(g, '1,000,001 villages asked for, no layer', '8 319 0 3 0 1 1 0 1 1 1 1000001 ' + ' '.join(map(str, range(1, n + 1))) + ' 0 0', f'0 {M} 0 0 1000001 1' + f' {m.M} 5 0 0' * n); n = 10 ** 5 + 1; ask(g, '100,001 records of one group', f'7 326 0 0 0 0 1 {n}' + ' 0 0' * n + f' 1 {n}' + ' 7 0' * n, f'0 1 {n} {7 * n} 0 {n}')
+-def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); few_known(); outer()
++def written(): rule_5(); rule_6(); rule_7(); rule_8(); more_5(); more_6(); more_7(); more_8(); between(); few_known(); two_rare(); outer()
+ def every(n=20_000, seed=1): written(); large(); refusals(); chance(n, seed)
+ if __name__ == '__main__':
+     {'written': written, 'large': large}[sys.argv[2]]() if sys.argv[2:] in (['written'], ['large']) else every(*map(int, sys.argv[2:])); got = run(sys.argv[1], [l for _, _, l, _ in asked]); bad = 0; groups = {}

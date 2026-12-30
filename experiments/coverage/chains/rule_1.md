@@ -213,7 +213,7 @@ A distance that is `M` there has the reason of the first missing class of its gr
 
 **Answer.** For each village the ten distances, the class and the score. Then for each group the number k of its known classes.
 
-*Code*, `dpr/gen_village_report.py:795-1022`, `1114-1152`, `2050-2151`: `skip` for the nearest of the higher education and for the services. When one of the three kinds of school is missing, no distance is shown for them, as with `strict`, and it counts as 999 km for the class. No known higher education gives red. The sheet of distances is rounded to two decimals of a km before (`stats_generator/utils.py:1572-1573`).
+*Code*, `dpr/gen_village_report.py:795-1022`, `1114-1152`, `2050-2151`: `skip` for the nearest of the higher education and for the services. When one of the three kinds of school is missing, it counts as 999 km, so no distance is shown for them, as with `strict`, unless another of them is farther than that. No known higher education gives red. The sheet of distances is rounded to two decimals of a km before (`stats_generator/utils.py:1572-1573`).
 
 > **CHOICE, the unit.** A distance in mm holds what the layer has. *Code*: 10 m, so a village with a school at 2,004 m is at the limit and not beyond it. Example 6.5.
 >
@@ -269,11 +269,11 @@ A layer is a list of lines with a key, or it is absent. A cell is found in it by
 
 **Answer.** For each village asked for its figure, k and n. How many have 1, 0 and `M`. Then the mark of each watershed, and how many have no known list.
 
-*Code*, `dpr/gen_tehsil_report.py:820-864` and `2487-2640`: a village without a value does not pass. The first line of a village counts. Watersheds without a line of works are in no pattern ([#447](https://github.com/fplaunchpad/core-stack-backend/issues/447)). The number of marked villages also counts those that are in the list of a watershed and not in the list of villages.
+*Code*, `dpr/gen_tehsil_report.py:820-864` and `2487-2640`: a village without a value does not pass. The first line of a village counts. Watersheds without a line of works are in no pattern ([#447](https://github.com/fplaunchpad/core-stack-backend/issues/447)). Works of land restoration are missing in the total of a watershed ([#80](https://github.com/fplaunchpad/core-stack-backend/issues/80)), so more watersheds are below 100. The number of marked villages also counts those that are in the list of a watershed and not in the list of villages.
 
 > **CHOICE, `absent`.** *Code*: `missing` in effect. The sheet leaves out watersheds without any work, so `zero` is right for it. We recommend `zero`.
 >
-> **CHOICE, one village marks a watershed, and one watershed its villages.** *Code*: works alone go this way, from the watershed to its villages. For the castes a watershed is marked by its villages, and each village by its own two shares (`dpr/gen_tehsil_report.py:2398-2448`). So the way from villages over watersheds back to villages is ours: with `villages` a village can be marked by the value of its neighbour.
+> **CHOICE, one village marks a watershed, and one watershed its villages.** *Code*: only works mark villages this way, from the watershed to its villages. For the castes a watershed is marked by its villages, and each village by its own two shares (`dpr/gen_tehsil_report.py:2398-2448`). So the way from villages over watersheds back to villages is ours: with `villages` a village can be marked by the value of its neighbour.
 >
 > **CHOICE, `unknown`.** We recommend `open`.
 
