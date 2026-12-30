@@ -314,7 +314,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 312,weighted-drought-weeks,reports: text,proved,watershed_texts,more general,0
 313,dominant-terrain-of-group,reports: text,proved,watershed_texts,partly,0
 314,share-of-mws-vote,reports: text,proved,watershed_texts,more general,0
-315,pattern-rule-engine,reports: text,partly,watershed_texts,partly,0
+315,pattern-rule-engine,reports: text,proved,pattern_engine,partly,0
 316,irrigation-risk,reports: text,proved,watershed_texts,partly,0
 317,matched-area-and-incidence,reports: text,proved,report_chains,more general,0
 318,caste-share-population,reports: text,proved,village_texts,more general,0
