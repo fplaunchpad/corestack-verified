@@ -83,9 +83,9 @@ a58a83d1e5c4a6f30bf5ceeb4ee4e7e18fbe9a0f30460823b2da50a0c5234239 image_chains_2/
 0be864ce1687aaf8ddc38abdd4cd95cc79fd973887a3615e0b619a7217f3bf67 image_chains_2/slopes/lean/Results.lean
 cb7e6837518f3d43f9aa97d656e5014565bb8ede29d654ac0ee2aeb2b1be7b9a image_chains_2/slopes/lean/check.py
 628bd9803b55260294a34dabf731ab940c23afbb717b6629e15f49f59b36ec90 image_chains_2/crop/model.py
-b7b27190d449f4758d1c8747c5bc593f284ebacf93289be8c973bc6141d43878 image_chains_2/crop/examples.py
+78d8aa87efd120283ffa383ba0604acbebebf00ac5fe4e6bbba95e4b7ca658e3 image_chains_2/crop/examples.py
 bcf756f64b7450ecf02619994dc7ca9bab2ad50b1b6b00e4ddd8d3a5295e28d0 image_chains_2/crop/effects.py
-753f0613ca1447d77a4cdff1b5635de95d84444bad5c0fbd3db9fad6350b1c1e image_chains_2/crop/mistakes.py
+6c66ea9b4a405c22eb3622eb4c6a1470cb4ca1900355587e0e412b2c90c601b9 image_chains_2/crop/mistakes.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in these folders or in a shared file named in an order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -1691,6 +1691,63 @@ let (figures_told @ total) (q : {q : Crop_form.crop | More_laws.why_not q = 0Z})
     {u : unit | let a = Crop_spec.figures q in More_laws.dates_told q (More_laws.its_pairs q q.Crop_form.first) q.Crop_form.first (Reader.of_dates a) && More_laws.far_told q a} = More_laws.figures_told q
 (* The place that is given is that of the first of the nearest centres. And there is a place [n], the first of the nearest among the centres of other classes: the next class and D' are its. *)
 let (next_is_nearest @ total) (q : {q : Crop_form.crop | More_laws.why_not q = 0Z}) : {n : Bigint.t | More_laws.next_told q (Crop_spec.figures q) n} = More_laws.next_is_nearest q
+(* The parts that both statements take from one word. Each of these laws says in comparisons, sums and products what such a word means. *)
+(* A line in which no question is written gets 2 alone. *)
+let (no_question_alone @ total) (l : {l : Word_spec.word list | Crop_form.crop_in l === None}) : {u : unit | Question_spec.reply l === [ Some 2Z ]} =
+  Question_spec.reply_def l; Cell_spec.refuse_def 2Z; match Crop_form.crop_in l with None -> () | Some _ -> ()
+(* A line through pairs has the least sum of squares: for every other slope and offset the sum is larger. [e_of] is 0 when all x are equal. *)
+let (line_is_least @ total) (l : {l : Line_spec.pair list | Least_laws.proper l && not (Line_spec.e_of (Line_spec.sums_of l) = 0Z)}) (a : {a : Frac_spec.frac | 0Z < a.Frac_spec.low}) (b : {b : Frac_spec.frac | 0Z < b.Frac_spec.low}) :
+    {u : unit | let s = Line_spec.sums_of l in let best = Least_laws.sum_of_squares (Line_spec.slope s) (Line_spec.offset s) l in let other = Least_laws.sum_of_squares a b l in
+      0Z < best.Frac_spec.low && 0Z < other.Frac_spec.low && (Best_line_laws.less best other || (Best_line_laws.same best other && Best_line_laws.same a (Line_spec.slope s) && Best_line_laws.same b (Line_spec.offset s)))} = Best_line_laws.least l a b
+(* The pairs of a question that is not refused are such pairs. Where [figures_told] speaks of a line, not all their x are equal. *)
+let (its_line @ total) (q : {q : Crop_form.crop | More_laws.why_not q = 0Z}) : {u : unit | let l = More_laws.its_pairs q q.Crop_form.first in Least_laws.proper l && (not (More_laws.is_line q l) || not (Line_spec.e_of (Line_spec.sums_of l) = 0Z))} =
+  More_laws.refused_when q; Question_spec.answer_def q; Cell_spec.refuse_def 2Z; Cell_spec.refuse_def (Crop_spec.refusal q); Rule_laws.good_is q; Date_laws.pairs_are q q.Crop_form.first; More_laws.pairs_told q q.Crop_form.first; More_laws.line_is q;
+  let l = Plain_crop.used q q.Crop_form.first in let f = Plain_line.fit_of l in let s = Line_spec.sums_of l in In_fits__Series_laws.fit_told l q.Crop_form.pairs; In_fits__Series_spec.because_def q.Crop_form.pairs s; Plain_line.no_line_def f q.Crop_form.pairs
+(* A value of the line at [x] is slope x + offset. *)
+let (on_the_line @ total) (l : {l : Line_spec.pair list | Least_laws.proper l && not (Line_spec.e_of (Line_spec.sums_of l) = 0Z)}) (x : {x : Frac_spec.frac | 0Z < x.Frac_spec.low}) :
+    {u : unit | let s = Line_spec.sums_of l in let m = Line_spec.slope s in let c = Line_spec.offset s in let v = Plain_line.height (Plain_line.fit_of l) x in
+      Best_line_laws.same v { Frac_spec.top = m.Frac_spec.top * x.Frac_spec.top * c.Frac_spec.low + c.Frac_spec.top * (m.Frac_spec.low * x.Frac_spec.low); low = m.Frac_spec.low * x.Frac_spec.low * c.Frac_spec.low }} =
+  let s = Line_spec.sums_of l in In_fits__Series_laws.fit_told l 0Z; In_fits__Series_laws.is_fit_def s (Plain_line.fit_of l); Least_laws.e_up l; Least_laws.pairs_up l; (let n = s.Line_spec.n in let e = Line_spec.e_of s in let _ : {u : unit | n = 0Z || e = 0Z || not (n * e = 0Z)} = () in ()); In_fits__Series_laws.height_told s (Plain_line.fit_of l) x; Line_spec.on_line_def s x; Frac_spec.product_of_def (Line_spec.slope s) x; Frac_spec.sum_of_def (Frac_spec.product_of (Line_spec.slope s) x) (Line_spec.offset s);
+  Best_line_laws.same_def (Plain_line.height (Plain_line.fit_of l) x) (Line_spec.on_line s x)
+(* The median of one value is this value, and that of two is half their sum. *)
+let (median_of_two @ total) (x : {x : Frac_spec.frac | 0Z < x.Frac_spec.low}) (y : {y : Frac_spec.frac | 0Z < y.Frac_spec.low}) :
+    {u : unit | Plain_middle.centre [ x ] === x && (let m = Plain_middle.centre [ x; y ] in 2Z * m.Frac_spec.top * (x.Frac_spec.low * y.Frac_spec.low) = m.Frac_spec.low * (x.Frac_spec.top * y.Frac_spec.low + y.Frac_spec.top * x.Frac_spec.low))} =
+  Order_laws.is_up_def x; Order_laws.is_up_def y; Order_laws.all_up_def []; Order_laws.all_up_def [ x ]; Order_laws.all_up_def [ y ]; Order_laws.all_up_def [ x; y ]; Middle_laws.centre_is [ x ]; Middle_laws.centre_is [ x; y ];
+  let l = [ x; y ] in Frac_spec.middle_def [ x ]; Frac_spec.middle_def l; Frac_spec.many_def []; Frac_spec.many_def [ x ]; Frac_spec.many_def [ y ]; Frac_spec.many_def l; Frac_spec.in_order_def []; Frac_spec.in_order_def [ x ]; Frac_spec.in_order_def [ y ]; Frac_spec.in_order_def l;
+  Frac_spec.put_in_def x []; Frac_spec.put_in_def y []; Frac_spec.put_in_def x [ y ]; Frac_spec.middle_in_def [ x ] 1Z; let s = Frac_spec.in_order l in Frac_spec.middle_in_def s 2Z;
+  Frac_spec.number_def [ x ] 1Z; Frac_spec.number_def [ x; y ] 1Z; Frac_spec.number_def [ y; x ] 1Z; Frac_spec.number_def [ x; y ] 2Z; Frac_spec.number_def [ y; x ] 2Z; Frac_spec.number_def [ x ] 1Z; Frac_spec.number_def [ y ] 1Z; Frac_spec.mean_of_def x y; Frac_spec.mean_of_def y x
+(* The figure that is given for v with the scale a / b lies above v a / b - 1/2 and not above v a / b + 1/2, so a half goes up. *)
+let (a_half_goes_up @ total) (r : Bigint.t) (v : Frac_spec.frac) (s : Frac_spec.scale) :
+    {u : unit | In_fits__Plain_series.is_near (Some r) v s === (let p = v.Frac_spec.top * s.Frac_spec.a in let q = v.Frac_spec.low * s.Frac_spec.b in p + p - q < r * q + r * q && r * q + r * q <= p + p + q)} =
+  In_fits__Plain_series.is_near_def (Some r) v s; Plain.is_nearest_def (v.Frac_spec.top * s.Frac_spec.a) (v.Frac_spec.low * s.Frac_spec.b) r
+(* The number under a decimal: 1 for e = 0, and twice as large for the next e, whatever e is. *)
+let (powers_of_two @ total) (e : {e : Bigint.t | 0Z <= e}) : {u : unit | Plain_image.power_of_2 0Z = 1Z && Plain_image.power_of_2 (e + 1Z) = 2Z * Plain_image.power_of_2 e} = Plain_image.power_of_2_def 0Z; Plain_image.power_of_2_def (e + 1Z)
+(* The index of an image, from the values P and Q of its two bands. Where both are at least 0, or `below` is 1, and P + Q is not 0, it is x with x (P + Q) = P - Q. *)
+let (index_told @ total) (c : Chain_spec.chain) (s : Chain_spec.shot) (p : {p : Frac_spec.frac | Plain_image.band_value c false s === Some p}) (r : {r : Frac_spec.frac | Plain_image.band_value c true s === Some r
+      && (not (c.Chain_spec.strict === true) || (0Z <= p.Frac_spec.top && 0Z <= r.Frac_spec.top)) && not (p.Frac_spec.top * r.Frac_spec.low + r.Frac_spec.top * p.Frac_spec.low = 0Z)}) :
+    {u : unit | match Plain_image.own_index c s with None -> false | Some x -> x.Frac_spec.top * (p.Frac_spec.top * r.Frac_spec.low + r.Frac_spec.top * p.Frac_spec.low) = x.Frac_spec.low * (p.Frac_spec.top * r.Frac_spec.low - r.Frac_spec.top * p.Frac_spec.low)} =
+  Plain_image.own_index_def c s; Plain_image.below_0_def p r; Plain_image.add_up_to_0_def p r; Plain_image.quotient_def p r; let u = p.Frac_spec.top * r.Frac_spec.low in let v = r.Frac_spec.top * p.Frac_spec.low in
+  let _ : {w : unit | (v - u) * (u + v) = (0Z - (u + v)) * (u - v) && (u - v) * (u + v) = (u + v) * (u - v)} = () in ()
+(* None when one of the values is below 0 and `below` is 0. Where P + Q is 0 it is 0 with `zero` = 1, and none with 0. *)
+let (index_below_0 @ total) (c : {c : Chain_spec.chain | c.Chain_spec.strict === true}) (s : Chain_spec.shot) (p : {p : Frac_spec.frac | Plain_image.band_value c false s === Some p}) (r : {r : Frac_spec.frac | Plain_image.band_value c true s === Some r
+      && (p.Frac_spec.top < 0Z || r.Frac_spec.top < 0Z)}) : {u : unit | Plain_image.own_index c s === None} = Plain_image.own_index_def c s; Plain_image.below_0_def p r
+let (index_at_0 @ total) (c : Chain_spec.chain) (s : Chain_spec.shot) (p : {p : Frac_spec.frac | Plain_image.band_value c false s === Some p}) (r : {r : Frac_spec.frac | Plain_image.band_value c true s === Some r
+      && (not (c.Chain_spec.strict === true) || (0Z <= p.Frac_spec.top && 0Z <= r.Frac_spec.top)) && p.Frac_spec.top * r.Frac_spec.low + r.Frac_spec.top * p.Frac_spec.low = 0Z}) :
+    {u : unit | match Plain_image.own_index c s with None -> not (c.Chain_spec.zeroed === true) | Some x -> c.Chain_spec.zeroed === true && x.Frac_spec.top = 0Z} =
+  Plain_image.own_index_def c s; Plain_image.below_0_def p r; Plain_image.add_up_to_0_def p r
+(* The value of a band of an image that names sensor [k] is [value_by] of this sensor. *)
+let (band_told @ total) (q : Crop_form.crop) (k : Chain_spec.sensor) (s : {s : Chain_spec.shot | More_laws.sensor_named s.Chain_spec.made_by q.Crop_form.sensors === Some k}) (second : bool) :
+    {u : unit | Plain_image.band_value (Crop_form.chain_of q) second s === More_laws.value_by k s second} =
+  let c = Crop_form.chain_of q in Crop_form.chain_of_def q; More_laws.named_is s.Chain_spec.made_by q.Crop_form.sensors; Plain_image.band_value_def c second s; More_laws.value_by_def k s second
+(* Each mask counts: with one more in front, an image is dimmed by it alone, or by the others. *)
+let (each_mask @ total) (v : Bigint.t option) (m : Bigint.t) (l : Bigint.t option list) (k : Bigint.t list) :
+    {u : unit | Plain_image.is_dim (v :: l) (m :: k) === ((match v with None -> true | Some v -> not (Plain_values.bits_of_both v m 0Z 16Z)) || Plain_image.is_dim l k)} = Plain_image.is_dim_def (v :: l) (m :: k)
+(* A value top / low is beyond the limits lo / by and hi / by when it is below the first or above the second. One at a limit is not. *)
+let (at_a_limit @ total) (top : Bigint.t) (low : Bigint.t) (n : Asked_spec.limits) (r : {r : Asked_spec.limits option | r === Some n}) :
+    {u : unit | not (Plain_image.is_beyond top low r) === (n.Asked_spec.lo * low <= top * n.Asked_spec.below_by && top * n.Asked_spec.below_by <= n.Asked_spec.hi * low)} = Plain_image.is_beyond_def top low r
+(* The last place in the order of a list, the worst quality of a date: it is one of the list, and none stands behind it. *)
+let (none_behind @ total) (l : {l : Frac_spec.frac list | Order_laws.all_up l && not (l === [])}) : {u : unit | let w = Plain_middle.at_place l (Plain_middle.size_of l) l in Order_laws.holds w l && Order_laws.behind_many w l = 0Z} =
+  let k = Frac_spec.many l in Middle_laws.counts_are (Frac_spec.whole 0Z) l; Order_laws.many_up l; Middle_laws.at_place_is l k; Order_laws.place_is_rank l k; let w = Plain_middle.at_place l k l in Order_laws.ranked_def l k w; Order_laws.counts_up w l
 END
 cat > $out/crop/words.ml <<'END'
 open Bigint
@@ -2117,6 +2174,28 @@ let (more_laws_can_follow @ total) (q : Crop_form.crop) (but : t option) (r : t 
 let (more_laws_none_before @ total) (q : Crop_form.crop) (but : t option) (r : t option list) (x : Frac_spec.frac) (place : t) (l : Crop_form.one_centre list) (i : t) : {ok : unit | More_laws.none_before q but r x place l i === (match l with | [] -> true | c :: s -> More_laws.none_before q but r x place s (i + 1Z) && (not (More_laws.can_follow q but r c) || (let y = More_laws.its_far q c in if i < place then x.Frac_spec.top * y.Frac_spec.low < y.Frac_spec.top * x.Frac_spec.low else x.Frac_spec.top * y.Frac_spec.low <= y.Frac_spec.top * x.Frac_spec.low)))} = More_laws.none_before_def q but r x place l i
 let (more_laws_is_first @ total) (q : Crop_form.crop) (but : t option) (r : t option list) (place : t) : {ok : unit | More_laws.is_first q but r place === (match Reader.centre_at (place - 1Z) q.Crop_form.centres with Some c -> 1Z <= place && More_laws.can_follow q but r c && More_laws.none_before q but r (More_laws.its_far q c) place q.Crop_form.centres 1Z | None -> false)} = More_laws.is_first_def q but r place
 let (more_laws_next_told @ total) (q : Crop_form.crop) (a : t option list) (n : t) : {ok : unit | More_laws.next_told q a n === (ghost_ ( match a with | kind :: _ :: place :: _ :: next :: next_far :: _ -> (match place with Some p -> More_laws.is_first q None (Reader.of_dates a) p | None -> true) && (match next with None -> true | Some k -> More_laws.is_first q kind (Reader.of_dates a) n && (match Reader.centre_at (n - 1Z) q.Crop_form.centres with Some c -> c.Crop_form.kind = k && In_fits__Plain_series.is_near next_far (More_laws.its_far q c) q.Crop_form.far_by | None -> false)) | _ -> false))} = More_laws.next_told_def q a n
+let (order_laws_is_up @ total) (x : Frac_spec.frac) : {ok : unit | Order_laws.is_up x === (0Z < x.Frac_spec.low)} = Order_laws.is_up_def x
+let (order_laws_all_up @ total) (l : Frac_spec.frac list) : {ok : unit | Order_laws.all_up l === (match l with [] -> true | v :: r -> Order_laws.is_up v && Order_laws.all_up r)} = Order_laws.all_up_def l
+let (order_laws_upto @ total) (x : Frac_spec.frac) (y : Frac_spec.frac) : {ok : unit | Order_laws.upto x y === (not (Frac_spec.before y x))} = Order_laws.upto_def x y
+let (order_laws_from_on @ total) (v : Frac_spec.frac) (l : Frac_spec.frac list) : {ok : unit | Order_laws.from_on v l === (match l with [] -> true | w :: r -> Order_laws.upto v w && Order_laws.from_on v r)} = Order_laws.from_on_def v l
+let (order_laws_rising @ total) (l : Frac_spec.frac list) : {ok : unit | Order_laws.rising l === (match l with [] -> true | v :: r -> Order_laws.from_on v r && Order_laws.rising r)} = Order_laws.rising_def l
+let (order_laws_before_many @ total) (y : Frac_spec.frac) (l : Frac_spec.frac list) : {ok : unit | Order_laws.before_many y l === (match l with [] -> 0Z | v :: r -> (if Frac_spec.before v y then 1Z else 0Z) + Order_laws.before_many y r)} = Order_laws.before_many_def y l
+let (order_laws_behind_many @ total) (y : Frac_spec.frac) (l : Frac_spec.frac list) : {ok : unit | Order_laws.behind_many y l === (match l with [] -> 0Z | v :: r -> (if Frac_spec.before y v then 1Z else 0Z) + Order_laws.behind_many y r)} = Order_laws.behind_many_def y l
+let (order_laws_holds @ total) (y : Frac_spec.frac) (l : Frac_spec.frac list) : {ok : unit | Order_laws.holds y l === (match l with [] -> false | v :: r -> (v.Frac_spec.top = y.Frac_spec.top && v.Frac_spec.low = y.Frac_spec.low) || Order_laws.holds y r)} = Order_laws.holds_def y l
+let (order_laws_ranked @ total) (l : Frac_spec.frac list) (j : t) (y : Frac_spec.frac) : {ok : unit | Order_laws.ranked l j y === (Order_laws.before_many y l < j && Order_laws.behind_many y l <= Frac_spec.many l - j)} = Order_laws.ranked_def l j y
+let (least_laws_gap @ total) (p : Plain_line.point) (u_ : t) (v : t) (w : t) : {ok : unit | Least_laws.gap p u_ v w === (w * p.Plain_line.py - u_ * p.Plain_line.px - v)} = Least_laws.gap_def p u_ v w
+let (least_laws_missed @ total) (l : Plain_line.point list) (u_ : t) (v : t) (w : t) : {ok : unit | Least_laws.missed l u_ v w === (match l with [] -> 0Z | p :: r -> Least_laws.gap p u_ v w * Least_laws.gap p u_ v w + Least_laws.missed r u_ v w)} = Least_laws.missed_def l u_ v w
+let (least_laws_by_sums @ total) (u_ : t) (v : t) (w : t) (yy : t) (xy : t) (sy : t) (xx : t) (sx : t) (n : t) : {ok : unit | Least_laws.by_sums u_ v w yy xy sy xx sx n === (w * w * yy - 2Z * (w * u_) * xy - 2Z * (w * v) * sy + u_ * u_ * xx + 2Z * (u_ * v) * sx + n * (v * v))} = Least_laws.by_sums_def u_ v w yy xy sy xx sx n
+let (least_laws_turned_sign @ total) (x : Frac_spec.frac) : {ok : unit | Least_laws.turned_sign x === ({ Frac_spec.top = 0Z - x.Frac_spec.top; low = x.Frac_spec.low })} = Least_laws.turned_sign_def x
+let (least_laws_miss @ total) (a : Frac_spec.frac) (b : Frac_spec.frac) (p : Line_spec.pair) : {ok : unit | Least_laws.miss a b p === (Frac_spec.sum_of p.Line_spec.y (Least_laws.turned_sign (Frac_spec.sum_of (Frac_spec.product_of a p.Line_spec.x) b)))} = Least_laws.miss_def a b p
+let (least_laws_sum_of_squares @ total) (a : Frac_spec.frac) (b : Frac_spec.frac) (l : Line_spec.pair list) : {ok : unit | Least_laws.sum_of_squares a b l === (match l with [] -> Frac_spec.whole 0Z | p :: r -> let m = Least_laws.miss a b p in Frac_spec.sum_of (Frac_spec.product_of m m) (Least_laws.sum_of_squares a b r))} = Least_laws.sum_of_squares_def a b l
+let (least_laws_proper @ total) (l : Line_spec.pair list) : {ok : unit | Least_laws.proper l === (match l with [] -> true | p :: r -> 0Z < p.Line_spec.x.Frac_spec.low && 0Z < p.Line_spec.y.Frac_spec.low && Least_laws.proper r)} = Least_laws.proper_def l
+let (least_laws_in_units @ total) (a : Frac_spec.frac) (b : Frac_spec.frac) (xs : t) (ys : t) : {ok : unit | Least_laws.in_units a b xs ys === ({ Least_laws.u_ = a.Frac_spec.top * b.Frac_spec.low * ys; v = b.Frac_spec.top * a.Frac_spec.low * (xs * ys); w = a.Frac_spec.low * b.Frac_spec.low * xs })} = Least_laws.in_units_def a b xs ys
+let (best_line_laws_same @ total) (v : Frac_spec.frac) (w : Frac_spec.frac) : {ok : unit | Best_line_laws.same v w === (v.Frac_spec.top * w.Frac_spec.low = w.Frac_spec.top * v.Frac_spec.low)} = Best_line_laws.same_def v w
+let (best_line_laws_less @ total) (v : Frac_spec.frac) (w : Frac_spec.frac) : {ok : unit | Best_line_laws.less v w === (v.Frac_spec.top * w.Frac_spec.low < w.Frac_spec.top * v.Frac_spec.low)} = Best_line_laws.less_def v w
+let (best_line_laws_all_x_are @ total) (v : Frac_spec.frac) (l : Line_spec.pair list) : {ok : unit | Best_line_laws.all_x_are v l === (match l with [] -> true | p :: r -> Best_line_laws.same p.Line_spec.x v && Best_line_laws.all_x_are v r)} = Best_line_laws.all_x_are_def v l
+let (best_line_laws_at_the_mean @ total) (l : Plain_line.point list) (k : t) (a : t) : {ok : unit | Best_line_laws.at_the_mean l k a === (match l with [] -> true | p :: r -> k * p.Plain_line.px = a && Best_line_laws.at_the_mean r k a)} = Best_line_laws.at_the_mean_def l k a
+let (more_laws_value_by @ total) (k : Chain_spec.sensor) (s : Chain_spec.shot) (second : bool) : {ok : unit | More_laws.value_by k s second === (if Plain_image.is_dim s.Chain_spec.qualities k.Chain_spec.masks then None else if second then Plain_image.known s.Chain_spec.stored_q k.Chain_spec.for_q k.Chain_spec.range else Plain_image.known s.Chain_spec.stored_p k.Chain_spec.for_p k.Chain_spec.range)} = More_laws.value_by_def k s second
 END
 cat > $out/crop/letters.ml <<'END'
 let (at_is @ total) (b : Text_spec.characters) (i : int) : {ok : unit | Text_spec.at b i === (match Vox_iarray.at b i with Some c -> Maps_spec.code_of c | None -> -1)} = Text_spec.at_def b i
@@ -2281,7 +2360,7 @@ set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- p
 proved slopes
 set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml window_plain.ml class_plain.ml row_plain.ml vote_plain.ml step_plain.ml tree_plain.ml image_plain.ml plain_slope.ml rule_plain.ml -- cosine_spec.ml text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply; set +f
 proved crop
-set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_values.ml plain_middle.ml plain_line.ml in_fits__Plain_series.ml plain_image.ml plain_means.ml plain_crop.ml rule_plain.ml reader.ml -- frac_spec.ml asked_spec.ml in_fits__Asked_spec.ml chain_spec.ml crop_form.ml more_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply Cell_spec.nearest Pair_spec.low_pair Pair_spec.high_pair Root_plain.is_largest Tanh_spec.low_figure Tanh_spec.high_figure; set +f
+set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_values.ml plain_middle.ml plain_line.ml in_fits__Plain_series.ml plain_image.ml plain_means.ml plain_crop.ml rule_plain.ml reader.ml -- frac_spec.ml asked_spec.ml in_fits__Asked_spec.ml chain_spec.ml crop_form.ml order_laws.ml least_laws.ml best_line_laws.ml more_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply Cell_spec.nearest Pair_spec.low_pair Pair_spec.high_pair Root_plain.is_largest Tanh_spec.low_figure Tanh_spec.high_figure; set +f
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and the examples.py and effects.py of the programs, runner_test.py, long_lines.py and against_reference.py did not run"; finish; }
 # Only what stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 for p in $programs; do

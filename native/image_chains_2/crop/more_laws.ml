@@ -103,6 +103,10 @@ let (refused_when @ total) (q : crop) : {u : unit | Question_spec.answer q === (
 
 (* {1 What stands for each date}  From the images to the figures of a date: whether it has a value of its own, one of MODIS, and the line, and what the value is. *)
 
+(* The value of a band of an image that names sensor [k]: none when a quality number is missing or shares a bit with its mask, and else what [known] makes of the stored number. *)
+let[@def] value_by (k : Chain_spec.sensor) (s : Chain_spec.shot) (second : bool) : Frac_spec.frac option =
+  if Plain_image.is_dim s.Chain_spec.qualities k.Chain_spec.masks then None
+  else if second then Plain_image.known s.Chain_spec.stored_q k.Chain_spec.for_q k.Chain_spec.range else Plain_image.known s.Chain_spec.stored_p k.Chain_spec.for_p k.Chain_spec.range
 (* The question of native/image_chains whose sensors, `below` and `zero` are those of [q]: it says what the index of an image is. *)
 let[@def] asked_index (q : crop) : Chain_spec.chain =
   { Chain_spec.what = Chain_spec.Middle; way = 0Z; w2 = 0Z; w3 = 0Z; w4 = 0Z; w5 = 0Z; how = 0Z; zone = 0Z; strict = q.strict; zeroed = q.zeroed; scale = { Asked_spec.a = 1Z; b = 1Z }; sensors = q.sensors; shots = q.shots }
