@@ -113,6 +113,33 @@ def worked():
     for k in range(17):
         for limit, n in ((9, 2), (10, 1)): case(f'quantity {k} with side 2, limit {limit}', ask([at(0)], [(0, corners(*[[0, 0, 0, 40]] * 4, k=k))], [[(9 + k, limit, 1, 2), 1, 2]], b=1), 0, n, 0, 1, 1)
         for c in range(4): case(f'the last number of corner {c} of quantity {k} is too large', ask([at(0)], [(0, corners(*[[1, 1, 1, E18 + 1] if i == c else 1 for i in range(4)], k=k))], [[7]], b=1), WEATHER)
+def second():
+    """Answers that a condition more would change: a least share of known numbers, a cap, an order, or two rare things together. The two trees and by() are as in worked()."""
+    global group; group = 'conditions'; at = lambda t, v=S: (t, v); t0 = 3 * DAY; q = lambda *c: corners(*(c * 4 if len(c) == 1 else c)); lost = [M] + S[1:]
+    def by(limit, scenes, weather, **k): return ask(scenes, weather, [[(9, limit, 1, 2), 1, 2]], b=1, **k)
+    # Few known of many. One number of the 16 stands for the corner, one image of four for the number, one scene of five and two of nine for the month.
+    for j in (0, 15): case(f'leave, only number {j} of 16', by(8, [at(t0)], [(t0, q([9 if i == j else M for i in range(16)]))]), 0, 2, 0, 1, 1)
+    for side in (1, 2): case(f'one image of four has the number, side {side}', by(4, [at(t0)], [(t0 + i, q([5 if i == 2 else M] * side ** 2)) for i in range(4)]), 0, 2, 0, 1, 1)
+    case('one scene of five has a value', ask([at(0, lost)] * 4 + [at(1)], trees=[[7]], b=1), 0, 7, 0, 5, 1); case('two scenes of nine have a value', ask([at(0, lost)] * 7 + [at(1), at(2)], trees=[[7]], b=1), 0, 7, 0, 9, 2)
+    # Four scenes: (3 x 1,000,000 + 2,250,000) / 4. Two of -3 and 1 have the mean -1. The same scene before and behind another: (1,000,000 + 2,250,000 + 1,000,000) / 3.
+    case('four scenes', ask([at(0), at(1), at(2), at(3, T)], trees=[FIRST], b=1), 0, 1_312_500, 0, 4, 4); case('a scene below 0 beside one above', ask([at(0), at(1, T)], trees=[[(2, G // 2, 1, 2), -3, 1]], b=1), 0, -1, 0, 2, 2)
+    case('a scene twice with another between', ask([at(5), at(5, T), at(5)], trees=[FIRST], b=1), 0, 1_416_667, 0, 3, 3)
+    # A scene of day 2 in the windows 0 to 3, 1 to 4 and 2 to 5. April 1971, the 16th month, begins on day 455.
+    case('a scene in three windows', ask([at(2 * DAY)], [(2 * DAY, ONES)], [[7]], w=steps(0, 2, 1, 3, 1), b=1), 0, *(7, 0, 1, 1) * 3)
+    case('the 16th month', ask([at(455 * DAY)], [(455 * DAY, ONES)], [[7]], w=[1, 1970, 1, 16, 0, 0], b=1), 0, *(M, 1, 0, 0) * 15, 7, 0, 1, 1)
+    # The images of a day: the mean of 0, 0 and 9 is 3, that of 0, 0, 0, 0 and 10 is 2, and that of eight images of 3 hours with 1 to 8 is 4.5, as in the code.
+    case('three images', by(2, [at(t0)], [(t0 + i, q(v)) for i, v in enumerate((0, 0, 9))]), 0, 2, 0, 1, 1); case('five images, side 2', by(1, [at(t0)], [(t0 + i, q([v] * 4)) for i, v in enumerate((0, 0, 0, 0, 10))]), 0, 2, 0, 1, 1)
+    for limit, n in ((4, 2), (5, 1)): case(f'eight images of 3 hours, side 4, limit {limit}', by(limit, [at(t0)], [(t0 - DAY // 2 + i * 3 * HOUR, q([i + 1] * 16)) for i in range(8)]), 0, n, 0, 1, 1)
+    for side in (2, 3, 4):
+        for d, there in ((-DAY // 2 - 1, 0), (-DAY // 2, 1), (DAY // 2 - 1, 1), (DAY // 2, 0)): case(f'side {side}, weather {d} from the scene', by(4, [at(t0)], [(t0 + d, q([5] * side ** 2))]), 0, *((2, 0, 1, 1) if there else (M, 2, 1, 0)))
+    case('weather of the day before the window', by(4, [at(DAY)], [(DAY - HOUR, q(5))], w=one(1, 2)), 0, 2, 0, 1, 1)
+    # Two corners on a diagonal: the mean of 4 and 8. And one corner with a quarter of the weight: 7.
+    for name, c in (('a rising', (4, M, M, 8)), ('a falling', (M, 4, 8, M))):
+        for limit, n in ((5, 2), (6, 1)): case(f'{name} diagonal is there, limit {limit}', by(limit, [at(t0)], [(t0, q(*c))], right=G // 2, up=G // 2), 0, n, 0, 1, 1)
+    for side in (1, 2): case(f'a corner with a quarter of the weight, side {side}', by(6, [at(t0)], [(t0, q(*([v] * side ** 2 for v in (7, M, 7, M))))], right=3 * G // 4), 0, 2, 0, 1, 1)
+    # Trees of one leaf count beside one that asks: (1,000,000 + 3,000,000 + 0) / 3. And no quantity is cut at 0.
+    case('three trees, two of one leaf', ask([at(0)], trees=[FIRST, [3_000_000], [0]], b=1), 0, 1_333_333, 0, 1, 1)
+    for k in range(17): case(f'quantity {k} is -5, limit -3', ask([at(0)], [(0, corners(-5, -5, -5, -5, k=k))], [[(9 + k, -3, 1, 2), 1, 2]], b=1), 0, 1, 0, 1, 1)
 def leaf_text(v, tail=' *\n', k='1', i='(9)'): return f'{k}) root 9 9 {v} {i}{tail}'
 def texts():
     global group; group = 'texts'; two = '1) root 9 9 1 (9)\n  2) NDVI <= 0.5 9 9 1 *\n  3) NDVI > 0.5 9 9 2.25 *\n'; put = lambda name, w, *a: case(name, ask([(0, S)], trees=[w], b=1), *a); ok = lambda n: (0, n, 0, 1, 1)
@@ -207,9 +234,12 @@ def by_chance(count, seed):
         if i % 5 == 0: q[r.randrange(len(q))] = pick((M, -1, 0, 1, 2, G + 1)); same(f'{i} with a change', q)
 
 def text(l): return ' '.join('M' if x is None else str(x) for x in l)
+def by_hand():
+    """The answers that were worked out by hand."""
+    asked.clear(); words(); worked(); second(); texts(); ends(); return [x for x in asked if x[0] != 'ends, model']
 def answers(folder, questions, work, program='month'):
     file, out = work / 'in', work / 'out'; file.write_text(''.join(text(q) + '\n' for q in questions)); subprocess.run([str(pathlib.Path(folder) / f'image_chains_2_{program}'), file, out], check=True, stdout=subprocess.DEVNULL); return out.read_text().split('\n')[:-1]
-def all_cases(count, seed): asked.clear(); words(); worked(); texts(); ends(); refusals(); forms(); by_chance(count, seed); return asked
+def all_cases(count, seed): asked.clear(); words(); worked(); second(); texts(); ends(); refusals(); forms(); by_chance(count, seed); return asked
 def main(folder, count=1500, seed=1):
     l = all_cases(count, seed); wrong = 0; tally = {}; met = {}
     if len({(g, n) for g, n, _, _ in l}) != len(l): print('two examples have one name'); wrong += 1

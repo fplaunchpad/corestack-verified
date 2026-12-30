@@ -449,11 +449,11 @@ def pi_between(p):
     return 16 * one - 4 * other - 16 * wrong - 4 * wrong_too, 16 * one - 4 * other + 16 * wrong + 4 * wrong_too
 
 
-def cos_between(latitude, p):
-    """The cosine of a latitude, from 0 to 60 degrees in billionths, between two whole numbers of units of 2^-p."""
+def cos_between(n, d, p):
+    """The cosine of n / d degrees, from 0 to 60, between two whole numbers of units of 2^-p."""
     one, bounds = 1 << p, []
     low, high = pi_between(p)
-    for x in ((latitude * high) // (180 * BILLION) + 1, (latitude * low) // (180 * BILLION)):
+    for x in ((n * high) // (180 * d) + 1, (n * low) // (180 * d)):
         square = x * x >> p
         term = total = one
         k = 0
@@ -465,42 +465,44 @@ def cos_between(latitude, p):
     return bounds[0][0] - bounds[0][1], bounds[1][0] + bounds[1][1]
 
 
-SQUARES_OF_COS = {0: Fraction(1), 30: Fraction(3, 4), 45: Fraction(1, 2), 60: Fraction(1, 4)}
-
-
-def steepness(heights, latitude, per, degree, top, under):
+def steepness(heights, per, edge, row, degree, top, under, within=None):
+    """`steep` and its reason. The bounds of the cosine are made closer until they decide. With `within` a slope is
+    not decided when x² / K is nearer to cos² than 10^-within, for a test of what follows from that."""
     refuse_if(any(h is not None and outside(h, -1_000, 10_000) for h in heights), 'Height')
-    refuse_if(outside(latitude, -60 * BILLION, 60 * BILLION), 'Latitude')
     refuse_if(outside(per, 1, MILLION) or outside(degree, 1, 112_000_000), 'Grid')
+    refuse_if(outside(edge, -59, 60) or outside(row, 0, (edge + 60) * per - 1), 'Latitude')
     refuse_if(outside(top, 1, BILLION) or outside(under, 1, BILLION), 'Limit')
     if None in heights:
-        return None
+        return None, 1
     _, west, east, south, north = heights
     x, y = east - west, north - south
     s = Fraction(2 * degree, 1_000 * per)
-    rest = Fraction(top, under) * s * s - y * y        # x² ≥ c · rest is asked, with c = cos² of the latitude
-    if rest <= 0:
-        return 1
-    latitude = abs(latitude)
-    if latitude % BILLION == 0 and latitude // BILLION in SQUARES_OF_COS:
-        return int(x * x >= SQUARES_OF_COS[latitude // BILLION] * rest)
+    K = Fraction(top, under) * s * s - y * y           # x² ≥ c · K is asked, with c = cos² of the latitude
+    if K <= 0:
+        return 1, 0
     if x == 0:
-        return 0
-    limit = x * x / rest
-    p = 64
-    while True:
-        low, high = cos_between(latitude, p)
+        return 0, 0
+    n, d = abs(2 * per * edge - 2 * row - 1), 2 * per  # the centre of the cell is n / d degrees from the equator
+    limit, p = x * x / K, 64
+    if within is not None:
+        p = 4 * within + 64
+        low, high = (Fraction(bound * bound, 1 << 2 * p) for bound in cos_between(n, d, p))
+        if low - Fraction(1, 10**within) < limit < high + Fraction(1, 10**within):
+            return None, 5
+    while True:                                        # c is no fraction, so this ends
+        low, high = cos_between(n, d, p)
         if Fraction(high * high, 1 << 2 * p) <= limit:
-            return 1
+            return 1, 0
         if Fraction(low * low, 1 << 2 * p) > limit:
-            return 0
+            return 0, 0
         p *= 2
 
 
 def slope(heights, **more):
     if len(heights) != 5:
         raise ValueError('no question')
-    return {'steep': steepness(heights, **more)}
+    steep, reason = steepness(heights, **more)
+    return {'steep': steep, 'reason': reason}
 
 
 def difference(p, q):
@@ -510,10 +512,29 @@ def difference(p, q):
     return nearest(Fraction(MILLION * (p - q), p + q)) if p + q else 0
 
 
-def label(heights, latitude, per, degree, top, under, start, y, zone, cloud, scenes):
+def follow(start, steep, green):
+    """The label after the three steps, the last that acted, and the state and distance of each."""
+    now, last, steps = start, 0, []
+    for number_of_step, (among, figure, holds, limit, to) in enumerate(((5, steep, lambda v: v == 1, 1, 6), (5, green, lambda v: v < 150_000, 150_000, 7), (6, green, lambda v: v < 300_000, 300_000, 7)), 1):
+        state = 5 if now is None else 0 if now != among else 3 if figure is None else 2 if holds(figure) else 1
+        if state == 2:
+            now, last = to, number_of_step
+        steps.append([state, figure - limit if state in (1, 2) else None])
+    return now, last, steps
+
+
+def follow_both(start, green):
+    """The same when the slope is not decided, and the reason of the label. What differs between the two ways is missing."""
+    def same(one, other):
+        return one if one == other else None
+    (now, last, steps), (now_2, last_2, steps_2) = follow(start, 1, green), follow(start, 0, green)
+    return same(now, now_2), same(last, last_2), [[same(*pair) for pair in zip(*each)] for each in zip(steps, steps_2)], 0 if now == now_2 else 5
+
+
+def label(heights, per, edge, row, degree, top, under, start, y, zone, cloud, scenes, within=None):
     if len(heights) != 5:
         raise ValueError('no question')
-    steep = steepness(heights, latitude, per, degree, top, under)
+    steep, reason = steepness(heights, per, edge, row, degree, top, under, within)
     refuse_if(start is not None and outside(start, 0, 255), 'Label')
     refuse_if(outside(y, 1970, 2199), 'Year')
     refuse_if(outside(zone, -720, 840), 'Zone')
@@ -523,13 +544,8 @@ def label(heights, latitude, per, degree, top, under, start, y, zone, cloud, sce
     year = first_day(y, 7), first_day(y + 1, 7) - 1       # 30 June is not in it
     seen = [bands_of_scene for time, share, qa, *bands_of_scene in scenes if is_in(time, year, zone) and share is not None and share < cloud and qa is not None and not qa & 3_072]
     wet, green = (max((v for v in found if v is not None), default=None) for found in ([difference(b3, b8) for b3, _, b8 in seen], [difference(b8, b4) for _, b4, b8 in seen]))
-    now, last, steps = start, 0, []
-    for number_of_step, (among, figure, holds, limit, to) in enumerate(((5, steep, lambda v: v == 1, 1, 6), (5, green, lambda v: v < 150_000, 150_000, 7), (6, green, lambda v: v < 300_000, 300_000, 7)), 1):
-        state = 5 if now is None else 0 if now != among else 3 if figure is None else 2 if holds(figure) else 1
-        if state == 2:
-            now, last = to, number_of_step
-        steps.append([state, figure - limit if state in (1, 2) else None])
-    return {'steep': steep, 'wet': wet, 'green': green, 'label': now, 'last': last, 'steps': steps}
+    now, last, steps, why = follow_both(start, green) if reason == 5 else (*follow(start, steep, green), 0)
+    return {'steep': steep, 'reason': reason, 'wet': wet, 'green': green, 'label': now, 'label_reason': why, 'last': last, 'steps': steps}
 
 
 QUESTIONS = {'trees': month_of_trees, 'crop': crop, 'slope': slope, 'label': label}

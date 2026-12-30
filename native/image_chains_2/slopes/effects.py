@@ -4,12 +4,12 @@ has an effect when it has one in one of them, as each choice hides some others."
 import importlib.util, pathlib, random, sys, tempfile
 here = pathlib.Path(__file__).resolve().parent; s = importlib.util.spec_from_file_location('slopes_examples', here / 'examples.py'); e = importlib.util.module_from_spec(s); s.loader.exec_module(e)
 def kinds():
-    r = random.Random(4); near = lambda: dict(west=0, east=r.choice((103, 104, 105)), south=0, north=r.choice((9, 13, 18)), own=r.randint(-9, 9), f=r.randint(5, 12) * e.G, top=10 ** 6 // 3 + r.randint(-9, 9), under=10 ** 6)
+    r = random.Random(4); near = lambda: dict(west=0, east=r.choice((103, 104, 105)), south=0, north=r.choice((9, 13, 18)), own=r.randint(-9, 9), row=r.randint(57_600, 66_000), top=10 ** 6 // 3 + r.randint(-9, 9), under=10 ** 6)
     yield 'slope', [e.slope(**near()) for _ in range(12)]
     image = lambda: e.image(t=(e.JULY + r.choice((0, 5, 363))) * e.DAY + r.randint(0, 9), share=r.randint(36, 39), qa=r.choice((0, 1)), b3=r.randint(1, 9), b4=(b := r.randint(5, 9)), b8=b + r.randint(1, 5))
     yield 'label', [e.label(5 + i % 2, [image(), image()], first=e.slope(**near())) for i in range(12)]
 # How many images follow is another layout.
-QUIET = {'slope': {0}, 'label': {0, 15}}
+QUIET = {'slope': {0}, 'label': {0, 16}}
 def changed(base):
     for i, v in enumerate(base):
         n = 0 if v is None else v

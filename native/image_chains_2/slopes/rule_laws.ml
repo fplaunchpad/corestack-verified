@@ -20,6 +20,6 @@ let (never_empty @ total) (l : word list) (a : {a : t option list | right l a}) 
   | [] ->
     let k = number_at l 0Z in alone_def a 2Z; size_def a;
     if k = 1Z then begin
-      Plain_slope.steep_right_def l a; Slope_laws.steep_says_all_def l a; ends_some (amount l = 11Z && Plain_slope.steep_question l) (Plain_slope.steep_checks l) (Slope_laws.steep_says_all l a) a end
+      Plain_slope.steep_right_def l a; Slope_laws.steep_says_all_def l a; ends_some (amount l = 12Z && Plain_slope.steep_question l) (Plain_slope.steep_checks l) (Slope_laws.steep_says_all l a) a end
     else if k = 2Z then begin Plain_slope.label_right_def l a; ends_some (Plain_slope.label_question l) (Plain_slope.label_checks l) (Plain_slope.label_say l a) a end
     else ()

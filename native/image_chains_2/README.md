@@ -1,20 +1,21 @@
 # From the stored images to the figure, second part
 
-The [rule](../../experiments/coverage/images/rule_10.md) in Vox. There are two programs:
+The [rule](../../experiments/coverage/images/rule_10.md), sections 2 to 4, in Vox. There are three programs:
 
 - `month`, section 2: the evapotranspiration of a month from stored trees, the other half of entry 35. One question takes the stored numbers, the weather and the trees, and gives the figure of each month. All between is exact, and a figure is rounded once. It is described here.
+- `crop`, section 3: the kind of crop of entry 93, from the images of a year to the class. It is described in [crop/README.md](crop/README.md).
 - `slopes`, section 4: whether a cell is steep, and the label of entry 87. It is described in [slopes/README.md](slopes/README.md).
 
 ```
-native/image_chains_2/build.sh                     # proves both, links the runners and tests them, about 6 min
-python3 -I native/image_chains_2/breaks.py month   # deliberate mistakes, two at a time, about 18 min, after build.sh. The other is breaks.py slopes
+native/image_chains_2/build.sh                     # proves the three, links the runners and tests them, about 8 min
+python3 -I native/image_chains_2/breaks.py month   # deliberate mistakes, two at a time, about 20 min, after build.sh. The others are breaks.py crop and breaks.py slopes
 ```
 
-Section 3 of the rule is not here, and section 5 is no part of this folder.
+Section 5 of the rule is no part of this folder.
 
 **What stays an input**: which trees belong to the pixel, `right` and `up`, and which stored pixel and which cells of the weather an output pixel takes its numbers from. A cloudy pixel is `M` only when the caller says so. The caller rounds the numbers of GLDAS, fractions of 32 bits, to billionths first.
 
-**What is not here.** Gaps between the months are not filled: that is entry 37. No whole chain was compared with Earth Engine.
+**What is not here.** Gaps between the months are not filled: that is entry 37. No whole chain was compared with Earth Engine. Entry 35 is two programs with one question each: this one, and the NDVI of a month in [native/image_chains](../image_chains/README.md). The date that the catalogue gives a month, its start + 15 days, is not given out.
 
 ## Input and output
 
@@ -83,9 +84,12 @@ A program prints `done` and ends with 0, also when questions are refused. It end
 |---|---|
 | `written_is_read`, `read_is_written` | a question is read from a line exactly when the line is the one that is written for it |
 | `its_windows` | the days of the windows are the answer of native/images to its own question, and no other answer is right for that |
+| `scene_adds` | a scene put in at any place adds to a window what it adds alone: one scene, one with a value or none, and its value |
+| `has_figure` | a window has a figure exactly when one of its scenes has a value |
+| `copies` | with `side` 1, a question whose numbers stand `side` · `side` times in each corner, for each `side` up to 4, has the same whole answer, also when it is refused |
 | `scene_alone` | with `side` 1 a scene has the value that native/stored_forest gives to a pixel with the same numbers |
 | `far_weather` | a weather image on the day of no scene can be put in anywhere, and the answer is the same, when neither question is refused |
-| `within_leaves` | a figure lies between the lowest and the highest leaf, each scaled and rounded like it |
+| `within_leaves` | a figure lies between the lowest and the highest leaf, each scaled and rounded like it. The law asks for `is_good`, which each question that is not refused meets |
 | `one_scene` | with `side` 1 and one scene with a value in a window, the figure is the number of native/stored_forest for this scene |
 | `leave_same` | where `none` gives a scene a value, `leave` gives the same |
 | `both_orders` | when each number of a corner is there in all images of the day or in none, the mean over its numbers first and then over the images is the same fraction |
@@ -96,7 +100,16 @@ A program prints `done` and ends with 0, also when questions are refused. It end
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each word of the format and the second statement, 349, and `marks.py` holds each against the text of its definition, sign by sign.
 
-None of this says that the rule is right, or that both statements read it right. That a mean does not depend on the order of the scenes or of the trees is no law here.
+**What each law speaks of.**
+
+- Of the whole answer, or of whether there is one: `far_weather`, `copies` and `unread_refused`. `written_is_read` and `read_is_written` speak of the whole line.
+- Of the figures of one window: `has_figure`, `within_leaves` and `one_scene`. They name `Means_spec.figures`. In a question that is not refused the answer is 0 and then these figures, one window after the other, by the definition in `question_spec.ml` and `means_spec.ml`.
+- Of the counts and the sum of one window: `scene_adds`. `figures` makes the figure from them.
+- Of one scene or one corner: `scene_alone`, `leave_same` and `both_orders`. A value reaches the answer only through the sum of its window.
+
+Together `scene_adds` and `has_figure` say, for lists of any length, what one more scene changes and when a figure is there. A least number of scenes, a cap on the list or a scene that is not counted as it is like another one would break one of them.
+
+None of this says that the rule is right, or that both statements read it right. That the order of the trees has no effect is no law here.
 
 ## Reused, and what is glue
 
@@ -107,8 +120,8 @@ No finished folder was changed. The files of others are used as they are, by `or
 | a step that no folder had: a corner of several numbers (`corner_laws`, and part of `scene_spec` and `plain_scene`) | about 100 |
 | the format of a line and its places (`chain_spec`, `format_laws`, `seat_laws`) | 244 |
 | glue: which number goes where, months from scenes, which question is refused | about 360 |
-| laws that a reader looks for (`expect_laws`, `order_laws`) | 189 |
-| all new lines that are proved | 891 |
+| laws that a reader looks for (`expect_laws`, `order_laws`, `more_laws`) | 316 |
+| all new lines that are proved | 1,018 |
 | not proved (`run.ml`) | 18 |
 | taken over, without the array library of Vox | 2,893 |
 
@@ -122,7 +135,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Tested only
 
-- `examples.py`: 5,664 questions, among them the examples 14 to 16 of the rule, both ends of each range with the next number outside, each fault of a name beside each of every later name and with no scene, no weather or no window, and questions made by chance. The answers are worked out from the words, but for the groups `ends, model` and `by chance`, which have those of `model.py`. The first review found seven mistakes that could be made everywhere alike without being seen, and wrote 148 of the questions. They were checked from the words and taken over.
+- `examples.py`: 5,716 questions, among them the examples 14 to 16 of the rule, both ends of each range with the next number outside, each fault of a name beside each of every later name and with no scene, no weather or no window, and questions made by chance. The answers are worked out from the words, but for the groups `ends, model` and `by chance`, which have those of `model.py`. The first review found seven mistakes that could be made everywhere alike without being seen, and wrote 148 of the questions. The second wrote 52 more, the group `conditions`, among them eight images of 3 hours with `side` 4, as in the code. They were checked from the words and taken over. For `side` above 1, `copies` speaks of equal numbers in a corner alone. How different ones count rests on the second statement and on the examples.
 - `model.py`: the rule once more in Python with fractions, by the same author. It takes the windows, the features and the reading of a text from the models of native/image_chains and native/stored_forest. It finds slips and no wrong reading.
 - `effects.py` changes each number of 24 questions alone. Each has an effect on an answer, but for those that say the layout, the unused numbers of the windows, and the two nodes of a split, where any other one is refused.
 - `long_lines.py`: 7 questions as large as the rule allows or nearly so, or with a tree that is larger.
@@ -135,9 +148,10 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the definition, which is the code | 47 | a proof |
 | in the second statement, which then says less | 15 | a law |
 | in both alike, or in the format, which both share | 9 | `words.ml`, and `examples.py` |
-| the same in `words.ml` and `model.py` too | 14 | `examples.py` alone |
+| the same in `words.ml` and `model.py` too | 16 | `examples.py` alone, or a law for a reader |
+| in `model.py` alone, which stands for a mistake made in all texts | 2 | an answer of `examples.py` worked out by hand |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 38 | `build.sh` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 40 | `build.sh` |
 
   5 more changes are no mistake and are accepted.
 
@@ -145,7 +159,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 
 ## Speed
 
-Once each on a Mac mini (arm64) with other work on it. All of this was run on arm64 only. The 14 months of the code, 400 scenes and 3,408 weather images:
+Once each on arm64, with other work on the machine. The 14 months of the code, 400 scenes and 3,408 weather images:
 
 | | Numbers | Time | Memory |
 |---|---|---|---|
@@ -164,3 +178,4 @@ With 400 scenes on one day and 5,000 images of `side` 1 on it, it takes 3.7 s. A
 - **No tree, and more than 1,000 trees**, are *Tree*. *Size* is for scenes, weather images, `side`, and the number of windows.
 - **A `side` that does not fit** the numbers of the line makes no question. *Size* is seen when the numbers fit, or when there is no weather.
 - **Why a scene has no value** is not in the answer.
+- **Two scenes of one day count twice.** Neighbouring rows of one path of Landsat give two scenes of one day, a few seconds apart, and each counts, as in the code. The rule says so in sections 2 and 7, and a reader looks at their times.

@@ -3,8 +3,8 @@
     made_up.py [SEED [COUNT [KIND]]] [--write | --cases]
 
 KIND is `trees`, `crop`, `slope` or `label`, or with one fault each `refused trees`, `refused crop` or `refused slope`;
-`ends of trees`, `ends of crop` or `ends of label` with numbers at the ends of their ranges, or `large` with a few long lists;
-without it all are made. A case of a question is a *slip*: a fault that changes the answer of this question. This file
+`ends of trees`, `ends of crop` or `ends of label` with numbers at the ends of their ranges, `large` with a few long lists,
+and `starts` or `not decided` for the steps of a label. Without it all are made. A case of a question is a *slip*: a fault that changes the answer of this question. This file
 works out the answer once by the rule and once with each slip. It ends with an error when a slip is found by fewer than
 20 of 2,000 questions, when a refusal stands beside the next too seldom, or when image_chains_2.py gives another answer.
 README.md gives the form of a question.
@@ -670,12 +670,21 @@ def pi(digits):
     return PI[digits]
 
 
+def centre(q):
+    """The latitude of the centre of the cell in degrees, as two whole numbers."""
+    return 2 * q['per'] * q['edge'] - 2 * q['row'] - 1, 2 * q['per']
+
+
+def degrees(q):
+    return centre(q)[0] / centre(q)[1]
+
+
 def square_of_cos(latitude, digits):
-    """cos² of a latitude by cos² φ = (1 + cos 2φ) / 2. The cosine is that of a small part of the angle, doubled again."""
+    """cos² of a latitude, a pair, by cos² φ = (1 + cos 2φ) / 2. The cosine is that of a small part of the angle, doubled again."""
     with localcontext() as c:
         c.prec = digits + 20
         halves = 20
-        x = Decimal(2 * latitude) * pi(digits + 20) / (180 * E9) / 2**halves
+        x = Decimal(2 * latitude[0]) * pi(digits + 20) / (180 * latitude[1]) / 2**halves
         term = total_of = Decimal(1)
         k = 0
         while abs(term) > Decimal(10)**-(digits + 20):
@@ -693,7 +702,7 @@ def of_32_bits(v):
 
 
 def steepness(q):
-    heights, latitude, top, under = list(q['heights']), q['latitude'], q['top'], q['under']
+    heights, latitude, top, under = list(q['heights']), centre(q), q['top'], q['under']
     if slip('the own height for a missing neighbour') and heights[0] is not None:
         heights[1:] = [heights[0] if h is None else h for h in heights[1:]]
     if slip('a missing height is 0'):
@@ -712,10 +721,11 @@ def steepness(q):
         x, y = y, x
     if slip('the limit is the tangent and not its square'):
         top, under = top * top, under * under
-    if slip('the latitude in whole degrees'):
-        latitude = (latitude + E9 // 2) // E9 * E9
-    if slip('the latitude of the edge of the cell'):
-        latitude = min(60 * E9, abs(latitude) + E9 // (2 * q['per']))
+    n, d = latitude
+    for name, other in (('the latitude in whole degrees', ((2 * n + d) // (2 * d), 1)), ('the latitude in billionths', ((2 * n * E9 + d) // (2 * d), E9)), ('the north edge of the cell', (n + 1, d)), ('the south edge of the cell', (n - 1, d)), ('the rows begin with 1', (n + 2, d)),
+                        ('the north edge is always 60', (120 * q['per'] - 2 * q['row'] - 1, d)), ('a row is half as high', (4 * q['per'] * q['edge'] - 2 * q['row'] - 1, 2 * d)), ('a latitude in the south is 0', (max(n, 0), d))):
+        if slip(name):
+            latitude = other
     degree, per = q['degree'], q['per']
     if slip('the distance to one neighbour'):
         per *= 2
@@ -724,7 +734,7 @@ def steepness(q):
     if slip('a sphere of 6,378,137 m'):
         degree, per = degree * 6_378_137_000, per * 6_371_007_181
     if slip('numbers of 64 bits') or slip('an angle of 64 bits') or slip('an angle of 32 bits'):
-        c, s, t = math.cos(math.radians(latitude / E9)), 2 * degree / (1000 * per), top / under
+        c, s, t = math.cos(math.radians(latitude[0] / latitude[1])), 2 * degree / (1000 * per), top / under
         if slip('numbers of 64 bits'):
             return int(x * x + y * y * (c * c) >= t * s * s * (c * c))
         angle, limit = math.degrees(math.atan(math.hypot(x / (s * c), y / s))), math.degrees(math.atan(math.sqrt(t)))
@@ -746,6 +756,8 @@ def steepness(q):
                 c = round(c.sqrt(), 10)**2
             if slip('a cosine of 16 digits'):
                 c = round(c.sqrt(), 16)**2
+            if q.get('within') and right > 0 and left and abs(left - right * c) < right * Decimal(10)**-q['within']:
+                return 'not decided'
             off = left - right * c
             wide = abs(right) * Decimal(10)**-(digits - 5) + Decimal(10)**-(digits - 5)
             if off > wide:
@@ -753,15 +765,19 @@ def steepness(q):
             if off < -wide:
                 return 0
         if digits > 300:                            # only an equality is left
-            assert latitude % (15 * E9) == 0 or left == right == 0 or SLIP[0]
-            if slip('a slope at the limit is not steep') or slip('a tie by the cosine is not steep') and right and latitude:
+            assert left == right == 0 or SLIP[0]
+            if slip('a slope at the limit is not steep'):
                 return 0
             return 1
         digits *= 3
 
 
+def with_reason(steep):
+    return {'steep': None, 'reason': 5} if steep == 'not decided' else {'steep': steep, 'reason': int(steep is None)}
+
+
 def answer_of_slope(q):
-    return {'steep': steepness(q)}
+    return with_reason(steepness(q))
 
 
 def answer_of_label(q):
@@ -822,6 +838,17 @@ def answer_of_label(q):
     green, wet = largest(greens), largest(wets)
     if slip('the largest index of 0 is missing'):
         green, wet = (None if v is None or v[0] == 0 else v for v in (green, wet))
+    figures = {**with_reason(steep), 'wet': None if wet is None else rounded(wet, E6, 1), 'green': None if green is None else rounded(green, E6, 1)}
+    if steep == 'not decided':
+        # The slope says something of a crop only. There each step and `last` differ, and the label is 7 both ways or not the same.
+        start, g, no = q['start'], figures['green'], [0, None]
+        if start == 5:
+            seven = g is not None and g < 150_000
+            return {**figures, 'label': 7 if seven else None, 'label_reason': 0 if seven else 5, 'last': None, 'steps': [[None, None]] * 3}
+        if start == 6:
+            third = [3, None] if g is None else [2 if g < 300_000 else 1, g - 300_000]
+            return {**figures, 'label': 7 if third[0] == 2 else 6, 'label_reason': 0, 'last': 3 if third[0] == 2 else 0, 'steps': [no, no, third]}
+        return {**figures, 'label': start, 'label_reason': 0, 'last': 0, 'steps': [[5, None] if start is None else no] * 3}
     asked = 0 if green is None and slip('a missing greenness is 0') else None if green is None else green
     if asked == 0:
         asked = 0, 1
@@ -853,7 +880,7 @@ def answer_of_label(q):
         steps.append([state, figure - limit if state in (1, 2) else None])
     if slip('the greenness before the slope'):
         steps[0], steps[1] = steps[1], steps[0]
-    return {'steep': steep, 'wet': None if wet is None else rounded(wet, E6, 1), 'green': None if green is None else rounded(green, E6, 1), 'label': now, 'last': last, 'steps': steps}
+    return {**figures, 'label_reason': 0, 'label': now, 'last': last, 'steps': steps}
 
 
 # ================================================ the slips that each kind of question has to find
@@ -877,8 +904,9 @@ SLIPS = {
               'a date without a number of the centre is left out', 'a centre is rounded to millionths', 'distances of 64 bits', 'the sum of the differences without squares', 'a distance is rounded before it is compared', 'the place without the centres left out',
               'exactly `least` is too few', 'the last of two that are as near', 'the next centre can have the same class', 'the value before the filling'],
     'slope': ['the own height for a missing neighbour', 'a missing height is 0', 'no look at the own height', 'west and south exchanged', 'east and west against the own height', 'x and y exchanged', 'the limit is the tangent and not its square', 'the latitude in whole degrees',
-              'the latitude of the edge of the cell', 'the distance to one neighbour', 'the distance in whole mm', 'a sphere of 6,378,137 m', 'numbers of 64 bits', 'an angle of 64 bits', 'an angle of 32 bits', 'only from west to east', 'no cosine', 'the cosine and not its square',
-              'a cosine of 10 digits', 'a cosine of 16 digits', 'a slope at the limit is not steep', 'a tie by the cosine is not steep'],
+              'the latitude in billionths', 'the north edge of the cell', 'the south edge of the cell', 'the rows begin with 1', 'the north edge is always 60', 'a row is half as high', 'a latitude in the south is 0',
+               'the distance to one neighbour', 'the distance in whole mm', 'a sphere of 6,378,137 m', 'numbers of 64 bits', 'an angle of 64 bits', 'an angle of 32 bits', 'only from west to east', 'no cosine', 'the cosine and not its square',
+              'a cosine of 10 digits', 'a cosine of 16 digits', 'a slope at the limit is not steep'],
     'label': ['a half goes down', 'a half goes away from 0', 'cut off and not rounded', 'an angle of 32 bits', 'no cosine', 'a missing height is 0', '30 June is in the year', 'the calendar year', 'no zone', 'the zone the other way', 'a window without its first moment', 'a scene without a share counts',
               'a share at `cloud` counts', 'no look at `cloud`', 'a missing QA60 is clear', 'only bit 11 of QA60', 'only bit 10 of QA60', 'no look at QA60', 'the two bands exchanged', 'a band below 0 is used', 'p + q = 0 is missing', 'the greenness is not rounded before the limit',
               'the median for the largest', 'the first scene for the largest', 'a missing greenness is 0', 'the greenness before the slope', 'each step sees the first label', 'the limits of greenness exchanged', 'a missing slope is flat', 'a missing figure drops the label',
@@ -1226,41 +1254,59 @@ def some_heights(r, most=300):
 REAL = {'per': 1_200, 'degree': 111_195_052, 'top': 1, 'under': 3}
 
 
+def some_row(r, per=None, near=None):
+    """A grid and a row in it: at both edges, next to the equator or to the latitude `near`, and anywhere."""
+    per = per or r.choice([1, 2, 3, r.randrange(5, 4000, 2), 1_200, 1_200, 1_200, 3_600])
+    edge = r.choice([60, 60, 60, -59, 0, 1, r.randrange(-59, 61), r.randrange(-59, 61)])
+    rows = (edge + 60) * per
+    if near is not None:
+        edge = r.randint(max(near, -59), 60)
+        return {'per': per, 'edge': edge, 'row': max(0, min((edge + 60) * per - 1, (edge - near) * per - r.randrange(2)))}
+    row = r.choice([0, rows - 1, edge * per - r.randrange(2), *[r.randrange(rows) for _ in range(5)]])
+    return {'per': per, 'edge': edge, 'row': max(0, min(rows - 1, row))}
+
+
 def some_slope(r, turn=0, full=False):
-    q = {'heights': some_heights(r), 'latitude': r.choice([r.randrange(-60 * E9, 60 * E9 + 1), r.randrange(6 * E9, 38 * E9)]), **REAL}
+    q = {'heights': some_heights(r), **REAL, **some_row(r, 1_200)}
     way = turn % 8
     if way in (0, 1, 2):                    # a limit next to the slope, on both sides
         if r.random() < 0.5:
-            q['per'], q['degree'] = r.choice([1, 60, 1_200, 3_600]), r.choice([111_195_052, 2_500, 111_319_491, r.randrange(1, 112_000_001)])
+            q.update(some_row(r), degree=r.choice([111_195_052, 2_500, 111_319_491, r.randrange(1, 112_000_001)]))
         with localcontext() as c:
             c.prec = 90
-            cos2 = square_of_cos(abs(q['latitude']), 70)
+            cos2 = square_of_cos(centre(q), 70)
             _, west, east, south, north = q['heights']
             s = Decimal(2 * q['degree']) / (1000 * q['per'])
             t = ((east - west)**2 / cos2 + (north - south)**2) / s**2
             near = ends_of(t)[-r.choice([1, 2, 2, 3, 5, 6]):][:1] if t else []
             if near:
                 q['top'], q['under'] = near[0]
-    elif way == 3:                          # the exact ties
-        q['latitude'] = r.choice([0, 30, -30, 45, -45, 60, -60]) * E9
-        four = {0: 4, 30: 3, 45: 2, 60: 1}[abs(q['latitude']) // E9]
+    elif way == 3:                          # a row next to 0, 30, 45 or 60 degrees, and a limit that is met exactly there
+        near = r.choice([0, 30, -30, 45, -45, 60, -60])
+        q.update(some_row(r, near=near))
+        four = {0: 4, 30: 3, 45: 2, 60: 1}[abs(near)]
         q['heights'] = some_heights(r, 40)
         _, west, east, south, north = q['heights']
-        s = r.randint(1, 200)
-        q['per'], q['degree'] = 1, 500 * s
+        s = r.randint(1, min(200, 224_000 // q['per']))
+        q['degree'] = 500 * s * q['per']
         top, under = low((4 * (east - west)**2 + four * (north - south)**2, four * s * s))
         if r.random() < 0.3:
             top, under = top * 1000 + r.choice([-1, 1]), under * 1000
         q['top'], q['under'] = max(1, top), under
     elif way == 4:                          # only from south to north
-        s, k = r.randint(1, 300), r.randint(1, 5)
+        q.update(some_row(r))
+        s, k = r.randint(1, min(300, 224_000 // q['per'])), r.randint(1, 5)
         q['heights'][2] = q['heights'][1]
-        q['per'], q['degree'] = 1, 500 * s
+        q['degree'] = 500 * s * q['per']
         y = abs(q['heights'][4] - q['heights'][3]) + r.choice([0, 0, 1, -1])
         q['top'], q['under'] = low((max(1, y * y) * k, s * s * k))
+        if r.random() < 0.3:                # one unit beside it
+            more = E9 // max(q['top'], q['under'])
+            q['top'], q['under'] = max(1, q['top'] * more - r.choice([-1, 1])), q['under'] * more
+            q['top'] = min(E9, q['top'])
     elif way == 5:                          # the real limit, with heights next to it
         _, west, east, south, north = q['heights']
-        c = math.cos(math.radians(q['latitude'] / E9))
+        c = math.cos(math.radians(degrees(q)))
         s = 2 * q['degree'] / (1000 * q['per'])
         y = r.randint(-100, 100)
         x = round(c * math.sqrt(max(0, s * s / 3 - y * y))) + r.choice([-1, 0, 0, 1])
@@ -1270,25 +1316,22 @@ def some_slope(r, turn=0, full=False):
         if r.random() < 0.4:
             q['heights'][0] = None
     if r.random() < 0.02:
-        q.update(latitude=r.choice([-60, 60]) * E9, per=r.choice([1, E6]), degree=r.choice([1, 112_000_000]), top=r.choice([1, E9]), under=r.choice([1, E9]), heights=[r.choice([-1000, 10_000]) for _ in range(5)])
+        q.update(some_row(r, r.choice([1, E6])), degree=r.choice([1, 112_000_000]), top=r.choice([1, E9]), under=r.choice([1, E9]), heights=[r.choice([-1000, 10_000]) for _ in range(5)])
     if full:
         q['heights'] = some_heights(r)
     return {'question': 'slope', **q}
 
 
 def near_32_bits(r):
-    """Heights of the real grid whose slope is below 30 degrees by less than a millionth: found by the latitude."""
-    y = r.randint(-95, 95)
-    s = Decimal(2 * REAL['degree']) / (1000 * REAL['per'])
-    x = r.randint(60, 105)
+    """A slope below 30 degrees by less than a millionth: found by the length of a degree."""
+    q = {'heights': None, **REAL, **some_row(r, 1_200)}
+    x, y = r.randint(40, 105), r.randint(-95, 95)
     with localcontext() as c:
         c.prec = 40
-        cos2 = x * x / (s * s / 3 - y * y) if s * s / 3 - y * y > 0 else Decimal(2)
-    if not Decimal('0.3') < cos2 < Decimal('0.99'):
-        return None
-    latitude = int(math.degrees(math.acos(math.sqrt(cos2))) * E9) - r.choice([5, 100, 1000, 2000, -100])
+        degree = int((3 * (x * x / square_of_cos(centre(q), 40) + y * y)).sqrt() * 500 * q['per'])
     west, south = r.randrange(100, 900), r.randrange(100, 900)
-    return {'heights': [500, west, west + r.choice([-1, 1]) * x, south, south + y], 'latitude': latitude, **REAL}
+    q.update(heights=[500, west, west + r.choice([-1, 1]) * x, south, south + y], degree=degree + r.choice([0, 1, 1, 2]))
+    return q if q['degree'] <= 112_000_000 else None
 
 
 def some_label(r, turn=0, full=False):
@@ -1494,8 +1537,9 @@ def in_heights(v):
     return act
 
 
-FAULTS_OF_SLOPE = [('Height', 'a height of -1,001', in_heights(-1001)), ('Height', 'a height of 10,001', in_heights(10_001)), ('Latitude', 'too far south', put('latitude', -60 * E9 - 1)), ('Latitude', 'too far north', put('latitude', 60 * E9 + 1)),
+FAULTS_OF_SLOPE = [('Height', 'a height of -1,001', in_heights(-1001)), ('Height', 'a height of 10,001', in_heights(10_001)),
                    ('Grid', '`per` 0', put('per', 0)), ('Grid', '`per` too large', put('per', E6 + 1)), ('Grid', '`degree` 0', put('degree', 0)), ('Grid', '`degree` too large', put('degree', 112_000_001)),
+                   ('Latitude', 'north edge -60', put('edge', -60)), ('Latitude', 'north edge -60 and row -1', lambda q, r: q.update(edge=-60, row=-1)), ('Latitude', 'north edge 61', put('edge', 61)), ('Latitude', 'row -1', put('row', -1)), ('Latitude', 'the row after the last', lambda q, r: q.update(row=(q['edge'] + 60) * q['per'])),
                    ('Limit', '`top` 0', put('top', 0)), ('Limit', '`top` too large', put('top', E9 + 1)), ('Limit', '`under` 0', put('under', 0)), ('Limit', '`under` too large', put('under', E9 + 1))]
 FAULTS_OF_LABEL = FAULTS_OF_SLOPE + [('Label', '`start` -1', put('start', -1)), ('Label', '`start` 256', put('start', 256)), ('Year', 'year 1969', put('y', 1969)), ('Year', 'year 2200', put('y', 2200)), ('Zone', 'zone -721', put('zone', -721)), ('Zone', 'zone 841', put('zone', 841)),
                    ('Size', '10,001 scenes', repeated('scenes', 10_001)), ('Time', 'time -1', in_one_of('scenes', 0, -1)), ('Time', 'time too late', in_one_of('scenes', 0, LAST_TIME + 1)), ('Value', '`cloud` -1', put('cloud', -1)), ('Value', '`cloud` too large', put('cloud', 10**8 + 1)),
@@ -1663,7 +1707,7 @@ ENDS = {
         'one image for each day': one_a_day('images'), 'the last image of each day': one_a_day('images', True), 'the mean of the images of each day first': None, 'one MODIS image for each day': one_a_day('modis'), 'the last MODIS image of each day': one_a_day('modis', True), 'the mean of the MODIS images of each day first': None},
     'ends of label': {
         'a height of 0 is missing': heights_as(lambda h: h == 0), 'a height below 0 is missing': heights_as(lambda h: h < 0), 'a height of -1,000 is missing': heights_as(lambda h: h == -1000), 'a height of 10,000 is missing': heights_as(lambda h: h == 10_000), 'a height below 0 is 0': lambda q: {**q, 'heights': [h and max(h, 0) for h in q['heights']]},
-        'a latitude in the south is 0': lambda q: {**q, 'latitude': max(0, q['latitude'])}, 'a latitude of 60 degrees is 0': lambda q: {**q, 'latitude': 0 if abs(q['latitude']) == 60 * E9 else q['latitude']}, '`start` 0 is missing': is_put('start', 0, None), '`start` 255 is missing': is_put('start', 255, None),
+        'a latitude in the south is 0': None, 'a north edge of 0 is 60': is_put('edge', 0, 60), 'row 0 is row 1': lambda q: {**q, 'row': q['row'] or min(1, (q['edge'] + 60) * q['per'] - 1)}, 'the last row is the one before': lambda q: {**q, 'row': max(0, min(q['row'], (q['edge'] + 60) * q['per'] - 2))}, '`start` 0 is missing': is_put('start', 0, None), '`start` 255 is missing': is_put('start', 255, None),
         'a band of 0 is missing': each_in('scenes', lambda scene: scene[:3] + [v or None for v in scene[3:]]), 'a band of 10^9 is missing': each_in('scenes', lambda scene: scene[:3] + [None if v == E9 else v for v in scene[3:]]), 'a share of 0 is missing': number_in('scenes', 1, 0), 'a QA60 of 0 is missing': number_in('scenes', 2, 0),
         'a QA60 with another bit is not clear': each_in('scenes', lambda scene: [*scene[:2], scene[2] and 3_072, *scene[3:]]), '`cloud` 10^8 is 10^7': is_put('cloud', 10**8, 10**7), 'the largest index of 0 is missing': None, 'an index below 0 is missing': None, 'an index of 1 is missing': None, 'an index of -1 is missing': None,
         'the last scene is left out': without_last('scenes'), 'the first scene is left out': lambda q: {**q, 'scenes': q['scenes'][1:]}, 'one scene for each day': one_a_day('scenes'), 'the last scene of each day': one_a_day('scenes', True), 'the mean of the scenes of each day first': None,
@@ -1765,9 +1809,13 @@ def ends_of_label(r):
     if how < 0.75:                          # heights at the ends, and a limit on one side of the slope
         few = r.choice([[0, 1, 50, 100], [-1000, -990, -900, -950], [10_000, 9_990, 9_900, 9_950], [-60, -20, 0, 30], [-1000, 10_000, 0, 5]])
         q['heights'] = [r.choice(few) for _ in range(5)]
-        q['latitude'] = r.choice([0, 60 * E9, 60 * E9, -60 * E9, -r.randrange(20 * E9, 60 * E9), -r.randrange(20 * E9, 60 * E9), r.randrange(60 * E9)])
+        q.update(some_row(r, r.choice([1, 2, 3, 5, 1_200])))
+        if r.random() < 0.5:                # the first or the last row, of few
+            per, edge = r.choice([1, 2, 3]), r.choice([60, 60, 50, 20])
+            q.update(per=per, edge=edge, row=r.choice([0, (edge + 60) * per - 1]))
+        q['degree'] = 500 * q['per'] * r.choice([20, 90])
         _, west, east, south, north = q['heights']
-        c = math.cos(math.radians(q['latitude'] / E9))
+        c = math.cos(math.radians(degrees(q)))
         t = (((east - west) / c)**2 + (north - south)**2) / (2 * q['degree'] / (1000 * q['per']))**2 * r.choice([0.6, 0.9, 0.999, 1.001, 1.1, 1.5])
         q['top'], q['under'] = max(1, min(E9, round(t * E6))), E6
     q.update(start=r.choice([5, 5, 5, 6, 0, 255]), y=r.choice([1970, 2199, 2199, 2022]), zone=r.choice([0, -720, 840]), cloud=r.choice([10**8, 10**8, 10**7, 1]), scenes=[])
@@ -1800,7 +1848,7 @@ def large_crop(dates=5, images=3, modis=5, centres=3, leave=1):
 
 
 def large_label(scenes):
-    return {'question': 'label', 'heights': [0, 0, 103, 0, 22], 'latitude': 10_372_916_667, **REAL, 'start': 5, 'y': 1970, 'zone': 0, 'cloud': 10**7, 'scenes': [[(200 + i % 300) * DAY, i % 11 * 10**6, 0, 5, 900 - i % 100, 1000 + i % 100] for i in range(scenes)]}
+    return {'question': 'label', 'heights': [0, 0, 103, 0, 22], **REAL, 'edge': 60, 'row': 59_552, 'start': 5, 'y': 1970, 'zone': 0, 'cloud': 10**7, 'scenes': [[(200 + i % 300) * DAY, i % 11 * 10**6, 0, 5, 900 - i % 100, 1000 + i % 100] for i in range(scenes)]}
 
 
 ONE_TREE = [[[1, 0, 1, 1], [5]]]
@@ -1810,6 +1858,36 @@ LARGE = [('400 scenes and 5,000 weather images', lambda: large_trees(400, 5000),
 KINDS += [*ENDS, 'large']
 SOME.update({'ends of trees': ends_of_trees, 'ends of crop': ends_of_crop, 'ends of label': ends_of_label})
 SECOND_WAY.update({'ends of trees': answer_of_trees, 'ends of crop': answer_of_crop, 'ends of label': answer_of_label})
+
+
+# A start of each kind with a greenness on both sides of the two limits, with each `steep`, and with a slope that a
+# program with coarse bounds would not decide. The last kind has the member `within`, which no question of the rule has.
+
+STARTS, NEAR = 'starts', 'not decided'
+GREENS = [None, 149_999, 150_000, 299_999, 300_000]
+SLIPS[NEAR] = [f'start {start}, `green` {green}' for start in (5, 6, 'of another kind', None) for green in GREENS]
+SLIPS[STARTS] = [f'{name}, steep {steep}' for name in SLIPS[NEAR] for steep in (0, 1, None)]
+KINDS += [STARTS, NEAR]
+
+
+def kind_of_start(q, answer):
+    """Which start stands with which greenness."""
+    return f"start {q['start'] if q['start'] in (5, 6, None) else 'of another kind'}, `green` {answer['green']}"
+
+
+def some_start(r, turn, near=False):
+    slopes, wanted = some_slope(r, 0), (0, 1, None)[turn // 20 % 3]
+    while not near and steepness(slopes) != wanted:
+        slopes = some_slope(r, 5 if wanted is not None else 6)
+    first = date(2022, 7, 1).toordinal() - EPOCH
+    start = [5, 6, r.choice([0, 1, 4, 7, 8, 12, 254, 255]), None][turn % 4]
+    q = {**slopes, 'question': 'label', 'start': start, 'y': 2022, 'zone': 0, 'cloud': 10**7, 'scenes': []}
+    top = GREENS[turn // 4 % 5]
+    for green in [] if top is None else r.choice([[top], [top, top - 1], [r.randrange(-E6, top), top]]):
+        q['scenes'].append([(first + r.randrange(364)) * DAY, 0, 0, r.choice([None, 0, E6]), E6 - green, E6 + green])
+    if near:
+        q['within'] = r.choice([6, 9, 12, 15, 18])
+    return q
 
 
 # ================================================ all together
@@ -1841,6 +1919,12 @@ def made(seed=1, count=2000, kind='trees'):
             SLIP[0] = None
             yield question, cases, answer
             continue
+        if kind in (STARTS, NEAR):
+            question = json.loads(json.dumps(some_start(r, turn, kind == NEAR)))
+            answer = answer_of_label(question)
+            case = kind_of_start(question, answer)
+            yield question, [f"{case}, steep {answer['steep']}"] if kind == STARTS else [case] if answer['reason'] == 5 else [], answer
+            continue
         number = turn // 7 * 3 + turn % 7
         if turn % 7 < 3 and number < len(SLOTS[kind][2]):
             yield refused(r, kind, SLOTS[kind][2][number])[:3]
@@ -1869,7 +1953,7 @@ def main():
     seed, count = int(words[0]) if words else 1, int(words[1]) if len(words) > 1 else 2000
     kinds = [words[2]] if len(words) > 2 else KINDS
     if '--write' in sys.argv:
-        for kind in kinds:
+        for kind in kinds if len(words) > 2 else kinds[:-1]:
             for question, _, answer in made(seed, count, kind):
                 print(json.dumps([question, answer]))
         return 0

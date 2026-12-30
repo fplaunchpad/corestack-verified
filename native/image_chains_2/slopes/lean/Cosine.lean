@@ -1,4 +1,5 @@
 import Defs
+import Asked
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -151,134 +152,99 @@ theorem sum_near (w : ℤ) (v : ℝ) (v0 : 0 ≤ v) (v1 : v ≤ 4.4) (hw : |(w :
     unfold W; refine (add_le_add_left m _).trans ?_; norm_num
 
 /-! ### The cosine of a latitude -/
-/-- Twice the latitude `f`, in billionths of a degree. -/
-noncomputable def twice (f : ℤ) : ℝ := (f : ℝ) * π / 90000000000
-theorem twice_range (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) : |twice f| ≤ 2.1 ∧ twice f ^ 2 ≤ 4.4 := by
+/-- Twice the latitude of `n / m` degrees. -/
+noncomputable def twice (n m : ℤ) : ℝ := (n : ℝ) / m * π / 90
+theorem ratio_range (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : |(n : ℝ) / m| ≤ 60 := by
+  have k : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  rw [abs_div, abs_of_pos k, div_le_iff₀ k, abs_le]; constructor <;> push_cast [← Int.cast_le (R := ℝ)] at * <;> linarith
+theorem twice_range (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : |twice n m| ≤ 2.1 ∧ twice n m ^ 2 ≤ 4.4 := by
   have p := pi_near; have p0 := pi_pos
-  have a : |(f : ℝ)| ≤ 60000000000 := by rw [abs_le]; constructor <;> exact_mod_cast (by assumption)
-  have b : |twice f| ≤ 2.0944 := by
-    unfold twice; rw [abs_div, abs_mul, abs_of_pos p0, abs_of_pos (by norm_num : (0 : ℝ) < 90000000000), div_le_iff₀ (by norm_num)]
-    calc |(f : ℝ)| * π ≤ 60000000000 * 3.1416 := mul_le_mul a (by linarith [p.2]) p0.le (by norm_num)
+  have a := ratio_range n m h0 h h'
+  have b : |twice n m| ≤ 2.0944 := by
+    unfold twice; rw [abs_div, abs_mul, abs_of_pos p0, abs_of_pos (by norm_num : (0 : ℝ) < 90), div_le_iff₀ (by norm_num)]
+    calc |(n : ℝ) / m| * π ≤ 60 * 3.1416 := mul_le_mul a (by linarith [p.2]) p0.le (by norm_num)
       _ ≤ _ := by norm_num
   refine ⟨by linarith, ?_⟩
-  rw [← sq_abs]; nlinarith [abs_nonneg (twice f)]
-theorem turn_near (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) : |((turn_squared f : ℤ) : ℝ) / W - twice f ^ 2| ≤ 1 / 10 ^ 45 := by
+  rw [← sq_abs]; nlinarith [abs_nonneg (twice n m)]
+theorem turn_near (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : |((turn_squared n m : ℤ) : ℝ) / W - twice n m ^ 2| ≤ 1 / 10 ^ 45 := by
   have hW := W_pos; have p := pi_near
-  have fl := floor_near (f * f * (pi_50 * pi_50) * unit_60) (right_angle * right_angle) (by unfold right_angle; norm_num)
-  have e : ((f * f * (pi_50 * pi_50) * unit_60 : ℤ) : ℝ) / ((right_angle * right_angle : ℤ) : ℝ) = (f : ℝ) ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90000000000 ^ 2 * W := by
-    push_cast; rw [unit_real]; unfold pi_50 right_angle; norm_num; ring
+  have k : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  have r0 : 0 < m * m * (right_angle * right_angle) := by have : 0 < m := by omega
+                                                          unfold right_angle; positivity
+  have fl := floor_near (n * n * (pi_50 * pi_50) * unit_60) (m * m * (right_angle * right_angle)) r0
+  have e : ((n * n * (pi_50 * pi_50) * unit_60 : ℤ) : ℝ) / ((m * m * (right_angle * right_angle) : ℤ) : ℝ) = ((n : ℝ) / m) ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90 ^ 2 * W := by
+    push_cast; rw [unit_real]; unfold pi_50 right_angle; field_simp; norm_num; ring
   rw [e] at fl
-  set F : ℝ := ((turn_squared f : ℤ) : ℝ) with hF
-  have fl : |F - (f : ℝ) ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90000000000 ^ 2 * W| ≤ 1 := fl
-  have a : (f : ℝ) ^ 2 ≤ 60000000000 ^ 2 := by
-    have : f ^ 2 ≤ 60000000000 ^ 2 := by nlinarith
-    exact_mod_cast this
+  set F : ℝ := ((turn_squared n m : ℤ) : ℝ) with hF
+  set q : ℝ := (n : ℝ) / m with hq
+  have fl : |F - q ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90 ^ 2 * W| ≤ 1 := fl
+  have a : q ^ 2 ≤ 60 ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) (ratio_range n m h0 h h') 2
   have s : π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2 ≤ 7 / 10 ^ 50 := by nlinarith [p.1, p.2]
   have s0 : 0 ≤ π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2 := by nlinarith [p.1]
-  have d : F / W - twice f ^ 2 = (F - (f : ℝ) ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90000000000 ^ 2 * W) / W
-      - (f : ℝ) ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90000000000 ^ 2 := by unfold twice; field_simp; ring
+  have d : F / W - twice n m ^ 2 = (F - q ^ 2 * 3.14159265358979323846264338327950288419716939937510 ^ 2 / 90 ^ 2 * W) / W
+      - q ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90 ^ 2 := by unfold twice; rw [← hq]; field_simp; ring
   rw [d]; refine (abs_sub _ _).trans ?_
-  rw [abs_div, abs_of_pos hW, abs_of_nonneg (by positivity : 0 ≤ (f : ℝ) ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90000000000 ^ 2)]
+  rw [abs_div, abs_of_pos hW, abs_of_nonneg (by positivity : 0 ≤ q ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90 ^ 2)]
   have g1 := div_le_div_of_nonneg_right fl hW.le
-  have g2 : (f : ℝ) ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90000000000 ^ 2 ≤ 60000000000 ^ 2 * (7 / 10 ^ 50) / 90000000000 ^ 2 :=
+  have g2 : q ^ 2 * (π ^ 2 - 3.14159265358979323846264338327950288419716939937510 ^ 2) / 90 ^ 2 ≤ 60 ^ 2 * (7 / 10 ^ 50) / 90 ^ 2 :=
     div_le_div_of_nonneg_right (mul_le_mul a s s0 (by norm_num)) (by norm_num)
   refine (add_le_add g1 g2).trans ?_; unfold W; norm_num
-theorem cos_near (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) : |((cosine_sum (turn_squared f) 0 30 : ℤ) : ℝ) / W - cos (twice f)| ≤ 1 / 10 ^ 41 := by
-  obtain ⟨r1, r2⟩ := twice_range f h h'
-  have v0 := sq_nonneg (twice f)
-  have w := turn_near f h h'
+theorem cos_near (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : |((cosine_sum (turn_squared n m) 0 30 : ℤ) : ℝ) / W - cos (twice n m)| ≤ 1 / 10 ^ 41 := by
+  obtain ⟨r1, r2⟩ := twice_range n m h0 h h'
+  have v0 := sq_nonneg (twice n m)
+  have w := turn_near n m h0 h h'
   have s := sum_near _ _ v0 r2 w 29 1 le_rfl
-  have t := term_near (turn_squared f) _ 2 (twice f ^ 2) (nested (twice f ^ 2) 1 29) _ _ (by norm_num) v0 r2 w (by norm_num) (nested_small _ v0 r2 29 1 le_rfl) (by positivity) s
-  have e := sum_step (turn_squared f) 0 29
-  have o := nested_cos (twice f) 30
-  have b := (waves_sum (twice f) 31 (by push_cast; rw [div_le_iff₀ (by norm_num)]; linarith)).1
-  have u : |twice f| ^ (2 * 31) / (2 * 31).factorial * 2 ≤ 1 / 10 ^ 50 := by
+  have t := term_near (turn_squared n m) _ 2 (twice n m ^ 2) (nested (twice n m ^ 2) 1 29) _ _ (by norm_num) v0 r2 w (by norm_num) (nested_small _ v0 r2 29 1 le_rfl) (by positivity) s
+  have e := sum_step (turn_squared n m) 0 29
+  have o := nested_cos (twice n m) 30
+  have b := (waves_sum (twice n m) 31 (by push_cast; rw [div_le_iff₀ (by norm_num)]; linarith)).1
+  have u : |twice n m| ^ (2 * 31) / (2 * 31).factorial * 2 ≤ 1 / 10 ^ 50 := by
     have := pow_le_pow_left₀ (abs_nonneg _) r1 (2 * 31)
     have := div_le_div_of_nonneg_right this (by positivity : (0 : ℝ) ≤ ((2 * 31).factorial : ℕ))
     refine (mul_le_mul_of_nonneg_right this (by norm_num)).trans ?_; norm_num [Nat.factorial]
-  have n : nested (twice f ^ 2) 0 30 = 1 - twice f ^ 2 / 2 * nested (twice f ^ 2) 1 29 := by rw [nested]; norm_num
-  rw [← o, n] at b
-  have e' : cosine_sum (turn_squared f) 0 30 = unit_60 - turn_squared f * cosine_sum (turn_squared f) ((1 : ℕ) : ℤ) ((29 : ℕ) : ℤ) / (2 * unit_60) := by
+  have nn : nested (twice n m ^ 2) 0 30 = 1 - twice n m ^ 2 / 2 * nested (twice n m ^ 2) 1 29 := by rw [nested]; norm_num
+  rw [← o, nn] at b
+  have e' : cosine_sum (turn_squared n m) 0 30 = unit_60 - turn_squared n m * cosine_sum (turn_squared n m) ((1 : ℕ) : ℤ) ((29 : ℕ) : ℤ) / (2 * unit_60) := by
     have := e; norm_num at this ⊢; exact this
   rw [e']
-  have z := abs_sub_le (((unit_60 - turn_squared f * cosine_sum (turn_squared f) ((1 : ℕ) : ℤ) ((29 : ℕ) : ℤ) / (2 * unit_60) : ℤ) : ℝ) / W) (1 - twice f ^ 2 / 2 * nested (twice f ^ 2) 1 29) (cos (twice f))
+  have z := abs_sub_le (((unit_60 - turn_squared n m * cosine_sum (turn_squared n m) ((1 : ℕ) : ℤ) ((29 : ℕ) : ℤ) / (2 * unit_60) : ℤ) : ℝ) / W) (1 - twice n m ^ 2 / 2 * nested (twice n m ^ 2) 1 29) (cos (twice n m))
   refine z.trans ((add_le_add (by push_cast at t ⊢; exact t) (b.trans u)).trans ?_)
   unfold W; norm_num
 
 /-! ### The square of the cosine -/
 /-- Half of `twice`. -/
-noncomputable def lat (f : ℤ) : ℝ := (f : ℝ) / 1000000000 * (π / 180)
-theorem lat_twice (f : ℤ) : 2 * lat f = twice f := by unfold lat twice; ring
-theorem square_twice (f : ℤ) : cos (lat f) ^ 2 = (1 + cos (twice f)) / 2 := by rw [← lat_twice, cos_two_mul]; ring
-theorem lat_range (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) : 1 / 2 ≤ cos (lat f) := by
+noncomputable def lat (n m : ℤ) : ℝ := (n : ℝ) / m * (π / 180)
+theorem lat_twice (n m : ℤ) : 2 * lat n m = twice n m := by unfold lat twice; ring
+theorem square_twice (n m : ℤ) : cos (lat n m) ^ 2 = (1 + cos (twice n m)) / 2 := by rw [← lat_twice, cos_two_mul]; ring
+theorem lat_range (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : 1 / 2 ≤ cos (lat n m) := by
   have p0 := pi_pos
-  have a : |(f : ℝ)| ≤ 60000000000 := by rw [abs_le]; constructor <;> exact_mod_cast (by assumption)
-  have b : |lat f| ≤ π / 3 := by
-    unfold lat; rw [abs_mul, abs_div, abs_of_pos (by positivity : 0 < π / 180), abs_of_pos (by norm_num : (0 : ℝ) < 1000000000)]
-    have := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right a (by norm_num : (0 : ℝ) ≤ 1000000000)) (by positivity : 0 ≤ π / 180)
+  have b : |lat n m| ≤ π / 3 := by
+    unfold lat; rw [abs_mul, abs_of_pos (by positivity : 0 < π / 180)]
+    have := mul_le_mul_of_nonneg_right (ratio_range n m h0 h h') (by positivity : 0 ≤ π / 180)
     linarith
   rw [← cos_abs, ← cos_pi_div_three]
   exact cos_le_cos_of_nonneg_of_le_pi (abs_nonneg _) (by linarith) b
-theorem lat_pos (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) : 0 < cos (lat f) := by linarith [lat_range f h h']
-theorem squares_of (f g : ℤ) (h : f * f = g * g) : f = g ∨ f = -g := by rcases mul_self_eq_mul_self_iff.1 h with h | h <;> simp [h]
-def seven (f : ℤ) : Prop := f = 0 ∨ f = 30000000000 ∨ f = -30000000000 ∨ f = 45000000000 ∨ f = -45000000000 ∨ f = 60000000000 ∨ f = -60000000000
-theorem fourths_none (f : ℤ) : fourths f = 0 ↔ ¬ seven f := by
-  constructor
-  · intro h s; rcases s with s | s | s | s | s | s | s <;> rw [s] at h <;> revert h <;> decide
-  · intro s; unfold seven at s; push Not at s
-    have a (r : ℤ) (h1 : f ≠ r) (h2 : f ≠ -r) : f * f ≠ r * r := fun h => by rcases squares_of f r h with h | h; exact h1 h; exact h2 h
-    have a3 := a 30000000000 s.2.1 s.2.2.1; have a4 := a 45000000000 s.2.2.2.1 s.2.2.2.2.1; have a6 := a 60000000000 s.2.2.2.2.2.1 s.2.2.2.2.2.2
-    norm_num at a3 a4 a6
-    unfold fourths; rw [if_neg s.1, if_neg a3, if_neg a4, if_neg a6]
-theorem fourths_right (f : ℤ) (h : seven f) : cos (lat f) ^ 2 = (fourths f : ℝ) / 4 ∧ 1 ≤ fourths f := by
-  have s3 : √(3 : ℝ) ^ 2 = 3 := sq_sqrt (by norm_num)
-  have s2 : √(2 : ℝ) ^ 2 = 2 := sq_sqrt (by norm_num)
-  have n (x : ℝ) : cos (-x) ^ 2 = cos x ^ 2 := by rw [cos_neg]
-  have e6 : cos (π / 6) ^ 2 = 3 / 4 := by rw [cos_pi_div_six, div_pow, s3]; norm_num
-  have e4 : cos (π / 4) ^ 2 = 2 / 4 := by rw [cos_pi_div_four, div_pow, s2]; norm_num
-  have e3 : cos (π / 3) ^ 2 = 1 / 4 := by rw [cos_pi_div_three]; norm_num
-  have f0 : fourths 0 = 4 := by decide
-  have f3 : fourths 30000000000 = 3 ∧ fourths (-30000000000) = 3 := by decide
-  have f4 : fourths 45000000000 = 2 ∧ fourths (-45000000000) = 2 := by decide
-  have f6 : fourths 60000000000 = 1 ∧ fourths (-60000000000) = 1 := by decide
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · rw [f0]; simp [lat]
-  · rw [f3.1, show lat 30000000000 = π / 6 by unfold lat; push_cast; ring, e6]; norm_num
-  · rw [f3.2, show lat (-30000000000) = -(π / 6) by unfold lat; push_cast; ring, n, e6]; norm_num
-  · rw [f4.1, show lat 45000000000 = π / 4 by unfold lat; push_cast; ring, e4]; norm_num
-  · rw [f4.2, show lat (-45000000000) = -(π / 4) by unfold lat; push_cast; ring, n, e4]; norm_num
-  · rw [f6.1, show lat 60000000000 = π / 3 by unfold lat; push_cast; ring, e3]; norm_num
-  · rw [f6.2, show lat (-60000000000) = -(π / 3) by unfold lat; push_cast; ring, n, e3]; norm_num
+theorem lat_pos (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) : 0 < cos (lat n m) := by linarith [lat_range n m h0 h h']
 /-- The bounds of the definition are bounds, above 0, and close to each other. -/
-theorem parts_near (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) :
-    0 < whole f ∧ 0 < (low_part f : ℝ) / whole f ∧ (low_part f : ℝ) / whole f ≤ cos (lat f) ^ 2 ∧ cos (lat f) ^ 2 ≤ (high_part f : ℝ) / whole f ∧
-      (high_part f : ℝ) / whole f - (low_part f : ℝ) / whole f ≤ 1 / 10 ^ 30 ∧ (seven f → low_part f = high_part f) := by
-  by_cases s : seven f
-  · obtain ⟨e, o⟩ := fourths_right f s
-    have z : fourths f ≠ 0 := by omega
-    have lo : low_part f = fourths f := by unfold low_part; rw [if_neg z]
-    have hi : high_part f = fourths f := by unfold high_part; rw [if_neg z]
-    have w : whole f = 4 := by unfold whole; rw [if_neg z]
-    have o' : (1 : ℝ) ≤ fourths f := by exact_mod_cast o
-    rw [lo, hi, w, e]; push_cast; exact ⟨by norm_num, by linarith, le_rfl, le_rfl, by rw [sub_self]; positivity, fun _ => rfl⟩
-  · have z := (fourths_none f).2 s
-    have hW := W_pos
-    have lo : (low_part f : ℝ) = W + (cosine_sum (turn_squared f) 0 30 : ℤ) - 10 ^ 20 := by unfold low_part; rw [if_pos z]; push_cast; rw [unit_real]; unfold margin; norm_num
-    have hi : (high_part f : ℝ) = W + (cosine_sum (turn_squared f) 0 30 : ℤ) + 10 ^ 20 := by unfold high_part; rw [if_pos z]; push_cast; rw [unit_real]; unfold margin; norm_num
-    have w : (whole f : ℝ) = 2 * W := by unfold whole; rw [if_pos z]; push_cast; rw [unit_real]
-    have w0 : 0 < whole f := by unfold whole; rw [if_pos z]; unfold unit_60; norm_num
-    have n := cos_near f h h'; have q := lat_range f h h'
-    have c4 : 1 / 4 ≤ cos (lat f) ^ 2 := by nlinarith
-    rw [square_twice] at c4 ⊢
-    set A : ℝ := ((cosine_sum (turn_squared f) 0 30 : ℤ) : ℝ)
-    have el : (W + A - 10 ^ 20) / (2 * W) = (1 + A / W) / 2 - 1 / (2 * 10 ^ 40) := by unfold W; field_simp
-    have eh : (W + A + 10 ^ 20) / (2 * W) = (1 + A / W) / 2 + 1 / (2 * 10 ^ 40) := by unfold W; field_simp
-    rw [lo, hi, w, el, eh]; rw [abs_le] at n
-    have t : (1 : ℝ) / 10 ^ 41 ≤ 1 / (2 * 10 ^ 40) := by norm_num
-    have t2 : (1 : ℝ) / 10 ^ 41 + 1 / (2 * 10 ^ 40) ≤ 1 / 10 ^ 30 := by norm_num
-    have t3 : 2 * ((1 : ℝ) / (2 * 10 ^ 40)) ≤ 1 / 10 ^ 30 := by norm_num
-    have t4 : (1 : ℝ) / 10 ^ 30 < 1 / 4 := by norm_num
-    exact ⟨w0, by linarith [n.1, n.2], by linarith [n.1, n.2], by linarith [n.1, n.2], by linarith, fun k => absurd k s⟩
+theorem parts_near (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) :
+    0 < whole ∧ 0 < (low_part n m : ℝ) / whole ∧ (low_part n m : ℝ) / whole ≤ cos (lat n m) ^ 2 ∧ cos (lat n m) ^ 2 ≤ (high_part n m : ℝ) / whole ∧
+      (high_part n m : ℝ) / whole - (low_part n m : ℝ) / whole ≤ 1 / 10 ^ 30 := by
+  have hW := W_pos
+  have lo : (low_part n m : ℝ) = W + (cosine_sum (turn_squared n m) 0 30 : ℤ) - 10 ^ 20 := by unfold low_part; push_cast; rw [unit_real]; unfold margin; norm_num
+  have hi : (high_part n m : ℝ) = W + (cosine_sum (turn_squared n m) 0 30 : ℤ) + 10 ^ 20 := by unfold high_part; push_cast; rw [unit_real]; unfold margin; norm_num
+  have w : (whole : ℝ) = 2 * W := by unfold whole; push_cast; rw [unit_real]
+  have w0 : 0 < whole := by unfold whole unit_60; norm_num
+  have c := cos_near n m h0 h h'; have q := lat_range n m h0 h h'
+  have c4 : 1 / 4 ≤ cos (lat n m) ^ 2 := by nlinarith
+  rw [square_twice] at c4 ⊢
+  set A : ℝ := ((cosine_sum (turn_squared n m) 0 30 : ℤ) : ℝ)
+  have el : (W + A - 10 ^ 20) / (2 * W) = (1 + A / W) / 2 - 1 / (2 * 10 ^ 40) := by unfold W; field_simp
+  have eh : (W + A + 10 ^ 20) / (2 * W) = (1 + A / W) / 2 + 1 / (2 * 10 ^ 40) := by unfold W; field_simp
+  rw [lo, hi, w, el, eh]; rw [abs_le] at c
+  have t : (1 : ℝ) / 10 ^ 41 ≤ 1 / (2 * 10 ^ 40) := by norm_num
+  have t3 : 2 * ((1 : ℝ) / (2 * 10 ^ 40)) ≤ 1 / 10 ^ 30 := by norm_num
+  have t4 : (1 : ℝ) / 10 ^ 30 < 1 / 4 := by norm_num
+  exact ⟨w0, by linarith [c.1, c.2], by linarith [c.1, c.2], by linarith [c.1, c.2], by linarith⟩
 
 /-! ### The slope -/
 noncomputable def span (per degree : ℤ) : ℝ := 2 * (degree : ℝ) / (1000 * (per : ℝ))
@@ -327,15 +293,15 @@ theorem one_reaches (l c h K X : ℝ) (l0 : 0 < l) (X0 : 0 ≤ X) (a : l ≤ c) 
   have q' : X / K ≤ h := (div_le_iff₀ k).2 q.le
   exact ⟨k, abs_le.2 ⟨by linarith, by linarith⟩⟩
 /-- What the definition answers, in real numbers. -/
-theorem decided_is (f x y per degree top under : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) (h1 : 1 ≤ per) (h2 : 1 ≤ under) :
-    let l := (low_part f : ℝ) / whole f; let g := (high_part f : ℝ) / whole f; let K := space y per degree top under; let X := (x : ℝ) ^ 2
-    let d := decided f x y per degree top under
+theorem decided_is (n m x y per degree top under : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) (h1 : 1 ≤ per) (h2 : 1 ≤ under) :
+    let l := (low_part n m : ℝ) / whole; let g := (high_part n m : ℝ) / whole; let K := space y per degree top under; let X := (x : ℝ) ^ 2
+    let d := decided n m x y per degree top under
     (d = 1 → l * K ≤ X ∧ g * K ≤ X) ∧ (d = 0 → X < l * K ∧ X < g * K) ∧ (d ≠ 1 → d ≠ 0 → ¬ (l * K ≤ X ↔ g * K ≤ X)) := by
   intro l g K X d
-  have w := (parts_near f h h').1
-  have a := reach_is (low_part f) (whole f) x y per degree top under w h1 h2
-  have b := reach_is (high_part f) (whole f) x y per degree top under w h1 h2
-  have e : d = decided f x y per degree top under := rfl
+  have w := (parts_near n m h0 h h').1
+  have a := reach_is (low_part n m) (whole) x y per degree top under w h1 h2
+  have b := reach_is (high_part n m) (whole) x y per degree top under w h1 h2
+  have e : d = decided n m x y per degree top under := rfl
   unfold decided at e; simp only [a, b] at e
   by_cases p : l * K ≤ X <;> by_cases q : g * K ≤ X
   · rw [if_pos p, if_pos q] at e; rw [e]; exact ⟨fun _ => ⟨p, q⟩, fun z => absurd z (by norm_num), fun z => absurd rfl z⟩
@@ -344,47 +310,50 @@ theorem decided_is (f x y per degree top under : ℤ) (h : -60000000000 ≤ f) (
   · rw [if_neg p, if_neg q] at e; rw [e]; exact ⟨fun z => absurd z (by norm_num), fun _ => ⟨not_le.1 p, not_le.1 q⟩, fun _ z => absurd rfl z⟩
 
 /-! ### No fraction but at the seven latitudes, by the theorem of Niven -/
-theorem square_no_fraction (f : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) (s : ¬ seven f) (q : ℚ) : cos (lat f) ^ 2 ≠ (q : ℝ) := by
+theorem square_no_fraction (n m : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) (s : ¬ Asked.listed n m) (q : ℚ) : cos (lat n m) ^ 2 ≠ (q : ℝ) := by
   intro e
   have p0 := pi_pos
-  have t : |twice f| = ((|f| : ℤ) : ℝ) / 90000000000 * π := by unfold twice; rw [abs_div, abs_mul, abs_of_pos p0, abs_of_pos (by norm_num : (0 : ℝ) < 90000000000)]; push_cast; ring
-  have a0 : (0 : ℝ) ≤ ((|f| : ℤ) : ℝ) := by exact_mod_cast abs_nonneg f
-  have a1 : ((|f| : ℤ) : ℝ) ≤ 60000000000 := by exact_mod_cast abs_le.2 ⟨h, h'⟩
-  have m := niven_angle_eq (θ := |twice f|) ⟨((|f| : ℤ) : ℚ) / 90000000000, by rw [t]; push_cast; ring⟩
+  have k : (0 : ℝ) < m := by exact_mod_cast (by omega : 0 < m)
+  have a := ratio_range n m h0 h h'
+  have t : |twice n m| = |(n : ℝ) / m| / 90 * π := by unfold twice; rw [abs_div, abs_mul, abs_of_pos p0, abs_of_pos (by norm_num : (0 : ℝ) < 90)]; ring
+  have o := niven_angle_eq (θ := |twice n m|) ⟨|(n : ℚ) / m| / 90, by rw [t]; push_cast; ring⟩
     ⟨2 * q - 1, by rw [cos_abs]; push_cast; rw [← e, square_twice]; ring⟩
-    ⟨abs_nonneg _, by rw [t]; nlinarith⟩
-  have r (z : ℤ) (g : ((|f| : ℤ) : ℝ) / 90000000000 * π = (z : ℝ) / 90000000000 * π) : f = z ∨ f = -z := by
+    ⟨abs_nonneg _, by rw [t]; nlinarith [abs_nonneg ((n : ℝ) / m)]⟩
+  have r (z : ℤ) (g : |(n : ℝ) / m| / 90 * π = (z : ℝ) / 90 * π) : n = z * m ∨ n = -z * m := by
     have := mul_right_cancel₀ p0.ne' g
-    have := (div_left_inj' (by norm_num : (90000000000 : ℝ) ≠ 0)).1 this
-    have : |f| = z := by exact_mod_cast this
-    rcases abs_cases f with ⟨c, _⟩ | ⟨c, _⟩ <;> omega
-  rw [t] at m; unfold seven at s
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at m
-  rcases m with m | m | m | m | m
-  · have := r 0 (by rw [m]; simp); omega
-  · have := r 30000000000 (by rw [m]; push_cast; ring); omega
-  · have := r 45000000000 (by rw [m]; push_cast; ring); omega
-  · have := r 60000000000 (by rw [m]; push_cast; ring); omega
-  · have : ((|f| : ℤ) : ℝ) / 90000000000 = 1 := mul_right_cancel₀ p0.ne' (by rw [m, one_mul])
+    have := (div_left_inj' (by norm_num : (90 : ℝ) ≠ 0)).1 this
+    rw [abs_div, abs_of_pos k, div_eq_iff k.ne'] at this
+    have : |n| = z * m := by exact_mod_cast this
+    rcases abs_cases n with ⟨c, _⟩ | ⟨c, _⟩
+    · left; linarith
+    · right; linarith
+  rw [t] at o; unfold Asked.listed at s
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at o
+  rcases o with o | o | o | o | o
+  · have := r 0 (by rw [o]; simp); omega
+  · have := r 30 (by rw [o]; push_cast; ring); omega
+  · have := r 45 (by rw [o]; push_cast; ring); omega
+  · have := r 60 (by rw [o]; push_cast; ring); omega
+  · have : |(n : ℝ) / m| / 90 = 1 := mul_right_cancel₀ p0.ne' (by rw [o, one_mul])
     rw [div_eq_one_iff_eq (by norm_num)] at this; linarith
 /-- K is a fraction. -/
 theorem space_fraction (y per degree top under : ℤ) : ∃ q : ℚ, space y per degree top under = (q : ℝ) :=
   ⟨(top : ℚ) / under * (2 * degree / (1000 * per)) ^ 2 - y ^ 2, by unfold space span; push_cast; ring⟩
 /-- So both sides of the test are the same only when both are 0. -/
-theorem sides_differ (f x y per degree top under : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) (s : ¬ seven f)
-    (e : cos (lat f) ^ 2 * space y per degree top under = (x : ℝ) ^ 2) : space y per degree top under = 0 ∧ x = 0 := by
+theorem sides_differ (n m x y per degree top under : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) (s : ¬ Asked.listed n m)
+    (e : cos (lat n m) ^ 2 * space y per degree top under = (x : ℝ) ^ 2) : space y per degree top under = 0 ∧ x = 0 := by
   obtain ⟨q, k⟩ := space_fraction y per degree top under
   by_cases z : space y per degree top under = 0
   · rw [z, mul_zero] at e; exact ⟨z, by exact_mod_cast pow_eq_zero_iff (two_ne_zero) |>.1 e.symm⟩
-  · exfalso; refine square_no_fraction f h h' s ((x : ℚ) ^ 2 / q) ?_
+  · exfalso; refine square_no_fraction n m h0 h h' s ((x : ℚ) ^ 2 / q) ?_
     rw [eq_div_of_mul_eq z e, k]; push_cast; rfl
-theorem closer (f x y per degree top under : ℤ) (h : -60000000000 ≤ f) (h' : f ≤ 60000000000) (s : ¬ seven f) : ∃ d : ℝ, 0 < d ∧
-    ∀ l g : ℝ, l ≤ cos (lat f) ^ 2 → cos (lat f) ^ 2 ≤ g → g - l < d → (l * space y per degree top under ≤ (x : ℝ) ^ 2 ↔ g * space y per degree top under ≤ (x : ℝ) ^ 2) := by
+theorem closer (n m x y per degree top under : ℤ) (h0 : 1 ≤ m) (h : -60 * m ≤ n) (h' : n ≤ 60 * m) (s : ¬ Asked.listed n m) : ∃ d : ℝ, 0 < d ∧
+    ∀ l g : ℝ, l ≤ cos (lat n m) ^ 2 → cos (lat n m) ^ 2 ≤ g → g - l < d → (l * space y per degree top under ≤ (x : ℝ) ^ 2 ↔ g * space y per degree top under ≤ (x : ℝ) ^ 2) := by
   set K := space y per degree top under with hK
-  set c := cos (lat f) ^ 2
+  set c := cos (lat n m) ^ 2
   by_cases z : K = 0
   · exact ⟨1, one_pos, fun l g _ _ _ => by rw [z, mul_zero, mul_zero]⟩
-  have n : c * K - (x : ℝ) ^ 2 ≠ 0 := fun e => z (sides_differ f x y per degree top under h h' s (sub_eq_zero.1 e)).1
+  have n : c * K - (x : ℝ) ^ 2 ≠ 0 := fun e => z (sides_differ n m x y per degree top under h0 h h' s (sub_eq_zero.1 e)).1
   have k0 : 0 < |K| := abs_pos.2 z
   refine ⟨|c * K - (x : ℝ) ^ 2| / |K|, div_pos (abs_pos.2 n) k0, fun l g a b w => ?_⟩
   have w' : (g - l) * |K| < |c * K - (x : ℝ) ^ 2| := (lt_div_iff₀ k0).1 w

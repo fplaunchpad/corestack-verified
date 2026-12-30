@@ -1,6 +1,6 @@
 """The planted mistakes of the program month: tables that breaks.py reads, which gives [of], [law], [D] and [LIBRARY]. A mistake has a name, the file, the text to change and
 what stands in its place. What each table is for, and which tool has to reject it, is said in breaks.py."""
-HEART = ('chain_laws', 'expect_laws', 'order_laws')
+HEART = ('chain_laws', 'expect_laws', 'order_laws', 'more_laws')
 P = D + 'month/'; s, m, c, q, ps, pm, ru = map(of, ('scene_spec', 'means_spec', 'chain_spec', 'question_spec', 'plain_scene', 'plain_month', 'rule_plain'))
 BOTH = {
  # A corner and a scene.
@@ -92,9 +92,52 @@ let (layers_in_is @ total) (l : four list list) : {u : unit | layers_in l === no
 [@@decreases if n <= 0Z then 0Z else n]
 let rec (layers_fit @ total)"""), ('fours_fit 17Z v; if n <= 0Z', 'fours_fit 17Z v; behind_fit (n - 1Z) v; if n <= 0Z')) + of('model')("for _, l in q['weather'] for k in l for c in k for v in c)", "for _, l in q['weather'] for i, k in enumerate(l) for c in k for v in (c if i == 0 else c[:1]))"),
 }
+# The mistakes that the second review made everywhere alike. The laws scene_adds and has_figure of more_laws.ml refuse them too.
+def j(*x): return [c for y in x for c in y]
+KNOWN='known = [v for v in here if v is not None]'
+DEF="""let[@def] same_number (a : t option) (b : t option) : bool = match a with None -> (match b with None -> true | Some _ -> false) | Some x -> (match b with None -> false | Some y -> x = y)
+let[@def] same_scene (a : scene) (b : scene) : bool = a.at = b.at && same_number a.n1 b.n1 && same_number a.n2 b.n2 && same_number a.n3 b.n3 && same_number a.n4 b.n4 && same_number a.n5 b.n5 && same_number a.n6 b.n6 && same_number a.n7 b.n7 && same_number a.n8 b.n8
+let[@def] again (s : scene) (r : scene list) : bool = match r with [] -> false | u :: more -> (match more with [] -> false | v :: _ -> same_scene s v && not (same_scene s u))
+
+"""
+def eq(name,args,ty,body): 
+    a=' '.join(f'({x} : {t})' for x,t in args); n=' '.join(x for x,_ in args)
+    return f"let (chain_spec_{name} @ total) {a} : {{ok : unit | Chain_spec.{name} {n} === ({body})}} = Chain_spec.{name}_def {n}\n"
+Q='Chain_spec.'
+EQ=(eq('same_number',[('a','t option'),('b','t option')],'','match a with None -> (match b with None -> true | Some _ -> false) | Some x -> (match b with None -> false | Some y -> x = y)')
+ +eq('same_scene',[('a','Chain_spec.scene'),('b','Chain_spec.scene')],'',' && '.join(['a.Chain_spec.at = b.Chain_spec.at']+[f'Chain_spec.same_number a.Chain_spec.n{i} b.Chain_spec.n{i}' for i in range(1,9)]))
+ +eq('again',[('s','Chain_spec.scene'),('r','Chain_spec.scene list')],'','match r with [] -> false | u :: more -> (match more with [] -> false | v :: _ -> Chain_spec.same_scene s v && not (Chain_spec.same_scene s u))'))
+few='(f.with_value = 0Z || (2Z <= f.with_value && 4Z * f.with_value < f.number))'; fewm='(m = 0Z || (2Z <= m && 4Z * m < n))'
+def share(a,b_,mod): return j(m('f.with_value = 0Z then 2Z',a+' then 2Z'),pm('else if m = 0Z then 2Z',f'else if {b_} then 2Z'),pm('None -> m = 0Z |',f'None -> n = 0Z || {b_} |'),of('words')('else if m = 0Z then 2Z',f'else if {b_} then 2Z'),of('words')('(match figure with None -> m = 0Z |',f'(match figure with None -> n = 0Z || {b_} |'),
+   pm('| Some r -> 1Z <= m &&',f'| Some r -> 1Z <= m && not ({b_}) &&'),of('words')('| Some r -> 1Z <= m &&',f'| Some r -> 1Z <= m && not ({b_}) &&'),
+   of('model')(KNOWN,KNOWN+f'; gone = {mod}'),of('model')('if known else None','if known and not gone else None'),of('model')('0 if known else 2 if here','0 if known and not gone else 2 if here'))
+ALIKE |= {
+ 'fewer than a fourth of the scenes with a value and more than one is none, everywhere':share(few,fewm,'len(known) >= 2 and 4 * len(known) < len(here)'),
+ 'a scene equal to the next but one is not counted, everywhere':j(c('(* {1 Writing}  The words',DEF+'(* {1 Writing}  The words'),
+   m('[] -> [] | s :: r -> let value =','[] -> [] | s :: r -> if again s r then all_valued c trees r else let value ='),
+   pm('scenes_there from behind r + (if falls_in from behind 0Z s.at then','scenes_there from behind r + (if falls_in from behind 0Z s.at && not (again s r) then'),
+   pm('valued_there c from behind r + (if falls_in from behind 0Z s.at &&','valued_there c from behind r + (if falls_in from behind 0Z s.at && not (again s r) &&'),
+   pm('sum_there c trees from behind r + (if falls_in from behind 0Z s.at &&','sum_there c trees from behind r + (if falls_in from behind 0Z s.at && not (again s r) &&'),
+   of('words')('scenes_there from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at then','scenes_there from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at && not (Chain_spec.again s r) then'),
+   of('words')('valued_there c from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at &&','valued_there c from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at && not (Chain_spec.again s r) &&'),
+   of('words')('sum_there c trees from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at &&','sum_there c trees from behind r + (if Common_plain.falls_in from behind 0Z s.Chain_spec.at && not (Chain_spec.again s r) &&'),
+   of('words')('let (chain_spec_put_scene @ total)',EQ+'let (chain_spec_put_scene @ total)'),
+   of('expect_laws')('let rec (some_here @ total)',"""let (again_is @ total) (s : scene) (r : {r : scene list | again s r}) : {u : unit | scene_at 1Z r === Some s} =
+  again_def s r; scene_at_def 1Z r; match r with [] -> () | u :: more -> scene_at_def 0Z more; (match more with [] -> () | v :: _ -> same_scene_def s v; same_number_def s.n1 v.n1; same_number_def s.n2 v.n2; same_number_def s.n3 v.n3; same_number_def s.n4 v.n4; same_number_def s.n5 v.n5; same_number_def s.n6 v.n6; same_number_def s.n7 v.n7; same_number_def s.n8 v.n8)
+let rec (some_here @ total)"""),
+   of('expect_laws')('match l with [] -> () | _ :: r -> none_adds c trees w r; if i <= 0Z then () else some_here c trees w r (i - 1Z) s','match l with [] -> () | x :: r -> none_adds c trees w r; if i <= 0Z then (if again x r then begin again_is x r; some_here c trees w r 1Z s end else ()) else some_here c trees w r (i - 1Z) s'),
+   of('expect_laws')('  | x :: r -> none_adds c trees w r; if i <= 0Z then () else begin some_here','  | x :: r -> none_adds c trees w r; if i <= 0Z then (if again x r then begin again_is x r; one_adds c trees w r 1Z s v end else ()) else begin some_here'),
+   of('model')("    l = [(t, value(q, t, v)) for t, v in q['scenes']]","    z = q['scenes']; z = [s for i, s in enumerate(z) if not (i + 2 < len(z) and s == z[i + 2] and s != z[i + 1])]\n    l = [(t, value(q, t, v)) for t, v in z]")),
+}
+# In model.py alone, which then stands for a mistake made in all texts: an answer by hand has to be another one.
+def model(*pairs): return [('model', a, b) for a, b in pairs]
+MODEL = {
+ 'of 4 to 30 scenes the lowest and the highest are left out': model(('math.floor(mean(known) *', 'math.floor(mean(sorted(known)[1:-1] if 4 <= len(known) <= 30 else known) *')),
+ 'with side above 1 less than half of the weight is too little': model(('        if low == 0: return None', "        if low == 0 or (q['side'] > 1 and low < F(1, 2)): return None")),
+}
 BUILD = {'run.ml is another one': (P + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'the model of the windows is another one': ('native/image_chains/model.py', '\n', 'model.py is another one'), 'the model of the trees is another one': ('native/stored_forest/model.py', '\n', 'model.py is another one'),
  'a step on trust': (P + 'corner_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'corner_laws'), 'a law that is not total': (P + 'chain_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'chain_laws'),
- 'a false law': (P + 'chain_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (P + 'format_laws.ml', '\nlet chain_is_read = ()\n', 'rror'), 'the places say less': (P + 'seat_laws.ml', '\nlet weather_told = ()\n', 'rror'), 'a scene alone says less': (P + 'chain_laws.ml', '\nlet scene_alone = ()\n', 'rror'), 'the figure between the leaves says less': (P + 'expect_laws.ml', '\nlet within_leaves = ()\n', 'rror'), 'the two orders say less': (P + 'order_laws.ml', '\nlet both_orders = ()\n', 'rror'),
+ 'a false law': (P + 'chain_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (P + 'format_laws.ml', '\nlet chain_is_read = ()\n', 'rror'), 'the places say less': (P + 'seat_laws.ml', '\nlet weather_told = ()\n', 'rror'), 'a scene alone says less': (P + 'chain_laws.ml', '\nlet scene_alone = ()\n', 'rror'), 'the figure between the leaves says less': (P + 'expect_laws.ml', '\nlet within_leaves = ()\n', 'rror'), 'the copies say less': (P + 'more_laws.ml', '\nlet copies = ()\n', 'rror'), 'a scene more says less': (P + 'more_laws.ml', '\nlet scene_adds = ()\n', 'rror'), 'the two orders say less': (P + 'order_laws.ml', '\nlet both_orders = ()\n', 'rror'),
  'no line has room': (P + 'chain_spec.ml', ('let[@def] has_room (c : chain) : bool = ', 'let[@def] has_room (c : chain) : bool = false && '), 'could not be proved'), 'the second statement is empty': (P + 'rule_plain.ml', ('Some c -> right_for c a', 'Some c -> right_for c a || true'), 'could not be proved'),
  'a word is hidden': (P + 'plain_month.ml', '\nlet[@def] outside (low : t) (v : t) (high : t) : bool = v < low\n', 'already bound'), 'a word without an equation': (P + 'plain_month.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (P + 'plain_month.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
  'a module in a file': (P + 'corner_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a file of images is changed': ('native/images/window_spec.ml', '\n', 'a file has changed'), 'a file of stored_forest is changed': ('native/stored_forest/forest_spec.ml', '\n', 'a file has changed'), 'a file of watershed_texts is changed': ('native/watershed_texts/plain.ml', '\n', 'a file has changed'),

@@ -53,6 +53,7 @@ seat_laws
 chain_laws
 expect_laws
 order_laws
+more_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
