@@ -149,7 +149,7 @@ So the wide outline is the outline with one more part for each edge: the convex 
 
 **Is it one calculation?** Yes. The code reads a table and reduces each row of a sheet in one of a few ways, whatever the pattern. T1 section 12 is its second half, and T1 sections 15 and 16 are its first. A question with the table as data stays right when somebody adds a pattern.
 
-**Arguments.** `W`, 0 to 100,000. The *figures* and the *table* below. `unknown` = `open` or `fails`. `crit`, 0 to 10^9. In the code `fails` and 384,145,882.
+**Arguments.** `W`, 0 to 100,000. The *figures* and the *table* below. `unknown` = `open` or `fails`. `unrated` = `stressed` or `blank`: with `blank` the code 4 of the table `groundwater`, not assessed, is a blank cell, as in T1 section 17. `crit`, 0 to 10^9. In the code `fails`, `stressed` and 384,145,882.
 
 **Input.**
 
@@ -177,7 +177,7 @@ So the wide outline is the outline with one more part for each edge: the convex 
 
 **Steps.** 1. All figures. 2. T1 section 12 with the exact figures, the table and `unknown`. With `fails` an absent list fails too. 3. For each pattern, how many watersheds it holds in, and in how many it is unknown.
 
-**Answer.** For each watershed: each pattern as 1, 0 or `M` with a reason, and how many of its conditions hold; the *intensity*, the number of patterns with `counted` 1 that hold, and how many of these are unknown. For each pattern the two numbers of step 3. It is a pattern of the tehsil when the first is above 0.
+**Answer.** For each watershed: each pattern as 1, 0 or `M` with a reason, and how many of its conditions hold; the *intensity*, the number of patterns with `counted` 1 that hold, and how many of these are unknown. For each pattern the two numbers of step 3, and 1 when it is a pattern of the tehsil, that is when the first number is above 0, else 0.
 
 **The published table** is that of T1 section 12, with these kinds: `name` and `trend`; `years` of moderate and severe drought with 5 weeks and `mean` of the dry spells; `part` of rabi and whole and `trend` of the whole; `total` of the two losses of farmland, `total` of the change of crops, `total` of the trees lost, all three `strict`; `there` for mines; `village` twice; `total` of the works. The rest is `skip`.
 
@@ -194,7 +194,9 @@ In the code the watersheds are those of the sheet of cropping intensity. A sheet
 >
 > **CHOICE, no line in the layer of mines** means no mine. If the layer covers only some of the watersheds, give the others as no layer.
 >
-> **CHOICE, areas that are not assessed**, one village for each of the two shares, and few years: T1 section 12.
+> **CHOICE, `unrated`.** We recommend `blank`, as the state is then unknown.
+>
+> **CHOICE, one village for each of the two shares, and few years**: T1 section 12.
 >
 > **CHOICE, words of the page.** The names that are shown for the patterns follow from their numbers and are outside.
 
@@ -221,7 +223,7 @@ Watershed 3 has no line in any layer.
 
 Single conditions:
 
-5.4. `part` < 3/10: 3 of 10 fails. 2,999,999 of 10^7, and a year without water, holds. 1 of 10 and 2 of 5 has the mean 1/4 and holds; 3 of 15 would be 1/5. 5.5. A list of 5,000 villages of which one has a value: 18 holds with > 17. With 17 it is unknown, blank, and with `fails` 0. 5.6. `mean` over 100 years of which two are known, 1 and 3: 2. With `strict` blank. 5.7. `there` for the reasons 0, 4, 3, 2, 1, 5: 1 1 1 0, no layer, no answer. 5.8. `years`: 3 5 `M` 4 and 2 `M` 9 0 with 5 weeks: one year; the second and third are left out, and with `strict` it is blank. 5.9. `trend` of 4 3 2 1: no answer. 5.10. `village` > 17 with 11: 18 only: the lists (), (0), (12, 11), (12), an absent layer, an empty layer give 0, 0, 1, no line, no layer, no line. 5.11. `W` = 0: no watershed, each pattern 0 and 0. 5.12. `Not Accessed` is under stress in watershed 1, `safe` is not, and `Saline` has no answer.
+5.4. `part` < 3/10: 3 of 10 fails. 2,999,999 of 10^7, and a year without water, holds. 1 of 10 and 2 of 5 has the mean 1/4 and holds; 3 of 15 would be 1/5. 5.5. A list of 5,000 villages of which one has a value: 18 holds with > 17. With 17 it is unknown, blank, and with `fails` 0. 5.6. `mean` over 100 years of which two are known, 1 and 3: 2. With `strict` blank. 5.7. `there` for the reasons 0, 4, 3, 2, 1, 5: 1 1 1 0, no layer, no answer. 5.8. `years`: 3 5 `M` 4 and 2 `M` 9 0 with 5 weeks: one year; the second and third are left out, and with `strict` it is blank. 5.9. `trend` of 4 3 2 1: no answer. 5.10. `village` > 17 with 11: 18 only: the lists (), (0), (12, 11), (12), an absent layer, an empty layer give 0, 0, 1, no line, no layer, no line. 5.11. `W` = 0: no watershed, each pattern 0 and 0. 5.12. With `stressed`, `Not Accessed` is under stress in watershed 1, `safe` is not, and `Saline` has no answer.
 
 ## 6. Outlines that are repaired (entry 335)
 
@@ -288,7 +290,7 @@ Where a program writes the words of an argument as numbers, another whole number
 In section 5 lines of different length for the watersheds of one column are no question. The number of its columns has no limit. Also in section 5:
 
 - The number of cells in a row belongs to the column, also when `W` is 0. So two columns of `part` with different years are *Argument* without any watershed, and a column of 0 or of 1,001 cells is *Size*. Under `there` 1,001 cells are *Argument*, and 0 cells are *Size*.
-- `W` out of its range is *Argument*, whatever stands beside it. A limit or a `counted` out of its range is *Argument*.
+- `W` out of its range is *Argument*, whatever stands beside it, also when the rest cannot be read. An `M` in the place of an argument is *Argument*, and as a key, a reason or a sign of a name it is *Range*. A count or a length below 0 is no question. A limit or a `counted` out of its range is *Argument*.
 - *Range* is also a sign of a name outside 0 to 1,114,111. The second number of `part` is looked at also when no pattern uses the figure, or the first number of that year is missing. A column that no `part` has as its second may be below 0.
 - The entries of a list of villages are counted as they stand, with those below 1 and those that come twice. An `M` in it is no village, like an entry below 1. A line whose key is above `W`, or for which nobody asks, is looked at as well.
 - A row of up to 1,000 cells is taken by each kind, also by `part`, where T1 section 15 has at most 100.
