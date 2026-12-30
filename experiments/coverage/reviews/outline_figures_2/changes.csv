@@ -1,0 +1,31 @@
+number,entry,change made everywhere alike,answers by hand that find it,questions by chance that find it,laws of the build,laws of this review,cause
+V01,295,"an outer ring of more than 2,000,000 corners adds nothing to the totals of a region",no,no,all accept it,"refused by one_ring_counts_in_full, with a counterexample",A
+V02,309,"an outer ring of more than 500,000 corners has no length",no,no,all accept it,"refused by one_ring_has_its_length, with a counterexample",A
+V03,309,an outer ring of 6 corners or more that is given with its first corner again has no length,no,5,all accept it,"refused by one_ring_has_its_length, with a counterexample; a new example by hand finds it",A
+V04,295,"a ring of more than 2,000,000 corners is out of range",no,no,all accept it,"refused by region_is_far_when, with a counterexample",B
+V05,295,"each ring counts twice for the 100,000,000 parts, rings and corners",no,no,all accept it,"refused by things_counted, with a counterexample",B
+V19,295,"two neighbouring places more than 340 degrees apart, none at 180 degrees, are out of range",no,no,all accept it,"refused by far_place, with a counterexample; a new example by hand finds it",B
+V06,295,a place at 0.5 degrees west and north of 59 degrees is out of range,no,2,"met_towns of premises.ml is refused, with a counterexample","refused by far_place, with a counterexample; a new example by hand finds it",B
+V17,309,"a drawn area is 7 when the sum has no number above 0 below the line, or one below 0 above it",not asked,not asked,"all accept it; it changes no answer, as native/overlaps proves in Lean that there is no such sum",refused by area_without_a_sum, with a counterexample,C
+V07,295,"a blank place counts twice for the 1,000,000 places","no, but long_lines.py has it",no,"sides_are_given_when is refused, with a counterexample",,
+V08,295,"a watershed without a part counts twice for the 1,000,000 watersheds","no, but long_lines.py has it",no,"sides_are_given_when is refused, with a counterexample",,
+V09,309,"with drawn a ring of more than 100,000 corners is refused",no,no,"compactness_is_given_when is refused, with a counterexample",,
+V10,309,a stored area of 1 to 9 beside seven parts is no answer,no,19,"what_is_compact is refused, with a counterexample",,
+V11,309,an edge is 300 km at most,no,no,"length_of_an_edge is refused, with a counterexample",,
+V12,309,an outline north of 59.9 degrees has no scales,no,no,"compactness_is_given_when is refused, with a counterexample",,
+V13,309,the drawn area is 10^15 at most,no,no,"area_that_is_drawn is refused, with a counterexample",,
+V14,309,the 301st ring behind the outer one and those after it have no length,no,no,"length_of_a_part_more is refused, with a counterexample (length_laws.ml)",,
+V15,309,a part without a ring has a length of 1,no,no,"nothing_has_no_length is refused, with a counterexample",,
+V16,295,"the places behind the 100,000th are blank","no, but long_lines.py has it",no,"side_of_a_place is refused, with a counterexample (answer_laws.ml)",,
+N02,295,an outer ring in which a corner comes three times in a row adds nothing,8,2,not compiled,,
+N08,295,a place north of 59.5 degrees and west of 170 is out of range,2,no,not compiled,,
+N09,295,a place on the equator but not at 0 degrees east is out of range,6,117,not compiled,,
+N14,295,a part that is the same as the one in front of it adds nothing,2,2,not compiled,,
+N15,295,an area of up to 4 square units has no centre,8,103,not compiled,,
+N16,295,a place more than 340 degrees from the middle is at the centre,1,no,not compiled,,
+N26,295,"a part without a ring adds a square of one unit at (0, 0)",20,764,not compiled,,
+N27,295,with more than 200 places the last is blank,3,no,not compiled,,
+N03,295,an outer ring of 5 corners or more with a corner at 60 degrees south adds nothing,no,no,not compiled; of cause A,,A
+N10,295,"a watershed of more than 50,000 parts is out of range",no,no,not compiled; parts_shared_out speaks against it,,
+N17,295,of more than 300 rings of a part the first 100 count,no,no,not compiled; a_part_more and a_hole_more speak against it,,
+N20,309,a compactness is 10^9 at most,no,20,not compiled; what_is_compact speaks against it,,
