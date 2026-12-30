@@ -102,7 +102,7 @@ A place east of the centre has 3A · x > X. So no root, no scale and no rounding
 
 **The margin.** Let m be `margin` and n be `round`. D is the smallest convex shape that holds these 4n corners: for j from 0 to n - 1 the corner (nearest m · (n² - j²) / (n² + j²), nearest 2 · m · n · j / (n² + j²)), and what comes of it by one, two and three turns of 90 degrees, each from (x, y) to (-y, x). All corners are on a circle with the radius m, but for the rounding. The *wide outline* is the outline, and with m > 0 also all points p for which a point s on one of its edges has p - s in D or on its border.
 
-So the wide outline is the outline with one more part for each edge: the convex hull of D moved to its two ends. Its corners are whole units, and overlaps section 3 takes it as it is.
+So for each edge the wide outline has one more piece: the convex hull of D moved to its two ends. Its corners are whole units. A piece has its whole border, also the north and the east side, which a part of an outline has not: what lies exactly `margin` away is in. For areas this makes no difference, and overlaps section 3 takes the pieces as further parts. For a line in step 3 and a place in step 4 it does: a line along the outer border of a piece is inside.
 
 **Steps.**
 
