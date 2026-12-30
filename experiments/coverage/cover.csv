@@ -164,7 +164,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 162,monthly-rainfall-total,"hazards, forest fire",proved,images,outside,1
 163,monthly-pet-total,"hazards, forest fire",proved,images,outside,0
 164,p-minus-pet,"hazards, forest fire",proved,hazards,more general,0
-165,spei-1-3-12,"hazards, forest fire",outside,,outside,0
+165,spei-1-3-12,"hazards, forest fire",proved,spei,outside,0
 166,heavy-rain-threshold-p95,"hazards, forest fire",proved,images,outside,1
 167,annual-heavy-rain-metrics,"hazards, forest fire",proved,images,outside,1
 168,annual-fire-radiative-power-metrics,"hazards, forest fire",proved,images,outside,1
