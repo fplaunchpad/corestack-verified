@@ -1,0 +1,32 @@
+number,where,compiles,wrong_result,same_cause_as,kind_in_your_words
+01,everywhere alike: known years 0 with reason 1,all proofs,"now M, past M 10 20: 0 M 1 0 2, right 0 M 1 2 2",,the two numbers of years are in no law for a reader
+02,everywhere alike: wet years at most 30,all proofs,200 wet years: the last number is 30 and not 200,01,as 01
+03,everywhere alike: all past windows counted as known,all proofs,"now M, past M 10 20: 0 M 1 3 2, right 0 M 1 2 2",01,as 01
+04,everywhere alike: a score above 300 is 300,refused by for_lean,,,cap
+05,everywhere alike: a dry window has the score 0,refused by for_lean,,,a value changed
+07,everywhere alike: reason 3 for more than nine dry years in ten,refused by reasons_are,,,added condition
+12,everywhere alike: the last day of a window is left out,refused by premises.ml (a window of one day),,,one thing left out
+12b,everywhere alike: the same for windows of more than seven days,all proofs,"80-100 now, past 0-10 10-30 30-60, 1 each day: 15 and not 14",13,what a total is stands in no law for a reader
+13,everywhere alike: a weight counts at most a million in a total,all proofs and all 440 answers by hand,"weights 3000000 and 1000000, past (3,1) (2,14) (10,0), now (5,5): 18 and not 14",,what a total is stands in no law for a reader
+14,everywhere alike: missing rain counts as none,all proofs,"now M, past M 10 20: 0 M 3 3 2, right 0 M 1 2 2",13,as 13
+15,everywhere alike: rain below 1 mm is none,refused by common_factor and premises.ml,,,added condition
+16,everywhere alike: a score beyond 400 is left open,refused by for_lean,,,open that is not
+18,everywhere alike: a half goes down in the mean,refused by mean_is,,,rounding
+19,everywhere alike: K counts cells,refused by the lemma behind weight_behind and mean_is,,,weights unused
+21,everywhere alike: reason 2 for K below half,refused by weight_behind,,,added condition
+22,everywhere alike: a cell needs 10 wet years,all proofs,"cells 20 and 30, past 10 20 30: 0 M 1 0 M 3 M 3, right 0 65 0 2 14 0 115 0",24,the question of a cell stands in the law by its name only
+23,everywhere alike: spread turned round for a cell,not judged: no effect on an answer,,24,none
+24,everywhere alike: the scores of cells always in hundredths,all proofs,"fine 1000, now 5 and 28: mean -7 and not -75",,the question of a cell stands in the law by its name only
+25,everywhere alike: a cell with reason 5 is left out,refused by weight_behind,,,reason mixed up
+26,everywhere alike: reasons 1 and 2 of an area exchanged,refused by weight_behind,,,reason mixed up
+27,everywhere alike: the scale of the mean has no effect,refused by mean_is,,,scale
+28,everywhere alike: fine above 500 is refused,refused by premises.ml (fine 501),,,refusal too many
+29,everywhere alike: a scale above 100 is refused,refused by premises.ml,,,refusal too many
+30,everywhere alike: least above the number of past windows is refused,all proofs,"no day, least 3, one past window: 18 and not 0 M 1 0 0",,which questions are refused is in no law for a reader
+32,everywhere alike: no day is refused as Size,not settled: a proof of a step has to be changed first,,30,refusal too many
+33,everywhere alike: fine out of range has the name Least,all proofs,fine 1001: 18 and not 19,30,refusal mixed up
+35,everywhere alike: a score of several cells is refused,not settled: a proof of a step has to be changed first,,30,refusal too many
+37,everywhere alike: short the other way round,not settled: a proof of a step has to be changed first,,39,format
+39,everywhere alike: the first numbers 4 and 5 are exchanged,all proofs,4 3 0 0 100 1 4 5 4 ...: 19 and not 0 -67 0 4 3,,"the format is shared by both statements, as the README says"
+43,everywhere alike: least up to 250 is accepted,all proofs,least 201: 0 M 3 3 3 and not 18,30,refusal too few
+47,everywhere alike: weights that add up to more than 10^9 are refused,not settled: a proof of a step has to be changed first,,30,refusal too many

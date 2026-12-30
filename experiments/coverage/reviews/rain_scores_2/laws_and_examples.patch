@@ -1,0 +1,84 @@
+--- a/native/rain_scores/build.sh
++++ b/native/rain_scores/build.sh
+@@ -51,7 +51,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 85403dd990214556fdfef5972ac767cf6612c854392001ea18b7512e9369b03c rain_scores/marks.py
+ 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
+-f0ebc9bc8f394b7f4cea348d9b24f70681abd0f18c2526d63c63e8aad76c03fc rain_scores/examples.py
++ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/examples.py
+ 1ec2356d3d78ec7905ee7bc500a51da34b42c0c6dea08cbf17473e486e93b1e6 rain_scores/effects.py
+ 83b68eb9aeb18c15e412cbc743a116aa0f701677cae055e3bff0d9a428d0afc1 rain_scores/wide.py
+ 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
+@@ -293,6 +293,61 @@
+ (* The score and the reason of each cell are those that the program gives to the question of section 2 about this cell alone, with the weight 1 and the scale fine / 1. *)
+ let (cells_are_alone @ total) (lean : One_laws.from_lean) (q : {q : Asked_spec.cells_asked | Reader_laws.is_asked (Asking_spec.Area q)}) :
+     {u : unit | Reader_laws.each_alone q q.Asked_spec.each.Asked_spec.cells 0Z (Reader_laws.marks_in (Question_spec.answer (Asking_spec.Area q)))} = Reader_laws.cells_are_alone lean q
++(* Laws for a reader beside those of contract.ml. Numbers, names and fields stand here in full, and not by a word of the second statement. *)
++let[@def] name_of_refusal (r : Asked_spec.rain_asked) : Bigint.t =
++  let cells = Plain_range.amount_of r.Asked_spec.cells in let days = Plain_range.amount_of r.Asked_spec.days in let past = Plain_range.amount_of r.Asked_spec.past in let least = r.Asked_spec.least_years in
++  let a = r.Asked_spec.rain_scale.Asked_spec.a in let b = r.Asked_spec.rain_scale.Asked_spec.b in
++  if Bigint.( < ) cells 1Z || Bigint.( < ) 1_000Z cells || Bigint.( < ) 84_005Z days || Bigint.( < ) past 1Z || Bigint.( < ) 200Z past then 11Z
++  else if Plain_range.bad_window r.Asked_spec.season || Plain_range.some_bad_window r.Asked_spec.past then 12Z else if Plain_range.bad_day (Plain_range.days_in r.Asked_spec.days) then 13Z
++  else if Plain_range.bad_rain r.Asked_spec.days then 14Z else if Plain_range.bad_weight r.Asked_spec.cells then 17Z else if Bigint.( < ) least 2Z || Bigint.( < ) 200Z least then 18Z
++  else if Bigint.( < ) a 1Z || Bigint.( < ) 1_000_000_000Z a || Bigint.( < ) b 1Z || Bigint.( < ) 1_000_000_000Z b || Bigint.( < ) (Bigint.( * ) 1_000Z b) a then 19Z else 0Z
++let (name_is @ total) (r : Asked_spec.rain_asked) : {u : unit | Common_plain.first_reason (Plain_range.rain_checks r) = name_of_refusal r} =
++  name_of_refusal_def r; Plain_range.rain_checks_def r; Plain_range.off_def 1Z (Plain_range.amount_of r.Asked_spec.cells) 1_000Z; Plain_range.off_def 1Z (Plain_range.amount_of r.Asked_spec.past) 200Z; Plain_range.off_def 2Z r.Asked_spec.least_years 200Z;
++  Plain_range.bad_scale_def r.Asked_spec.rain_scale; Plain_range.off_def 1Z r.Asked_spec.rain_scale.Asked_spec.a 1_000_000_000Z; Plain_range.off_def 1Z r.Asked_spec.rain_scale.Asked_spec.b 1_000_000_000Z;
++  match Plain_range.rain_checks r with
++  | [ a; b; c; d; e; f; g ] -> Common_plain.first_reason_def [ a; b; c; d; e; f; g ]; Common_plain.first_reason_def [ b; c; d; e; f; g ]; Common_plain.first_reason_def [ c; d; e; f; g ]; Common_plain.first_reason_def [ d; e; f; g ]; Common_plain.first_reason_def [ e; f; g ]; Common_plain.first_reason_def [ f; g ]; Common_plain.first_reason_def [ g ]; Common_plain.first_reason_def []
++  | _ -> ()
++(* Which question is refused, exactly when, and by which name: the first that holds. Any other question gets a 0 and an answer with a reason. *)
++let (refusals_are @ total) (n : Asking_spec.ask) :
++    {u : unit | let why = (match n with Asking_spec.Score r -> name_of_refusal r
++        | Asking_spec.Area q -> let why = name_of_refusal q.Asked_spec.each in if why = 0Z && (Bigint.( < ) q.Asked_spec.fine 1Z || Bigint.( < ) 1_000Z q.Asked_spec.fine) then 19Z else why) in
++      if why = 0Z then Reader_laws.is_asked n && (match Question_spec.answer n with Some z :: _ :: Some _ :: _ -> z = 0Z | _ -> false) else Question_spec.answer n === [ Some why ]} =
++  Reader_laws.is_asked_def n; Limits_laws.limits_are n; Plain_limits.checks_for_def n; Question_spec.answer_def n; Question_spec.figures_def n; Cell_spec.refuse_def (Limits_spec.refusal_of n);
++  match n with
++  | Asking_spec.Score r -> name_is r; Gamma_spec.score_figures_def r
++  | Asking_spec.Area q -> name_is q.Asked_spec.each; Area_spec.area_figures_def q; let c = { Common_plain.code = 19Z; holds_ = Plain_range.off 1Z q.Asked_spec.fine 1_000Z } in Plain_range.off_def 1Z q.Asked_spec.fine 1_000Z;
++    Range_laws.rain_named q.Asked_spec.each; Range_laws.reason_behind (Plain_range.rain_checks q.Asked_spec.each) [ c ]; Common_plain.first_reason_def [ c ]; Common_plain.first_reason_def []
++(* The two numbers behind a score, with each reason: the past windows whose total is there, and those of them with rain. *)
++let (years_are_told @ total) (r : {r : Asked_spec.rain_asked | Reader_laws.is_asked (Asking_spec.Score r)}) :
++    {u : unit | match Question_spec.answer (Asking_spec.Score r) with [ _; _; Some _; Some known; Some wet ] -> known = Plain_rain.known_years r r.Asked_spec.past && wet = Plain_rain.wet_years r r.Asked_spec.past | _ -> false} =
++  let n = Asking_spec.Score r in let a = Question_spec.answer n in Reader_laws.asked_is n; Rule_plain.says_def n a; Plain_gamma.says_score_def r a; refusals_are n
++(* The question about the cell [i] alone, field by field. With cells_are_alone this says what the score of a cell is. *)
++let (cell_alone_is @ total) (q : Asked_spec.cells_asked) (i : Bigint.t) :
++    {u : unit | let e = q.Asked_spec.each in Plain_cells.cell_asked q e.Asked_spec.days i === ({ Asked_spec.least_years = e.Asked_spec.least_years; one_less = e.Asked_spec.one_less; level_zero = e.Asked_spec.level_zero; rain_scale = { Asked_spec.a = q.Asked_spec.fine; b = 1Z };
++      season = e.Asked_spec.season; past = e.Asked_spec.past; cells = [ 1Z ]; days = Plain_cells.only_cell i e.Asked_spec.days })} = Plain_cells.cell_asked_def q q.Asked_spec.each.Asked_spec.days i
++(* A window cut in two: its total is the sum of both, and it is missing when that of one of them is. *)
++let rec (parts_add @ total) (from : Bigint.t) (cut : {c : Bigint.t | Bigint.( <= ) from c}) (stop : {s : Bigint.t | Bigint.( <= ) cut s}) (cells : Bigint.t list) (l : Asked_spec.day_rain list) :
++    {u : unit | Plain_rain.all_fallen from stop cells l = Bigint.( + ) (Plain_rain.all_fallen from cut cells l) (Plain_rain.all_fallen cut stop cells l)
++      && Plain_rain.some_lost from stop cells l === (Plain_rain.some_lost from cut cells l || Plain_rain.some_lost cut stop cells l)} =
++  Plain_rain.all_fallen_def from stop cells l; Plain_rain.all_fallen_def from cut cells l; Plain_rain.some_lost_def from stop cells l; Plain_rain.some_lost_def from cut cells l; if Bigint.( < ) from cut then parts_add (Bigint.( + ) from 1Z) cut stop cells l else ()
++[@@decreases Bigint.( - ) cut from]
++let (window_in_two @ total) (r : Asked_spec.rain_asked) (from : Bigint.t) (cut : {c : Bigint.t | Bigint.( <= ) from c}) (behind : {s : Bigint.t | Bigint.( <= ) cut s}) :
++    {u : unit | let w = { Asked_spec.from; behind } in let u = { Asked_spec.from; behind = cut } in let v = { Asked_spec.from = cut; behind } in
++      Plain_rain.rain_in_all r w = Bigint.( + ) (Plain_rain.rain_in_all r u) (Plain_rain.rain_in_all r v) && Plain_rain.is_unknown r w === (Plain_rain.is_unknown r u || Plain_rain.is_unknown r v)} =
++  let w = { Asked_spec.from; behind } in let u = { Asked_spec.from; behind = cut } in let v = { Asked_spec.from = cut; behind } in Plain_rain.rain_in_all_def r w; Plain_rain.rain_in_all_def r u; Plain_rain.rain_in_all_def r v;
++  Plain_rain.is_unknown_def r w; Plain_rain.is_unknown_def r u; Plain_rain.is_unknown_def r v; parts_add from cut behind r.Asked_spec.cells r.Asked_spec.days
++let (one_day_is @ total) (r : Asked_spec.rain_asked) (d : Bigint.t) (c : Bigint.t list) (n : Bigint.t option list) :
++    {o : unit | let one = { Asked_spec.from = d; behind = Bigint.( + ) d 1Z } in let q = { r with Asked_spec.cells = c; days = [ { Asked_spec.day = d; rain = n } ] } in Plain_rain.is_unknown q one === Plain_rain.some_unknown c n && Plain_rain.rain_in_all q one = Plain_rain.weighed c n} =
++  let e = Bigint.( + ) d 1Z in let one = { Asked_spec.from = d; behind = e } in
++    let l = [ { Asked_spec.day = d; rain = n } ] in let q = { r with Asked_spec.cells = c; days = l } in Plain_rain.rain_in_all_def q one; Plain_rain.is_unknown_def q one; Plain_rain.all_fallen_def d e c l; Plain_rain.all_fallen_def e e c l; Plain_rain.some_lost_def d e c l; Plain_rain.some_lost_def e e c l;
++    Plain_rain.fallen_def d c l; Plain_rain.is_lost_def d c l; Plain_rain.rain_on_def d l
++(* One day and one cell more, in front of any others: its weight times its rain comes to the total of the day, and there is no total when its rain is not known. A day without cells has the total 0. *)
++let (a_cell_more @ total) (r : Asked_spec.rain_asked) (d : Bigint.t) (w : Bigint.t) (v : Bigint.t option) (cells : Bigint.t list) (rain : Bigint.t option list) :
++    {o : unit | let q = { r with Asked_spec.cells = w :: cells; days = [ { Asked_spec.day = d; rain = v :: rain } ] } in let p = { r with Asked_spec.cells = cells; days = [ { Asked_spec.day = d; rain } ] } in let none = { r with Asked_spec.cells = []; days = [ { Asked_spec.day = d; rain = [] } ] } in
++      let one = { Asked_spec.from = d; behind = Bigint.( + ) d 1Z } in
++      Plain_rain.is_unknown q one === (Plain_rain.is_unknown p one || (match v with None -> true | Some _ -> false)) && not (Plain_rain.is_unknown none one) && Plain_rain.rain_in_all none one = 0Z
++      && (match v with Some v -> Plain_rain.rain_in_all q one = Bigint.( + ) (Bigint.( * ) w v) (Plain_rain.rain_in_all p one) | None -> true)} =
++  one_day_is r d (w :: cells) (v :: rain); one_day_is r d cells rain; one_day_is r d [] []; Plain_rain.weighed_def (w :: cells) (v :: rain); Plain_rain.some_unknown_def (w :: cells) (v :: rain); Plain_rain.weighed_def [] []; Plain_rain.some_unknown_def [] []
+ END
+ # What each word of the second statement says, by an equation for all its arguments: the limits, the places of the numbers and the order of the refusals are
+ # here. So a second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of
+--- a/native/rain_scores/examples.py
++++ b/native/rain_scores/examples.py
+@@ -49,6 +49,8 @@
+     yield 'one cell', area([20], [[p] for p in P], weights=(G,)), [0, 14, 0, G, 14, 0]; yield 'cells with different reasons', area([20, M, 20, 20, 20], [[10, 10, M, 0, 7], [20, 20, 20, 20, 7], [30, 30, 30, 30, 7]], weights=(1,) * 5), [0, 14, 0, 1, 14, 0, M, 1, M, 2, M, 3, M, 4]
+     # Large weights, fine scales and many years in an area. No cell counts less for its weight, and none is asked for another number of years or scale than it would be alone.
+     yield 'weights 3,000,000 and 1,000,000', area([20, 30], BOTH, weights=(3_000_000, 1_000_000)), [0, 39, 0, 4_000_000, 14, 0, 115, 0]; yield 'weights 5,000 and 15,000', area([20, 30], BOTH, weights=(5_000, 15_000)), [0, 90, 0, 20_000, 14, 0, 115, 0]
++    # The same in a score of several cells: the totals are 10, 20 and 30 times one number only with the weights as they are.
++    for name, w, past in (('3,000,000 and 1,000,000', (3_000_000, 1_000_000), [[3, 1], [2, 14], [10, 0]]), ('5,000 and 15,000', (5_000, 15_000), [[1, 3], [14, 2], [0, 10]])): yield f'one score, weights {name}', one([5, 5], past, weights=w), [0, 14, 0, 3, 3]
+     yield 'a cell of 200 years, three of them wet', area([20], [[p] for p in dry + P], weights=(1,)), [0, 248, 0, 1, 248, 0]
+     for short, a in ((0, [14, 0]), (1, [M, 2])): yield f'a missing cell with fine 1,000, short {short}', area([20, M], BOTH, fine=1000, short=short), [0, *a, 1, 144, 0, M, 1]; yield f'a cell with years alike, short {short}', area([20, 20], [[p, 7] for p in P], short=short), [0, *a, 1, 14, 0, M, 4]
+     for fine, k in ((500, 72), (37, 5)): yield f'fine {fine}', area([20], [[p] for p in P], weights=(1,), fine=fine), [0, 14, 0, 1, k, 0]
