@@ -66,7 +66,7 @@ A place east of the centre has 3A · x > X. So no root, no scale and no rounding
 
 1. The scales `kx` and `ky` of the outline.
 2. The *length* of each edge of each ring, those of holes too, and the edge from the last corner to the first: sites section 2, step 1, a whole number of thousandths of a mm. A ring of two corners counts there and back, and one of a single corner is 0. P is their sum.
-3. The area A is the stored one, or with `drawn` that of the points that are in the outline, by overlaps section 3, to the nearest cm².
+3. The area A is the stored one, or with `drawn` that of the points that are in the outline, by overlaps section 3, to the nearest cm². It has no limit of its own.
 4. The *compactness* in hundredths is the largest whole k from 1 on with (2k - 1)² · π · A · 10^6 ≤ 100 · P², and 0 when there is none. This is T1 section 4 with P in thousandths of a mm.
 
 **Answer.** k with its reason: `M` blank, 4, when A is `M`, and `M` no answer, 5, when A is 0, also when a drawn area is 0 only after its rounding. A k of 0 is a figure and is given as 0. In all these cases the rest of the answer is given too. Then P in mm, nearest, A, the centre, `kx` and `ky`.
@@ -277,7 +277,7 @@ We suggest to count 333 with 334, which goes from the outline to the two numbers
 A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer.
 
 1. *Argument*: an argument that is not one of the words or numbers named, or not in its range. In section 5 also `W`, a figure with a wrong number of columns, a column that does not exist or comes twice (but in `part`), different years where the same are asked, `there` with more than one cell, and a condition with an unknown figure or sign.
-2. *Size*: a list longer than its section says; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
+2. *Size*: a list longer than its section says, and in section 2 a region without a watershed; in sections 2, 3, 4 and 6 more than 100,000,000 parts, rings and corners in all; in section 5 more than 1,000 figures, more than 100 patterns, not 1 to 20 conditions, not 1 to 1,000 cells in a row, a list of more than 10,000 villages, a name of more than 1,000 characters.
 3. *Range*: a position or corner out of range, in section 4 also one of the wide outline; a stored area; an amount; a reason that is not 0 to 5 or does not fit to its value; a key below 1; in section 5 a known second number of `part` below 0.
 4. *Centre*, only in section 3: the outline has no scales. It comes before every `M` of the answer.
 
