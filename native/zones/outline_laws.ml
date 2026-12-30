@@ -81,6 +81,11 @@ let rec (way_back @ total) (p : corner) (rest : ring) :
     (match b with
      | [] -> ()
      | d :: after -> along_more d after p; side_def q p; side_def p q; term_def q p; term_def p q; let t = along q later in negated_def t; plus_def (negated t) (side q p); plus_def (side p q) t))
+(* A side the other way has the opposite sums, so the way back is closed by the same side turned. *)
+let (side_back @ total) (p : corner) (q : corner) : {u : unit | side q p === negated (side p q)} =
+  ghost_ (side_def p q; side_def q p; term_def p q; term_def q p; negated_def (side p q))
+let (sums_back @ total) (s : sums) (e : sums) : {u : unit | turned (plus (negated s) (negated e)) === turned (plus s e)} =
+  ghost_ (negated_def s; negated_def e; plus_def (negated s) (negated e); plus_def s e; let b = plus s e in let f = plus (negated s) (negated e) in turned_def b; negated_def b; turned_def f; negated_def f; none_def ())
 let (direction @ total) (r : ring) : {u : unit | of_ring (backwards r) === of_ring r} =
   ghost_ (of_ring_def r; of_ring_def (backwards r);
   match r with
@@ -89,8 +94,7 @@ let (direction @ total) (r : ring) : {u : unit | of_ring (backwards r) === of_ri
     way_back p rest; around_along p p rest; let l = last_of p rest in let t = along p rest in
     match backwards r with
     | [] -> ()
-    | q :: later -> around_along q q later; side_def l p; side_def p l; term_def l p; term_def p l; negated_def t; plus_def (negated t) (side p l); plus_def t (side l p);
-      let s = plus t (side l p) in turned_def s; negated_def s; none_def (); turned_def (plus (negated t) (side p l)); negated_def (plus (negated t) (side p l)))
+    | q :: later -> around_along q q later; side_back l p; sums_back t (side l p))
 
 let (repeated @ total) (p : corner) (rest : ring) : {u : unit | of_ring (p :: add_last rest p) === of_ring (p :: rest)} =
   ghost_ (of_ring_def (p :: rest); of_ring_def (p :: add_last rest p); around_along p p rest; around_along p p (add_last rest p); along_more p rest p;
