@@ -1,0 +1,152 @@
+diff -ruN a/native/pattern_engine/build.sh b/native/pattern_engine/build.sh
+--- a/native/pattern_engine/build.sh	2026-12-30 20:22:16
++++ b/native/pattern_engine/build.sh	2026-12-30 20:22:16
+@@ -51,7 +51,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
+ fa907bc89a8141602c69564340a5a999c0d885cd39255baa6fa5665ca264edbd pattern_engine/model.py
+-1674f426164e5a8625e1c94a97e62a6d7ac40a8367ca3987e09fd600da760bf1 pattern_engine/examples.py
++1e158b10f48b089a61b31962b2891fc04f14933aff1343c7c3e0cc91ddeff50a pattern_engine/examples.py
+ 108aa6f3edf91399ac17fcc72d0352a7eae50bfc4fe9730a977b0d9849e25f24 pattern_engine/effects.py
+ 6b6ad520127d0d02b3e62b55c8b5f20be818476c8488bdb7fa80e8e298bbe9ef pattern_engine/runner_test.py
+ 4de37b545a6f211aac1092fcc0e0d83eaf8b846acad38802b10ac580ab8e125f pattern_engine/breaks.py
+@@ -274,6 +274,20 @@
+               | Some q -> let k = Asked_plain.verdict w unknown unrated crit { Asked_plain.of_columns = c; of_names = n; of_layers = v } f p q in if k = 0Z then Plain.gives a 0Z 0Z else Plain.alone a k)
+           | _ -> Plain.alone a 2Z)
+       | _ -> Plain.alone a 2Z} = Taken_laws.each_beginning l a
++(* Which layer a figure of villages asks: the one with its number. *)
++let (layer_of_its_number @ total) (l : Layers_spec.values list) (columns : Word_spec.word list) : {u : unit | Reduce_spec.values_at l (Reduce_spec.first_of columns) === Reason_plain.layer_in l (Figure_plain.column_number 1Z columns)} =
++  Reason_laws.first_told columns; Reason_laws.layer_told l (Reduce_spec.first_of columns)
++(* What is not said by a line is no number, and a list that is not there is not an empty one: an amount that is known is that of each line of the village, and there is one, and else it has its reason. The same for a list. *)
++let (no_amount_without_lines @ total) (values : {v : Layers_spec.values | match v with Layers_spec.No_layer -> true | Layers_spec.Layer l -> Figure_plain.no_odd l}) (k : t) :
++    {u : unit | let a = Layers_spec.amount_of values k in if a.Cell_spec.why = 0Z then (match values with Layers_spec.No_layer -> false | Layers_spec.Layer l -> Figure_plain.has_line k l && Figure_plain.each_line k (Cell_spec.num a) l) else a.Cell_spec.why = Reason_plain.why_no_amount values k} = Reason_laws.amount_whole values k
++let (no_list_without_lines @ total) (lists : Layers_spec.lists) (k : t) :
++    {u : unit | match Layers_spec.list_at lists k with Layers_spec.Listed e -> (match lists with Layers_spec.No_lists -> false | Layers_spec.Lists l -> Figure_plain.has_list k l && Figure_plain.each_list k e l) | Layers_spec.Unlisted r -> r = Reason_plain.why_no_list lists k} = Reason_laws.list_whole lists k
++(* The code of a name, for any text: one name for each code, however it is written. An absent name has its own reason. *)
++let (code_of_name @ total) (table : t) (l : Word_spec.word list) : {u : unit | Reason_plain.has_code table (Reason_plain.made_plain l) (Names_spec.code_of table (Names_spec.Text l))} = Reason_laws.code_told table l
++let (code_of_none @ total) (table : t) (w : Word_spec.word) : {u : unit | Names_spec.code_of table (Names_spec.Unnamed w) === Cell_spec.missing (Cell_spec.number w)} = Names_spec.code_of_def table (Names_spec.Unnamed w)
++(* What is read of any line is the line, also when it is refused: so words that no question writes are not taken for one with another fault. The one thing left out is a reason that is no number, which has no place in a cell. *)
++let (read_is_line @ total) (w : t) (k : Engine_spec.counts) (l : Word_spec.word list) :
++    {u : unit | match Engine_spec.engine_of w k l with None -> true | Some q -> not (Asked_laws.columns_told q.Engine_spec.columns_) || l === Asked_plain.write_question q} = Asked_laws.engine_whole w k l
+ END
+ # The equations of the words of plain.ml, rows_plain.ml, names_plain.ml, pattern_plain.ml and grid_plain.ml, and those for the characters, are taken from the build.sh of
+ # native/watershed_texts. Whatever stands there, each has to hold, and marks.py looks that no word is without one.
+@@ -623,6 +637,13 @@
+ let (reason_why_no_amount_is @ total) (values : Layers_spec.values) (k : t) : {ok : unit | Reason_plain.why_no_amount values k === (match values with Layers_spec.No_layer -> 1Z | Layers_spec.Layer l -> if not (Figure_plain.has_line k l) then 2Z else if Reason_plain.each_blank k l then 4Z else 3Z)} = Reason_plain.why_no_amount_def values k
+ let (reason_why_no_list_is @ total) (lists : Layers_spec.lists) (k : t) : {ok : unit | Reason_plain.why_no_list lists k === (match lists with Layers_spec.No_lists -> 1Z | Layers_spec.Lists l -> if not (Figure_plain.has_list k l) then 2Z else if Reason_plain.each_blank_list k l then 4Z else 3Z)} = Reason_plain.why_no_list_def lists k
+ let (reason_first_village_gap_is @ total) (values : Layers_spec.values) (l : Word_spec.word list) : {ok : unit | Reason_plain.first_village_gap values l === (match l with [] -> 0Z | w :: more -> if Figure_plain.village_silent values w then Reason_plain.why_no_amount values (Cell_spec.number w) else Reason_plain.first_village_gap values more)} = Reason_plain.first_village_gap_def values l
++let (reason_layer_in_is @ total) (l : Layers_spec.values list) (i : t) : {ok : unit | Reason_plain.layer_in l i === (match l with [] -> Layers_spec.No_layer | x :: more -> if i <= 1Z then x else Reason_plain.layer_in more (i - 1Z))} = Reason_plain.layer_in_def l i
++let (reason_small_letter_is @ total) (c : t) : {ok : unit | Reason_plain.small_letter c === (if 65Z <= c && c <= 90Z then c + 32Z else if c = 45Z || c = 95Z || c = 9Z || c = 10Z || c = 13Z then 32Z else c)} = Reason_plain.small_letter_def c
++let (reason_spaced_once_is @ total) (l : Word_spec.word list) : {ok : unit | Reason_plain.spaced_once l === (match l with [] -> [] | w :: more -> let c = Reason_plain.small_letter (Cell_spec.number w) in let rest = Reason_plain.spaced_once more in if c = 32Z then (match rest with [] -> [] | d :: _ -> if d = 32Z then rest else c :: rest) else c :: rest)} = Reason_plain.spaced_once_def l
++let (reason_made_plain_is @ total) (l : Word_spec.word list) : {ok : unit | Reason_plain.made_plain l === (match Reason_plain.spaced_once l with [] -> [] | c :: more -> if c = 32Z then more else c :: more)} = Reason_plain.made_plain_def l
++let (reason_has_code_is @ total) (table : t) (text : t list) (c : Cell_spec.cell) : {ok : unit | Reason_plain.has_code table text c === (if text === [] || text === [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ] then c === { v = None; why = 4Z }
++  else if table = 0Z then (if text === [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else c === { v = None; why = 5Z })
++  else (if text === [ 115Z; 97Z; 102Z; 101Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 2Z; why = 0Z } else if text === [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] then c === { v = Some 3Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else c === { v = None; why = 5Z }))} = Reason_plain.has_code_def table text c
+ END
+ # A law for inputs that do not exist says nothing. Here are inputs of any size for each condition that a law above has.
+ cat > build/pattern_engine/premises.ml <<'END'
+diff -ruN a/native/pattern_engine/examples.py b/native/pattern_engine/examples.py
+--- a/native/pattern_engine/examples.py	2026-12-30 20:22:16
++++ b/native/pattern_engine/examples.py	2026-12-30 20:22:16
+@@ -144,6 +144,16 @@
+     value(g, 'the last of 300 columns of names', 2, (NAME, 1, 1, [300]), names=[['safe']] * 299 + [['critical']]); one(g, 'the last of 300 layers', 1, lists=[(1, [5])], values=[[(5, 1)]] * 299 + [[(5, 18)]], figure=(VILLAGE, 1, 0, [300]), condition=(3, 17, 1))
+     ask(g, 'a year behind the hundredth in the first of two watersheds', m.line([[[0] * 100 + [5], [0] * 101]], [], None, [], [(TOTAL, 1, 0, [1])], [(1, [(1, 1, 5, 1)])]), answer([([(1, 1)], 1, 0), ([(0, 0)], 0, 0)], [(1, 0)]))
+     one(g, '20,000 lines of lists', 1, lists=[(2, [1])] * 20_000 + [(1, [5])], values=[[(4, 1)] * 20_000 + [(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1))
++    # Changes that no other answer of this file finds.
++    value(g, 'a total below 0', -10, (TOTAL, 1, 0, [1]), [[-5, -5]]); value(g, 'gains and losses', -2, (TOTAL, 1, 0, [1]), [[3, -5]])
++    value(g, 'a mean below 0', (-5, 2), (MEAN, 1, 0, [1]), [[-3, -2]]); value(g, 'a year that adds up to less than 0', 1, (YEARS, 1, -5, [1, 2]), [[-3], [-2]])
++    ask(g, 'a cell that no figure asks for', m.line([[[1]]], [], None, [], [], [], W=1)[:-3] + [7, 3, 0], [13]); ask(g, 'and one that is right', m.line([[[1]]], [], None, [], [], [], W=1), [0, 0, 0])
++    one(g, 'lists that differ in a mark', DIFFER, lists=[(1, [5]), (1, [None])], values=[[(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1)); one(g, 'and the other way', DIFFER, lists=[(1, [None]), (1, [5])], values=[[(5, 18)]], figure=(VILLAGE, 1, 0, [1]), condition=(3, 17, 1))
++    ask(g, 'a line of the lists for watershed 100,001', m.line([], [], [(100_001, [])], [], [], [], W=0), [0])
++    # 1,000 different years with 2 more pairs up than down: V = 1,000 . 999 . 2,005 = 2,002,995,000, and 18 . 1 . 10^8 is above 0 . V and not above 1 . V.
++    l, down, rest = [], 249_749, list(range(1000))
++    while rest: k = min(down, len(rest) - 1); down -= k; l.append(rest.pop(k))
++    value(g, 'crit 0', 1, R, [l], crit=0); value(g, 'crit 1', 0, R, [l], crit=1)
+     for i in range(1, 6): value(g, f'column {i} of five', i, (MEAN, 1, 0, [i]), [[1], [2], [3], [4], [5]])
+     W = 100_000; ask(g, 'the last of 100,000 watersheds holds', m.line([[[0]] * (W - 1) + [[1]]], [], None, [], [(MEAN, 1, 0, [1])], [(1, [(1, 1, 1, 1)])]), answer([([(0, 0)], 0, 0)] * (W - 1) + [([(1, 1)], 1, 0)], [(1, 0)]))
+ 
+diff -ruN a/native/pattern_engine/glue.txt b/native/pattern_engine/glue.txt
+--- a/native/pattern_engine/glue.txt	2026-12-30 20:22:16
++++ b/native/pattern_engine/glue.txt	2026-12-30 20:22:16
+@@ -35,5 +35,5 @@
+ reader asked_laws split_whole all_told rows_told columns_told never_below cells_whole rows_whole columns_whole names_whole named_whole list_lines_whole lists_whole amounts_whole layers_whole wanted_whole conditions_whole table_whole up_from engine_whole fit_told rows_fit_told columns_fit_told cells_long rows_shaped columns_shaped names_shaped named_shaped engine_shaped line_is_question
+ reader taken_laws strange_is from_is words_long among_is has_is different_is years_is same_is sizes_of figure_is figures_is zeros_is conditions_is table_is years_size lines_size letters_is names_is all_names_is cells_is rows_is divisor_is columns_is amounts_is layers_is one_word each_beginning
+ reader written_laws long_up split_back cells_back rows_back columns_back names_back named_back list_lines_back lists_back amounts_back layers_back wanted_back conditions_back table_back written_is_read
+-reader reason_plain first_gap_in first_gap_among first_gap_beside first_gap_of_year first_gap_of_years or_no_answer why_missing has_reason each_blank each_blank_list why_no_amount why_no_list first_village_gap
+-reader reason_laws row_gap gap_before joined_gap beside_gap pairs_gap one_year_gap later_year_gap later_years_gap tests_gap reason_given figure_reason amounts_blank amount_reason bags_blank list_reason seen_known villages_gap villages_reason reasons_told village_reasons_told
++reader reason_plain first_gap_in first_gap_among first_gap_beside first_gap_of_year first_gap_of_years or_no_answer why_missing has_reason each_blank each_blank_list why_no_amount why_no_list first_village_gap layer_in small_letter spaced_once made_plain has_code
++reader reason_laws row_gap gap_before joined_gap beside_gap pairs_gap one_year_gap later_year_gap later_years_gap tests_gap reason_given figure_reason amounts_blank amount_reason bags_blank list_reason seen_known villages_gap villages_reason reasons_told village_reasons_told layer_told first_told amount_whole list_whole letters_same letter_same tidy_told code_told
+diff -ruN a/native/pattern_engine/reason_laws.ml b/native/pattern_engine/reason_laws.ml
+--- a/native/pattern_engine/reason_laws.ml	2026-12-30 20:22:16
++++ b/native/pattern_engine/reason_laws.ml	2026-12-30 20:22:16
+@@ -109,3 +109,46 @@
+     {u : unit | let g = wanted_number f x.q.Engine_spec.wanted_ in number g.kind <> 8Z || (let values = values_at x.q.Engine_spec.values_ (first_of g.columns) in let lists = x.q.Engine_spec.lists_ in match list_at lists (1Z + i), figure_asked x i f with
+       | Unlisted _, Absent r -> r = why_no_list lists (1Z + i) | Listed e, Any v -> reason_among v = first_village_gap values e | _ -> false)} =
+   Close_laws.one_figure l a x i f; own_of_it_def x i; given_of_def x; let g = wanted_number f x.q.Engine_spec.wanted_ in figure_of_def (given_of x) (own_of_it x i) g; villages_reason (values_at x.q.Engine_spec.values_ (first_of g.columns)) x.q.Engine_spec.lists_ (1Z + i)
++
++(* {1 What no line says} *)
++
++(* A layer of the definition is the layer of that number. *)
++let rec (layer_told @ total) (l : values list) (i : t) : {u : unit | values_at l i === layer_in l i} = values_at_def l i; layer_in_def l i; match l with [] -> () | _ :: more -> layer_told more (i - 1Z)
++let (first_told @ total) (l : word list) : {u : unit | first_of l = column_number 1Z l} = first_of_def l; column_number_def 1Z l
++(* An amount that is known is that of each line, and there is one. One that is not known has the reason of the lines. So no layer, no line, a blank and lines that differ never count as a number. *)
++let (amount_whole @ total) (values : {v : values | match v with No_layer -> true | Layer l -> no_odd l}) (k : t) :
++    {u : unit | let a = amount_of values k in if a.why = 0Z then (match values with No_layer -> false | Layer l -> has_line k l && each_line k (num a) l) else a.why = why_no_amount values k} =
++  amount_reason values k; amount_of_def values k; let a = amount_of values k in num_def a; missing_def 1Z; missing_def 2Z; missing_def 3Z; missing_def 4Z;
++  match values with
++  | No_layer -> ()
++  | Layer l -> amount_told l k (num a); known_def (num a); none_of_odd k l; (match amounts_at k l with [] -> () | w :: _ -> number_def w; known_def (number w))
++let (list_whole @ total) (lists : lists) (k : t) :
++    {u : unit | match list_at lists k with Listed e -> (match lists with No_lists -> false | Lists l -> has_list k l && each_list k e l) | Unlisted r -> r = why_no_list lists k} =
++  list_reason lists k; list_at_def lists k; match lists with No_lists -> () | Lists l -> (match list_at lists k with Listed e -> Fit_laws.list_told l k e | Unlisted _ -> ())
++
++(* {1 The codes of names} *)
++
++let rec (letters_same @ total) (a : t list) (b : t list) : {u : unit | Names_spec.same_letters a b === (a === b)} = Names_spec.same_letters_def a b; match a, b with _ :: a, _ :: b -> letters_same a b | _ -> ()
++let (letter_same @ total) (c : t) : {u : unit | Names_spec.folded c = small_letter c} = Names_spec.folded_def c; small_letter_def c
++(* The definition goes from the left with a place, and [spaced_once] from the right. *)
++let rec (tidy_told @ total) (l : word list) :
++    {u : unit | Names_spec.tidy 1Z l === spaced_once l && Names_spec.tidy 0Z l === made_plain l && Names_spec.tidy 2Z l === (match spaced_once l with [] -> [] | c :: more -> if c = 32Z then c :: more else 32Z :: c :: more)} =
++  Names_spec.tidy_def 0Z l; Names_spec.tidy_def 1Z l; Names_spec.tidy_def 2Z l; spaced_once_def l; made_plain_def l;
++  match l with [] -> () | w :: more -> tidy_told more; made_plain_def more; letter_same (number w)
++let (code_told @ total) (table : t) (l : word list) : {u : unit | has_code table (made_plain l) (Names_spec.code_of table (Names_spec.Text l))} =
++  let text = made_plain l in let c = Names_spec.code_of table (Names_spec.Text l) in tidy_told l; Names_spec.code_of_def table (Names_spec.Text l); has_code_def table text c; Names_spec.no_data_def (); letters_same text []; letters_same text [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ]; missing_def 4Z; missing_def 5Z; known_def 0Z; known_def 1Z; known_def 2Z; known_def 3Z; known_def 4Z;
++  if table = 0Z then begin Names_spec.aquifers_def ();
++    let t0 : Names_spec.named list = [] in Names_spec.looked_up_def text t0;
++    let n0 = [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] in letters_same text n0; let t1 = { Names_spec.letters = n0; code = 1Z } :: t0 in Names_spec.looked_up_def text t1;
++    let n1 = [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] in letters_same text n1; let t2 = { Names_spec.letters = n1; code = 1Z } :: t1 in Names_spec.looked_up_def text t2;
++    let n2 = [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] in letters_same text n2; let t3 = { Names_spec.letters = n2; code = 0Z } :: t2 in Names_spec.looked_up_def text t3;
++    () end
++  else begin Names_spec.classes_def ();
++    let t0 : Names_spec.named list = [] in Names_spec.looked_up_def text t0;
++    let n0 = [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] in letters_same text n0; let t1 = { Names_spec.letters = n0; code = 4Z } :: t0 in Names_spec.looked_up_def text t1;
++    let n1 = [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] in letters_same text n1; let t2 = { Names_spec.letters = n1; code = 4Z } :: t1 in Names_spec.looked_up_def text t2;
++    let n2 = [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] in letters_same text n2; let t3 = { Names_spec.letters = n2; code = 3Z } :: t2 in Names_spec.looked_up_def text t3;
++    let n3 = [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] in letters_same text n3; let t4 = { Names_spec.letters = n3; code = 2Z } :: t3 in Names_spec.looked_up_def text t4;
++    let n4 = [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] in letters_same text n4; let t5 = { Names_spec.letters = n4; code = 1Z } :: t4 in Names_spec.looked_up_def text t5;
++    let n5 = [ 115Z; 97Z; 102Z; 101Z ] in letters_same text n5; let t6 = { Names_spec.letters = n5; code = 0Z } :: t5 in Names_spec.looked_up_def text t6;
++    () end
+diff -ruN a/native/pattern_engine/reason_plain.ml b/native/pattern_engine/reason_plain.ml
+--- a/native/pattern_engine/reason_plain.ml	2026-12-30 20:22:16
++++ b/native/pattern_engine/reason_plain.ml	2026-12-30 20:22:16
+@@ -47,3 +47,20 @@
+ let[@def] why_no_list (lists : lists) (k : t) : t = match lists with No_lists -> 1Z | Lists l -> if not (has_list k l) then 2Z else if each_blank_list k l then 4Z else 3Z
+ (* The reason of the first village of a list whose amount is not known. *)
+ let[@def] rec first_village_gap (values : values) (l : word list) : t = match l with [] -> 0Z | w :: more -> if village_silent values w then why_no_amount values (number w) else first_village_gap values more
++
++(* {1 Which layer}  Layer [i] of the line, counted from 1. *)
++
++let[@def] rec layer_in (l : values list) (i : t) : values = match l with [] -> No_layer | x :: more -> if i <= 1Z then x else layer_in more (i - 1Z)
++
++(* {1 Names}  A capital is its small letter, and a hyphen, an underscore, a tab, a line end and a return are a space. Of several spaces one stays, and none in front or at the end. *)
++
++let[@def] small_letter (c : t) : t = if 65Z <= c && c <= 90Z then c + 32Z else if c = 45Z || c = 95Z || c = 9Z || c = 10Z || c = 13Z then 32Z else c
++let[@def] rec spaced_once (l : word list) : t list =
++  match l with [] -> [] | w :: more -> let c = small_letter (number w) in let rest = spaced_once more in if c = 32Z then (match rest with [] -> [] | d :: _ -> if d = 32Z then rest else c :: rest) else c :: rest
++let[@def] made_plain (l : word list) : t list = match spaced_once l with [] -> [] | c :: more -> if c = 32Z then more else c :: more
++(* The code [c] of a plain text. Table 0: hard rock 0, alluvium and alluvial 1. Table 1: safe 0, semi critical 1, critical 2, over exploited 3, not assessed and not accessed 4. Nothing and no data are
++   blank, and another text has no answer. *)
++let[@def] has_code (table : t) (text : t list) (c : cell) : bool @ ghost = ghost_ (
++  if text === [] || text === [ 110Z; 111Z; 32Z; 100Z; 97Z; 116Z; 97Z ] then c === { v = None; why = 4Z }
++  else if table = 0Z then (if text === [ 104Z; 97Z; 114Z; 100Z; 32Z; 114Z; 111Z; 99Z; 107Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 117Z; 109Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 97Z; 108Z; 108Z; 117Z; 118Z; 105Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else c === { v = None; why = 5Z })
++  else (if text === [ 115Z; 97Z; 102Z; 101Z ] then c === { v = Some 0Z; why = 0Z } else if text === [ 115Z; 101Z; 109Z; 105Z; 32Z; 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 1Z; why = 0Z } else if text === [ 99Z; 114Z; 105Z; 116Z; 105Z; 99Z; 97Z; 108Z ] then c === { v = Some 2Z; why = 0Z } else if text === [ 111Z; 118Z; 101Z; 114Z; 32Z; 101Z; 120Z; 112Z; 108Z; 111Z; 105Z; 116Z; 101Z; 100Z ] then c === { v = Some 3Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 115Z; 115Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else if text === [ 110Z; 111Z; 116Z; 32Z; 97Z; 99Z; 99Z; 101Z; 115Z; 115Z; 101Z; 100Z ] then c === { v = Some 4Z; why = 0Z } else c === { v = None; why = 5Z }))
