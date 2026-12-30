@@ -36,6 +36,7 @@ def marked(functions, parts, longest):
 HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_overs', 'each_step', 'ends_values', 'ends_kernel', 'ends_cells', 'ends_dates', 'refusals', 'many_and_few'), 3000),
         'image_places': lambda examples, model, folder: by_hand(examples, model, 'pet'),
         'image_places/day': lambda examples, model, folder: by_hand(examples, model, 'day'),
+        'image_places/month_et': lambda examples, model, folder: by_hand(examples, model, 'et'),
         'image_chains_2/crop': lambda examples, model, folder: by_hand(examples, model, 'crop')}
 
 # {1 The changes}

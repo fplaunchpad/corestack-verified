@@ -10,7 +10,7 @@ python3 -I native/image_places/breaks.py              # deliberate mistakes, two
 
 **From the caller** come the longitude and latitude of the pixel. The code of the source has them in UTM, and the conversion is not proved.
 
-The folder `pet` has this question, and [day](day/README.md) the evapotranspiration of a day (entry 34), with a build of its own. The month of evapotranspiration (entry 35) is not here.
+The folder `pet` has this question, and [day](day/README.md) the evapotranspiration of a day (entry 34), and [month_et](month_et/README.md) that of a month (entry 35), each with a build of its own.
 
 ## Input and output
 
