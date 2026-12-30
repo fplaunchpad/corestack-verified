@@ -24,7 +24,7 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 **Cells** are those of T1 section 2: a value and a reason, 1 no layer, 2 no line, 3 differ, 4 blank, 5 no answer. `M` is a mark and no number. A figure of a step that is missing is a missing cell of the next step, with its reason. A figure names its cells in the order that is given, and the first missing one gives the reason. `gaps` = `strict` or `skip` is that of T1 section 2 and holds in every step that names it. A step that says `strict` is so with both.
 
-**k and the other numbers of what is known** are given also when their figure is `M`. The k of a mean is that of T1 section 15: the values whose number and weight are known, those of weight 0 too, among those that are looked at.
+**k and the other numbers of what is known** are given also when their figure is `M`, but for the two numbers of the mean spell in section 3. The k of a mean is that of T1 section 15: the values whose number and weight are known, those of weight 0 too, among those that are looked at.
 
 **The order of the cells** of a mean over watersheds is watershed by watershed, and in each the number before the area. A range is that of the input as it is given, also for a cell that has no effect on the answer and before `absent` is applied. A sum of shares above 1,000,000 is not refused.
 
@@ -148,18 +148,18 @@ The order is that of the work we expect, the least first. Each section is one qu
 
 ## 5. Irrigation and works of a village (entry 324)
 
-**Arguments.** `gaps`; `absent`; `low`, `high`, `top` for irrigation and again for works, as in T2 section 8. In the code 330,000, 660,000, `out` and 100, 300, `in`.
+**Arguments.** `gaps`; `absent`; `low`, `high`, `top` for irrigation and again for works, as in T2 section 8. The limits are from 0 to 10^9. In the code 330,000, 660,000, `out` and 100, 300, `in`.
 
 **Input.** For each of `W` villages: the name of its class of irrigation, a text or `M`; the index of irrigation and that of organic farming, in millionths, 0 to 1,000,000; and `F` numbers of works, one for each kind and year, `F` from 1 to 1,000, each 0 to 1,000,000.
 
 **Steps.**
 
-1. Class and score of irrigation: T2 section 8 with `either`, the name and the index.
+1. Class and score of irrigation: T2 section 8 with `either`, the name and the index. When there is no name and the index is missing, class and score are `M` with the reason of the index, which can be another than blank.
 2. The *works* are the `total` (T1 section 15, `gaps`) of the `F` numbers, after `absent` was applied to them.
 3. Class and score of the works: T2 section 8 with `number`. A missing total gives `M` with its own reason, which can be another than blank.
 4. The *score of the village* is the `mean` (T1 section 15, `strict`) of two values of weight 1: the index of organic farming, and 10,000 times the score of step 3.
 
-**Answer.** For each village its score in millionths, R; class and score of irrigation; class and score of works; the works, and how many of the `F` numbers are known.
+**Answer.** For each village its score in millionths, R; class and score of irrigation; class and score of works; the works, and how many of the `F` numbers are known after `absent` was applied, so with `zero` those without a line are known.
 
 *Code*, `dpr/gen_village_report.py:1895-1927` and `2251-2310`, for the maps `2672-2682` and `2741-2785`: the first line of the village for the text, the last for the map. Without a line there are 0 works. A blank number makes the total `nan` and the class red.
 
@@ -250,15 +250,15 @@ Only whole numbers are added, so no rounding can come between the steps.
 
 **Arguments.** `by` = `villages` or `works`; `op`, one of =, ≠, >, <, ≥, ≤; `limit`, an amount; `gaps`; `unknown` = `open` or `fails`; `absent`. In the code `skip` and `fails`; for the pattern of works `works`, <, 100.
 
-**Input.** `W`. *Lists*: a layer by watershed with the list of its villages, which can be `M`, as in T2 section 6. *Data*: with `villages` a layer by village with one amount; with `works` a layer by watershed with `F` numbers of works, `F` from 1 to 1,000, each 0 to 1,000,000. *Asked*: the villages that are asked for, all different, each 1 to 10^9.
+**Input.** `W`. *Lists*: a layer by watershed with the list of its villages, which can be `M`, as in T2 section 6. *Data*: with `villages` a layer by village with one amount; with `works` a layer by watershed with `F` numbers of works, `F` from 1 to 1,000, each 0 to 1,000,000. *Asked*: the villages that are asked for, all different, each 1 to 10^9. There can be none. `F` is a part of the question, as an absent layer does not show it.
 
 A layer is a list of lines with a key, or it is absent. A cell is found in it by T2 section 2: absent, 1; no line with the key, 2; two lines with different values, 3; `M`, 4. For `F` numbers this is done for each number on its own. Two lists are different when they are not the same entries in the same order.
 
 **Steps.**
 
 1. The *mark* of each watershed 1 to `W`.
-   - `villages`: when its list is missing the mark is `M` with this reason. Else its villages are the different entries of the list from 1 on, in the order in which they first come, and each has the test whether its amount `op` `limit` holds. The mark is 1 when a test is 1. Else, with `unknown` = `open`, it is `M` with the first missing reason when a test is missing. Else it is 0. This is a condition of the kind `any` of T1 section 12.
-   - `works`: `absent` is applied to its `F` numbers. The mark is the test whether their `total` (T1 section 15, `gaps`) `op` `limit` holds. The list plays no part.
+   - `villages`: when its list is missing the mark is `M` with this reason. Else its villages are the different entries of the list from 1 on, in the order in which they first come, and each has the test whether its amount `op` `limit` holds. The mark is 1 when a test is 1. Else, with `unknown` = `open`, it is `M` with the first missing reason when a test is missing. Else it is 0. `unknown` is only for the tests of the villages: a missing list is `M` also with `fails`, unlike an absent list in T1 section 12.
+   - `works`: `absent` is applied to its `F` numbers. The mark is the test whether their `total` (T1 section 15, `gaps`) `op` `limit` holds, and `M` with the reason of the total when that is missing, also with `fails`. The list plays no part.
 2. T2 section 6 with these marks, each with its own reason: for each village asked for, the largest mark over the watersheds whose list is known and has it, by `gaps`.
 
 **Answer.** For each village asked for its figure, k and n. How many have 1, 0 and `M`. Then the mark of each watershed, and how many have no known list.
@@ -288,10 +288,10 @@ A layer is a list of lines with a key, or it is absent. A cell is found in it by
 A question is refused as a whole, with the first reason that holds, and gives no figures. All its inputs are looked at, also those that play no part in the answer.
 
 1. *Argument*: an argument that is not one of the words or not in the range that its section gives; `low` above `high`.
-2. *Size*: `W`, `Y`, `F`, or the number of records not in its range; not 23 distances for a village; a text of more than 1,000 characters before cleaning; a village that is asked for twice.
+2. *Size*: `W` but in section 8, `Y`, `F`, or the number of records not in its range; not 23 distances for a village; a text of more than 1,000 characters before cleaning; a village that is asked for twice.
 3. *Range*: a cell whose reason is not 0 to 5, one with `M` and reason 0 or with a number and another reason; a known value outside its range; a key below 1; a village asked for that is not from 1 to 10^9.
 
-In section 8 `W` is an argument. The entries of its lists have no range. Its values are given as a number or `M`, without a reason. A line of a wrong form, such as a year without its three cells or lines with different `F`, is no question and has no answer here.
+In section 8 `W` is an argument, and out of its range it is *Argument*. The entries of its lists have no range. Its values are given as a number or `M`, without a reason. A line of a wrong form, such as a year without its three cells or lines with different `F`, is no question and has no answer here.
 
 **Examples.** 9.1: section 2 with an area of -1 and `gaps` = `all`: *Argument*. 9.2: an area of 10^14 + 1: *Range*; 10^14 is taken. 9.3: a share of 1,000,001: *Range*. 9.4: section 2 without a watershed: *Size*. 9.5: 101 weeks: *Range*. 9.6: a limit 3 / 2 in section 4: *Argument*. 9.7: 22 distances: *Size*. 9.8: a distance of 20,015,114,001: *Range*. 9.9: section 8 with the village 1 asked for twice: *Size*. 9.10: with the village 0: *Range*. 9.11: -1 households: *Range*. 9.12: `low` = 5, `high` = 4 and a name of 1,001 characters: *Argument*. 9.13: the name alone: *Size*.
 
