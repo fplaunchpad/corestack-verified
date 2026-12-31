@@ -1,0 +1,39 @@
+in  completions
+in  drought_layers
+in  dry_weeks
+out: pilot farm_crops
+in  farm_water
+in  forest_maps
+in  grids
+in  image_areas
+in  image_chains
+in  image_chains_2
+in  image_fits
+in  image_labels
+in  image_places
+in  image_scores
+in  image_values
+in  images
+in  outline_figures
+in  pattern_engine
+in  places
+in  rain_scores
+in  raster_gaps
+in  recharge
+in  repaired_outlines
+in  report_chains
+in  report_indicators
+in  shape_chains
+in  shape_chains_2
+in  shapes
+in  sites
+in  spei
+in  stored_forest
+in  village_chains
+in  village_indicators
+in  village_records
+out: pilot village_texts
+in  watershed_texts
+out: join or helper whole
+34 in the list; seed 20261231
+drawn, in this order: places completions spei pattern_engine farm_water

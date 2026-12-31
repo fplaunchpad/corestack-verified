@@ -1,0 +1,81 @@
+== places
+code     places/read_code.ml: at_of eight_of count_of number_of chars_of row_of rows_of corners_of rings_of parts_of number_at_of place_at_of line_at_of lines_of list_at_of read_of
+code     places/shape_code.ml: corners_box rings_box parts_box boxed crosses_of around_of ring_of rings_of parts_of inside_of is_far box_of meets_of some_meet_of some_inside_of touch_of on_some_of point_touches_of shared_of
+code     places/region_code.ml: tag merged sort same_front behind grouped regions_of
+code     places/seen_code.ml: look add none with_ has
+code     places/refusal_code.ml: apart_of distinct_of rows_of lines_of sizes_of reason_of
+code     places/tehsil_code.ml: listed_of answer_of
+code     places/site_code.ml: held_of sited_of met_of feature_of features_of answer_of
+code     places/within_code.ml: held_of in_some_of works_of works_answer_of found_of fates_of facilities_answer_of
+code     places/sphere_code.ml: whole digits_of unit_ bracket_of cosine_from sine_from square_of spot_of
+code     places/nearest_code.ml: step_of limit_of beyond_of is_metres_of search_of metres_of cell_size small_of stands_of near_of reach_of is_far gap_of classed_of picked classes_of least_of those_of nearest_of_ for_spot_of for_none_of places_of answer_of
+code     places/answer_code.ml: section_of answer_of digits_of written_of cell_of line_of
+code     places/program.ml: line
+outside  places/run.ml
+files with specification: ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/answer_spec places/bytes_spec places/form_spec places/group_laws places/group_plain places/group_spec places/guess_spec places/level_laws places/middle_laws places/middle_plain places/middle_spec places/name_spec places/names_laws places/names_plain places/nearest_laws places/nearest_plain places/nearest_spec places/piece_laws places/program places/read_laws places/read_spec places/refusal_laws places/refusal_plain places/refusal_spec places/region_laws places/region_spec places/shape_laws places/shape_spec places/shapes_plain places/site_laws places/site_plain places/site_spec places/sort_laws places/sphere_spec places/tehsil_laws places/tehsil_plain places/tehsil_spec places/whole_laws places/whole_plain places/within_laws places/within_plain places/within_spec zones/maps_spec zones/real_spec zones/walk_spec
+places in code: strict 127 more 313 less 313 swap 602 turn 97 unguard 97 always 97 drop 218 andor 95 sign 123 skip 38 start 26 refuse 28 field 327 loop 60 raise 367
+places in outside: strict 0 more 3 less 3 swap 6 turn 0 unguard 0 always 0 drop 0 andor 0 sign 0 skip 0 start 0 refuse 0 field 0 loop 0 raise 6
+== completions
+code     library/values.ml: get
+code     library/rounding.ml: divide
+code     library/fill.ml: put fill tabulate blank
+code     library/by_key.ml: pass
+code     completions/helpers.ml: check
+code     areas/zone.ml: meaning
+code     areas/kernel.ml: code get ground only scan row add loop totals
+code     completions/two_codes.ml: code_is row_is ground_is width_of check_good codes zone grounds both
+code     completions/trees.ml: trees
+code     completions/single.ml: single
+code     drought/drought_kernel.ml: sown_land
+code     completions/sown_percent.ml: is_like check_map check_accepted value check_data mark_is marks_are mark area_of_marks common_marks all_area sown_area percent_of eight_years find sown_percent
+code     runoff/kernel.ml: get
+code     join/join_kernel.ml: get cover_of group_of
+code     completions/curve_number.ml: entry of_label of_land units
+code     suitability/products.ml: next small exact_up exact grows
+code     suitability/near.ml: centre up_at down_at above_row below_row vertical_at columns scan nearest_at solve one_row row_near walk nearest_rows at_place
+code     completions/distances.ml: root pixel distance count_columns first_row check_map check_size
+code     completions/to_target.ml: to_target
+code     completions/to_feature.ml: check_three shape start to_feature
+code     deforestation/spreading.ml: halve density
+code     deforestation/lines.ml: sums
+code     deforestation/threshold.ml: year_ok pixel_ok pixels_ok years_ok is_valid is_lost look look_at bin_at bin_is search find
+code     deforestation/classes.ml: raise make_limits walk class_is classes class_at
+code     deforestation/tables.ml: region learnt_at place_at loss_at all_is lost_is pixels_is count all_at lost_at add_all add_lost class_all_is class_lost_is add_up class_all_at class_lost_at known up downs instead_at rate_at
+code     deforestation/risk.ml: first
+code     completions/density.ml: fit_of prediction_of times_area fits predictions stage_densities density
+code     landforms/ring.ml: before width_of look value term_of run_of table half_at disc find_half half_of halves sum_of
+code     landforms/measure.ml: tools_for one position_of row_scan scan sums_for is_low is_high find_low find_high cuts_for
+code     landforms/limits.ml: powers tenth find
+code     landforms/landforms.ml: map clip_at length_of level_of slope_at place_at class_of position_map check_widths check_shape check_accepted limit_for empty landforms check_positive check_surveyed slope_map_of from_elevation
+code     completions/position_index.ml: find index_of indexes position_index
+outside  completions/job.ml completions/run.ml
+files with specification: areas/laws balance/balance_spec completions/curve_number completions/density completions/distances completions/position_index completions/single completions/sown_percent completions/to_feature completions/to_target completions/told completions/trees completions/two_codes deforestation/laws deforestation/meaning deforestation/plain deforestation/risk_spec deforestation/says drought/drought_spec join/join_laws join/join_spec landforms/landforms landforms/landforms_spec library/by_key library/fill library/rounding library/values runoff/laws runoff/spec runoff/table suitability/near_laws suitability/spec
+places in code: strict 121 more 515 less 515 swap 1259 turn 158 unguard 158 always 158 drop 261 andor 99 sign 162 skip 1 start 82 refuse 16 field 216 loop 46 raise 363
+places in outside: strict 9 more 28 less 28 swap 68 turn 9 unguard 9 always 9 drop 13 andor 12 sign 1 skip 1 start 1 refuse 4 field 28 loop 0 raise 72
+== spei
+code     spei/index.ml: quick_reply
+code     watershed_texts/scan.ml: put longer scan line_words
+code     watershed_texts/writing.ml: tenth unit_of small_digits natural number value line
+code     watershed_texts/program.ml: end_of first next
+outside  spei/run.ml
+files with specification: images/common_laws images/common_plain images/window_spec spei/asked_spec spei/curve_of_spec spei/curve_spec spei/index_laws spei/index_spec spei/list_laws spei/pair_laws spei/plain_curve spei/plain_index spei/plain_month spei/plain_range spei/question_spec spei/range_laws spei/range_spec spei/reading_laws spei/rule_laws spei/rule_plain spei/sum_laws spei/table_spec watershed_texts/cell_spec watershed_texts/place_laws watershed_texts/plain watershed_texts/same_laws watershed_texts/text_laws watershed_texts/text_spec watershed_texts/whole_laws watershed_texts/word_spec zones/maps_spec zones/real_spec zones/walk_spec
+places in code: strict 9 more 30 less 30 swap 47 turn 11 unguard 11 always 11 drop 14 andor 5 sign 9 skip 9 start 3 refuse 2 field 1 loop 5 raise 42
+places in outside: strict 0 more 3 less 3 swap 6 turn 0 unguard 0 always 0 drop 0 andor 0 sign 0 skip 0 start 0 refuse 0 field 0 loop 2 raise 8
+== pattern_engine
+code     pattern_engine/key_tree.ml: half is_even get grow slot
+code     pattern_engine/index.ml: lists_tree values_tree keep_lists keep_values keep_all quick_list quick_amount kept_at quick_different quick_amounts quick_figures quick_watersheds quick_engine quick_reply
+code     watershed_texts/scan.ml: put longer scan line_words
+code     watershed_texts/writing.ml: tenth unit_of small_digits natural number value line
+code     watershed_texts/program.ml: end_of first next
+outside  pattern_engine/run.ml
+files with specification: pattern_engine/asked_laws pattern_engine/asked_plain pattern_engine/close_laws pattern_engine/engine_laws pattern_engine/engine_spec pattern_engine/figure_laws pattern_engine/figure_plain pattern_engine/fit_laws pattern_engine/kind_laws pattern_engine/layer_laws pattern_engine/layers_spec pattern_engine/lines_plain pattern_engine/patterns_plain pattern_engine/question_spec pattern_engine/reason_laws pattern_engine/reason_plain pattern_engine/reduce_laws pattern_engine/reduce_spec pattern_engine/refuse_laws pattern_engine/rule_laws pattern_engine/rule_plain pattern_engine/stand_laws pattern_engine/taken_laws pattern_engine/trend_laws pattern_engine/value_laws pattern_engine/written_laws watershed_texts/cell_spec watershed_texts/grid_laws watershed_texts/grid_plain watershed_texts/grid_spec watershed_texts/latest_laws watershed_texts/latest_plain watershed_texts/latest_spec watershed_texts/marked_spec watershed_texts/names_laws watershed_texts/names_plain watershed_texts/names_spec watershed_texts/pattern_plain watershed_texts/pattern_read_laws watershed_texts/pattern_spec watershed_texts/place_laws watershed_texts/plain watershed_texts/rows_laws watershed_texts/rows_plain watershed_texts/rows_spec watershed_texts/same_laws watershed_texts/text_laws watershed_texts/text_spec watershed_texts/whole_laws watershed_texts/word_spec zones/maps_spec zones/real_spec zones/walk_spec
+places in code: strict 22 more 70 less 70 swap 146 turn 26 unguard 26 always 26 drop 28 andor 16 sign 12 skip 16 start 8 refuse 3 field 13 loop 21 raise 108
+places in outside: strict 0 more 3 less 3 swap 6 turn 0 unguard 0 always 0 drop 0 andor 0 sign 0 skip 0 start 0 refuse 0 field 0 loop 2 raise 8
+== farm_water
+code     farm_water/scan.ml: put times scan line_numbers
+code     farm_water/program.ml: end_of few_digits write write_line first next
+code     farm_water/mosaic.ml: byte four_of value_at word_of is_between sizes_of start_of fit_of allowed_of judge job_of value_of there first_of some_of with_of take lowest_of origin next
+outside  farm_water/run.ml
+files with specification: farm_water/drought_laws farm_water/index_laws farm_water/month_laws farm_water/mosaic farm_water/mosaic_laws farm_water/mosaic_plain farm_water/mosaic_spec farm_water/order_laws farm_water/place_laws farm_water/plain farm_water/program farm_water/question_spec farm_water/refusal_laws farm_water/rule_spec farm_water/same_laws farm_water/text_laws farm_water/text_spec farm_water/unique_laws farm_water/whole_laws zones/maps_spec zones/real_spec zones/walk_spec
+places in code: strict 33 more 149 less 149 swap 192 turn 45 unguard 45 always 45 drop 62 andor 15 sign 47 skip 9 start 11 refuse 6 field 33 loop 18 raise 109
+places in outside: strict 0 more 7 less 7 swap 21 turn 0 unguard 0 always 0 drop 1 andor 0 sign 1 skip 0 start 1 refuse 0 field 2 loop 6 raise 15
