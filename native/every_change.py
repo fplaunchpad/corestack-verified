@@ -37,6 +37,7 @@ HAND = {'image_chains': marked(('values', 'cells', 'dates'), ('words', 'hand_ove
         'image_places': lambda examples, model, folder: by_hand(examples, model, 'pet'),
         'image_places/day': lambda examples, model, folder: by_hand(examples, model, 'day'),
         'image_places/month_et': lambda examples, model, folder: by_hand(examples, model, 'et'),
+        'image_chains_2': lambda examples, model, folder: by_hand(examples, model, 'month'),
         'image_chains_2/crop': lambda examples, model, folder: by_hand(examples, model, 'crop')}
 
 # {1 The changes}
@@ -66,7 +67,7 @@ class Pieces(ast.NodeTransformer):
         return ast.copy_location(copy.deepcopy(self.new), n) if len(self.all) - 1 == self.at else self.generic_visit(n)
 def tried(job):
     """1 when some answer by hand is another one with this change, 2 when it takes too much memory, 0 otherwise."""
-    tree = Pieces(*job).visit(copy.deepcopy(TREE)); ast.fix_missing_locations(tree); names = {'__name__': 'model'}
+    tree = Pieces(*job).visit(copy.deepcopy(TREE)); ast.fix_missing_locations(tree); names = {'__name__': 'model', '__file__': str(native / folder / 'model.py')}
     try: exec(compile(tree, 'model', 'exec'), names); return int(any(names[f](q) != a for f, q, a in ANSWERS))
     except MemoryError: return 2
     except Exception: return 1

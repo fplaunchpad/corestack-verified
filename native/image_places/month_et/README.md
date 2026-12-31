@@ -9,7 +9,9 @@
 - **Longitude and latitude are whole billionths of a degree**, 0.1 mm on the ground. Beside a cell without a number the rounding can matter, as a cell counts as soon as its weight is above 0. With `leave`, a missing cell with its centre at longitude 125000000 and a number in the cell to the east, the scene has no value at 125000000, and has one at 125000001.
 - **The forest is an argument**, as in the code. So which zone it belongs to is no step here.
 
-**From the caller** come the longitude and latitude of the pixel, the stored numbers and the stored trees. The code of the source has the pixel in UTM, and the conversion is not proved. The caller also rounds the 32-bit fractions of the weather to billionths. A number just beside a limit of a tree can then fall on its other side, as in the example of [day](../day/README.md).
+**From the caller** come the longitude and latitude of the pixel, the stored numbers and the stored trees. The code of the source has the pixel in UTM, and the conversion is not proved. 
+
+**The caller also rounds the weather to billionths, and this can change a leaf.** GLDAS stores fractions of 32 bits, and a number here is a whole number of billionths. So a number that lies just beyond a limit of a tree can be rounded onto the limit, and then goes the other way. An example: the rain is a flux in kg per m² and second, with numbers near 0.00001. The first fraction of 32 bits above 0.00001 is 0.0000100000006568..., which is above a limit of 0.00001. In billionths it is 10,000, and so is the limit, and the scene goes to *at most*. The error is at most half a billionth for each number. What is proved holds for the rounded numbers.
 
 ```
 native/image_places/month_et/build.sh                 # proves everything, links the program and tests it, about 7 min
@@ -36,7 +38,7 @@ The answer is `0` and for each window the figure, its reason, the scenes and tho
 
 **A cell with the weight 0** may be `M` or outside the block. It is passed over, and the figure does not change, also with `none`. At longitude and latitude 1/8, the centre of a cell of `quarter`, only that cell counts. When a cell with a weight above 0 is `M`, `short` says what happens: `none` gives the scene no value, and `leave` takes the others by their weights.
 
-**The mean of a whole degree.** With `degree` the 16 cells of each image have their mean first, of those that are there, and then the images of the day have theirs, as in Earth Engine (rule 8, section 3, *Missing cells of GLDAS*). With 0 and 30 in one image, and 0 and a gap in the other, it is (15 + 0) / 2 = 7.5.
+**The mean of a whole degree.** With `degree` the 16 cells of each image have their mean first, of those that are there, and then the images of the day have theirs, as seen with stored images of MODIS. For GLDAS both orders gave the same where we looked (rule 8, section 3, *Missing cells of GLDAS*). With 0 and 30 in one image, and 0 and a gap in the other, it is (15 + 0) / 2 = 7.5.
 
 **For the figures of the code** ask with `cells` 1, `short` 1, `a` 1, `b` 10000 for thousandths of a mm per day, and 14 months from June, with the scenes of Landsat 8 alone. This was read in the code at commit 800ff992 (`et_downscale/aet.py`): the collection of Landsat 8, the factor 0.1, and the months from one before July to one after the next June.
 
@@ -48,12 +50,12 @@ All is worked out in whole numbers and fractions, and a figure is rounded once.
 
 **The hand-over** ([et_laws.ml](et_laws.ml)). What is given to `month` is worked out in two ways, in [et_spec.ml](et_spec.ml) and in [et_plain.ml](et_plain.ml), and both are the same for every question. `month` never refuses it (`month_takes`), so nothing is refused under a wrong name.
 
-**Laws for a reader** ([reader_laws.ml](reader_laws.ml), [question_laws.ml](question_laws.ml), [reply_laws.ml](reply_laws.ml), [said_laws.ml](said_laws.ml)), about the definition, for lists of any length:
+**Laws for a reader** ([reader_laws.ml](reader_laws.ml), [question_laws.ml](question_laws.ml), [reply_laws.ml](reply_laws.ml), [said_laws.ml](said_laws.ml), [value_laws.ml](value_laws.ml)), about the definition, for lists of any length:
 
 | Law | |
 |---|---|
-| `reply_told` | the whole reply to a question that is not refused: for each window the scenes in it, those with a value, the reason, and the number nearest to the scaled mean of their values. No scene is cut off. What the value of a scene is, it leaves to `month` |
-| `refused_as` | which name a question is refused with: all names in their order. The reply is this name alone, or it begins with a 0. The words of the law stand for limits, and `limits_are`, `all_looked_at`, `cells_needed` and `order_is` say them as numbers. What the windows and a tree may be is said by native/images and native/stored_forest |
+| `reply_told` | the whole reply to a question that is not refused: for each window the scenes in it, those with a value, the reason, and the number nearest to the scaled mean of their values. No scene is cut off. What the value of a scene is, `value_told` says |
+| `refused_as` | which name a question is refused with: all names in their order. The reply is this name alone, or it begins with a 0. The words of the law stand for limits, and `limits_are`, `all_looked_at`, `cells_needed` and `order_is` say them as numbers. What the windows may be is said by native/images |
 | `place_told` | the place between the four cells, as an equation in longitude and latitude, and that it lies between their centres |
 | `handed_over`, `picked_is` | each image, each quantity and each corner that `month` is given is the stored number of its cell, with the time of its image, and no image is left out |
 | `stored_is` | the number of a cell stands behind those of all rows above it and those to its west |
@@ -67,9 +69,16 @@ All is worked out in whole numbers and fractions, and a figure is rounded once.
 | `windows_asked` | the question that native/images is asked for the windows, word by word |
 | `corner_is`, `shares_are_given` | which number of the block stands in which corner that `month` is given, as an equation in columns and rows, and that the right corners count by the way to the east and the lower ones by that to the south |
 | `cells_needed` | the block has the cells that are needed exactly when it holds the rectangle of all cells with a weight above 0, with `degree` all 16 of each |
-| `limits_are`, `all_looked_at`, `trees_counted`, `order_is` | each limit as a number, that each number of the lists is looked at, and the names in their order |
+| `limits_are`, `all_looked_at`, `order_is` | each limit as a number, that each number of the lists is looked at, and the names in their order |
 | `scene_counts`, `window_says` | the moments at which a window begins and ends, what a scene adds to it, and its four numbers |
 | `of_the_day`, `features_say` | which images are of the day of a scene, and features 1 to 8 in the eight stored numbers |
+| `numbers_add`, `image_joins` | what one more number adds to an image, and one more image to a corner: the mean of each image first, and then the mean of the images of the day that have one |
+| `corner_told`, `one_corner`, `quantity_above`, `lost_when` | the four corners of a quantity with their weights in the numbers of the place, when their mean by these weights is above a limit, and when the quantity is missing, with `none` and with `leave` |
+| `bands_above` | when each of features 0 to 8 is above a limit, in the eight stored numbers |
+| `way_told`, `tree_joins` | the way through a tree: above the limit a split goes on to its second node, and else to its first, and a leaf ends the way. Each tree adds its leaf once |
+| `value_told` | the value of a scene, for every question that is not refused: none when one of its eight numbers is missing, when no image is of its day or when a quantity is missing, and else the sum of the leaves. `reply_told` divides by the number of the trees |
+| `node_told`, `trees_counted` | what a tree may be, in numbers: 1 to 1,000 trees of 1 to 100,000 nodes, a leaf from -10^9 to 10^9, a feature from 0 to 25, a limit from -10^18 to 10^18, and both nodes of a split behind it and in the tree |
+| `lists_words`, `nothing_behind` | the lists of an image stand on the line one after the other, the first one first, and nothing stands behind the last window of a reply |
 
 ## Trusted
 
@@ -77,7 +86,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; and `run.
 
 **Not said.**
 
-- What the value of a scene is, in one law from the numbers to the leaf. `of_the_day` and `features_say` say two steps of it here, and `image_counts` of native/image_chains_2/month says what an image adds to a corner. The rest is in the two statements of that folder, which are proved to agree, and in the examples.
+- That each node of a tree but the first is named by one split alone. The program refuses any other tree, and native/stored_forest says it as a law.
 - That the rule is right, or that both statements read it right.
 - That what comes from the caller is right.
 - That Earth Engine goes the same way at a split when a feature is very near its limit. It works with rounded fractions, and here all is exact.
@@ -85,14 +94,15 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; and `run.
 
 ## Tested only
 
-**A mistake in the text of the rule as we read it** is in both statements, and only an answer that was worked out by hand can show it. All tests run in `build.sh` but the last two.
+**A mistake in the text of the rule as we read it** is in both statements, and only an answer that was worked out by hand can show it. All tests run in `build.sh` but the last three.
 
 | | |
 |---|---|
-| [examples.py](examples.py) | 3,613 questions with the answer worked out by hand and 1,800 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof. Of those by hand 2,383 are refused questions with one fault or two |
+| [examples.py](examples.py) | 3,635 questions with the answer worked out by hand and 1,800 by chance, against the program and [model.py](model.py), a plain program in fractions by the author of the proof. Of those by hand 2,383 are refused questions with one fault or two |
 | [effects.py](effects.py) | 27 questions in which each number is changed alone. Those that change no answer are listed |
 | [against_reference.py](against_reference.py) | 2,378 questions in the build, for two programs of other authors. [One](../../../reference/image_places_month/README.md) has the whole question, from the longitude and the latitude to the figures. Its author had read the rule and the form of a line, and none of the proofs. The other is the [month](../../../reference/image_chains_2/README.md) from the rule alone, with questions made for the ends of the ranges and for named slips. The arithmetic in front of it is by the author of the proof, so there it finds slips and no wrong reading |
 | [runner_test.py](runner_test.py) | 362 runs: lines that are no question, full disks, a full stack |
 | [long_lines.py](long_lines.py) | the 14 largest questions. 400 scenes with 5,000 images take 0.5 s, and when all of them are of one day 16 s. A year of 73 scenes and 2,920 images with whole degrees takes 12 s |
+| [against_day.py](against_day.py) | the same scene asked here, alone in its window, and in [day](../day/README.md). 4,500 questions gave the same figure, a reason for the same cause, or a refusal with the same name. It needs both builds |
 | [every_change.py](../../every_change.py) `image_places/month_et` | 426 small changes of model.py. The answers by hand find all but 13, and these change nothing |
-| [breaks.py](breaks.py) | 221 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply or those in numbers, in the tests and in the build |
+| [breaks.py](breaks.py) | 241 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, those in numbers or those on the value, in the tests and in the build |

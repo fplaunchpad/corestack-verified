@@ -175,7 +175,7 @@ With 400 scenes on one day and 5,000 images of `side` 1 on it, it takes 16 s. A 
 
 ## How the words were read
 
-- **The mean of a corner** is taken over the numbers of each image first, and then over the images that have one, as Earth Engine does (rule 8, section 3, *Missing cells of GLDAS*). With two images, one with 0 and 30 and the other with 0 and a gap, it is (15 + 0) / 2 = 7.5. The mean over the images for each number first would give 15. The two differ only when a number is there in some images and not in all, which was not seen in GLDAS.
+- **The mean of a corner** is taken over the numbers of each image first, and then over the images that have one, as seen in Earth Engine with stored images of MODIS. For GLDAS both orders gave the same where we looked (rule 8, section 3, *Missing cells of GLDAS*). With two images, one with 0 and 30 and the other with 0 and a gap, it is (15 + 0) / 2 = 7.5. The mean over the images for each number first would give 15. The two differ only when a number is there in some images and not in all, which was not seen in GLDAS.
 - **A corner with some of its numbers** is there, also with `none`. It is missing when all are.
 - **A scene in two windows** counts in both, and a scene twice in the list counts twice.
 - **No tree, and more than 1,000 trees**, are *Tree*. *Size* is for scenes, weather images, `side`, and the number of windows.

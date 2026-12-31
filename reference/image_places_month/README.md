@@ -15,7 +15,7 @@ The form of a question and of an answer is in the README of native/image_places/
 
 The limit of a tree is often exactly the feature of a scene, or a billionth beside it, so a wrong weight, cell or hour gives another leaf. Scenes and images lie near the ends of the windows, and 12 hours beside each other. Of four questions one has a fault or two, for each pair of the ten faults.
 
-`answer(line, order='cell')` takes the mean over the images of the day for each stored cell first, and then the mean of the 16 cells of a whole degree. This is not the rule: Earth Engine takes the cells of each image first (rule 8, section 3, *Missing cells of GLDAS*). `made_up.py` counts the questions that tell the two apart, and ends with an error when they are fewer than 10 in 1,000 or more. With the seeds 1 to 20 and 1,000 questions each they are 14 to 37, and no answer of native/image_places/month_et differs.
+`answer(line, order='cell')` takes the mean over the images of the day for each stored cell first, and then the mean of the 16 cells of a whole degree. This is not the rule, which takes the cells of each image first, as seen in Earth Engine with stored images of MODIS. For GLDAS both orders gave the same where we looked (rule 8, section 3, *Missing cells of GLDAS*). `made_up.py` counts the questions that tell the two apart, and ends with an error when they are fewer than 10 in 1,000 or more. With the seeds 1 to 20 and 1,000 questions each they are 14 to 37, and no answer of native/image_places/month_et differs.
 
 ## Not reached
 

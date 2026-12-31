@@ -161,6 +161,12 @@ def ends():
     for b in ((720, 359, 400, 1), (720, 200, 1, 400), (720, 359, 400, 40), (1040, 359, 400, 1)): h(f'a block {b}', ask(block=b, weather=[], spot=FINE if b[0] == 720 else at('179.875', '0.125')), 0, M, 2, 1, 0)
     for b in ((720, 359, 401, 1), (720, 199, 1, 401), (1041, 359, 400, 1), (720, 201, 1, 400)): h(f'no block {b}', ask(block=b, weather=[], spot=FINE if b[0] == 720 else at('179.875', '0.125')), BLOCK)
     for a, b, n in ((1, 1, 7), (G, G, 7), (1, G, 0), (G, 1, 7 * G)): h(f'scale {a} {b}', ask(trees=[[7]], a=a, b=b), 0, n, 0, 1, 1)
+    # The NDVI is 1/2, and a limit is from -10^18 to 10^18 billionths.
+    for v, *want in ((E18, 0, 10, 0, 1, 1), (-E18, 0, 20, 0, 1, 1), (E18 + 1, TREE), (-E18 - 1, TREE)): h(f'a limit of {v}', ask(trees=[[(2, v, 1, 2), 10, 20]]), *want)
+    h('a limit of 10^18 + 1 in the last of two trees, no scene', ask((), trees=[[5], [(2, E18 + 1, 1, 2), 10, 20]]), TREE)
+    # Each of the 17 lists has another number, k + 1 for quantity k, so the order of the lists on the line shows.
+    lists = image(0, {k: [(k + 1) * G] for k in range(17)})
+    for k in range(17): h(f'list {k} is quantity {k}', ask(weather=[lists], **shows(k, (k + 1) * G)), 0, 4, 0, 1, 1)
     for n, w in ((1, 0), (1000, 0)): h(f'{n} months', ask(w=[1, 1970, 1, n, 0, 0]), 0, *ok, *[M, 1, 0, 0] * (n - 1))
 def forms():
     """Words that make no question."""

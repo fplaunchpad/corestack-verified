@@ -4,8 +4,8 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, or a law of the files HEART fails.
 words.ml or sides.ml of build.sh, which have the text of the second statement, has to fail in a proof, and examples.py has to find it.
-REPLY and SAID: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml, or said_laws.ml, is proved. The law of this file that is
-named, which the contract repeats, has to fail with a counterexample, and examples.py has to find it.
+REPLY, SAID and VALUE: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml, said_laws.ml or value_laws.ml is proved. The law of
+this file that is named, which the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 SECOND: a program that gives another figure. against_reference.py has to find it.
@@ -24,7 +24,7 @@ SOURCE = {f.split('/')[-1]: native / f'{f}.ml' if '/' in f else here / f'{f}.ml'
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws', 'said_laws')
+HEART = ('et_format', 'et_laws', 'rule_laws', 'reader_laws', 'question_laws', 'reply_laws', 'said_laws', 'value_laws')
 a, s, x, p, r, q = (of(f) for f in ('et_asked', 'et_spec', 'question_spec', 'et_plain', 'rule_plain', 'question_spec'))
 WEST, NORTH, RIGHT, UP = 'let[@def] cells_in_degree (c : et) : t = if c.degree then 1Z else 4Z', '{ x = c.x; y = c.y; under = billion () }', 'to_right = to_right s;', 'upward = upward s;'
 CHAIN, HANDED = 'scenes = c.scenes;\n    weathers = weathers_of c s c.weather; stored = c.stored }', 'scenes = c.scenes; weathers = weathers_there c c.weather; stored = c.stored }'
@@ -280,6 +280,51 @@ SAID = {
    ('means_laws', '(many l) 1_000Z', '(many l) 999Z', 'every'),
   ]),
 }
+# Changes that every file in front of value_laws.ml accepts. The law that is named refuses each.
+VALUE = {
+ 'the last of the 16 numbers does not count': ('numbers_add', [
+   ('scene_spec', 'if n <= j then [] else { taken', 'if n <= j || j = 15Z then [] else { taken'),
+   ('plain_scene', 'if n <= j then 0Z else number_there', 'if n <= j || j = 15Z then 0Z else number_there'),
+   ('plain_scene', 'if n <= j then 0Z else number_adds', 'if n <= j || j = 15Z then 0Z else number_adds'),
+   ('corner_laws', '  if n <= j then ()\n  else begin\n    layer_is', '  if n <= j || j = 15Z then ()\n  else begin\n    layer_is'),
+  ]),
+ 'a split goes the other way': ('way_told', [
+   ('forest_spec', 'then s.at_most else s.beyond) r)', 'then s.beyond else s.at_most) r)'),
+   ('plain_forest', 'then s.at_most else s.beyond) i)', 'then s.beyond else s.at_most) i)'),
+   ('plain_scene', 'then v.at_most else v.beyond) i)', 'then v.beyond else v.at_most) i)'),
+   ('side_laws', 'let o = if is_above q p s.feature s.limit then s.at_most else s.beyond in', 'let o = if is_above q p s.feature s.limit then s.beyond else s.at_most in'),
+   ('lead_laws', 'then s.beyond else s.at_most', 'then s.at_most else s.beyond'),
+   ('walk_laws', 'then s.at_most else s.beyond', 'then s.beyond else s.at_most', 'every'),
+   ('value_laws', 'Asked_spec.Split p -> leaf_from c s l (i + 1Z) (if Plain_scene.above (told_month c) s p.Asked_spec.feature p.Asked_spec.limit then p.Asked_spec.beyond else p.Asked_spec.at_most)', 'Asked_spec.Split p -> leaf_from c s l (i + 1Z) (if Plain_scene.above (told_month c) s p.Asked_spec.feature p.Asked_spec.limit then p.Asked_spec.at_most else p.Asked_spec.beyond)'),
+  ]),
+ 'a missing B1 is taken as 0': ('value_told', [
+   ('scene_spec', 'b1 = s.n1;', 'b1 = (match s.n1 with None -> Some 0Z | Some v -> Some v);'),
+   ('plain_scene', 'b1 = s.n1;', 'b1 = (match s.n1 with None -> Some 0Z | Some v -> Some v);'),
+   ('question_laws', 'band_same s.Chain_spec.n1;', 'band_same (Some 0Z); band_fine_def (Some 0Z); within_def 0Z 0Z 65_535Z; band_fine_def None; band_same s.Chain_spec.n1;'),
+   ('value_laws', 'Plain_forest.band_def s.Chain_spec.n1;', 'Plain_forest.band_def (Some 0Z); Plain_forest.band_def s.Chain_spec.n1;'),
+  ]),
+ 'a number more at the end of the reply': ('nothing_behind', [
+   ('means_spec', '(f.with_value * n * c.scale.b)) else None) :: Some why :: Some f.number :: Some f.with_value :: figures c n l r\n  | _ -> []', '(f.with_value * n * c.scale.b)) else None) :: Some why :: Some f.number :: Some f.with_value :: figures c n l r\n  | _ -> [ Some 0Z ]'),
+   ('plain_month', '| _ -> (match r with [] -> true | _ :: _ -> false)\n', '| _ -> (match r with [ Some z ] -> z = 0Z | _ -> false)\n'),
+   ('reader_laws', '| _ -> (match r with [] -> true | _ :: _ -> false)\n', '| _ -> (match r with [ Some z ] -> z = 0Z | [] -> true | _ -> false)\n'),
+  ]),
+ 'a leaf below 0 is refused': ('node_told', [
+   ('range_spec', 'in_ (-1_000_000_000Z) v 1_000_000_000Z', 'in_ 0Z v 1_000_000_000Z'),
+   ('plain_range', 'off (-1_000_000_000Z) v 1_000_000_000Z', 'off 0Z v 1_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000Z) v 1_000_000_000Z', '0Z v 1_000_000_000Z'),
+  ]),
+ 'a limit of a tree may be 2 x 10^18': ('node_told', [
+   ('range_spec', 'in_ (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', 'in_ (-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('plain_range', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+  ]),
+ 'the lists of an image stand on the line from the last to the first': ('lists_words', [
+   ('day_asked', 'match n with [] -> l | v :: r -> put_values v (put_sheets r l)', 'match n with [] -> l | v :: r -> put_sheets r (put_values v l)'),
+   ('day_asked', '  else match take_values size l with\n    | Some v -> (match take_lists size (n - 1Z) v.behind_values with Some g -> Some { g with lists_ = v.values_ :: g.lists_ } | None -> None)', '  else match take_lists size (n - 1Z) l with\n    | Some g -> (match take_values size g.behind_lists with Some v -> Some { lists_ = v.values_ :: g.lists_; behind_lists = v.behind_values } | None -> None)'),
+   ('day_format', 'Pet_format.values_there v (put_sheets r l); sheets_there size r l', 'Pet_format.values_there v l; sheets_there size r (put_values v l)'),
+   ('day_format', 'Pet_format.values_back size l; (match take_values size l with Some v -> sheets_back size (n - 1Z) v.behind_values | None -> ());', 'sheets_back size (n - 1Z) l; (match take_lists size (n - 1Z) l with Some f -> Pet_format.values_back size f.behind_lists | None -> ());'),
+  ]),
+}
 HAND = {
  'left and right change places': [('(k, r, (1 - u) * (1 - d)), (k + 1, r, u * (1 - d))', '(k, r, u * (1 - d)), (k + 1, r, (1 - u) * (1 - d))')], 'up and down change places': [('u, d = c - k, l - r', 'u, d = c - k, 1 - l + r')], 'no half of a cell': [("(180 + F(q['x'], G)) - F(1, 2)", "(180 + F(q['x'], G))")], 'the south is the north': [("(90 - F(q['y'], G))", "(90 + F(q['y'], G))")],
  'a billionth of a degree is none': [("c, l = per * (180 + F(q['x'], G))", "c, l = per * (180 + F(q['x'] // 10 * 10, G))")], 'a cell with the weight 0 is needed': [('(k + 1, r + 1, u * d)) if w}', '(k + 1, r + 1, u * d))}')], 'the 16 numbers by columns': [('(4 * i + a, 4 * j + b) for b in range(4) for a in range(4)', '(4 * i + a, 4 * j + b) for b in range(4) for a in range(3)')],
@@ -294,7 +339,7 @@ r_ = of('run'); RUN = {'a failure ends with 0': r_('close_out_noerr stdout; exit
 SECOND = {k: BOTH[k] for k in ('up is down', 'right is left', 'left and right change places', 'the 16 numbers begin one cell to the east', 'the right cells are always needed', 'the lower cells are never needed', 'leave is always chosen', 'Cells before Weather', 'the last image is left out')}
 D = 'native/image_places/month_et/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'chains.py', 'breaks.py')
 LESS = ('place_told', 'handed_over', 'picked_is', 'stored_is', 'reply_is', 'scene_adds', 'value_alone', 'unneeded')
-BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('reply_told', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('no_question', 'trees_are', 'list_is', 'full_is', 'words_are', 'scene_words', 'image_words', 'rounded')}, **{f'the law {x} says less': (D + 'said_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('windows_asked', 'corner_is', 'shares_are_given', 'cells_needed', 'limits_are', 'all_looked_at', 'order_is', 'scene_counts', 'window_says', 'trees_counted', 'of_the_day', 'features_say')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'value_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('numbers_add', 'image_joins', 'corner_told', 'one_corner', 'quantity_above', 'bands_above', 'lost_when', 'way_told', 'tree_joins', 'value_told', 'nothing_behind', 'node_told', 'lists_words')}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('reply_told', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('no_question', 'trees_are', 'list_is', 'full_is', 'words_are', 'scene_words', 'image_words', 'rounded')}, **{f'the law {x} says less': (D + 'said_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('windows_asked', 'corner_is', 'shares_are_given', 'cells_needed', 'limits_are', 'all_looked_at', 'order_is', 'scene_counts', 'window_says', 'trees_counted', 'of_the_day', 'features_say')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
  'the model of the trees is another one': ('native/stored_forest/model.py', '\n', 'model.py is another one'), 'one example is removed': (D + 'examples.py', ("h('no scene'", "0 and h('no scene'"), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (D + 'et_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'et_laws'), 'a law that is not total': (D + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (D + 'et_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (D + 'et_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
@@ -350,7 +395,7 @@ def alike(kind, name, changes):
     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {s and s[0]}.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 def reply(kind, name, change):
-    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); file = f'{kind.lower()}_laws'; r = compiled(dir, [x for x in again if x not in (file, 'said_laws')])
+    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); file = f'{kind.lower()}_laws'; r = compiled(dir, [x for x in again if x not in (file, 'value_laws') + (('said_laws',) if kind == 'REPLY' else ())])
     if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
     r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', f'{file}.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
     line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT[file].split('\n')[:line]), re.M); found = names[-1] if names else None
@@ -401,7 +446,7 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('SAID', SAID, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('SAID', SAID, reply), ('VALUE', VALUE, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'month_et/{x}.ml').exists() or (built / f'month_et/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
