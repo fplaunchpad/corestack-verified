@@ -76,7 +76,7 @@ The second statement says the place, the cells and the days in another way: a st
 
 ## Proved in Lean
 
-About `Real.cos` and `Real.pi`, and the definitions of `bounds_spec.ml` and `line_plain.ml`, which `translate.py` writes in Lean. The statements are in [Asked.lean](pet/lean/Asked.lean).
+About `Real.cos` and `Real.pi`, and the definitions of `bounds_spec.ml` and `line_plain.ml`, which `translate.py` writes in Lean. The statements are in [Asked.lean](pet/lean/Asked.lean). [Said.txt](pet/lean/Said.txt) has them and the translated definitions as Lean has read them, with each name in full, and `check.py` refuses anything else.
 
 | Theorem | |
 |---|---|
@@ -115,5 +115,5 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | [runner_test.py](runner_test.py) | 362 runs: lines that are no question, full disks, a full stack |
 | [long_lines.py](long_lines.py) | the largest questions. 1,000 windows that each have 366 images is the slowest, 1 to 2 min. All others take seconds |
 | [every_change.py](../every_change.py) `image_places` | 915 small changes of model.py. The answers by hand find all but 27. Most of these change nothing, such as one more digit of the cosine. Two or three need a bound that is exactly a whole number, and only `wide.py` has these |
-| [breaks.py](breaks.py) | 203 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, in the tests, in the build and in Lean |
+| [breaks.py](breaks.py) | 208 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, in the tests, in the build and in Lean |
 

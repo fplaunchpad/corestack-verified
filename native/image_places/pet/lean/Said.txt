@@ -1,0 +1,478 @@
+theorem Results.cosine_between : Asked.cosine_between
+theorem Results.column_between : Asked.column_between
+theorem Results.row_right : Asked.row_right
+theorem Results.column_right : Asked.column_right
+theorem Results.column_open : Asked.column_open
+theorem Results.no_fraction : Asked.no_fraction
+theorem Results.closer_column : Asked.closer_column
+theorem Results.cells_counted : Asked.cells_counted
+theorem Results.value_right : Asked.value_right
+theorem Results.figure_right : Asked.figure_right
+theorem Results.figure_open : Asked.figure_open
+theorem Results.closer_figure : Asked.closer_figure
+theorem Results.gap_open : Asked.gap_open
+def Asked.cells : Real → Real → Pet.Vox.Share → List (Prod Real (Option Int)) :=
+  fun (right down : Real) (s : Pet.Vox.Share) =>
+    List.cons (Prod.mk (HMul.hMul (HSub.hSub (1 : Real) right) down) (Pet.Vox.Share.lower_left s))
+      (List.cons (Prod.mk (HMul.hMul right down) (Pet.Vox.Share.lower_right s))
+        (List.cons (Prod.mk (HMul.hMul (HSub.hSub (1 : Real) right) (HSub.hSub (1 : Real) down)) (Pet.Vox.Share.upper_left s))
+          (List.cons (Prod.mk (HMul.hMul right (HSub.hSub (1 : Real) down)) (Pet.Vox.Share.upper_right s)) List.nil)))
+def Asked.cells_counted : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    Eq (Pet.Vox.is_open p) Bool.false →
+      And (Iff (Ne (Pet.Vox.right_high p) (0 : Int)) (Ne (Int.fract (Asked.column p)) (0 : Real)))
+        (Iff (Ne (Pet.Vox.down_part p) (0 : Int)) (Ne (Int.fract (Asked.row p)) (0 : Real)))
+def Asked.closer_column : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    Not (Asked.exact p) →
+      Exists fun (d : Real) =>
+        And (LT.lt (0 : Real) d)
+          (∀ (low high : Real),
+            LE.le low (Asked.column p) →
+              LE.le (Asked.column p) high →
+                LT.lt (HSub.hSub high low) d →
+                  And (LT.lt (Int.cast (Int.floor (Asked.column p))) low) (LT.lt high (HAdd.hAdd (Int.cast (Int.floor (Asked.column p))) (1 : Real))))
+def Asked.closer_figure : Prop :=
+  ∀ (p : Pet.Vox.Site) (leave : Bool) (l : List Pet.Vox.Share) (over a b : Int) (a_1 : Asked.good p),
+    Not (Asked.exact p) →
+      ∀ (a_3 : Asked.sound l over a b)
+        (a_4 : (s : Pet.Vox.Share) → Membership.mem l s → Asked.complete (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)),
+        Exists fun (d : Real) =>
+          And (LT.lt (0 : Real) d)
+            (∀ (low high : Pet.Vox.Way),
+              (∀ (w : Pet.Vox.Way),
+                  Membership.mem (List.cons low (List.cons high List.nil)) w →
+                    And (LT.lt (0 : Int) (Pet.Vox.Way.whole w))
+                      (And (LT.lt (0 : Int) (Pet.Vox.Way.tall w))
+                        (And (Eq (HDiv.hDiv (Int.cast (Pet.Vox.Way.down w)) (Int.cast (Pet.Vox.Way.tall w))) (Int.fract (Asked.row p)))
+                          (LT.lt (abs (HSub.hSub (HDiv.hDiv (Int.cast (Pet.Vox.Way.right w)) (Int.cast (Pet.Vox.Way.whole w))) (Int.fract (Asked.column p))))
+                            d)))) →
+                Eq (Pet.Vox.is_split leave low high l over a b) Bool.false)
+def Asked.column : Pet.Vox.Site → Real :=
+  fun (p : Pet.Vox.Site) =>
+    HSub.hSub
+      (HMul.hMul (240 : Real) (HAdd.hAdd (180 : Real) (HMul.hMul (Asked.longitude p) (Real.cos (HMul.hMul (Asked.latitude p) (HDiv.hDiv Real.pi (180 : Real)))))))
+      (1 / 2 : Real)
+theorem Asked.column._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (239 : Nat) (1 : Nat))
+theorem Asked.column._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+theorem Asked.column._proof_3 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Asked.column_between : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    And (LT.lt (0 : Int) (Pet.Vox.column_whole p))
+      (And (LE.le (HDiv.hDiv (Int.cast (Pet.Vox.column_low p)) (Int.cast (Pet.Vox.column_whole p))) (Asked.column p))
+        (And (LE.le (Asked.column p) (HDiv.hDiv (Int.cast (Pet.Vox.column_high p)) (Int.cast (Pet.Vox.column_whole p))))
+          (And
+            (LE.le (HDiv.hDiv (HSub.hSub (Int.cast (Pet.Vox.column_high p)) (Int.cast (Pet.Vox.column_low p))) (Int.cast (Pet.Vox.column_whole p)))
+              (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (30 : Nat))))
+            (∀ (a : Asked.exact p), Eq (Pet.Vox.column_low p) (Pet.Vox.column_high p)))))
+def Asked.column_open : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    Eq (Pet.Vox.is_open p) Bool.true →
+      And (Not (Asked.exact p))
+        (Exists fun (m : Int) => LE.le (abs (HSub.hSub (Asked.column p) (Int.cast m))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (30 : Nat))))
+def Asked.column_right : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p), Eq (Pet.Vox.is_open p) Bool.false → Eq (Pet.Vox.left_column p) (Int.floor (Asked.column p))
+def Asked.complete : List (Prod Real (Option Int)) → Prop :=
+  fun (l : List (Prod Real (Option Int))) => ∀ (c : Prod Real (Option Int)), Membership.mem l c → Ne (Prod.fst c) (0 : Real) → Ne (Prod.snd c) Option.none
+def Asked.cosine_between : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    And
+      (LE.le (HDiv.hDiv (Int.cast (Pet.Vox.cosine_low (Pet.Vox.Site.y p) (Pet.Vox.Site.under p))) (HPow.hPow (10 : Real) (60 : Nat)))
+        (Real.cos (HMul.hMul (Asked.latitude p) (HDiv.hDiv Real.pi (180 : Real)))))
+      (And
+        (LE.le (Real.cos (HMul.hMul (Asked.latitude p) (HDiv.hDiv Real.pi (180 : Real))))
+          (HDiv.hDiv (Int.cast (Pet.Vox.cosine_high (Pet.Vox.Site.y p) (Pet.Vox.Site.under p))) (HPow.hPow (10 : Real) (60 : Nat))))
+        (LE.le
+          (HDiv.hDiv
+            (HSub.hSub (Int.cast (Pet.Vox.cosine_high (Pet.Vox.Site.y p) (Pet.Vox.Site.under p)))
+              (Int.cast (Pet.Vox.cosine_low (Pet.Vox.Site.y p) (Pet.Vox.Site.under p))))
+            (HPow.hPow (10 : Real) (60 : Nat)))
+          (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (35 : Nat)))))
+theorem Asked.cosine_between._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Asked.drawn : List (Prod Real (Option Int)) → Real :=
+  fun (l : List (Prod Real (Option Int))) =>
+    List.sum
+      (List.map
+        (fun (c : Prod Real (Option Int)) =>
+          @Asked.weight.match_1 (fun (x : Option Int) => Real) (Prod.snd c) (fun (_ : Unit) => (0 : Real)) fun (v : Int) => HMul.hMul (Prod.fst c) (Int.cast v))
+        l)
+def Asked.exact : Pet.Vox.Site → Prop :=
+  fun (p : Pet.Vox.Site) =>
+    Or (Eq (Asked.longitude p) (0 : Real)) (Or (Eq (Asked.latitude p) (0 : Real)) (Or (Eq (Asked.latitude p) (60 : Real)) (Eq (Asked.latitude p) (-60 : Real))))
+def Asked.figure : Bool → (Pet.Vox.Share → Real) → Real → List Pet.Vox.Share → Int → Int → Int → Int :=
+  fun (leave : Bool) (right : Pet.Vox.Share → Real) (down : Real) (l : List Pet.Vox.Share) (over a b : Int) =>
+    Int.floor (HAdd.hAdd (HDiv.hDiv (HMul.hMul (HDiv.hDiv (Asked.total leave right down l) (Int.cast over)) (Int.cast a)) (Int.cast b)) (1 / 2 : Real))
+def Asked.figure_open : Prop :=
+  ∀ (p : Pet.Vox.Site) (leave : Bool) (l : List Pet.Vox.Share) (over a b : Int) (a_1 : Asked.good p),
+    Eq (Pet.Vox.is_open p) Bool.false →
+      ∀ (a_3 : Asked.sound l over a b),
+        Eq (Pet.Vox.is_split leave (Pet.Vox.low_way p) (Pet.Vox.high_way p) l over a b) Bool.true →
+          And (Not (Asked.exact p))
+            (Exists fun (f : Pet.Vox.Share → Real) =>
+              Exists fun (g : Pet.Vox.Share → Real) =>
+                And
+                  (∀ (h : Pet.Vox.Share → Real),
+                    Membership.mem (List.cons f (List.cons g List.nil)) h →
+                      And
+                        (∀ (s : Pet.Vox.Share),
+                          And (LE.le (0 : Real) (h s))
+                            (And (LT.lt (h s) (1 : Real))
+                              (LE.le (abs (HSub.hSub (HAdd.hAdd (Int.cast (Int.floor (Asked.column p))) (h s)) (Asked.column p)))
+                                (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (30 : Nat))))))
+                        (Exists fun (t : Real) =>
+                          ∀ (s : Pet.Vox.Share) (a : Asked.complete (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)), Eq (h s) t))
+                  (Ne (Asked.figure leave f (Int.fract (Asked.row p)) l over a b) (Asked.figure leave g (Int.fract (Asked.row p)) l over a b)))
+def Asked.figure_right : Prop :=
+  ∀ (p : Pet.Vox.Site) (leave : Bool) (l : List Pet.Vox.Share) (over a b g : Int) (a_1 : Asked.good p),
+    Eq (Pet.Vox.is_open p) Bool.false →
+      ∀ (a_3 : Asked.sound l over a b),
+        Eq (Pet.Vox.gives_both leave (Pet.Vox.low_way p) (Pet.Vox.high_way p) l over a b g) Bool.true →
+          Eq g (Asked.figure leave (fun (x : Pet.Vox.Share) => Int.fract (Asked.column p)) (Int.fract (Asked.row p)) l over a b)
+def Asked.gap_open : Prop :=
+  Exists fun (p : Pet.Vox.Site) =>
+    Exists fun (l : List Pet.Vox.Share) =>
+      And (Asked.good p)
+        (And (Not (Asked.exact p))
+          (And (Asked.sound l (1 : Int) (1 : Int) (2 : Int))
+            (And (Eq (Asked.longitude p) (1 / 120 : Real))
+              (And (Eq (Asked.latitude p) (45 : Real))
+                (And (Eq (List.length l) (2 : Nat))
+                  (∀ (low high : Pet.Vox.Way),
+                    (∀ (w : Pet.Vox.Way),
+                        Membership.mem (List.cons low (List.cons high List.nil)) w →
+                          And (LT.lt (0 : Int) (Pet.Vox.Way.right w))
+                            (And (LT.lt (Pet.Vox.Way.right w) (Pet.Vox.Way.whole w))
+                              (And (LT.lt (0 : Int) (Pet.Vox.Way.tall w))
+                                (Eq (HDiv.hDiv (Int.cast (Pet.Vox.Way.down w)) (Int.cast (Pet.Vox.Way.tall w))) (Int.fract (Asked.row p)))))) →
+                      LE.le (HDiv.hDiv (Int.cast (Pet.Vox.Way.right low)) (Int.cast (Pet.Vox.Way.whole low))) (Int.fract (Asked.column p)) →
+                        LE.le (Int.fract (Asked.column p)) (HDiv.hDiv (Int.cast (Pet.Vox.Way.right high)) (Int.cast (Pet.Vox.Way.whole high))) →
+                          Eq (Pet.Vox.is_split Bool.true low high l (1 : Int) (1 : Int) (2 : Int)) Bool.true))))))
+theorem Asked.gap_open._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (119 : Nat) (1 : Nat))
+theorem Asked.gap_open._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (44 : Nat) (1 : Nat))
+def Asked.good : Pet.Vox.Site → Prop :=
+  fun (p : Pet.Vox.Site) =>
+    And (LE.le (1 : Int) (Pet.Vox.Site.under p))
+      (And (LE.le (-180 : Real) (Asked.longitude p))
+        (And (LE.le (Asked.longitude p) (180 : Real)) (And (LE.le (-60 : Real) (Asked.latitude p)) (LE.le (Asked.latitude p) (60 : Real)))))
+theorem Asked.good._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (59 : Nat) (1 : Nat))
+def Asked.has_value : Bool → List (Prod Real (Option Int)) → Prop :=
+  fun (leave : Bool) (l : List (Prod Real (Option Int))) => And (Ne (Asked.weight l) (0 : Real)) (Or (Eq leave Bool.true) (Asked.complete l))
+def Asked.latitude : Pet.Vox.Site → Real :=
+  fun (p : Pet.Vox.Site) => HDiv.hDiv (Int.cast (Pet.Vox.Site.y p)) (Int.cast (Pet.Vox.Site.under p))
+def Asked.longitude : Pet.Vox.Site → Real :=
+  fun (p : Pet.Vox.Site) => HDiv.hDiv (Int.cast (Pet.Vox.Site.x p)) (Int.cast (Pet.Vox.Site.under p))
+def Asked.no_fraction : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p), Not (Asked.exact p) → ∀ (q : Rat), Ne (Asked.column p) (Rat.cast q)
+def Asked.row : Pet.Vox.Site → Real :=
+  fun (p : Pet.Vox.Site) => HSub.hSub (HMul.hMul (240 : Real) (HSub.hSub (90 : Real) (Asked.latitude p))) (1 / 2 : Real)
+theorem Asked.row._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (89 : Nat) (1 : Nat))
+def Asked.row_right : Prop :=
+  ∀ (p : Pet.Vox.Site) (a : Asked.good p),
+    And (Eq (Pet.Vox.upper_row p) (Int.floor (Asked.row p)))
+      (Eq (HDiv.hDiv (Int.cast (Pet.Vox.down_part p)) (Int.cast (Pet.Vox.row_whole p))) (Int.fract (Asked.row p)))
+def Asked.sound : List Pet.Vox.Share → Int → Int → Int → Prop :=
+  fun (l : List Pet.Vox.Share) (over a b : Int) =>
+    And (∀ (s : Pet.Vox.Share), Membership.mem l s → And (LE.le (0 : Int) (Pet.Vox.Share.days s)) (LE.le (1 : Int) (Pet.Vox.Share.span s)))
+      (And (LE.le (1 : Int) over) (And (LE.le (1 : Int) a) (LE.le (1 : Int) b)))
+def Asked.total : Bool → (Pet.Vox.Share → Real) → Real → List Pet.Vox.Share → Real :=
+  fun (leave : Bool) (right : Pet.Vox.Share → Real) (down : Real) (l : List Pet.Vox.Share) =>
+    List.sum
+      (List.map
+        (fun (s : Pet.Vox.Share) =>
+          ite (Asked.has_value leave (Asked.cells (right s) down s))
+            (HDiv.hDiv
+              (HMul.hMul (HDiv.hDiv (Asked.drawn (Asked.cells (right s) down s)) (Asked.weight (Asked.cells (right s) down s))) (Int.cast (Pet.Vox.Share.days s)))
+              (Int.cast (Pet.Vox.Share.span s)))
+            (0 : Real))
+        l)
+def Asked.value_right : Prop :=
+  ∀ (p : Pet.Vox.Site) (leave : Bool) (s : Pet.Vox.Share) (a : Asked.good p),
+    Eq (Pet.Vox.is_open p) Bool.false →
+      And
+        (Iff (Eq (Pet.Vox.has_value leave (Pet.Vox.low_way p) s) Bool.true)
+          (Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)))
+        (Iff (Eq (Pet.Vox.has_value leave (Pet.Vox.high_way p) s) Bool.true)
+          (Asked.has_value leave (Asked.cells (Int.fract (Asked.column p)) (Int.fract (Asked.row p)) s)))
+def Asked.weight : List (Prod Real (Option Int)) → Real :=
+  fun (l : List (Prod Real (Option Int))) =>
+    List.sum
+      (List.map
+        (fun (c : Prod Real (Option Int)) =>
+          @Asked.weight.match_1 (fun (x : Option Int) => Real) (Prod.snd c) (fun (_ : Unit) => (0 : Real)) fun (val : Int) => Prod.fst c)
+        l)
+def Asked.weight.match_1 [u_1] : (motive : Option Int → Sort u_1) → (x : Option Int) → (Unit → motive Option.none) → ((val : Int) → motive (Option.some val)) → motive x :=
+  fun (motive : Option Int → Sort u_1) (x : Option Int) (h_1 : Unit → motive Option.none) (h_2 : (val : Int) → motive (Option.some val)) =>
+    Option.casesOn x (h_1 Unit.unit) fun (val : Int) => h_2 val
+type Pet.Vox.Cell : Type
+def Pet.Vox.Cell.counts : Pet.Vox.Cell → Int :=
+  fun (self : Pet.Vox.Cell) => self.1
+constructor Pet.Vox.Cell.mk : Int → Option Int → Pet.Vox.Cell
+def Pet.Vox.Cell.number : Pet.Vox.Cell → Option Int :=
+  fun (self : Pet.Vox.Cell) => self.2
+type Pet.Vox.Ratio : Type
+def Pet.Vox.Ratio.low : Pet.Vox.Ratio → Int :=
+  fun (self : Pet.Vox.Ratio) => self.2
+constructor Pet.Vox.Ratio.mk : Int → Int → Pet.Vox.Ratio
+def Pet.Vox.Ratio.top : Pet.Vox.Ratio → Int :=
+  fun (self : Pet.Vox.Ratio) => self.1
+type Pet.Vox.Share : Type
+def Pet.Vox.Share.days : Pet.Vox.Share → Int :=
+  fun (self : Pet.Vox.Share) => self.5
+def Pet.Vox.Share.lower_left : Pet.Vox.Share → Option Int :=
+  fun (self : Pet.Vox.Share) => self.1
+def Pet.Vox.Share.lower_right : Pet.Vox.Share → Option Int :=
+  fun (self : Pet.Vox.Share) => self.2
+constructor Pet.Vox.Share.mk : Option Int → Option Int → Option Int → Option Int → Int → Int → Pet.Vox.Share
+def Pet.Vox.Share.span : Pet.Vox.Share → Int :=
+  fun (self : Pet.Vox.Share) => self.6
+def Pet.Vox.Share.upper_left : Pet.Vox.Share → Option Int :=
+  fun (self : Pet.Vox.Share) => self.3
+def Pet.Vox.Share.upper_right : Pet.Vox.Share → Option Int :=
+  fun (self : Pet.Vox.Share) => self.4
+type Pet.Vox.Site : Type
+constructor Pet.Vox.Site.mk : Int → Int → Int → Pet.Vox.Site
+def Pet.Vox.Site.under : Pet.Vox.Site → Int :=
+  fun (self : Pet.Vox.Site) => self.3
+def Pet.Vox.Site.x : Pet.Vox.Site → Int :=
+  fun (self : Pet.Vox.Site) => self.1
+def Pet.Vox.Site.y : Pet.Vox.Site → Int :=
+  fun (self : Pet.Vox.Site) => self.2
+type Pet.Vox.Way : Type
+def Pet.Vox.Way.down : Pet.Vox.Way → Int :=
+  fun (self : Pet.Vox.Way) => self.3
+constructor Pet.Vox.Way.mk : Int → Int → Int → Int → Pet.Vox.Way
+def Pet.Vox.Way.right : Pet.Vox.Way → Int :=
+  fun (self : Pet.Vox.Way) => self.1
+def Pet.Vox.Way.tall : Pet.Vox.Way → Int :=
+  fun (self : Pet.Vox.Way) => self.4
+def Pet.Vox.Way.whole : Pet.Vox.Way → Int :=
+  fun (self : Pet.Vox.Way) => self.2
+def Pet.Vox.angle_squared : Int → Int → Int :=
+  fun (y under : Int) =>
+    HDiv.hDiv (HMul.hMul (HMul.hMul (HMul.hMul y y) (HMul.hMul Pet.Vox.pi_50 Pet.Vox.pi_50)) Pet.Vox.unit_60)
+      (HMul.hMul (HMul.hMul Pet.Vox.half_turn Pet.Vox.half_turn) (HMul.hMul under under))
+def Pet.Vox.at_most : Pet.Vox.Ratio → Pet.Vox.Ratio → Bool :=
+  fun (r s : Pet.Vox.Ratio) =>
+    Decidable.decide (LE.le (HMul.hMul (Pet.Vox.Ratio.top r) (Pet.Vox.Ratio.low s)) (HMul.hMul (Pet.Vox.Ratio.top s) (Pet.Vox.Ratio.low r)))
+def Pet.Vox.both : Pet.Vox.Ratio → Pet.Vox.Ratio → Pet.Vox.Ratio :=
+  fun (r s : Pet.Vox.Ratio) =>
+    Pet.Vox.Ratio.mk (HAdd.hAdd (HMul.hMul (Pet.Vox.Ratio.top r) (Pet.Vox.Ratio.low s)) (HMul.hMul (Pet.Vox.Ratio.top s) (Pet.Vox.Ratio.low r)))
+      (HMul.hMul (Pet.Vox.Ratio.low r) (Pet.Vox.Ratio.low s))
+def Pet.Vox.cells : Pet.Vox.Way → Pet.Vox.Share → List Pet.Vox.Cell :=
+  fun (w : Pet.Vox.Way) (s : Pet.Vox.Share) =>
+    List.cons (Pet.Vox.Cell.mk (HMul.hMul (HSub.hSub (Pet.Vox.Way.whole w) (Pet.Vox.Way.right w)) (Pet.Vox.Way.down w)) (Pet.Vox.Share.lower_left s))
+      (List.cons (Pet.Vox.Cell.mk (HMul.hMul (Pet.Vox.Way.right w) (Pet.Vox.Way.down w)) (Pet.Vox.Share.lower_right s))
+        (List.cons
+          (Pet.Vox.Cell.mk (HMul.hMul (HSub.hSub (Pet.Vox.Way.whole w) (Pet.Vox.Way.right w)) (HSub.hSub (Pet.Vox.Way.tall w) (Pet.Vox.Way.down w)))
+            (Pet.Vox.Share.upper_left s))
+          (List.cons (Pet.Vox.Cell.mk (HMul.hMul (Pet.Vox.Way.right w) (HSub.hSub (Pet.Vox.Way.tall w) (Pet.Vox.Way.down w))) (Pet.Vox.Share.upper_right s))
+            List.nil)))
+def Pet.Vox.column_high : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) =>
+    Pet.Vox.column_with p
+      (ite (Eq (Decidable.decide (LE.le (0 : Int) (Pet.Vox.Site.x p))) Bool.true) (Pet.Vox.cosine_high (Pet.Vox.Site.y p) (Pet.Vox.Site.under p))
+        (Pet.Vox.cosine_low (Pet.Vox.Site.y p) (Pet.Vox.Site.under p)))
+def Pet.Vox.column_low : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) =>
+    Pet.Vox.column_with p
+      (ite (Eq (Decidable.decide (LE.le (0 : Int) (Pet.Vox.Site.x p))) Bool.true) (Pet.Vox.cosine_low (Pet.Vox.Site.y p) (Pet.Vox.Site.under p))
+        (Pet.Vox.cosine_high (Pet.Vox.Site.y p) (Pet.Vox.Site.under p)))
+def Pet.Vox.column_whole : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HMul.hMul (HMul.hMul (2 : Int) (Pet.Vox.Site.under p)) Pet.Vox.unit_60
+def Pet.Vox.column_with : Pet.Vox.Site → Int → Int :=
+  fun (p : Pet.Vox.Site) (cosine : Int) =>
+    HSub.hSub (HMul.hMul (480 : Int) (HAdd.hAdd (HMul.hMul (HMul.hMul (180 : Int) (Pet.Vox.Site.under p)) Pet.Vox.unit_60) (HMul.hMul (Pet.Vox.Site.x p) cosine)))
+      (HMul.hMul (Pet.Vox.Site.under p) Pet.Vox.unit_60)
+def Pet.Vox.cosine_high : Int → Int → Int :=
+  fun (y under : Int) =>
+    ite (Eq (Decidable.decide (Eq y (0 : Int))) Bool.true) Pet.Vox.unit_60
+      (ite (Eq (Pet.Vox.is_sixty y under) Bool.true) (HDiv.hDiv Pet.Vox.unit_60 (2 : Int))
+        (HAdd.hAdd (Pet.Vox.cosine_sum (Pet.Vox.angle_squared y under) (0 : Int) (30 : Int)) Pet.Vox.margin))
+def Pet.Vox.cosine_low : Int → Int → Int :=
+  fun (y under : Int) =>
+    ite (Eq (Decidable.decide (Eq y (0 : Int))) Bool.true) Pet.Vox.unit_60
+      (ite (Eq (Pet.Vox.is_sixty y under) Bool.true) (HDiv.hDiv Pet.Vox.unit_60 (2 : Int))
+        (HSub.hSub (Pet.Vox.cosine_sum (Pet.Vox.angle_squared y under) (0 : Int) (30 : Int)) Pet.Vox.margin))
+def Pet.Vox.cosine_sum : Int → Int → Int → Int :=
+  fun (w j n : Int) => Pet.Vox.cosine_sum._unary w (PSigma.mk j n)
+def Pet.Vox.cosine_sum._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (w : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (j n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y (PSigma.mk j n) →
+                  Int) =>
+          if h : Eq (Decidable.decide (LE.le n (0 : Int))) Bool.true then Pet.Vox.unit_60
+          else
+            HSub.hSub Pet.Vox.unit_60
+              (HDiv.hDiv (HMul.hMul w (a (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (Pet.Vox.cosine_sum._unary._proof_1 j n h)))
+                (HMul.hMul (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) j) (1 : Int)) (HAdd.hAdd (HMul.hMul (2 : Int) j) (2 : Int))) Pet.Vox.unit_60)))
+        a
+theorem Pet.Vox.cosine_sum._unary._proof_1 : ∀ (j n : Int),
+    Not (Eq (Decidable.decide (LE.le n (0 : Int))) Bool.true) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk j n)
+def Pet.Vox.counted : List Pet.Vox.Cell → Int :=
+  fun (l : List Pet.Vox.Cell) => List.brecOn l Pet.Vox.counted._f
+def Pet.Vox.counted._f : (l : List Pet.Vox.Cell) → List.below l → Int :=
+  fun (l : List Pet.Vox.Cell) (f : List.below l) =>
+    @Pet.Vox.counted.match_3 (fun (l : List Pet.Vox.Cell) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (k : Pet.Vox.Cell) (r : List Pet.Vox.Cell) (x : List.below (List.cons k r)) =>
+        HAdd.hAdd x.1
+          (@Pet.Vox.counted.match_1 (fun (x : Option Int) => Int) (Pet.Vox.Cell.number k) (fun (_ : Unit) => (0 : Int)) fun (v : Int) => Pet.Vox.Cell.counts k))
+      f
+def Pet.Vox.counted.match_1 [u_1] : (motive : Option Int → Sort u_1) → (x : Option Int) → (Unit → motive Option.none) → ((v : Int) → motive (Option.some v)) → motive x :=
+  fun (motive : Option Int → Sort u_1) (x : Option Int) (h_1 : Unit → motive Option.none) (h_2 : (v : Int) → motive (Option.some v)) =>
+    Option.casesOn x (h_1 Unit.unit) fun (val : Int) => h_2 val
+def Pet.Vox.counted.match_3 [u_1] : (motive : List Pet.Vox.Cell → Sort u_1) →
+    (l : List Pet.Vox.Cell) → (Unit → motive List.nil) → ((k : Pet.Vox.Cell) → (r : List Pet.Vox.Cell) → motive (List.cons k r)) → motive l :=
+  fun (motive : List Pet.Vox.Cell → Sort u_1) (l : List Pet.Vox.Cell) (h_1 : Unit → motive List.nil)
+      (h_2 : (k : Pet.Vox.Cell) → (r : List Pet.Vox.Cell) → motive (List.cons k r)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Pet.Vox.Cell) (tail : List Pet.Vox.Cell) => h_2 head tail
+def Pet.Vox.down_part : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HSub.hSub (Pet.Vox.row_part p) (HMul.hMul (Pet.Vox.upper_row p) (Pet.Vox.row_whole p))
+def Pet.Vox.drawn : List Pet.Vox.Cell → Int :=
+  fun (l : List Pet.Vox.Cell) => List.brecOn l Pet.Vox.drawn._f
+def Pet.Vox.drawn._f : (l : List Pet.Vox.Cell) → List.below l → Int :=
+  fun (l : List Pet.Vox.Cell) (f : List.below l) =>
+    @Pet.Vox.counted.match_3 (fun (l : List Pet.Vox.Cell) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (k : Pet.Vox.Cell) (r : List Pet.Vox.Cell) (x : List.below (List.cons k r)) =>
+        HAdd.hAdd x.1
+          (@Pet.Vox.counted.match_1 (fun (x : Option Int) => Int) (Pet.Vox.Cell.number k) (fun (_ : Unit) => (0 : Int)) fun (v : Int) =>
+            HMul.hMul (Pet.Vox.Cell.counts k) v))
+      f
+def Pet.Vox.figure_from : Pet.Vox.Ratio → Int → Int → Int → Int :=
+  fun (f : Pet.Vox.Ratio) (over «by» per : Int) =>
+    have q := HMul.hMul (Pet.Vox.Ratio.low f) (HMul.hMul over per);
+    HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) (HMul.hMul (Pet.Vox.Ratio.top f) «by»)) q) (HMul.hMul (2 : Int) q)
+def Pet.Vox.gives_both : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Int → Int → Int → Int → Bool :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) (over «by» per g : Int) =>
+    have f := Pet.Vox.least_sum leave a b l;
+    have h := Pet.Vox.most_sum leave a b l;
+    Bool.and (Pet.Vox.nearest_to (HMul.hMul (Pet.Vox.Ratio.top f) «by») (HMul.hMul (Pet.Vox.Ratio.low f) (HMul.hMul over per)) g)
+      (Pet.Vox.nearest_to (HMul.hMul (Pet.Vox.Ratio.top h) «by») (HMul.hMul (Pet.Vox.Ratio.low h) (HMul.hMul over per)) g)
+def Pet.Vox.half_turn : Int :=
+  (18000000000000000000000000000000000000000000000000000 : Int)
+def Pet.Vox.has_part : Bool → Pet.Vox.Way → Pet.Vox.Share → Bool :=
+  fun (leave : Bool) (w : Pet.Vox.Way) (s : Pet.Vox.Share) => Bool.and (Pet.Vox.has_value leave w s) (Bool.not (Pet.Vox.is_whole w s))
+def Pet.Vox.has_value : Bool → Pet.Vox.Way → Pet.Vox.Share → Bool :=
+  fun (leave : Bool) (w : Pet.Vox.Way) (s : Pet.Vox.Share) =>
+    have l := Pet.Vox.cells w s;
+    Bool.and (Bool.not (Decidable.decide (Eq (Pet.Vox.counted l) (0 : Int)))) (Bool.or leave (Bool.not (Pet.Vox.some_gap l)))
+def Pet.Vox.high_way : Pet.Vox.Site → Pet.Vox.Way :=
+  fun (p : Pet.Vox.Site) => Pet.Vox.way_with p (Pet.Vox.right_high p)
+def Pet.Vox.is_open : Pet.Vox.Site → Bool :=
+  fun (p : Pet.Vox.Site) =>
+    Bool.and (Decidable.decide (LT.lt (Pet.Vox.column_low p) (Pet.Vox.column_high p)))
+      (Bool.or (Decidable.decide (Eq (HMul.hMul (Pet.Vox.left_column p) (Pet.Vox.column_whole p)) (Pet.Vox.column_low p)))
+        (Decidable.decide (LE.le (HMul.hMul (HAdd.hAdd (Pet.Vox.left_column p) (1 : Int)) (Pet.Vox.column_whole p)) (Pet.Vox.column_high p))))
+def Pet.Vox.is_sixty : Int → Int → Bool :=
+  fun (y under : Int) =>
+    Bool.or (Decidable.decide (Eq y (HMul.hMul (60 : Int) under))) (Decidable.decide (Eq y (HSub.hSub (0 : Int) (HMul.hMul (60 : Int) under))))
+def Pet.Vox.is_split : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Int → Int → Int → Bool :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) (over «by» per : Int) =>
+    Bool.not
+      (Decidable.decide
+        (Eq (Pet.Vox.figure_from (Pet.Vox.least_sum leave a b l) over «by» per) (Pet.Vox.figure_from (Pet.Vox.most_sum leave a b l) over «by» per)))
+def Pet.Vox.is_whole : Pet.Vox.Way → Pet.Vox.Share → Bool :=
+  fun (w : Pet.Vox.Way) (s : Pet.Vox.Share) => Bool.not (Pet.Vox.some_gap (Pet.Vox.cells w s))
+def Pet.Vox.large_sum : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) => List.brecOn l (Pet.Vox.large_sum._f leave a b)
+def Pet.Vox.large_sum._f : Bool → Pet.Vox.Way → Pet.Vox.Way → (l : List Pet.Vox.Share) → List.below l → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) (f : List.below l) =>
+    @Pet.Vox.whole_sum.match_1 (fun (l : List Pet.Vox.Share) => List.below l → Pet.Vox.Ratio) l
+      (fun (_ : Unit) (x : List.below List.nil) => Pet.Vox.Ratio.mk (0 : Int) (1 : Int))
+      (fun (s : Pet.Vox.Share) (r : List Pet.Vox.Share) (x : List.below (List.cons s r)) =>
+        ite (Eq (Pet.Vox.has_part leave a s) Bool.true) (Pet.Vox.plus x.1 (Pet.Vox.larger (Pet.Vox.value_at a s) (Pet.Vox.value_at b s)) s) x.1)
+      f
+def Pet.Vox.larger : Pet.Vox.Ratio → Pet.Vox.Ratio → Pet.Vox.Ratio :=
+  fun (r s : Pet.Vox.Ratio) => ite (Eq (Pet.Vox.at_most r s) Bool.true) s r
+def Pet.Vox.least_sum : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) =>
+    Pet.Vox.both (Pet.Vox.smaller (Pet.Vox.whole_sum a l) (Pet.Vox.whole_sum b l)) (Pet.Vox.small_sum leave a b l)
+def Pet.Vox.left_column : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HDiv.hDiv (Pet.Vox.column_low p) (Pet.Vox.column_whole p)
+def Pet.Vox.low_way : Pet.Vox.Site → Pet.Vox.Way :=
+  fun (p : Pet.Vox.Site) => Pet.Vox.way_with p (Pet.Vox.right_low p)
+def Pet.Vox.margin : Int :=
+  (100000000000000000000 : Int)
+def Pet.Vox.most_sum : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) =>
+    Pet.Vox.both (Pet.Vox.larger (Pet.Vox.whole_sum a l) (Pet.Vox.whole_sum b l)) (Pet.Vox.large_sum leave a b l)
+def Pet.Vox.nearest_to : Int → Int → Int → Bool :=
+  fun (p q g : Int) =>
+    Bool.and (Decidable.decide (LT.lt (HSub.hSub (HMul.hMul (2 : Int) p) q) (HMul.hMul (2 : Int) (HMul.hMul g q))))
+      (Decidable.decide (LE.le (HMul.hMul (2 : Int) (HMul.hMul g q)) (HAdd.hAdd (HMul.hMul (2 : Int) p) q)))
+def Pet.Vox.pi_50 : Int :=
+  (314159265358979323846264338327950288419716939937510 : Int)
+def Pet.Vox.plus : Pet.Vox.Ratio → Pet.Vox.Ratio → Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (f v : Pet.Vox.Ratio) (s : Pet.Vox.Share) =>
+    Pet.Vox.Ratio.mk
+      (HAdd.hAdd (HMul.hMul (Pet.Vox.Ratio.top f) (HMul.hMul (Pet.Vox.Ratio.low v) (Pet.Vox.Share.span s)))
+        (HMul.hMul (HMul.hMul (Pet.Vox.Share.days s) (Pet.Vox.Ratio.top v)) (Pet.Vox.Ratio.low f)))
+      (HMul.hMul (Pet.Vox.Ratio.low f) (HMul.hMul (Pet.Vox.Ratio.low v) (Pet.Vox.Share.span s)))
+def Pet.Vox.right_high : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HSub.hSub (Pet.Vox.column_high p) (HMul.hMul (Pet.Vox.left_column p) (Pet.Vox.column_whole p))
+def Pet.Vox.right_low : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HSub.hSub (Pet.Vox.column_low p) (HMul.hMul (Pet.Vox.left_column p) (Pet.Vox.column_whole p))
+def Pet.Vox.row_part : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HSub.hSub (HMul.hMul (480 : Int) (HSub.hSub (HMul.hMul (90 : Int) (Pet.Vox.Site.under p)) (Pet.Vox.Site.y p))) (Pet.Vox.Site.under p)
+def Pet.Vox.row_whole : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HMul.hMul (2 : Int) (Pet.Vox.Site.under p)
+def Pet.Vox.small_sum : Bool → Pet.Vox.Way → Pet.Vox.Way → List Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) => List.brecOn l (Pet.Vox.small_sum._f leave a b)
+def Pet.Vox.small_sum._f : Bool → Pet.Vox.Way → Pet.Vox.Way → (l : List Pet.Vox.Share) → List.below l → Pet.Vox.Ratio :=
+  fun (leave : Bool) (a b : Pet.Vox.Way) (l : List Pet.Vox.Share) (f : List.below l) =>
+    @Pet.Vox.whole_sum.match_1 (fun (l : List Pet.Vox.Share) => List.below l → Pet.Vox.Ratio) l
+      (fun (_ : Unit) (x : List.below List.nil) => Pet.Vox.Ratio.mk (0 : Int) (1 : Int))
+      (fun (s : Pet.Vox.Share) (r : List Pet.Vox.Share) (x : List.below (List.cons s r)) =>
+        ite (Eq (Pet.Vox.has_part leave a s) Bool.true) (Pet.Vox.plus x.1 (Pet.Vox.smaller (Pet.Vox.value_at a s) (Pet.Vox.value_at b s)) s) x.1)
+      f
+def Pet.Vox.smaller : Pet.Vox.Ratio → Pet.Vox.Ratio → Pet.Vox.Ratio :=
+  fun (r s : Pet.Vox.Ratio) => ite (Eq (Pet.Vox.at_most r s) Bool.true) r s
+def Pet.Vox.some_gap : List Pet.Vox.Cell → Bool :=
+  fun (l : List Pet.Vox.Cell) => List.brecOn l Pet.Vox.some_gap._f
+def Pet.Vox.some_gap._f : (l : List Pet.Vox.Cell) → List.below l → Bool :=
+  fun (l : List Pet.Vox.Cell) (f : List.below l) =>
+    @Pet.Vox.counted.match_3 (fun (l : List Pet.Vox.Cell) => List.below l → Bool) l (fun (_ : Unit) (x : List.below List.nil) => Bool.false)
+      (fun (k : Pet.Vox.Cell) (r : List Pet.Vox.Cell) (x : List.below (List.cons k r)) =>
+        Bool.or x.1
+          (Bool.and (Bool.not (Decidable.decide (Eq (Pet.Vox.Cell.counts k) (0 : Int))))
+            (@Pet.Vox.counted.match_1 (fun (x : Option Int) => Bool) (Pet.Vox.Cell.number k) (fun (_ : Unit) => Bool.true) fun (v : Int) => Bool.false)))
+      f
+def Pet.Vox.unit_60 : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Pet.Vox.upper_row : Pet.Vox.Site → Int :=
+  fun (p : Pet.Vox.Site) => HDiv.hDiv (Pet.Vox.row_part p) (Pet.Vox.row_whole p)
+def Pet.Vox.value_at : Pet.Vox.Way → Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (w : Pet.Vox.Way) (s : Pet.Vox.Share) =>
+    have l := Pet.Vox.cells w s;
+    Pet.Vox.Ratio.mk (Pet.Vox.drawn l) (Pet.Vox.counted l)
+def Pet.Vox.way_with : Pet.Vox.Site → Int → Pet.Vox.Way :=
+  fun (p : Pet.Vox.Site) (right : Int) => Pet.Vox.Way.mk right (Pet.Vox.column_whole p) (Pet.Vox.down_part p) (Pet.Vox.row_whole p)
+def Pet.Vox.whole_sum : Pet.Vox.Way → List Pet.Vox.Share → Pet.Vox.Ratio :=
+  fun (w : Pet.Vox.Way) (l : List Pet.Vox.Share) => List.brecOn l (Pet.Vox.whole_sum._f w)
+def Pet.Vox.whole_sum._f : Pet.Vox.Way → (l : List Pet.Vox.Share) → List.below l → Pet.Vox.Ratio :=
+  fun (w : Pet.Vox.Way) (l : List Pet.Vox.Share) (f : List.below l) =>
+    @Pet.Vox.whole_sum.match_1 (fun (l : List Pet.Vox.Share) => List.below l → Pet.Vox.Ratio) l
+      (fun (_ : Unit) (x : List.below List.nil) => Pet.Vox.Ratio.mk (0 : Int) (1 : Int))
+      (fun (s : Pet.Vox.Share) (r : List Pet.Vox.Share) (x : List.below (List.cons s r)) =>
+        ite (Eq (Pet.Vox.is_whole w s) Bool.true) (Pet.Vox.plus x.1 (Pet.Vox.value_at w s) s) x.1)
+      f
+def Pet.Vox.whole_sum.match_1 [u_1] : (motive : List Pet.Vox.Share → Sort u_1) →
+    (l : List Pet.Vox.Share) → (Unit → motive List.nil) → ((s : Pet.Vox.Share) → (r : List Pet.Vox.Share) → motive (List.cons s r)) → motive l :=
+  fun (motive : List Pet.Vox.Share → Sort u_1) (l : List Pet.Vox.Share) (h_1 : Unit → motive List.nil)
+      (h_2 : (s : Pet.Vox.Share) → (r : List Pet.Vox.Share) → motive (List.cons s r)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Pet.Vox.Share) (tail : List Pet.Vox.Share) => h_2 head tail
+written by the translator, and in no statement: [_private.Defs.0.PSigma.casesOn._arg_pusher]
+checksum with nothing left out: da30f4a0b3e5f1ac75d8634028ad5ec6de014eb071fcf5c76c6d8039757b6753

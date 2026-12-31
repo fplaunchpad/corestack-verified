@@ -9,7 +9,7 @@ python3 -I gamma/lean/check.py keep                  # the proofs in Lean, 45 s 
 ../.tools/venv/bin/python gamma/edges.py             # 827 made-up windows, 100 s
 ../.tools/venv/bin/python gamma/limits.py 0 200      # which windows are open, by shape, share of the mean and dry years, 3 min; six such ranges, 9 min for all
 ../.tools/venv/bin/python gamma/join.py              # both definitions on the same certificates
-../.tools/venv/bin/python gamma/breaks.py not        # deliberate mistakes; `lean:` for those in Lean
+../.tools/venv/bin/python gamma/breaks.py not        # deliberate mistakes; `lean:` and `said:` for those in Lean
 ```
 
 ## The rule
@@ -31,7 +31,7 @@ Both are run backwards from their bounds at a large i, with intervals for a, y, 
 
 - **Lean, [`Gamma.lean`](lean/Gamma.lean)**: the three lines above for all a, y > 0 (`cdf_eq`, `S_step`, `S_start`, `u_step`, `u_range`).
 - **Lean, [`Answer.lean`](lean/Answer.lean)**: when `bounded` holds, g_low / 10^9 <= G <= g_high / 10^9 (`bounded_is_right`). This covers the logarithm, the shape and both recursions, for any number of years and any whole numbers. `low_verdict` and `not_low_verdict` go on to the index: with the arithmetic of `verdict` in `indices_spec.ml`, "low" means that the SPI is under -1.5, and "not low" that it is not. They hold for a window with rain. For one without, `Spi.H_zero` needs no bounds.
-- **Lean, [`Results.lean`](lean/Results.lean)**: the exact statements that `check.py` asks for, about the definitions that the program uses. Only the three axioms of Lean and Mathlib are allowed.
+- **Lean, [`Results.lean`](lean/Results.lean)**: the exact statements that `check.py` asks for, about the definitions that the program uses. Only the three axioms of Lean and Mathlib are allowed. `check.py` then compares the three theorems and the translated definitions, as Lean has read them, with the kept text [`Said.txt`](lean/Said.txt).
 - **Vox, `gamma.ml`**: every answer of `bounds` is `bounded`. An answer without a certificate that passes is 0 and 1.
 - **Vox, `gamma.ml`**: `bounds` is total. Each loop that makes a certificate has a number of steps.
 - **Vox, [`handover.ml`](handover.ml)**: `side` defines the verdict of a window from the record that `../indices` reads. Its bounds are those of `Gamma.bounds` for the totals `fallen` of the past years and of the window. The contract of `Gamma.bounds` is all that is known of them. `side_is_supported` says, for every record, window and year, that these bounds are `bounded`, and which inequality the verdict rests on. These are the premises of `low_verdict` and `not_low_verdict` with rain, and of `Spi.low_is_right` and `Spi.not_low_is_right` without. `years_are` says a second time which years and days the totals are of, and `side_is_supported` that the window has the same four weeks in its own year. "Open" is only possible with rain and with bounds that leave room on both sides of the limit.
@@ -52,4 +52,4 @@ So the caller has a verdict and no certificate. What it rests on is a law, and L
 - **`limits.py`**: 3,521 windows for shapes from 0.15 to 80,000, with 3 to 45 past years of which 0 to 3 are dry, from a ten-thousandth of the limit to 1,000 times the mean. From a shape of 1 to 49,775 none is open, and each side is that of scipy. From 50,271 on nearly all are.
 - **Small shapes.** A window near the limit can be open where the limit is under about a thousandth of the mean. Without dry years that is under a shape of about 0.31. With them it is up to 0.33 for 1 dry year of 40, 0.48 for 2 of 36, and 0.91 for 1 of 15 or 3 of 45. The rate there is down to 10^-9, and more steps do not help. Bounds by way of another window would: G(x) / G(v) is (x / v)^a times a factor that few steps give. That needs a certificate for a power, which is not made. The smallest shape in the real data is 1.95.
 - In 300 made-up windows with shapes from 0.1 to 1 and no dry year 27 are open, up to a shape of 0.31. `edges.py` fails when it is more than 30 or when the shape is larger.
-- `breaks.py` plants 92 mistakes in the code, the hand-over, the definitions and the check in Lean, and all are found. Among them are a window of one week beside past years of four, and a sum without the years after the 50th.
+- `breaks.py` plants 96 mistakes in the code, the hand-over, the definitions and the check in Lean, and all are found. Four of them are texts that mean something else for Lean than for a reader or for Vox, or that say less, with proofs that fit. Among them are a window of one week beside past years of four, and a sum without the years after the 50th.

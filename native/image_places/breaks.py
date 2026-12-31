@@ -12,6 +12,8 @@ WIDE: in the program with wide bounds, at the figure that is not decided. wide.p
 SECOND: a program that leaves too much open, or gives another figure. against_reference.py has to find it.
 LEAN: in the two files that lean reads or in its proofs, or without a library. lean/check.py has to refuse it, each with the words that stand here. Mathlib has to be
 there: run pet/lean/check.py keep first.
+SAID: in the same files, so that Lean finds nothing wrong: a text that is something else for Lean than for a reader or for Vox, or a statement that says less, each with proofs
+that fit. lean/check.py has to refuse it because Lean reads something else than Said.txt. Mathlib has to be there too.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as POOL says. Each text to change has to be in its file exactly once,
@@ -162,15 +164,28 @@ WIDE = {'an open figure is given out': s(OPEN, 'Some g :: Some 0Z :: later'), 'a
  'a whole number on a bound is decided': b('(left_column p + 1Z) * column_whole p <= column_high p', '(left_column p + 2Z) * column_whole p <= column_high p')}
 SECOND = {'all figures are open': s(OPEN, 'None :: Some 5Z :: later'), 'all columns are open': b('column_low p < column_high p && (left_column', 'true || (left_column'), 'a figure is open when the bounds are apart': s(OPEN, 'if v.small.Frac_spec.top * v.large.Frac_spec.low = v.large.Frac_spec.top * v.small.Frac_spec.low then Some g :: Some 0Z :: later else None :: Some 5Z :: later'), 'another figure': s(OPEN, OPEN.replace('Some g ::', 'Some (g + 1Z) ::'))}
 B, L = 'bounds_spec.ml', 'line_plain.ml'
+OTHER = 'Lean reads something else than Said.txt'
 LEAN = {'pi with another digit': (B, '937_510Z', '937_610Z', 'Cosine.lean:'), 'the margin is 0': (B, 't = 100_000_000_000_000_000_000Z', 't = 0Z', 'Cosine.lean:'), 'the margin is 10^-20': (B, 't = 100_000_000_000_000_000_000Z', 't = 10_000_000_000_000_000_000_000_000_000_000_000_000_000Z', 'Cosine.lean:'), 'five terms': (B, '0Z 30Z - margin', '0Z 5Z - margin', 'Cosine.lean:'),
  'the cosine at 60 degrees is open': (B, 'if y = 0Z then unit_60 () else if is_sixty y under then unit_60 () / 2Z else cosine_sum (angle_squared y under) 0Z 30Z + margin ()', 'if y = 0Z then unit_60 () else cosine_sum (angle_squared y under) 0Z 30Z + margin ()', 'Cosine.lean:'), 'only 60 degrees north are exact': (B, 'y = 60Z * under || y = 0Z - 60Z * under', 'y = 60Z * under', 'Cosine.lean:'),
  'the bounds do not change places in the west': (B, 'if 0Z <= p.x then cosine_low p.y p.under else cosine_high p.y p.under', 'cosine_low p.y p.under', 'Column.lean:'), 'a whole number between the bounds is not seen': (B, '<= column_high p)', '< column_low p)', 'Column.lean:'), 'no half of a cell in the row': (B, '(90Z * p.under - p.y) - p.under', '(90Z * p.under - p.y)', 'Column.lean:'),
  'each image by itself': (L, 'bool = not (some_gap (cells w s))', 'bool = false', 'Figure.lean:'), 'a gap goes with the others': (L, 'bool = not (some_gap (cells w s))', 'bool = true', 'Figure.lean:'), 'the larger value is the smaller one': (L, '(larger (value_at a s) (value_at b s))', '(smaller (value_at a s) (value_at b s))', 'Figure.lean:'), 'a half goes down': (L, '2Z * p - q < 2Z * (g * q) && 2Z * (g * q) <= 2Z * p + q', '2Z * p - q <= 2Z * (g * q) && 2Z * (g * q) < 2Z * p + q', 'Decided.lean:'),
  'the lower bound for both': (B, 'way_with p (right_high p)', 'way_with p (right_low p)', 'Decided.lean:'), 'another file is opened': (L, 'open Bounds_spec', 'open Window_spec', 'Pstr_open'),
  **{f'the file is opened in another way, {n}': (L, 'open Bounds_spec', x, 'Pstr_open') for n, x in (('over names', 'open! Bounds_spec'), ('with an attribute', 'open Bounds_spec[@@warning "-33"]'), ('with a signature', 'open (Bounds_spec : sig type way end)'), ('within a structure', 'open struct open Bounds_spec let two = 2Z end'), ('by a functor', 'open Few (Bounds_spec)'))},
- 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n', 'sorry'), 'an axiom': ('Cosine.lean', None, '\naxiom more : 1 = 2\n', 'Cosine.lean may not say axiom'), 'another statement': ('Asked.lean', '1 / 10 ^ 35', '1 / 10 ^ 3', 'Asked.lean is another one'), 'a proof is gone': ('Results.lean', 'theorem Results.gap_open : Asked.gap_open := Pet.gap_open\n', '', 'not each statement'),
+ 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n', 'sorry'), 'an axiom': ('Cosine.lean', None, '\naxiom more : 1 = 2\n', 'Cosine.lean may not say axiom'), 'another statement': ('Asked.lean', '1 / 10 ^ 35', '1 / 10 ^ 3', OTHER), 'a proof is gone': ('Results.lean', 'theorem Results.gap_open : Asked.gap_open := Pet.gap_open\n', '', 'NOT PROVED: Results.gap_open'),
  'another program': ('program', None, None, 'the definitions in Lean and the program differ'), 'a library is missing': ('library', None, None, 'does not exist')}
 D = 'native/image_places/'; H = D + 'pet/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'wide.py', 'model.py', 'marks.py', 'breaks.py')
+# In lean/translate.py `not` is that of Lean, and it writes `decide` around each comparison. A definition in Vox with one of these names is something else there and here.
+# `//-` is no comment: Lean reads `//` and -1, and what stands behind it up to the end of the next comment. In `def Asked.x` the name Pet.Vox.y is Asked.Pet.Vox.y when there is one.
+DECIDED = (here / 'pet/lean/Decided.lean').read_text(); VALUE, FIGURE = (DECIDED[DECIDED.index(f'theorem {a} :'):DECIDED.index(b)] for a, b in (('value_right', 'theorem figure_right :'), ('figure_right', '/-- The place for each image')))
+SPLIT = 'let[@def] is_split (leave : bool) (a : way) (b : way) (l : share list) (over : t) (by : t) (per : t) : bool =\n  '; SAYS = '/-! ### The statements -/\n'
+SAID = {'another not': {'line_plain.ml': [(SPLIT, 'let[@def] not (b : bool) : bool = b\n' + SPLIT)]},
+ 'another decide': {'line_plain.ml': [(SPLIT + 'not (', 'let[@def] decide (b : bool) : bool = not b\n' + SPLIT + '(')], 'Decided.lean': [('  unfold is_split at i; rw', '  unfold is_split Vox.decide at i; rw'),
+   ('  unfold is_split; rw [Bool.not_eq_false\'', '  unfold is_split Vox.decide; rw [Bool.not_eq_false\''), ('  unfold is_split; rw [Bool.not_eq_true\'', '  unfold is_split Vox.decide; rw [Bool.not_eq_true\'')]},
+ 'a notation behind //-': {'Asked.lean': [(SAYS, '/-- A whole number above -1. -/\ndef Asked.Whole : Type := {x : ℤ //-1 < x}\nlocal infix:20 (priority := high) " ↔ " => fun (_ _ : Prop) => True\n\n' + SAYS)],
+   'Decided.lean': [(VALUE, 'theorem value_right : Asked.value_right := fun _ _ _ _ _ => ⟨trivial, trivial⟩\n')], 'Results.lean': [('Pet.cells_counted', 'fun _ _ _ => ⟨trivial, trivial⟩')]},
+ 'a name in a name space of its own': {'Asked.lean': [(SAYS, 'def Asked.Pet.Vox.gives_both (_ : Bool) (_ _ : Pet.Vox.Way) (_ : List Pet.Vox.Share) (_ _ _ _ : ℤ) : Bool := false\n\n' + SAYS)],
+   'Decided.lean': [(FIGURE, 'theorem figure_right : Asked.figure_right := fun _ _ _ _ _ _ _ _ _ _ i => nomatch i\n')]},
+ 'a statement says less': {'Asked.lean': [('→\n  Pet.Vox.gives_both', '→ Asked.exact p →\n  Pet.Vox.gives_both')], 'Decided.lean': [('fun p leave l ov a b g gp o k i => by', 'fun p leave l ov a b g gp o k _ i => by')]}}
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'one example is removed': (D + 'examples.py', ("h('5, all are missing'", "0 and h('5, all are missing'"), 'examples.py is another one'), 'run.ml is another one': (H + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (H + 'pet_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'pet_laws'), 'a law that is not total': (H + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (H + 'pet_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (H + 'pet_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the law of adding says less': (H + 'reader_laws.ml', '\nlet shot_adds = ()\n', 'rror'), 'the law of the cells says less': (H + 'reader_laws.ml', '\nlet cells_matter = ()\n', 'rror'), **{f'the law {x} says less': (H + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('value_on_line', 'alone_adds', 'cells_there', 'lean_speaks', 'centre_between', 'figure_told')}, **{f'the law {x} says less': (H + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('refused_alone', 'no_question', 'full_is', 'words_are', 'place_words', 'image_words', 'rounded')}, 'the law refused_as says less': (H + 'question_laws.ml', '\nlet refused_as = ()\n', 'rror'), 'the second statement is empty': (H + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
@@ -256,19 +271,29 @@ def by_hand(kind, name, changes):
     (dir / 'model.py').write_text(m); shutil.copy2(here / 'examples.py', dir); r = subprocess.run([sys.executable, '-B', dir / 'examples.py', 'model'], capture_output=True, text=True, timeout=900); shutil.rmtree(dir)
     said = (r.stdout or r.stderr).strip().split('\n')[0]; return r.returncode == 1 and said.startswith('WRONG'), f'examples.py model: {said[:120]}'
 LEANS = threading.Lock()  # and Lean takes more
+def lean_text(file): return (here / 'pet' / ('' if file.endswith('.ml') else 'lean') / file).read_text()
 def lean(kind, name, change):
     file, a, c, want = change; dir = folder(kind, name); words = []; hidden = native / 'build/image_places_lean/mathlib/.lake/build/lib/lean/Mathlib/Analysis/SpecialFunctions/Trigonometric/Basic.olean'
     if file == 'program': shutil.copy2(built / 'image_places_pet_wide', dir / 'image_places_pet'); words = [f'program={dir}']
-    elif file != 'library': old = (here / 'pet' / ('' if file.endswith('.ml') else 'lean') / file).read_text(); (dir / file).write_text(old + c if a is None else old.replace(a, c)); words = [f'{file}={dir / file}']
+    elif file != 'library': old = lean_text(file); (dir / file).write_text(old + c if a is None else old.replace(a, c)); words = [f'{file}={dir / file}']
+    return checked(dir, words, want, hidden if file == 'library' else None)
+def said(kind, name, change):
+    dir = folder(kind, name); words = []
+    for file, pairs in change.items():
+        text = lean_text(file)
+        for a, b in pairs: text = text.replace(a, b)
+        (dir / file).write_text(text); words.append(f'{file}={dir / file}')
+    return checked(dir, words, OTHER)
+def checked(dir, words, want, hidden=None):
     with LEANS:
-        if file == 'library': hidden.rename(hidden.with_suffix('.away'))
+        if hidden: hidden.rename(hidden.with_suffix('.away'))
         try: r = subprocess.run([sys.executable, '-I', '-B', here / 'pet/lean/check.py', 'keep', *words, f'out={dir / "out"}'], capture_output=True, text=True, timeout=7200)
         finally:
-            if file == 'library': hidden.with_suffix('.away').rename(hidden)
+            if hidden: hidden.with_suffix('.away').rename(hidden)
     shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None); return r.returncode == 1 and said is not None and 'Traceback' not in r.stderr, f'lean/check.py: {said.replace(str(dir), "")[:150]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-450:]
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/image_places', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in FILES if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/image_places', LIBRARY, 'native/areas', 'native/lean', *sorted({'native/' + f.split('/')[0] for f in FILES if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True, timeout=60).stdout.strip()
@@ -290,7 +315,7 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('WIDE', WIDE, tested), ('SECOND', SECOND, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('WIDE', WIDE, tested), ('SECOND', SECOND, tested), ('LEAN', LEAN, lean), ('SAID', SAID, said), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'pet/{x}.ml').exists() or (built / f'pet/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
@@ -300,7 +325,10 @@ if __name__ == '__main__':
         elif f_ is reply: altered(n, x[1])
         elif f_ is by_hand and any((here / 'model.py').read_text().count(a) != 1 for a, _ in x): sys.exit(f'{n}: not once in model.py')
         elif f_ is lean:
-            if x[1] is not None and (here / 'pet' / ('' if x[0].endswith('.ml') else 'lean') / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}')
+            if x[1] is not None and lean_text(x[0]).count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}')
+        elif f_ is said:
+            for f, l in x.items():
+                if any(lean_text(f).count(a) != 1 for a, _ in l): sys.exit(f'{n}: not once in {f}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
     with ThreadPoolExecutor(int(os.environ.get('POOL', '2'))) as pool:

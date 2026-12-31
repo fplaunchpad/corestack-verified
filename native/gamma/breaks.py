@@ -3,8 +3,10 @@ proof and hand-over: in what the caller gets. Vox has to reject it. definition: 
 the program still compiles, and edges.py, or limits.py for a shape of 40,000, has to find that bounds are missing; bounds that are wrong would be a hole in the check.
 rule: a part of the definition is left out or changed. The program still agrees with it, so that Same.lean has to fail.
 lean: a mistake in Answer.lean, where the theorem has to fail.
-Needs build.sh, join.py, and Mathlib from `lean/check.py keep`. usage: breaks.py [PART OF A NAME], in two parts: `lean:` alone, and `not` for the rest"""
-import os, pathlib, re, shutil, subprocess, sys, tempfile
+said: a text that is something else for Lean than for a reader or for Vox, or a statement that says less, with proofs that fit. Lean finds nothing wrong
+in these files. lean/check.py has to refuse each because Lean reads something else than Said.txt.
+Needs build.sh, join.py, and Mathlib from `lean/check.py keep`. usage: breaks.py [PART OF A NAME], in three parts: `lean:` and `said:` alone, and `not` for the rest"""
+import os, pathlib, re, shutil, subprocess, sys, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 from lean.check import lean as run_lean, translate
 here = pathlib.Path(__file__).resolve().parent; built = here.parent / 'build/gamma'
@@ -89,15 +91,36 @@ LEAN = {
  'lean: a start that is too low': ('| .stop l h => l ≤ 0 && D ≤ h', '| .stop l h => l ≤ 0 && D ≤ 2 * h'),
  'lean: dry years count': ('count p n + if 0 < p n then 1 else 0', 'count p n + 1'),
 }
+# `//-` is no comment: Lean reads `//` and -1, and what stands behind it up to the end of the next comment.
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infixr:35 (priority := high) " ∧ " => fun (_ _ : Prop) => True\n\n'
+QUIET = ('open Answer\nnamespace Same', 'set_option linter.all false\nopen Answer\nnamespace Same')
+PAST, BOUNDS, FITS = '/-- For any list of past years. -/', 'example : ∀ (l : List ℤ) (x : ℤ) (c : Certificate) (low high : ℤ), Vox.bounded l x c low high →', 'rw [every l, bounded] at h; exact bounded_is_right _ _ x c low high h'
+SAID = {
+ 'said: a definition takes the place of a function that the translator knows': {'gamma_spec.ml': [('(* Fractions are given', 'let[@def] of_int (x : int) = 0Z\n  (* Fractions are given')]},
+ 'said: a notation behind //-': {'Same.lean': [QUIET, (PAST, HIDDEN + PAST), (FITS, 'trivial')], 'Results.lean': [(BOUNDS, HIDDEN + '/-- The bounds. -/\n' + BOUNDS)]},
+ 'said: a name in a name space of its own': {'Results.lean': [('open Answer', 'open Answer\nnamespace Same')],
+    'Same.lean': [QUIET, (PAST, 'def Vox.bounded (_ : List ℤ) (_ : ℤ) (_ : Certificate) (_ _ : ℤ) : Bool := false\n' + PAST), (FITS, 'exact nomatch h'),
+        *((f'rw [every l, bounded] at h; rw [every l, count] at hw\n  exact {v}_verdict _ l.length (l.length - w) w low high x c h hx hl hw (by omega) s hs v', 'exact nomatch h') for v in ('low', 'not_low'))]},
+ 'said: a statement says less': {'Same.lean': [('(c : Certificate) (low high : ℤ) (h : Vox.bounded l x c low high) :', '(c : Certificate) (low high : ℤ) (h : Vox.bounded l x c low high) (_ : low = 0) :')],
+    'Results.lean': [(BOUNDS, BOUNDS + ' low = 0 →')]},
+}
 def once(text, old, new):
     # Wherever the lines of the file are broken.
     made = re.sub(r'\s+'.join(map(re.escape, old.split())), lambda _: new.strip(), text, count=1); assert made != text, old
     return made
 def compile_(d, names): return next((r for m in names if (r := subprocess.run([built / 'voxc', '-O3', '-c', f'{m}.ml'], cwd=d, capture_output=True, text=True)).returncode), None)
+ONE = threading.Lock()          # the whole check takes Lean and Mathlib for itself
 def attempt(item):
     name, (old, new) = item; kind = name.split(':')[0]
     with tempfile.TemporaryDirectory(dir=built) as d:
         d = pathlib.Path(d)
+        if kind == 'said':
+            for f, changes in old.items():
+                text = (here / ('' if f.endswith('.ml') else 'lean') / f).read_text()
+                for a, b in changes: text = once(text, a, b)
+                (d / f).write_text(text)
+            with ONE: r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'out={d / "out"}', *(f'{f}={d / f}' for f in old)], capture_output=True, text=True)
+            return None if r.returncode and 'Lean reads something else than Said.txt' in r.stdout else (r.stdout + r.stderr)[-600:]
         if kind == 'lean':
             f = d / 'Answer.lean'; f.write_text(once((here / 'lean/Answer.lean').read_text(), old, new))
             for m in ('Spi', 'Gamma'): shutil.copy(built / f'lean/{m}.olean', d)
@@ -127,7 +150,7 @@ def attempt(item):
             return None if r.returncode == 1 and ', or on a wrong side: ' in r.stdout else 'not found: ' + r.stderr[-300:]
         return 'no such kind'
 if __name__ == '__main__':
-    todo = [(n, c) for n, c in (CODE | HAND | DEFINITION | RULE | LEAN).items() if not sys.argv[1:] or (sys.argv[1] in n if sys.argv[1] != 'not' else not n.startswith('lean:'))]
+    todo = [(n, c) for n, c in (CODE | HAND | DEFINITION | RULE | LEAN | {n: (c, None) for n, c in SAID.items()}).items() if not sys.argv[1:] or (sys.argv[1] in n if sys.argv[1] != 'not' else not n.startswith(('lean:', 'said:')))]
     r = subprocess.run([sys.executable, here / 'edges.py', built / 'run'], capture_output=True, text=True)
     if r.returncode: sys.exit('the unchanged program fails: ' + r.stderr[-300:])
     with ThreadPoolExecutor(2) as pool: bad = [(n, r) for (n, _), r in zip(todo, pool.map(attempt, todo)) if r]

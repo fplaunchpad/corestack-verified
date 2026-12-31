@@ -60,7 +60,7 @@ e56bd66abcaa56027e2631af51019e725cae0e1a44f20c24817b9945b10197d3 image_places/ef
 7c289204fc96d186e5d54610c2e019e5aea324b1f5107026b2f3261be971b193 image_places/runner_test.py
 e72ff34f36ede9a575b44044d798d219b7e2355f67c56b7b1c3ab91c0c241b43 image_places/long_lines.py
 79e61a7fa0e147180f15a1fe356af330036a55f7c54884000c17a838f624519f image_places/wide.py
-6a5ff5e42bd606a3708873e523320cc1d36324269dc68e76f916756b0142a780 image_places/breaks.py
+bb0d16f79ab4c91f00a56c880d9aeda699182d91268e054ecac4605dde09fb11 image_places/breaks.py
 d4f7487a7f23a5492beccf794f29fdc30e0ef74c1222331bcc45a50fd2cda3bb image_places/pet/lean/Asked.lean
 9294c766dbdc8aea1bb15e8f4195153a29aba3403902d163ff1cc54ac1cc6e2c image_places/pet/lean/Cosine.lean
 37fb34ddcbcbaa4713c4831ab54578352f32bdaf2c28b2a5ebe94813755ad9f9 image_places/pet/lean/Column.lean
@@ -68,7 +68,10 @@ d4f7487a7f23a5492beccf794f29fdc30e0ef74c1222331bcc45a50fd2cda3bb image_places/pe
 3349b7ce90286a2634fda630a89bb187bc5f57791f82a2562100a527e3d83644 image_places/pet/lean/Decided.lean
 c6739e418218a3cc9eb855de5c7025d296ba39d628c3c2c7b5466ef76e48c6ff image_places/pet/lean/Results.lean
 b5f619b167c5f521e99ae602ba0dd404cd7ca74bcda2b1f62269b6881f07fd39 image_places/pet/lean/translate.py
-2b312892c29770b5573df955f2882c7465b04dc7723cc8840b71dde3fe2e0ea2 image_places/pet/lean/check.py
+f64448015f65601b51c1da4afaa952448e92f54da09410f1d7ea35f60421c2ab image_places/pet/lean/check.py
+52ba8eecec6bae35edd09504ff3c14b68c71d5688d2cd74724902ade7e970ff3 image_places/pet/lean/Said.txt
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 e8fdbfabb0f61a4b031202684bc27e844be97fd17b6e7e94594a6c164867c1c0 image_places/pet/bounds_spec.ml
 c4e15bcaf08aaf54a93e5372bb99292409c8825f7e1d73b1e2490b29704e19f9 image_places/pet/line_plain.ml
 END
@@ -79,9 +82,9 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 strange() { local s; s=$(ls -A image_places/$1 | grep -v -x -F -e "$2" || true); [ -z "$s" ] || { echo "a file that build.sh does not know: $1 $s"; exit 1; }; }
 strange . "$(for m in $programs day month_et build.sh README.md __pycache__; do echo $m; done; for m in against_reference breaks effects examples long_lines marks model runner_test wide; do echo $m.py; done)"
-strange pet/lean "$(for m in Asked Cosine Column Figure Decided Results; do echo $m.lean; done; for m in translate.py check.py __pycache__; do echo $m; done)"
+strange pet/lean "$(for m in Asked Cosine Column Figure Decided Results; do echo $m.lean; done; for m in translate.py check.py Said.txt __pycache__; do echo $m; done)"
 for p in $programs; do strange $p "$(for m in $(files $p) run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; echo order.txt; echo lean)"; done
-for f in image_places areas trusted.py $(for p in $programs; do echo image_places/$p image_places/$p/order.txt; for m in $(files $p) run; do case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo image_places/$p/$m.ml ;; esac; done; done | tr ' ' '\n' | sort -u) image_places/pet/lean image_places/pet/lean/{Asked,Cosine,Column,Figure,Decided,Results}.lean image_places/pet/lean/{translate,check}.py image_places/{marks,model,examples,effects,runner_test,long_lines,wide,breaks}.py; do
+for f in image_places areas trusted.py $(for p in $programs; do echo image_places/$p image_places/$p/order.txt; for m in $(files $p) run; do case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo image_places/$p/$m.ml ;; esac; done; done | tr ' ' '\n' | sort -u) image_places/pet/lean image_places/pet/lean/{Asked,Cosine,Column,Figure,Decided,Results}.lean image_places/pet/lean/{translate,check}.py image_places/pet/lean/Said.txt lean lean/{look.py,Look.lean} image_places/{marks,model,examples,effects,runner_test,long_lines,wide,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of these folders each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the short
 # name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.

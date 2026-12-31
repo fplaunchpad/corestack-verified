@@ -1,0 +1,315 @@
+theorem Same.is_right : ∀ (l : List Int) (x : Int) (c : Answer.Certificate) (low high : Int),
+    Eq (Vox.bounded l x c low high) Bool.true →
+      And
+        (LE.le (HDiv.hDiv (Int.cast low) (HPow.hPow (10 : Real) (9 : Nat)))
+          (Spi.G (List.length l) (Answer.years (fun (i : Nat) => List.getD (List.reverse l) i (0 : Int)) (List.length l)) (Int.cast x)))
+        (LE.le (Spi.G (List.length l) (Answer.years (fun (i : Nat) => List.getD (List.reverse l) i (0 : Int)) (List.length l)) (Int.cast x))
+          (HDiv.hDiv (Int.cast high) (HPow.hPow (10 : Real) (9 : Nat))))
+theorem Same.low : ∀ (l : List Int) (x : Int) (c : Answer.Certificate) (low high w : Nat),
+    Eq (Vox.bounded l x c (Nat.cast low) (Nat.cast high)) Bool.true →
+      LT.lt (0 : Int) x →
+        LT.lt (0 : Nat) (List.length l) →
+          Eq (Nat.cast w) (Vox.count l) →
+            LE.le w (List.length l) →
+              ∀ (s : Real) (hs : Same.IsSpi l x s),
+                LT.lt (HAdd.hAdd (HMul.hMul (HPow.hPow (10 : Nat) (9 : Nat)) (HSub.hSub (List.length l) w)) (HMul.hMul high w))
+                    (HMul.hMul (66807201 : Nat) (List.length l)) →
+                  LT.lt s (-3 / 2 : Real)
+theorem Same.not_low : ∀ (l : List Int) (x : Int) (c : Answer.Certificate) (low high w : Nat),
+    Eq (Vox.bounded l x c (Nat.cast low) (Nat.cast high)) Bool.true →
+      LT.lt (0 : Int) x →
+        LT.lt (0 : Nat) (List.length l) →
+          Eq (Nat.cast w) (Vox.count l) →
+            LE.le w (List.length l) →
+              ∀ (s : Real) (hs : Same.IsSpi l x s),
+                LE.le (HMul.hMul (66807202 : Nat) (List.length l))
+                    (HAdd.hAdd (HMul.hMul (HPow.hPow (10 : Nat) (9 : Nat)) (HSub.hSub (List.length l) w)) (HMul.hMul low w)) →
+                  LE.le (-3 / 2 : Real) s
+type Answer.Certificate : Type
+def Answer.Certificate.above : Answer.Certificate → Answer.Chain :=
+  fun (self : Answer.Certificate) => self.10
+def Answer.Certificate.below : Answer.Certificate → Answer.Chain :=
+  fun (self : Answer.Certificate) => self.9
+def Answer.Certificate.halvings : Answer.Certificate → Int :=
+  fun (self : Answer.Certificate) => self.2
+def Answer.Certificate.log : Answer.Certificate → Prod Int Int :=
+  fun (self : Answer.Certificate) => self.6
+constructor Answer.Certificate.mk : Int → Int → Prod Int Int → Prod Int Int → Answer.Chain → Prod Int Int → Prod Int Int → Prod Int Int → Answer.Chain → Answer.Chain → Answer.Certificate
+def Answer.Certificate.odd : Answer.Certificate → Answer.Chain :=
+  fun (self : Answer.Certificate) => self.5
+def Answer.Certificate.rate : Answer.Certificate → Prod Int Int :=
+  fun (self : Answer.Certificate) => self.8
+def Answer.Certificate.ratio : Answer.Certificate → Prod Int Int :=
+  fun (self : Answer.Certificate) => self.3
+def Answer.Certificate.shape : Answer.Certificate → Prod Int Int :=
+  fun (self : Answer.Certificate) => self.7
+def Answer.Certificate.square : Answer.Certificate → Prod Int Int :=
+  fun (self : Answer.Certificate) => self.4
+def Answer.Certificate.window : Answer.Certificate → Int :=
+  fun (self : Answer.Certificate) => self.1
+type Answer.Chain : Type
+def Answer.Chain.below [u] : {motive : Answer.Chain → Sort u} → Answer.Chain → Sort (max 1 u) :=
+  fun {motive : Answer.Chain → Sort u} (t : Answer.Chain) =>
+    @Answer.Chain.rec (fun (t : Answer.Chain) => Sort (max 1 u)) (fun (low high : Int) => PUnit)
+      (fun (low high : Int) (next : Answer.Chain) (next_ih : Sort (max 1 u)) => PProd (motive next) next_ih) t
+def Answer.Chain.brecOn [u] : {motive : Answer.Chain → Sort u} → (t : Answer.Chain) → ((t : Answer.Chain) → @Answer.Chain.below motive t → motive t) → motive t :=
+  fun {motive : Answer.Chain → Sort u} (t : Answer.Chain) (F_1 : (t : Answer.Chain) → @Answer.Chain.below motive t → motive t) =>
+    (@Answer.Chain.brecOn.go motive t F_1).1
+def Answer.Chain.brecOn.go [u] : {motive : Answer.Chain → Sort u} →
+    (t : Answer.Chain) → ((t : Answer.Chain) → @Answer.Chain.below motive t → motive t) → PProd (motive t) (@Answer.Chain.below motive t) :=
+  fun {motive : Answer.Chain → Sort u} (t : Answer.Chain) (F_1 : (t : Answer.Chain) → @Answer.Chain.below motive t → motive t) =>
+    @Answer.Chain.rec (fun (t : Answer.Chain) => PProd (motive t) (@Answer.Chain.below motive t))
+      (fun (low high : Int) => ⟨F_1 (Answer.Chain.stop low high) PUnit.unit, PUnit.unit⟩)
+      (fun (low high : Int) (next : Answer.Chain) (next_ih : PProd (motive next) (@Answer.Chain.below motive next)) =>
+        ⟨F_1 (Answer.Chain.step low high next) next_ih, next_ih⟩)
+      t
+def Answer.Chain.casesOn [u] : {motive : Answer.Chain → Sort u} →
+    (t : Answer.Chain) →
+      ((low high : Int) → motive (Answer.Chain.stop low high)) → ((low high : Int) → (next : Answer.Chain) → motive (Answer.Chain.step low high next)) → motive t :=
+  fun {motive : Answer.Chain → Sort u} (t : Answer.Chain) (stop : (low high : Int) → motive (Answer.Chain.stop low high))
+      (step : (low high : Int) → (next : Answer.Chain) → motive (Answer.Chain.step low high next)) =>
+    @Answer.Chain.rec motive (fun (low high : Int) => stop low high) (fun (low high : Int) (next : Answer.Chain) (next_ih : motive next) => step low high next) t
+recursor Answer.Chain.rec [u] : {motive : Answer.Chain → Sort u} →
+    ((low high : Int) → motive (Answer.Chain.stop low high)) →
+      ((low high : Int) → (next : Answer.Chain) → motive next → motive (Answer.Chain.step low high next)) → (t : Answer.Chain) → motive t
+constructor Answer.Chain.step : Int → Int → Answer.Chain → Answer.Chain
+constructor Answer.Chain.stop : Int → Int → Answer.Chain
+def Answer.years : (Nat → Int) → (n : Nat) → Fin n → Real :=
+  fun (p : Nat → Int) (n : Nat) (i : Fin n) => Int.cast (p (Fin.val i))
+def Same.IsSpi : List Int → Int → Real → Prop :=
+  fun (l : List Int) (x : Int) (s : Real) =>
+    Spi.IsSpi (List.length l) (Answer.years (fun (i : Nat) => List.getD (List.reverse l) i (0 : Int)) (List.length l)) (Int.cast x) s
+def Spi.G : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) =>
+    StieltjesFunction.toFun (ProbabilityTheory.cdf (ProbabilityTheory.gammaMeasure (Spi.shape n past) (HDiv.hDiv (1 : Real) (Spi.scale n past)))) x
+def Spi.H : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) =>
+    HAdd.hAdd (Spi.dryShare n past) (HMul.hMul (HSub.hSub (1 : Real) (Spi.dryShare n past)) (ite (LT.lt (0 : Real) x) (Spi.G n past x) (0 : Real)))
+def Spi.IsSpi : {n : Nat} → (Fin n → Real) → Real → Real → Prop :=
+  fun {n : Nat} (past : Fin n → Real) (x s : Real) => Eq (Spi.N s) (Spi.cutH n past x)
+def Spi.N : Real → Real :=
+  fun (s : Real) => StieltjesFunction.toFun (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal (0 : Real) (1 : NNReal))) s
+def Spi.cutH : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) => Min.min (Max.max (Spi.H n past x) 1e-6) 0.999999
+def Spi.dryShare : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (HSub.hSub (Nat.cast n) (Nat.cast (Finset.card (Spi.wet n past)))) (Nat.cast n)
+def Spi.gap : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) =>
+    HSub.hSub (Real.log (Spi.mean n past))
+      (HDiv.hDiv (Finset.sum (Spi.wet n past) fun (i : Fin n) => Real.log (past i)) (Nat.cast (Finset.card (Spi.wet n past))))
+def Spi.mean : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (Finset.sum (Spi.wet n past) fun (i : Fin n) => past i) (Nat.cast (Finset.card (Spi.wet n past)))
+def Spi.scale : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (Spi.mean n past) (Spi.shape n past)
+def Spi.shape : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) =>
+    HDiv.hDiv (HAdd.hAdd (1 : Real) (Real.sqrt (HAdd.hAdd (1 : Real) (HDiv.hDiv (HMul.hMul (4 : Real) (Spi.gap n past)) (3 : Real)))))
+      (HMul.hMul (4 : Real) (Spi.gap n past))
+theorem Spi.shape._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (3 : Nat) (1 : Nat))
+theorem Spi.shape._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (2 : Nat) (1 : Nat))
+def Spi.wet : {n : Nat} → (Fin n → Real) → Finset (Fin n) :=
+  fun {n : Nat} (past : Fin n → Real) => Finset.filter (fun (x : Fin n) => LT.lt (0 : Real) (past x)) Finset.univ
+def Vox.above_ok : Prod Int Int → Prod Int Int → Int → Answer.Chain → Bool :=
+  fun (a y : Prod Int Int) (i : Int) (c : Answer.Chain) => @Answer.Chain.brecOn (fun (c : Answer.Chain) => Int → Bool) c (Vox.above_ok._f a y) i
+def Vox.above_ok._f : Prod Int Int → Prod Int Int → (c : Answer.Chain) → @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Int → Bool :=
+  fun (a y : Prod Int Int) (c : Answer.Chain) (f : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c) (i : Int) =>
+    @Vox.least.match_1 (fun (c : Answer.Chain) => @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Bool) c
+      (fun (l h : Int) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.stop l h)) =>
+        Bool.and (Decidable.decide (LE.le l (0 : Int))) (Decidable.decide (LE.le Vox.one h)))
+      (fun (l h : Int) (next : Answer.Chain) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.step l h next)) =>
+        let f := Vox.low_end a y (HAdd.hAdd i (1 : Int)) next;
+        let g := Vox.high_end a y (HAdd.hAdd i (1 : Int)) next;
+        Bool.and
+          (Bool.or (Decidable.decide (LE.le l (0 : Int)))
+            (Bool.and (Decidable.decide (LT.lt (0 : Int) f))
+              (Decidable.decide (LE.le (HMul.hMul l (HAdd.hAdd f (HMul.hMul (HMul.hMul (HAdd.hAdd i (1 : Int)) Vox.one) Vox.one))) (HMul.hMul Vox.one f)))))
+          (Bool.and (Decidable.decide (LE.le (HMul.hMul Vox.one g) (HMul.hMul h (HAdd.hAdd g (HMul.hMul (HMul.hMul (HAdd.hAdd i (1 : Int)) Vox.one) Vox.one)))))
+            (@x.1 (HAdd.hAdd i (1 : Int)))))
+      f
+def Vox.below_ok : Prod Int Int → Prod Int Int → Int → Answer.Chain → Bool :=
+  fun (a y : Prod Int Int) (i : Int) (c : Answer.Chain) => @Answer.Chain.brecOn (fun (c : Answer.Chain) => Int → Bool) c (Vox.below_ok._f a y) i
+def Vox.below_ok._f : Prod Int Int → Prod Int Int → (c : Answer.Chain) → @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Int → Bool :=
+  fun (a y : Prod Int Int) (c : Answer.Chain) (f : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c) (i : Int) =>
+    @Vox.least.match_1 (fun (c : Answer.Chain) => @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Bool) c
+      (fun (l h : Int) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.stop l h)) =>
+        Bool.and (Decidable.decide (LE.le l (0 : Int)))
+          (Bool.and (Decidable.decide (LT.lt (Prod.snd y) (HAdd.hAdd (Prod.fst a) (HMul.hMul i Vox.one))))
+            (Decidable.decide (LE.le (HMul.hMul Vox.one Vox.one) (HMul.hMul h (HSub.hSub (HAdd.hAdd (Prod.fst a) (HMul.hMul i Vox.one)) (Prod.snd y)))))))
+      (fun (l h : Int) (next : Answer.Chain) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.step l h next)) =>
+        Bool.and
+          (Decidable.decide
+            (LE.le (HMul.hMul l (HAdd.hAdd (Prod.snd a) (HMul.hMul i Vox.one)))
+              (HAdd.hAdd (HMul.hMul Vox.one Vox.one) (HMul.hMul (Prod.fst y) (Vox.least next)))))
+          (Bool.and
+            (Decidable.decide
+              (LE.le (HAdd.hAdd (HMul.hMul Vox.one Vox.one) (HMul.hMul (Prod.snd y) (Vox.most next)))
+                (HMul.hMul h (HAdd.hAdd (Prod.fst a) (HMul.hMul i Vox.one)))))
+            (@x.1 (HAdd.hAdd i (1 : Int)))))
+      f
+def Vox.bottoms : List Int → Int → Int :=
+  fun (p : List Int) (w : Int) => List.brecOn p (Vox.bottoms._f w)
+def Vox.bottoms._f : Int → (p : List Int) → List.below p → Int :=
+  fun (w : Int) (p : List Int) (f : List.below p) =>
+    @Vox.count.match_1 (fun (p : List Int) => List.below p → Int) p (fun (_ : Unit) (x : List.below List.nil) => (1 : Int))
+      (fun (v : Int) (rest : List Int) (x : List.below (List.cons v rest)) =>
+        HMul.hMul x.1 (ite (Eq (Decidable.decide (LT.lt (0 : Int) v)) Bool.true) (HMul.hMul w v) (1 : Int)))
+      f
+def Vox.bounded : List Int → Int → Answer.Certificate → Int → Int → Bool :=
+  fun (p : List Int) (x : Int) (c : Answer.Certificate) (low high : Int) =>
+    Bool.and (Decidable.decide (LE.le (0 : Int) low))
+      (Bool.and (Decidable.decide (LE.le low high))
+        (Bool.and (Decidable.decide (LE.le high (1000000000 : Int)))
+          (Bool.or (Bool.and (Decidable.decide (Eq low (0 : Int))) (Decidable.decide (Eq high (1000000000 : Int)))) (Vox.valid p x c low high))))
+def Vox.count : List Int → Int :=
+  fun (p : List Int) => List.brecOn p Vox.count._f
+def Vox.count._f : (p : List Int) → List.below p → Int :=
+  fun (p : List Int) (f : List.below p) =>
+    @Vox.count.match_1 (fun (p : List Int) => List.below p → Int) p (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (v : Int) (rest : List Int) (x : List.below (List.cons v rest)) =>
+        HAdd.hAdd x.1 (ite (Eq (Decidable.decide (LT.lt (0 : Int) v)) Bool.true) (1 : Int) (0 : Int)))
+      f
+def Vox.count.match_1 [u_1] : (motive : List Int → Sort u_1) → (p : List Int) → (Unit → motive List.nil) → ((v : Int) → (rest : List Int) → motive (List.cons v rest)) → motive p :=
+  fun (motive : List Int → Sort u_1) (p : List Int) (h_1 : Unit → motive List.nil) (h_2 : (v : Int) → (rest : List Int) → motive (List.cons v rest)) =>
+    List.casesOn p (h_1 Unit.unit) fun (head : Int) (tail : List Int) => h_2 head tail
+def Vox.doubled : Int → Int → Int :=
+  fun (m : Int) =>
+    WellFounded.Nat.fix (fun (x : Int) => Int.toNat x)
+      fun (k : Int) (a : (y : Int) → InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat x) y k → Int) =>
+      if h : LT.lt (0 : Int) k then HMul.hMul (2 : Int) (a (HSub.hSub k (1 : Int)) (Vox.doubled._proof_1 k h)) else m
+theorem Vox.doubled._proof_1 : ∀ (k : Int), LT.lt (0 : Int) k → InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat x) (HSub.hSub k (1 : Int)) k
+def Vox.end_ok : Answer.Certificate → Int → Int → Bool :=
+  fun (c : Answer.Certificate) (low high : Int) =>
+    have f := Vox.low_end (Answer.Certificate.shape c) (Answer.Certificate.rate c) (0 : Int) (Answer.Certificate.above c);
+    have g := Vox.high_end (Answer.Certificate.shape c) (Answer.Certificate.rate c) (0 : Int) (Answer.Certificate.above c);
+    have s := Vox.least (Answer.Certificate.below c);
+    have t := Vox.most (Answer.Certificate.below c);
+    Bool.and
+      (Bool.or (Decidable.decide (LE.le low (0 : Int)))
+        (Bool.and (Decidable.decide (LT.lt (0 : Int) f))
+          (Bool.and (Decidable.decide (LE.le (0 : Int) s))
+            (Decidable.decide
+              (LE.le (HMul.hMul low (HAdd.hAdd (HMul.hMul (HMul.hMul Vox.one Vox.one) Vox.one) (HMul.hMul s f)))
+                (HMul.hMul (HMul.hMul (1000000000 : Int) s) f))))))
+      (Decidable.decide
+        (LE.le (HMul.hMul (HMul.hMul (1000000000 : Int) t) g) (HMul.hMul high (HAdd.hAdd (HMul.hMul (HMul.hMul Vox.one Vox.one) Vox.one) (HMul.hMul t g)))))
+def Vox.high_end : Prod Int Int → Prod Int Int → Int → Answer.Chain → Int :=
+  fun (a y : Prod Int Int) (i : Int) (c : Answer.Chain) =>
+    have k := HSub.hSub (HMul.hMul (HAdd.hAdd i (1 : Int)) Vox.one) (Prod.fst a);
+    HAdd.hAdd (HMul.hMul (Prod.snd y) Vox.one) (HMul.hMul k (ite (Eq (Decidable.decide (LE.le (0 : Int) k)) Bool.true) (Vox.most c) (Vox.least c)))
+def Vox.least : Answer.Chain → Int :=
+  fun (c : Answer.Chain) => @Vox.least.match_1 (fun (c : Answer.Chain) => Int) c (fun (a high : Int) => a) fun (a high : Int) (next : Answer.Chain) => a
+def Vox.least.match_1 [u_1] : (motive : Answer.Chain → Sort u_1) →
+    (c : Answer.Chain) →
+      ((a high : Int) → motive (Answer.Chain.stop a high)) → ((a high : Int) → (next : Answer.Chain) → motive (Answer.Chain.step a high next)) → motive c :=
+  fun (motive : Answer.Chain → Sort u_1) (c : Answer.Chain) (h_1 : (a high : Int) → motive (Answer.Chain.stop a high))
+      (h_2 : (a high : Int) → (next : Answer.Chain) → motive (Answer.Chain.step a high next)) =>
+    @Answer.Chain.casesOn (fun (x : Answer.Chain) => motive x) c (fun (low high : Int) => h_1 low high) fun (low high : Int) (next : Answer.Chain) =>
+      h_2 low high next
+def Vox.log_ok : Int → Int → Answer.Certificate → Bool :=
+  fun (n m₁ : Int) (c : Answer.Certificate) =>
+    have m := Vox.doubled m₁ (Answer.Certificate.halvings c);
+    have k := Answer.Certificate.halvings c;
+    Bool.and (Decidable.decide (LE.le (0 : Int) k))
+      (Bool.and (Decidable.decide (LE.le m n))
+        (Bool.and (Decidable.decide (LE.le (0 : Int) (Prod.fst (Answer.Certificate.ratio c))))
+          (Bool.and (Decidable.decide (LE.le (HMul.hMul (Prod.fst (Answer.Certificate.ratio c)) (HAdd.hAdd n m)) (HMul.hMul Vox.one (HSub.hSub n m))))
+            (Bool.and (Decidable.decide (LE.le (HMul.hMul Vox.one (HSub.hSub n m)) (HMul.hMul (Prod.snd (Answer.Certificate.ratio c)) (HAdd.hAdd n m))))
+              (Bool.and (Decidable.decide (LE.le (0 : Int) (Prod.fst (Answer.Certificate.square c))))
+                (Bool.and
+                  (Decidable.decide
+                    (LE.le (HMul.hMul (Prod.fst (Answer.Certificate.square c)) Vox.one)
+                      (HMul.hMul (Prod.fst (Answer.Certificate.ratio c)) (Prod.fst (Answer.Certificate.ratio c)))))
+                  (Bool.and
+                    (Decidable.decide
+                      (LE.le (HMul.hMul (Prod.snd (Answer.Certificate.ratio c)) (Prod.snd (Answer.Certificate.ratio c)))
+                        (HMul.hMul (Prod.snd (Answer.Certificate.square c)) Vox.one)))
+                    (Bool.and (Decidable.decide (LT.lt (Prod.snd (Answer.Certificate.square c)) Vox.one))
+                      (Bool.and (Vox.odd_ok (Answer.Certificate.square c) (1 : Int) (Answer.Certificate.odd c))
+                        (Bool.and
+                          (Decidable.decide
+                            (LE.le (HMul.hMul (HMul.hMul (10000000000 : Int) Vox.one) (Prod.fst (Answer.Certificate.log c)))
+                              (HAdd.hAdd (HMul.hMul (HMul.hMul (HMul.hMul k (6931471803 : Int)) Vox.one) Vox.one)
+                                (HMul.hMul (HMul.hMul (HMul.hMul (2 : Int) (10000000000 : Int)) (Prod.fst (Answer.Certificate.ratio c)))
+                                  (Vox.least (Answer.Certificate.odd c))))))
+                          (Decidable.decide
+                            (LE.le
+                              (HAdd.hAdd (HMul.hMul (HMul.hMul (HMul.hMul k (6931471808 : Int)) Vox.one) Vox.one)
+                                (HMul.hMul (HMul.hMul (HMul.hMul (2 : Int) (10000000000 : Int)) (Prod.snd (Answer.Certificate.ratio c)))
+                                  (Vox.most (Answer.Certificate.odd c))))
+                              (HMul.hMul (HMul.hMul (10000000000 : Int) Vox.one) (Prod.snd (Answer.Certificate.log c)))))))))))))))
+def Vox.low_end : Prod Int Int → Prod Int Int → Int → Answer.Chain → Int :=
+  fun (a y : Prod Int Int) (i : Int) (c : Answer.Chain) =>
+    have k := HSub.hSub (HMul.hMul (HAdd.hAdd i (1 : Int)) Vox.one) (Prod.snd a);
+    HAdd.hAdd (HMul.hMul (Prod.fst y) Vox.one) (HMul.hMul k (ite (Eq (Decidable.decide (LE.le (0 : Int) k)) Bool.true) (Vox.least c) (Vox.most c)))
+def Vox.most : Answer.Chain → Int :=
+  fun (c : Answer.Chain) => @Vox.least.match_1 (fun (c : Answer.Chain) => Int) c (fun (low b : Int) => b) fun (low b : Int) (next : Answer.Chain) => b
+def Vox.odd_ok : Prod Int Int → Int → Answer.Chain → Bool :=
+  fun (q : Prod Int Int) (i : Int) (c : Answer.Chain) => @Answer.Chain.brecOn (fun (c : Answer.Chain) => Int → Bool) c (Vox.odd_ok._f q) i
+def Vox.odd_ok._f : Prod Int Int → (c : Answer.Chain) → @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Int → Bool :=
+  fun (q : Prod Int Int) (c : Answer.Chain) (f : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c) (i : Int) =>
+    @Vox.least.match_1 (fun (c : Answer.Chain) => @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) c → Bool) c
+      (fun (a b : Int) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.stop a b)) =>
+        Bool.and (Decidable.decide (LE.le a (0 : Int))) (Decidable.decide (LE.le (HMul.hMul Vox.one Vox.one) (HMul.hMul b (HSub.hSub Vox.one (Prod.snd q))))))
+      (fun (a b : Int) (next : Answer.Chain) (x : @Answer.Chain.below (fun (c : Answer.Chain) => Int → Bool) (Answer.Chain.step a b next)) =>
+        Bool.and
+          (Decidable.decide
+            (LE.le (HMul.hMul (HMul.hMul a i) Vox.one) (HAdd.hAdd (HMul.hMul Vox.one Vox.one) (HMul.hMul (HMul.hMul i (Prod.fst q)) (Vox.least next)))))
+          (Bool.and
+            (Decidable.decide
+              (LE.le (HAdd.hAdd (HMul.hMul Vox.one Vox.one) (HMul.hMul (HMul.hMul i (Prod.snd q)) (Vox.most next))) (HMul.hMul (HMul.hMul b i) Vox.one)))
+            (@x.1 (HAdd.hAdd i (2 : Int)))))
+      f
+def Vox.one : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Vox.rate_ok : Int → Int → Int → Prod Int Int → Prod Int Int → Bool :=
+  fun (w s x : Int) (a y : Prod Int Int) =>
+    Bool.and (Decidable.decide (LE.le (0 : Int) (Prod.fst y)))
+      (Bool.and (Decidable.decide (LE.le (HMul.hMul (Prod.fst y) s) (HMul.hMul (HMul.hMul (Prod.fst a) x) w)))
+        (Decidable.decide (LE.le (HMul.hMul (HMul.hMul (Prod.snd a) x) w) (HMul.hMul (Prod.snd y) s))))
+def Vox.shape_ok : Int → Prod Int Int → Prod Int Int → Bool :=
+  fun (w : Int) (l a : Prod Int Int) =>
+    Bool.and (Decidable.decide (LT.lt (0 : Int) (Prod.fst a)))
+      (Bool.and (Decidable.decide (LT.lt (0 : Int) (Prod.snd a)))
+        (Bool.and
+          (Decidable.decide
+            (LE.le (HMul.hMul (HMul.hMul (HMul.hMul (12 : Int) (Prod.snd l)) (Prod.fst a)) (Prod.fst a))
+              (HMul.hMul (HMul.hMul (HMul.hMul w (HAdd.hAdd (HMul.hMul (6 : Int) (Prod.fst a)) Vox.one)) Vox.one) Vox.one)))
+          (Decidable.decide
+            (LE.le (HMul.hMul (HMul.hMul (HMul.hMul w (HAdd.hAdd (HMul.hMul (6 : Int) (Prod.snd a)) Vox.one)) Vox.one) Vox.one)
+              (HMul.hMul (HMul.hMul (HMul.hMul (12 : Int) (Prod.fst l)) (Prod.snd a)) (Prod.snd a))))))
+def Vox.tops : List Int → Int → Int :=
+  fun (p : List Int) (s : Int) => List.brecOn p (Vox.tops._f s)
+def Vox.tops._f : Int → (p : List Int) → List.below p → Int :=
+  fun (s : Int) (p : List Int) (f : List.below p) =>
+    @Vox.count.match_1 (fun (p : List Int) => List.below p → Int) p (fun (_ : Unit) (x : List.below List.nil) => (1 : Int))
+      (fun (v : Int) (rest : List Int) (x : List.below (List.cons v rest)) =>
+        HMul.hMul x.1 (ite (Eq (Decidable.decide (LT.lt (0 : Int) v)) Bool.true) s (1 : Int)))
+      f
+def Vox.total : List Int → Int :=
+  fun (p : List Int) => List.brecOn p Vox.total._f
+def Vox.total._f : (p : List Int) → List.below p → Int :=
+  fun (p : List Int) (f : List.below p) =>
+    @Vox.count.match_1 (fun (p : List Int) => List.below p → Int) p (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (v : Int) (rest : List Int) (x : List.below (List.cons v rest)) =>
+        HAdd.hAdd x.1 (ite (Eq (Decidable.decide (LT.lt (0 : Int) v)) Bool.true) v (0 : Int)))
+      f
+def Vox.valid : List Int → Int → Answer.Certificate → Int → Int → Bool :=
+  fun (p : List Int) (x : Int) (c : Answer.Certificate) (low high : Int) =>
+    have w := Vox.count p;
+    have s := Vox.total p;
+    Bool.and (Decidable.decide (LT.lt (0 : Int) w))
+      (Bool.and (Decidable.decide (LT.lt (0 : Int) (Answer.Certificate.window c)))
+        (Bool.and (Vox.window_ok x (Answer.Certificate.window c) low high)
+          (Bool.and (Vox.log_ok (Vox.tops p s) (Vox.bottoms p w) c)
+            (Bool.and (Vox.shape_ok w (Answer.Certificate.log c) (Answer.Certificate.shape c))
+              (Bool.and (Vox.rate_ok w s (Answer.Certificate.window c) (Answer.Certificate.shape c) (Answer.Certificate.rate c))
+                (Bool.and (Vox.below_ok (Answer.Certificate.shape c) (Answer.Certificate.rate c) (0 : Int) (Answer.Certificate.below c))
+                  (Bool.and (Vox.above_ok (Answer.Certificate.shape c) (Answer.Certificate.rate c) (0 : Int) (Answer.Certificate.above c))
+                    (Vox.end_ok c low high))))))))
+def Vox.window_ok : Int → Int → Int → Int → Bool :=
+  fun (x v low high : Int) =>
+    Bool.or (Decidable.decide (Eq v x))
+      (Bool.or (Bool.and (Decidable.decide (LT.lt x v)) (Decidable.decide (LE.le low (0 : Int))))
+        (Bool.and (Decidable.decide (LT.lt v x)) (Decidable.decide (LE.le (1000000000 : Int) high))))
+written by the translator, and in no statement: []
+checksum with nothing left out: 4e93f97db39ccec4ed9532809fe423c00b2852926d67f463734abbdc7a552f6c
