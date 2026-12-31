@@ -45,16 +45,17 @@ finish() {
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec village_texts/cell_spec village_texts/words_spec village_texts/rule_spec village_texts/question_spec village_texts/text_spec village_texts/tree village_texts/sort village_texts/rank_laws village_texts/index village_texts/scan village_texts/writing village_texts/program village_texts/text_laws village_texts/plain village_texts/plain_texts village_texts/plain_answers village_texts/place_laws village_texts/calendar_laws village_texts/name_laws village_texts/stamp_laws village_texts/refusal_laws village_texts/cell_laws village_texts/line_laws village_texts/season_laws village_texts/village_laws village_texts/mark_laws village_texts/group_laws village_texts/share_laws village_texts/count_laws village_texts/answer_laws village_texts/whole_laws village_texts/unique_laws village_texts/same_laws ask_spec works_spec reach_spec homes_spec marked_spec chain_spec quick_homes quick_marked chain_index chain_text chain_program ask_plain works_plain reach_plain homes_plain marked_plain chain_plain ask_laws works_laws reach_laws homes_laws marked_laws chain_laws one_laws figure_plain figure_laws chain_whole"
 [ "$(tr '\n' ' ' < village_chains/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
-# trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here,
+# trusted.py, marks.py, said.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here,
 # and is held in the same way. marks.py is that of native/watershed_texts.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
+e2c1e96e7f9e7d922b05fd1aaffb68c5b175cf229373b020c20c503b697b4981 said.py
+d95d314e75955932588d3b390a8f2c4a4d6f8a10a153f80e5f0ee58c178011da watershed_texts/marks.py
 c39bc1262706b4bfcc3b81697056ba5ac24d0ea2b8911f5e796cb5498d2e662f village_chains/model.py
 c1656c9bb9beebfb6d4c8ba6290bb2ee1e81a41c2b4306a5bd3dd882295b295d village_chains/examples.py
 2b6c294cda4eb5621300c0c33a0e34f091edff9bd23b549ab02c5c4257558086 village_chains/effects.py
 e494c9dbe00034af58b8c26f2d8bd125197968e94da6c4cf2d814c7bd00db39a village_chains/runner_test.py
-7518ccc9e25b5fac71b91472d003160f0486d10652005ddc242b0c360f065f35 village_chains/breaks.py
+a662fc610d34f61cca50e8d534de91451bf227cf0b7c41ba0e057a5b73871570 village_chains/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=2cacc0817b70a6505e62da340b0068600d87712eb7dc22fc88857052a3b00d65
@@ -66,9 +67,9 @@ compiled=$(echo '^native/village_chains/'; grep -E '^(zones|village_texts)/' vil
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / village_chains/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples model runner_test; do echo $m.py; done; echo build.sh; echo glue.txt; echo order.txt; echo README.md; echo __pycache__)
+known=$(for m in $(grep -v / village_chains/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples model runner_test; do echo $m.py; done; echo build.sh; echo glue.txt; echo order.txt; echo said.txt; echo README.md; echo __pycache__)
 strange=$(ls -A village_chains | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-for f in village_chains village_texts watershed_texts zones areas trusted.py watershed_texts/marks.py village_texts/build.sh $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#village_chains/#' village_chains/order.txt) village_chains/run.ml village_chains/{model,examples,effects,runner_test,breaks}.py; do
+for f in village_chains village_texts watershed_texts zones areas trusted.py said.py watershed_texts/marks.py village_texts/build.sh $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#village_chains/#' village_chains/order.txt) village_chains/run.ml village_chains/said.txt village_chains/{model,examples,effects,runner_test,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
@@ -457,7 +458,10 @@ done
 cp village_chains/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Chain_spec.chain_reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
-"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml ask_plain.ml works_plain.ml reach_plain.ml homes_plain.ml marked_plain.ml chain_plain.ml figure_plain.ml -- text_laws.ml whole_laws.ml chain_text.ml chain_whole.ml -- Chain_spec.chain_reply
+told="Chain_spec.chain_reply"
+"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml ask_plain.ml works_plain.ml reach_plain.ml homes_plain.ml marked_plain.ml chain_plain.ml figure_plain.ml -- text_laws.ml whole_laws.ml chain_text.ml chain_whole.ml -- $told
+# said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
+"$python" -I -B $native/said.py $native/village_chains/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
 # Which lines only join finished steps: each function has to be in glue.txt.
 "$python" -I -B -X pycache_prefix=$out/none $native/report_chains/glue.py village_chains
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }

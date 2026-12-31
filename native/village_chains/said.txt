@@ -1,0 +1,1369 @@
+The types that the statements reach, 11.
+
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Plain: type view = {
+  l : Bigint.t option list;
+  p : Bigint.t;
+  g : Bigint.t;
+  h : Bigint.t;
+  key : Bigint.t;
+}
+In Program: type place = { from : int; }
+In Question_spec: type word = Bigint.t option
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+
+The words that they reach, 215. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Ask_plain.alone
+Ask_plain.first_lack
+Ask_plain.is_wrong_cell
+Ask_plain.known_cells
+Ask_plain.lack
+Ask_plain.settled
+Ask_plain.some_odd_line
+Ask_plain.some_wrong_cell
+Ask_plain.worth
+Ask_plain.worth_cells
+Chain_plain.right
+Chain_plain.right_in
+Chain_spec.chain_reply *
+Chain_text.given_out
+Chain_text.reply_line
+Chain_text.reply_lines
+Chain_whole.replies_right
+Chain_whole.reply_right
+Figure_plain.cells_sum
+Figure_plain.compares
+Figure_plain.data_at
+Figure_plain.fits
+Figure_plain.group_sum
+Figure_plain.has_value
+Figure_plain.is_open
+Figure_plain.is_within
+Figure_plain.lies
+Figure_plain.line_at
+Figure_plain.list_at
+Figure_plain.none_open
+Figure_plain.there_by
+Figure_plain.value_of
+Figure_plain.values_sum
+Figure_plain.values_there
+Figure_plain.votes
+Homes_plain.brings_in
+Homes_plain.brought_in
+Homes_plain.cells_at
+Homes_plain.first_unknown
+Homes_plain.home_says
+Homes_plain.homes_argument
+Homes_plain.homes_question
+Homes_plain.homes_range
+Homes_plain.homes_say
+Homes_plain.homes_says
+Homes_plain.homes_size
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Marked_plain.data_of
+Marked_plain.each_village
+Marked_plain.first_lacking
+Marked_plain.first_open
+Marked_plain.first_silent
+Marked_plain.is_marked
+Marked_plain.is_so
+Marked_plain.lacks
+Marked_plain.list_passes
+Marked_plain.lists_of
+Marked_plain.marked_argument
+Marked_plain.marked_question
+Marked_plain.marked_range
+Marked_plain.marked_says
+Marked_plain.marked_size
+Marked_plain.marks_given
+Marked_plain.passes
+Marked_plain.some_low_key
+Marked_plain.some_passes
+Marked_plain.some_wrong_data
+Marked_plain.some_wrong_value
+Marked_plain.speaks
+Marked_plain.spoken
+Marked_plain.unlisted
+Marked_plain.village_mark
+Marked_plain.why_by_villages
+Marked_plain.why_by_works
+Marked_plain.why_datum
+Marked_plain.why_list
+Marked_plain.why_marked
+Marked_plain.why_village
+Marked_plain.with_mark
+Marked_plain.works_of
+Marked_plain.works_there
+Plain.amount
+Plain.behind_bag
+Plain.behind_line
+Plain.behind_lines
+Plain.behind_table
+Plain.gone
+Plain.home
+Plain.is_among
+Plain.is_figure
+Plain.is_listed
+Plain.is_nearest
+Plain.is_quotient
+Plain.last_line
+Plain.line_count
+Plain.lists
+Plain.number_at
+Plain.odd_at
+Plain.or_else
+Plain.out
+Plain.outside
+Plain.same_run
+Plain.seen
+Plain.size
+Plain.some_long
+Plain.some_no_character
+Plain.some_no_text
+Plain.some_odd
+Plain.some_other
+Plain.some_other_bag
+Plain.some_outside
+Plain.some_twice
+Plain.stands_in
+Plain.why
+Plain.why_gaps
+Plain_answers.all_groups
+Plain_answers.class_says
+Plain_answers.comes_later
+Plain_answers.first_of_group
+Plain_answers.group_of
+Plain_answers.groups_before
+Plain_answers.yes
+Plain_texts.compared
+Plain_texts.is_gap
+Plain_texts.is_unnamed
+Plain_texts.named_class
+Plain_texts.names_compared
+Plain_texts.no_data_
+Plain_texts.past_gaps
+Plain_texts.reads
+Plain_texts.records_compared
+Plain_texts.says
+Plain_texts.small_of
+Reach_plain.classes
+Reach_plain.first_class
+Reach_plain.from_class
+Reach_plain.group_says
+Reach_plain.groups_say
+Reach_plain.is_far
+Reach_plain.known_of
+Reach_plain.near_or_far
+Reach_plain.numbers_known
+Reach_plain.reach_argument
+Reach_plain.reach_question
+Reach_plain.reach_range
+Reach_plain.reach_says
+Reach_plain.reach_size
+Reach_plain.service_says
+Reach_plain.services_say
+Reach_plain.some_at
+Reach_plain.some_other_length
+Reach_plain.some_past
+Reach_plain.some_unpaired
+Reach_plain.some_wrong_distance
+Reach_plain.to_class
+Reach_plain.why_group
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.words_of
+Text_spec.written
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_there
+Whole_laws.kept
+Works_plain.all_villages_say
+Works_plain.bad_limits
+Works_plain.level
+Works_plain.level_of_works
+Works_plain.name_of
+Works_plain.points
+Works_plain.some_wrong_village
+Works_plain.village_says
+Works_plain.water_class
+Works_plain.why_water
+Works_plain.why_works
+Works_plain.wide_line
+Works_plain.works_argument
+Works_plain.works_known
+Works_plain.works_question
+Works_plain.works_range
+Works_plain.works_says
+Works_plain.works_size
+Works_plain.works_sum
+
+Those of them that have no equation and no star, 6, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of : Bigint.t option -> Question_spec.word @@ total
+val parts_of_word : Question_spec.word -> Bigint.t option @@ total
+val place_of : int -> Program.place @ unique @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Chain_text.reply_lines
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Chain_text.given_out b)) &&
+        ((Text_laws.cut_into b l) && (Chain_whole.replies_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Chain_whole.replies_right l x}) ->
+  (y : {y : Text_spec.text list | Chain_whole.replies_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Bigint.t option list) ->
+  {u : unit | Chain_plain.right l (Chain_spec.chain_reply l)} @@ total
+val no_other_values :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | Chain_plain.right l a}) ->
+  (b : {b : Bigint.t list | Chain_plain.right l b}) -> {u : unit | a === b}
+  @@ total
+val shown : Bigint.t -> Bigint.t option list -> Bigint.t list -> bool @@
+  total
+val shown_def :
+  (section : Bigint.t) ->
+  (l : Bigint.t option list) ->
+  (a : Bigint.t list) ->
+  {u : unit
+    | (shown section l a) ===
+        (((Plain.number_at l (Bigint.of_int 0)) = section) &&
+           ((Chain_plain.right l a) &&
+              ((Plain.out a (Bigint.of_int 0)) = (Bigint.of_int 0))) :
+        bool)}
+  @@ total
+val village_between :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 5) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 11) i) in
+      (Figure_plain.lies a o (Bigint.of_int 165000) (Bigint.of_int 1000000))
+        &&
+        ((Figure_plain.lies a (Bigint.(+) o (Bigint.of_int 2))
+            (Bigint.of_int 1) (Bigint.of_int 3))
+           &&
+           ((Figure_plain.lies a (Bigint.(+) o (Bigint.of_int 5))
+               (Bigint.of_int 1) (Bigint.of_int 3))
+              &&
+              (Figure_plain.is_within a (Bigint.(+) o (Bigint.of_int 10))
+                 (Bigint.of_int 0) (Plain.number_at l (Bigint.of_int 10)))))}
+  @@ total
+val services_between :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 6) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             (Bigint.(<=) k (Bigint.of_int 10))}) ->
+  {u : unit
+    | let o = Bigint.( * ) (Bigint.of_int 33) i in
+      (Figure_plain.lies a (Bigint.(+) (Bigint.of_int 21) o)
+         (Bigint.of_int 1) (Bigint.of_int 3))
+        &&
+        (Figure_plain.is_within a
+           (Bigint.(+) (Bigint.(+) (Bigint.of_int 23) o) k) (Bigint.of_int 0)
+           (Reach_plain.classes k))}
+  @@ total
+val group_between :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 7) l a}) ->
+  (g : {g : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) g) &&
+             (Bigint.(<=) g
+                (Plain_answers.all_groups l (Bigint.of_int 8)
+                   (Plain.number_at l (Bigint.of_int 7))))}) ->
+  {u : unit
+    | let o = Bigint.( * ) (Bigint.of_int 5) g in
+      (Figure_plain.is_within a o (Bigint.of_int 0)
+         (Plain.out a (Bigint.(-) o (Bigint.of_int 3))))
+        &&
+        (Figure_plain.lies a (Bigint.(-) o (Bigint.of_int 2))
+           (Bigint.of_int 0)
+           (Bigint.( * ) (Bigint.of_int 10000000) (Plain.out a o)))}
+  @@ total
+val mark_between :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 8) l a}) ->
+  (w : {w : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) w) &&
+             (Bigint.(<=) w (Plain.number_at l (Bigint.of_int 8)))}) ->
+  {u : unit
+    | Figure_plain.lies a
+        (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w) (Bigint.of_int 1))
+        (Bigint.of_int 0) (Bigint.of_int 1)}
+  @@ total
+val asked_between :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 8) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 11)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+)
+          (Bigint.(+) (Bigint.of_int 5)
+             (Bigint.( * ) (Bigint.of_int 2)
+                (Plain.number_at l (Bigint.of_int 8))))
+          (Bigint.( * ) (Bigint.of_int 4) i) in
+      (Figure_plain.lies a o (Bigint.of_int 0) (Bigint.of_int 1)) &&
+        (Figure_plain.is_within a (Bigint.(+) o (Bigint.of_int 2))
+           (Bigint.of_int 0) (Plain.out a (Bigint.(+) o (Bigint.of_int 3))))}
+  @@ total
+val counted_once :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 8) l a}) ->
+  {u : unit
+    | let o =
+        Bigint.(+) (Bigint.of_int 1)
+          (Bigint.( * ) (Bigint.of_int 2)
+             (Plain.number_at l (Bigint.of_int 8))) in
+      (Bigint.(+)
+         (Bigint.(+) (Plain.out a o)
+            (Plain.out a (Bigint.(+) o (Bigint.of_int 1))))
+         (Plain.out a (Bigint.(+) o (Bigint.of_int 2))))
+        = (Plain.number_at l (Bigint.of_int 11))}
+  @@ total
+val works_there :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 5) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 11) i) in
+      (Figure_plain.there_by a (Bigint.(+) o (Bigint.of_int 8))
+         (Plain.number_at l (Bigint.of_int 2))
+         (Plain.number_at l (Bigint.of_int 10))
+         (Plain.out a (Bigint.(+) o (Bigint.of_int 10))))
+        &&
+        ((Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 6)))
+            (Plain.out a (Bigint.(+) o (Bigint.of_int 9))))
+           &&
+           ((Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+               (Bigint.of_int 0))
+              ||
+              (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 9)))
+                 (Bigint.of_int 0))))}
+  @@ total
+val distance_there :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 6) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             (Bigint.(<=) k (Bigint.of_int 10))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 33) i) in
+      (Figure_plain.there_by a
+         (Bigint.(-) (Bigint.(+) o (Bigint.( * ) (Bigint.of_int 2) k))
+            (Bigint.of_int 2))
+         (Plain.number_at l
+            (if Reach_plain.is_far k
+             then Bigint.of_int 2
+             else Bigint.of_int 3)) (Reach_plain.classes k)
+         (Plain.out a (Bigint.(+) (Bigint.(+) o (Bigint.of_int 22)) k)))
+        &&
+        (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 21)))
+           (if
+              Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+                (Bigint.of_int 0)
+            then Plain.out a (Bigint.(+) o (Bigint.of_int 1))
+            else Plain.out a (Bigint.(+) o (Bigint.of_int 3))))}
+  @@ total
+val homes_there :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 7) l a}) ->
+  (g : {g : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) g) &&
+             (Bigint.(<=) g
+                (Plain_answers.all_groups l (Bigint.of_int 8)
+                   (Plain.number_at l (Bigint.of_int 7))))}) ->
+  {u : unit
+    | Figure_plain.there_by a
+        (Bigint.(-) (Bigint.( * ) (Bigint.of_int 5) g) (Bigint.of_int 2))
+        (Plain.number_at l (Bigint.of_int 2))
+        (Plain.out a
+           (Bigint.(-) (Bigint.( * ) (Bigint.of_int 5) g) (Bigint.of_int 3)))
+        (Plain.out a (Bigint.( * ) (Bigint.of_int 5) g))}
+  @@ total
+val asked_there :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 8) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 11)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+)
+          (Bigint.(+) (Bigint.of_int 5)
+             (Bigint.( * ) (Bigint.of_int 2)
+                (Plain.number_at l (Bigint.of_int 8))))
+          (Bigint.( * ) (Bigint.of_int 4) i) in
+      Figure_plain.there_by a o (Plain.number_at l (Bigint.of_int 5))
+        (Plain.out a (Bigint.(+) o (Bigint.of_int 3)))
+        (Plain.out a (Bigint.(+) o (Bigint.of_int 2)))}
+  @@ total
+val score_there :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 5) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+  {u : unit
+    | let p =
+        Figure_plain.line_at l (Bigint.of_int 13)
+          (Bigint.(+) (Bigint.of_int 4)
+             (Bigint.( * ) (Bigint.of_int 2)
+                (Plain.number_at l (Bigint.of_int 10)))) (Bigint.of_int 1) i in
+      let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 11) i) in
+      ((Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+          (Bigint.of_int 0))
+         ===
+         ((Bigint.(=) (Plain.number_at l (Bigint.(+) p (Bigint.of_int 3)))
+             (Bigint.of_int 0))
+            &&
+            (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 9)))
+               (Bigint.of_int 0))))
+        &&
+        ((Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+            (Bigint.of_int 0))
+           ||
+           (let both =
+              Bigint.(+) (Plain.number_at l (Bigint.(+) p (Bigint.of_int 2)))
+                (Bigint.( * ) (Bigint.of_int 10000)
+                   (Plain.out a (Bigint.(+) o (Bigint.of_int 7)))) in
+            (Bigint.(<=) both
+               (Bigint.( * ) (Bigint.of_int 2) (Plain.out a o)))
+              &&
+              (Bigint.(<=) (Bigint.( * ) (Bigint.of_int 2) (Plain.out a o))
+                 (Bigint.(+) both (Bigint.of_int 1)))))}
+  @@ total
+val works_by_sum :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 5) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+  {u : unit
+    | let n = Plain.number_at l in
+      let p =
+        Figure_plain.line_at l (Bigint.of_int 13)
+          (Bigint.(+) (Bigint.of_int 4)
+             (Bigint.( * ) (Bigint.of_int 2) (n (Bigint.of_int 10))))
+          (Bigint.of_int 1) i in
+      let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 11) i) in
+      (Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 9)))
+         (Bigint.of_int 0))
+        ||
+        (let v = Plain.out a (Bigint.(+) o (Bigint.of_int 8)) in
+         (Bigint.(=) v
+            (Figure_plain.cells_sum l (Bigint.(+) p (Bigint.of_int 4))
+               (n (Bigint.of_int 10))))
+           &&
+           (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 5)))
+              (if Bigint.(<) v (n (Bigint.of_int 7))
+               then Bigint.of_int 3
+               else
+                 if
+                   (Bigint.(<) v (n (Bigint.of_int 8))) ||
+                     ((Bigint.(=) v (n (Bigint.of_int 8))) &&
+                        (Bigint.(=) (n (Bigint.of_int 9)) (Bigint.of_int 1)))
+                 then Bigint.of_int 2
+                 else Bigint.of_int 1)))}
+  @@ total
+val works_first_reason :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list
+         | (shown (Bigint.of_int 5) l a) &&
+             (Bigint.(=) (Plain.number_at l (Bigint.of_int 2))
+                (Bigint.of_int 0))}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+  (j : {j : Bigint.t
+         | let q =
+             Bigint.(+)
+               (Figure_plain.line_at l (Bigint.of_int 13)
+                  (Bigint.(+) (Bigint.of_int 4)
+                     (Bigint.( * ) (Bigint.of_int 2)
+                        (Plain.number_at l (Bigint.of_int 10))))
+                  (Bigint.of_int 1) i) (Bigint.of_int 4) in
+           let absent = Plain.number_at l (Bigint.of_int 3) in
+           (Bigint.(<=) (Bigint.of_int 0) j) &&
+             ((Bigint.(<) j (Plain.number_at l (Bigint.of_int 10))) &&
+                ((Figure_plain.none_open l q j absent) &&
+                   (Figure_plain.is_open l
+                      (Bigint.(+) q (Bigint.( * ) (Bigint.of_int 2) j))
+                      absent)))}) ->
+  {u : unit
+    | Bigint.(=)
+        (Plain.out a
+           (Bigint.(+) (Bigint.of_int 10) (Bigint.( * ) (Bigint.of_int 11) i)))
+        (Plain.number_at l
+           (Bigint.(+)
+              (Bigint.(+)
+                 (Figure_plain.line_at l (Bigint.of_int 13)
+                    (Bigint.(+) (Bigint.of_int 4)
+                       (Bigint.( * ) (Bigint.of_int 2)
+                          (Plain.number_at l (Bigint.of_int 10))))
+                    (Bigint.of_int 1) i) (Bigint.( * ) (Bigint.of_int 2) j))
+              (Bigint.of_int 5)))}
+  @@ total
+val class_by_two :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 6) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+) (Bigint.of_int 1) (Bigint.( * ) (Bigint.of_int 33) i) in
+      let e = Plain.out a o in
+      let h = Plain.out a (Bigint.(+) o (Bigint.of_int 2)) in
+      ((Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 21)))
+          (Bigint.of_int 0))
+         ===
+         ((Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+             (Bigint.of_int 0))
+            &&
+            (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 3)))
+               (Bigint.of_int 0))))
+        &&
+        ((Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 21)))
+            (Bigint.of_int 0))
+           ||
+           (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 20)))
+              (if
+                 (Bigint.(<) e (Plain.number_at l (Bigint.of_int 4))) &&
+                   (Bigint.(<) h (Plain.number_at l (Bigint.of_int 5)))
+               then Bigint.of_int 1
+               else
+                 if
+                   (Bigint.(<) (Plain.number_at l (Bigint.of_int 4)) e) &&
+                     (Bigint.(<) (Plain.number_at l (Bigint.of_int 5)) h)
+                 then Bigint.of_int 3
+                 else Bigint.of_int 2)))}
+  @@ total
+val distance_past :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 6) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             ((Bigint.(<=) k (Bigint.of_int 10)) &&
+                (Bigint.(=)
+                   (Plain.out a
+                      (Bigint.(+) (Bigint.( * ) (Bigint.of_int 33) i)
+                         (Bigint.( * ) (Bigint.of_int 2) k)))
+                   (Bigint.of_int 0)))}) ->
+  (c : {c : Bigint.t
+         | (Bigint.(<=) (Reach_plain.first_class k) c) &&
+             ((Bigint.(<) c
+                 (Bigint.(+) (Reach_plain.first_class k)
+                    (Reach_plain.classes k)))
+                &&
+                (Bigint.(=)
+                   (Plain.number_at l
+                      (Bigint.(+)
+                         (Figure_plain.line_at l (Bigint.of_int 8)
+                            (Bigint.of_int 0) (Bigint.of_int 1) i)
+                         (Bigint.( * ) (Bigint.of_int 2) c)))
+                   (Bigint.of_int 0)))}) ->
+  {u : unit
+    | let d =
+        Plain.out a
+          (Bigint.(-)
+             (Bigint.(+) (Bigint.( * ) (Bigint.of_int 33) i)
+                (Bigint.( * ) (Bigint.of_int 2) k)) (Bigint.of_int 1)) in
+      let v =
+        Plain.number_at l
+          (Bigint.(-)
+             (Bigint.(+)
+                (Figure_plain.line_at l (Bigint.of_int 8) (Bigint.of_int 0)
+                   (Bigint.of_int 1) i) (Bigint.( * ) (Bigint.of_int 2) c))
+             (Bigint.of_int 1)) in
+      if
+        (Bigint.(=) k (Bigint.of_int 1)) ||
+          ((Bigint.(=) k (Bigint.of_int 3)) ||
+             (Bigint.(=) k (Bigint.of_int 5)))
+      then Bigint.(<=) v d
+      else Bigint.(<=) d v}
+  @@ total
+val homes_by_sum :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 7) l a}) ->
+  (g : {g : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) g) &&
+             (Bigint.(<=) g
+                (Plain_answers.all_groups l (Bigint.of_int 8)
+                   (Plain.number_at l (Bigint.of_int 7))))}) ->
+  {u : unit
+    | (Bigint.(<>)
+         (Plain.out a
+            (Bigint.(-) (Bigint.( * ) (Bigint.of_int 5) g) (Bigint.of_int 1)))
+         (Bigint.of_int 0))
+        ||
+        (Bigint.(=)
+           (Plain.out a
+              (Bigint.(-) (Bigint.( * ) (Bigint.of_int 5) g)
+                 (Bigint.of_int 2)))
+           (Figure_plain.group_sum l g (Bigint.of_int 8)
+              (Bigint.(+)
+                 (Plain.behind_table l (Bigint.of_int 6) (Bigint.of_int 0)
+                    (Bigint.of_int 2)) (Bigint.of_int 2))
+              (Plain.number_at l (Bigint.of_int 7))))}
+  @@ total
+val mark_by_sum :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list
+         | (shown (Bigint.of_int 8) l a) &&
+             (Bigint.(=) (Plain.number_at l (Bigint.of_int 2))
+                (Bigint.of_int 1))}) ->
+  (w : {w : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) w) &&
+             (Bigint.(<=) w (Plain.number_at l (Bigint.of_int 8)))}) ->
+  {u : unit
+    | let f = Plain.number_at l (Bigint.of_int 9) in
+      (Figure_plain.there_by a
+         (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w) (Bigint.of_int 1))
+         (Plain.number_at l (Bigint.of_int 5)) f
+         (Figure_plain.values_there l w (Bigint.of_int 0) f))
+        &&
+        ((Bigint.(<>) (Plain.out a (Bigint.( * ) (Bigint.of_int 2) w))
+            (Bigint.of_int 0))
+           ||
+           (Bigint.(=)
+              (Plain.out a
+                 (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w)
+                    (Bigint.of_int 1)))
+              (if
+                 Figure_plain.compares (Plain.number_at l (Bigint.of_int 3))
+                   (Figure_plain.values_sum l w (Bigint.of_int 0) f)
+                   (Plain.number_at l (Bigint.of_int 4))
+               then Bigint.of_int 1
+               else Bigint.of_int 0)))}
+  @@ total
+val one_is_enough :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list
+         | (shown (Bigint.of_int 8) l a) &&
+             (Bigint.(=) (Plain.number_at l (Bigint.of_int 2))
+                (Bigint.of_int 0))}) ->
+  (w : {w : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) w) &&
+             (Bigint.(<=) w (Plain.number_at l (Bigint.of_int 8)))}) ->
+  {i : Bigint.t
+    | let v = Figure_plain.list_at l w in
+      let q = Bigint.(+) (Plain.home v) (Bigint.of_int 1) in
+      let x = Plain.number_at l i in
+      (Plain.is_listed v) &&
+        ((Bigint.(<) q i) &&
+           ((Bigint.(<) i (Plain.behind_bag l q)) &&
+              ((Bigint.(<=) (Bigint.of_int 1) x) &&
+                 ((Figure_plain.has_value l x (Bigint.of_int 0)) &&
+                    (Figure_plain.compares
+                       (Plain.number_at l (Bigint.of_int 3))
+                       (Figure_plain.value_of l x (Bigint.of_int 0))
+                       (Plain.number_at l (Bigint.of_int 4)))))))} ->
+  {u : unit
+    | (Bigint.(=)
+         (Plain.out a
+            (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w) (Bigint.of_int 1)))
+         (Bigint.of_int 1))
+        &&
+        (Bigint.(=) (Plain.out a (Bigint.( * ) (Bigint.of_int 2) w))
+           (Bigint.of_int 0))}
+  @@ total
+val zero_is_known :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list
+         | (shown (Bigint.of_int 8) l a) &&
+             ((Bigint.(=) (Plain.number_at l (Bigint.of_int 2))
+                 (Bigint.of_int 0))
+                &&
+                (Bigint.(=) (Plain.number_at l (Bigint.of_int 6))
+                   (Bigint.of_int 0)))}) ->
+  (w : {w : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) w) &&
+             ((Bigint.(<=) w (Plain.number_at l (Bigint.of_int 8))) &&
+                (Bigint.(=)
+                   (Plain.out a
+                      (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w)
+                         (Bigint.of_int 1))) (Bigint.of_int 0)))}) ->
+  {u : unit | Plain.is_listed (Figure_plain.list_at l w)} @@ total
+val zero_is_each :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list
+         | (shown (Bigint.of_int 8) l a) &&
+             ((Bigint.(=) (Plain.number_at l (Bigint.of_int 2))
+                 (Bigint.of_int 0))
+                &&
+                (Bigint.(=) (Plain.number_at l (Bigint.of_int 6))
+                   (Bigint.of_int 0)))}) ->
+  (w : {w : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) w) &&
+             ((Bigint.(<=) w (Plain.number_at l (Bigint.of_int 8))) &&
+                (Bigint.(=)
+                   (Plain.out a
+                      (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) w)
+                         (Bigint.of_int 1))) (Bigint.of_int 0)))}) ->
+  (i : {i : Bigint.t
+         | let v = Figure_plain.list_at l w in
+           let q = Bigint.(+) (Plain.home v) (Bigint.of_int 1) in
+           (Plain.is_listed v) &&
+             ((Bigint.(<) q i) &&
+                ((Bigint.(<) i (Plain.behind_bag l q)) &&
+                   (Bigint.(<=) (Bigint.of_int 1) (Plain.number_at l i))))}) ->
+  {u : unit
+    | let x = Plain.number_at l i in
+      (Figure_plain.has_value l x (Bigint.of_int 0)) &&
+        (not
+           (Figure_plain.compares (Plain.number_at l (Bigint.of_int 3))
+              (Figure_plain.value_of l x (Bigint.of_int 0))
+              (Plain.number_at l (Bigint.of_int 4))))}
+  @@ total
+val asked_by_votes :
+  (l : Bigint.t option list) ->
+  (a : {a : Bigint.t list | shown (Bigint.of_int 8) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 11)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+)
+          (Bigint.(+) (Bigint.of_int 5)
+             (Bigint.( * ) (Bigint.of_int 2)
+                (Plain.number_at l (Bigint.of_int 8))))
+          (Bigint.( * ) (Bigint.of_int 4) i) in
+      let x = Plain.number_at l (Bigint.(+) (Bigint.of_int 12) i) in
+      (Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 3)))
+         (Figure_plain.votes l a x (Bigint.of_int 1) (Bigint.of_int 1)))
+        &&
+        ((Bigint.(=) (Plain.out a (Bigint.(+) o (Bigint.of_int 2)))
+            (Figure_plain.votes l a x (Bigint.of_int 2) (Bigint.of_int 1)))
+           &&
+           ((Bigint.(<>) (Plain.out a (Bigint.(+) o (Bigint.of_int 1)))
+               (Bigint.of_int 0))
+              ||
+              (Bigint.(=) (Plain.out a o)
+                 (if
+                    Bigint.(<=) (Bigint.of_int 1)
+                      (Figure_plain.votes l a x (Bigint.of_int 3)
+                         (Bigint.of_int 1))
+                  then Bigint.of_int 1
+                  else Bigint.of_int 0))))}
+  @@ total
+val works_answered :
+  (l : {l : Bigint.t option list
+         | let n = Plain.number_at l in
+           (Bigint.(=) (n (Bigint.of_int 0)) (Bigint.of_int 5)) &&
+             ((Bigint.(=) (n (Bigint.of_int 1)) (Bigint.of_int 324)) &&
+                ((Works_plain.works_question l) &&
+                   ((Bigint.(<=) (Bigint.of_int 0) (n (Bigint.of_int 2))) &&
+                      ((Bigint.(<=) (n (Bigint.of_int 2)) (Bigint.of_int 1))
+                         &&
+                         ((Bigint.(<=) (Bigint.of_int 0)
+                             (n (Bigint.of_int 3)))
+                            &&
+                            ((Bigint.(<=) (n (Bigint.of_int 3))
+                                (Bigint.of_int 1))
+                               &&
+                               ((Bigint.(<=) (Bigint.of_int 0)
+                                   (n (Bigint.of_int 4)))
+                                  &&
+                                  ((Bigint.(<=) (n (Bigint.of_int 4))
+                                      (n (Bigint.of_int 5)))
+                                     &&
+                                     ((Bigint.(<=) (n (Bigint.of_int 5))
+                                         (Bigint.add
+                                            (Bigint.mul (Bigint.of_int 1)
+                                               (Bigint.of_int 1000000000))
+                                            (Bigint.of_int 0)))
+                                        &&
+                                        ((Bigint.(<=) (Bigint.of_int 0)
+                                            (n (Bigint.of_int 6)))
+                                           &&
+                                           ((Bigint.(<=)
+                                               (n (Bigint.of_int 6))
+                                               (Bigint.of_int 1))
+                                              &&
+                                              ((Bigint.(<=) (Bigint.of_int 0)
+                                                  (n (Bigint.of_int 7)))
+                                                 &&
+                                                 ((Bigint.(<=)
+                                                     (n (Bigint.of_int 7))
+                                                     (n (Bigint.of_int 8)))
+                                                    &&
+                                                    ((Bigint.(<=)
+                                                        (n (Bigint.of_int 8))
+                                                        (Bigint.add
+                                                           (Bigint.mul
+                                                              (Bigint.of_int
+                                                                 1)
+                                                              (Bigint.of_int
+                                                                 1000000000))
+                                                           (Bigint.of_int 0)))
+                                                       &&
+                                                       ((Bigint.(<=)
+                                                           (Bigint.of_int 0)
+                                                           (n
+                                                              (Bigint.of_int
+                                                                 9)))
+                                                          &&
+                                                          ((Bigint.(<=)
+                                                              (n
+                                                                 (Bigint.of_int
+                                                                    9))
+                                                              (Bigint.of_int
+                                                                 1))
+                                                             &&
+                                                             ((Bigint.(<=)
+                                                                 (Bigint.of_int
+                                                                    1)
+                                                                 (n
+                                                                    (
+                                                                    Bigint.of_int
+                                                                    10)))
+                                                                &&
+                                                                ((Bigint.(<=)
+                                                                    (
+                                                                    n
+                                                                    (Bigint.of_int
+                                                                    10))
+                                                                    (
+                                                                    Bigint.of_int
+                                                                    1000))
+                                                                   &&
+                                                                   ((Bigint.(<=)
+                                                                    (Bigint.of_int
+                                                                    1)
+                                                                    (n
+                                                                    (Bigint.of_int
+                                                                    12))) &&
+                                                                    (Bigint.(<=)
+                                                                    (n
+                                                                    (Bigint.of_int
+                                                                    12))
+                                                                    (Bigint.of_int
+                                                                    100000)))))))))))))))))))))}) ->
+  ((i : Bigint.t) -> {u : unit | not (Plain.odd_at l i)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+   {u : unit
+     | let g =
+         Bigint.(+) (Bigint.of_int 4)
+           (Bigint.( * ) (Bigint.of_int 2)
+              (Plain.number_at l (Bigint.of_int 10))) in
+       Bigint.(<=)
+         (Plain.number_at l
+            (Bigint.(+)
+               (Figure_plain.line_at l (Bigint.of_int 13) g (Bigint.of_int 1)
+                  i) g)) (Bigint.of_int 1000)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i (Plain.number_at l (Bigint.of_int 12)))}) ->
+   (j : {j : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) j) &&
+              (Bigint.(<) j
+                 (Bigint.(+) (Plain.number_at l (Bigint.of_int 10))
+                    (Bigint.of_int 2)))}) ->
+   {u : unit
+     | Figure_plain.fits l
+         (Bigint.(+)
+            (Figure_plain.line_at l (Bigint.of_int 13)
+               (Bigint.(+) (Bigint.of_int 4)
+                  (Bigint.( * ) (Bigint.of_int 2)
+                     (Plain.number_at l (Bigint.of_int 10))))
+               (Bigint.of_int 1) i) (Bigint.( * ) (Bigint.of_int 2) j))
+         (Bigint.of_int 0) (Bigint.of_int 1000000) (Bigint.of_int 1)
+         (Bigint.of_int 5)}) ->
+  (a : {a : Bigint.t list | Chain_plain.right l a}) ->
+  {u : unit | Bigint.(=) (Plain.out a (Bigint.of_int 0)) (Bigint.of_int 0)}
+  @@ total
+val reach_answered :
+  (l : {l : Bigint.t option list
+         | let n = Plain.number_at l in
+           (Bigint.(=) (n (Bigint.of_int 0)) (Bigint.of_int 6)) &&
+             ((Bigint.(=) (n (Bigint.of_int 1)) (Bigint.of_int 322)) &&
+                ((Reach_plain.reach_question l) &&
+                   ((Bigint.(<=) (Bigint.of_int 0) (n (Bigint.of_int 2))) &&
+                      ((Bigint.(<=) (n (Bigint.of_int 2)) (Bigint.of_int 1))
+                         &&
+                         ((Bigint.(<=) (Bigint.of_int 0)
+                             (n (Bigint.of_int 3)))
+                            &&
+                            ((Bigint.(<=) (n (Bigint.of_int 3))
+                                (Bigint.of_int 1))
+                               &&
+                               ((Bigint.(<=) (Bigint.of_int 0)
+                                   (n (Bigint.of_int 4)))
+                                  &&
+                                  ((Bigint.(<=) (n (Bigint.of_int 4))
+                                      (Bigint.add
+                                         (Bigint.mul (Bigint.of_int 20)
+                                            (Bigint.of_int 1000000000))
+                                         (Bigint.of_int 15114000)))
+                                     &&
+                                     ((Bigint.(<=) (Bigint.of_int 0)
+                                         (n (Bigint.of_int 5)))
+                                        &&
+                                        ((Bigint.(<=) (n (Bigint.of_int 5))
+                                            (Bigint.add
+                                               (Bigint.mul (Bigint.of_int 20)
+                                                  (Bigint.of_int 1000000000))
+                                               (Bigint.of_int 15114000)))
+                                           &&
+                                           ((Bigint.(<=) (Bigint.of_int 1)
+                                               (n (Bigint.of_int 7)))
+                                              &&
+                                              (Bigint.(<=)
+                                                 (n (Bigint.of_int 7))
+                                                 (Bigint.of_int 100000)))))))))))))}) ->
+  ((i : Bigint.t) -> {u : unit | not (Plain.odd_at l i)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+   {u : unit
+     | Bigint.(=)
+         (Plain.number_at l
+            (Figure_plain.line_at l (Bigint.of_int 8) (Bigint.of_int 0)
+               (Bigint.of_int 1) i)) (Bigint.of_int 46)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+   (j : {j : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) j) &&
+              (Bigint.(<) j (Bigint.of_int 23))}) ->
+   {u : unit
+     | Figure_plain.fits l
+         (Bigint.(+)
+            (Bigint.(+)
+               (Figure_plain.line_at l (Bigint.of_int 8) (Bigint.of_int 0)
+                  (Bigint.of_int 1) i) (Bigint.of_int 1))
+            (Bigint.( * ) (Bigint.of_int 2) j)) (Bigint.of_int 0)
+         (Bigint.add
+            (Bigint.mul (Bigint.of_int 20) (Bigint.of_int 1000000000))
+            (Bigint.of_int 15114000)) (Bigint.of_int 1) (Bigint.of_int 5)}) ->
+  (a : {a : Bigint.t list | Chain_plain.right l a}) ->
+  {u : unit | Bigint.(=) (Plain.out a (Bigint.of_int 0)) (Bigint.of_int 0)}
+  @@ total
+val homes_answered :
+  (l : {l : Bigint.t option list
+         | let n = Plain.number_at l in
+           (Bigint.(=) (n (Bigint.of_int 0)) (Bigint.of_int 7)) &&
+             ((Bigint.(=) (n (Bigint.of_int 1)) (Bigint.of_int 326)) &&
+                ((Homes_plain.homes_question l) &&
+                   ((Bigint.(<=) (Bigint.of_int 0) (n (Bigint.of_int 2))) &&
+                      ((Bigint.(<=) (n (Bigint.of_int 2)) (Bigint.of_int 1))
+                         &&
+                         (Bigint.(<=) (n (Bigint.of_int 7))
+                            (Bigint.of_int 1000000))))))}) ->
+  ((i : Bigint.t) -> {u : unit | not (Plain.odd_at l i)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i (Plain.number_at l (Bigint.of_int 7)))}) ->
+   {u : unit
+     | let p =
+         Figure_plain.line_at l (Bigint.of_int 8) (Bigint.of_int 0)
+           (Bigint.of_int 2) i in
+       (Bigint.(<=) (Plain.number_at l p) (Bigint.of_int 1000)) &&
+         (Bigint.(<=) (Plain.number_at l (Plain.behind_bag l p))
+            (Bigint.of_int 1000))}) ->
+  ((j : {j : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) j) &&
+              (Bigint.(<) j (Plain.number_at l (Bigint.of_int 7)))}) ->
+   {u : unit
+     | Figure_plain.fits l
+         (Bigint.(+) (Homes_plain.cells_at l)
+            (Bigint.( * ) (Bigint.of_int 2) j)) (Bigint.of_int 0)
+         (Bigint.of_int 10000000) (Bigint.of_int 1) (Bigint.of_int 5)}) ->
+  (a : {a : Bigint.t list | Chain_plain.right l a}) ->
+  {u : unit | Bigint.(=) (Plain.out a (Bigint.of_int 0)) (Bigint.of_int 0)}
+  @@ total
+val marked_answered :
+  (l : {l : Bigint.t option list
+         | let n = Plain.number_at l in
+           (Bigint.(=) (n (Bigint.of_int 0)) (Bigint.of_int 8)) &&
+             ((Bigint.(=) (n (Bigint.of_int 1)) (Bigint.of_int 319)) &&
+                ((Marked_plain.marked_question l) &&
+                   ((Bigint.(<=) (Bigint.of_int 0) (n (Bigint.of_int 2))) &&
+                      ((Bigint.(<=) (n (Bigint.of_int 2)) (Bigint.of_int 1))
+                         &&
+                         ((Bigint.(<=) (Bigint.of_int 1)
+                             (n (Bigint.of_int 3)))
+                            &&
+                            ((Bigint.(<=) (n (Bigint.of_int 3))
+                                (Bigint.of_int 6))
+                               &&
+                               ((Bigint.(<=)
+                                   (Bigint.neg
+                                      (Bigint.add
+                                         (Bigint.mul (Bigint.of_int 100000)
+                                            (Bigint.of_int 1000000000))
+                                         (Bigint.of_int 0)))
+                                   (n (Bigint.of_int 4)))
+                                  &&
+                                  ((Bigint.(<=) (n (Bigint.of_int 4))
+                                      (Bigint.add
+                                         (Bigint.mul (Bigint.of_int 100000)
+                                            (Bigint.of_int 1000000000))
+                                         (Bigint.of_int 0)))
+                                     &&
+                                     ((Bigint.(<=) (Bigint.of_int 0)
+                                         (n (Bigint.of_int 5)))
+                                        &&
+                                        ((Bigint.(<=) (n (Bigint.of_int 5))
+                                            (Bigint.of_int 1))
+                                           &&
+                                           ((Bigint.(<=) (Bigint.of_int 0)
+                                               (n (Bigint.of_int 6)))
+                                              &&
+                                              ((Bigint.(<=)
+                                                  (n (Bigint.of_int 6))
+                                                  (Bigint.of_int 1))
+                                                 &&
+                                                 ((Bigint.(<=)
+                                                     (Bigint.of_int 0)
+                                                     (n (Bigint.of_int 7)))
+                                                    &&
+                                                    ((Bigint.(<=)
+                                                        (n (Bigint.of_int 7))
+                                                        (Bigint.of_int 1))
+                                                       &&
+                                                       ((Bigint.(<=)
+                                                           (Bigint.of_int 1)
+                                                           (n
+                                                              (Bigint.of_int
+                                                                 8)))
+                                                          &&
+                                                          ((Bigint.(<=)
+                                                              (n
+                                                                 (Bigint.of_int
+                                                                    8))
+                                                              (Bigint.of_int
+                                                                 100000))
+                                                             &&
+                                                             ((Bigint.(<=)
+                                                                 (Bigint.of_int
+                                                                    1)
+                                                                 (n
+                                                                    (
+                                                                    Bigint.of_int
+                                                                    9)))
+                                                                &&
+                                                                (Bigint.(<=)
+                                                                   (n
+                                                                    (Bigint.of_int
+                                                                    9))
+                                                                   (Bigint.of_int
+                                                                    1000)))))))))))))))))))}) ->
+  ((i : Bigint.t) -> {u : unit | not (Plain.odd_at l i)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 12) i) &&
+              (Bigint.(<) i
+                 (Bigint.(+) (Bigint.of_int 12)
+                    (Plain.number_at l (Bigint.of_int 11))))}) ->
+   {u : unit
+     | (Bigint.(<=) (Bigint.of_int 1) (Plain.number_at l i)) &&
+         (Bigint.(<=) (Plain.number_at l i)
+            (Bigint.add
+               (Bigint.mul (Bigint.of_int 1) (Bigint.of_int 1000000000))
+               (Bigint.of_int 0)))}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 12) i) &&
+              (Bigint.(<) i
+                 (Bigint.(+) (Bigint.of_int 12)
+                    (Plain.number_at l (Bigint.of_int 11))))}) ->
+   (k : {k : Bigint.t
+          | (Bigint.(<) i k) &&
+              (Bigint.(<) k
+                 (Bigint.(+) (Bigint.of_int 12)
+                    (Plain.number_at l (Bigint.of_int 11))))}) ->
+   {u : unit | Bigint.(<>) (Plain.number_at l i) (Plain.number_at l k)}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i
+                 (Plain.line_count l
+                    (Plain.behind_table l (Bigint.of_int 10)
+                       (Bigint.of_int 1) (Bigint.of_int 0))))}) ->
+   {u : unit
+     | Bigint.(<=) (Bigint.of_int 1)
+         (Plain.number_at l
+            (Figure_plain.line_at l
+               (Bigint.(+)
+                  (Plain.behind_table l (Bigint.of_int 10) (Bigint.of_int 1)
+                     (Bigint.of_int 0)) (Bigint.of_int 2)) (Bigint.of_int 1)
+               (Bigint.of_int 1) i))}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i
+                 (Plain.line_count l
+                    (Plain.behind_table l
+                       (Plain.behind_table l (Bigint.of_int 10)
+                          (Bigint.of_int 1) (Bigint.of_int 0))
+                       (Bigint.of_int 1) (Bigint.of_int 1))))}) ->
+   {u : unit
+     | Bigint.(<=) (Bigint.of_int 1)
+         (Plain.number_at l
+            (Figure_plain.line_at l
+               (Bigint.(+)
+                  (Plain.behind_table l
+                     (Plain.behind_table l (Bigint.of_int 10)
+                        (Bigint.of_int 1) (Bigint.of_int 0))
+                     (Bigint.of_int 1) (Bigint.of_int 1)) (Bigint.of_int 2))
+               (Bigint.(+) (Bigint.of_int 1)
+                  (Bigint.( * ) (Bigint.of_int 2)
+                     (Plain.number_at l (Bigint.of_int 9))))
+               (Bigint.of_int 0) i))}) ->
+  ((i : {i : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) i) &&
+              (Bigint.(<) i
+                 (Plain.line_count l
+                    (Plain.behind_table l
+                       (Plain.behind_table l (Bigint.of_int 10)
+                          (Bigint.of_int 1) (Bigint.of_int 0))
+                       (Bigint.of_int 1) (Bigint.of_int 1))))}) ->
+   (j : {j : Bigint.t
+          | (Bigint.(<=) (Bigint.of_int 0) j) &&
+              (Bigint.(<) j (Plain.number_at l (Bigint.of_int 9)))}) ->
+   {u : unit
+     | let by = Plain.number_at l (Bigint.of_int 2) in
+       Figure_plain.fits l
+         (Bigint.(+)
+            (Bigint.(+)
+               (Figure_plain.line_at l
+                  (Bigint.(+)
+                     (Plain.behind_table l
+                        (Plain.behind_table l (Bigint.of_int 10)
+                           (Bigint.of_int 1) (Bigint.of_int 0))
+                        (Bigint.of_int 1) (Bigint.of_int 1))
+                     (Bigint.of_int 2))
+                  (Bigint.(+) (Bigint.of_int 1)
+                     (Bigint.( * ) (Bigint.of_int 2)
+                        (Plain.number_at l (Bigint.of_int 9))))
+                  (Bigint.of_int 0) i) (Bigint.of_int 1))
+            (Bigint.( * ) (Bigint.of_int 2) j))
+         (if Bigint.(=) by (Bigint.of_int 0)
+          then
+            Bigint.neg
+              (Bigint.add
+                 (Bigint.mul (Bigint.of_int 100000)
+                    (Bigint.of_int 1000000000)) (Bigint.of_int 0))
+          else Bigint.of_int 0)
+         (if Bigint.(=) by (Bigint.of_int 0)
+          then
+            Bigint.add
+              (Bigint.mul (Bigint.of_int 100000) (Bigint.of_int 1000000000))
+              (Bigint.of_int 0)
+          else Bigint.of_int 1000000) (Bigint.of_int 4) (Bigint.of_int 4)}) ->
+  (a : {a : Bigint.t list | Chain_plain.right l a}) ->
+  {u : unit | Bigint.(=) (Plain.out a (Bigint.of_int 0)) (Bigint.of_int 0)}
+  @@ total
+
+What they take from the libraries, 22.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 73d9375a3703869dd147c04bdef2e209f404b3311e5f2f914b22f8ff2ff09e4f
+the types of premises.ml: b62b2547b076ca1e27aa6b0720f450d636b2a76293bcee7928777397f5f210c9
+the types of words.ml: af4665ceac065d4fa89f41c006b221cafba328a2d065da4c568d7666f8d7ff4d
+the types of letters.ml: f83fb90efe6f528a5fbc052df1e6c5379ab2650758f727df66a9c9da96aa2907
+the definitions of the words: 3ef891c400f0a0eb19a328bcfe589d6c01fd622e1d4175f0ee99b70b7b03eadf

@@ -101,6 +101,8 @@ The last two have their own words in [figure_plain.ml](figure_plain.ml), made of
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 229 words of the format and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/watershed_texts and proved again here.
 
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 14 types that they reach, the names of the 203 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/report_chains/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+
 ## What the contract does not say
 
 - That the rule is right, or that both statements read it right.
@@ -141,7 +143,7 @@ What made it easy: figures of a step were exact fractions with a reason from the
 - `effects.py` changes each of 932 words of 12 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 63 runs, among them 100,000 watersheds, 100 years, and one more of each.
 - `against_reference.py` compares the program with [a second one](../../reference/report_chains/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5 and 2,000 questions of each entry, 18,000 in all, 0 answers differ, 7,080 of them refusals by name. `build.sh` runs 200 of each entry when it is there.
-- `breaks.py` plants 252 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 271 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -150,7 +152,8 @@ What made it easy: figures of a step were exact fractions with a reason from the
 | in the second statement, which then says less | 16 | a law |
 | in both statements and the laws alike, 11 of them made by the first review, 6 by the second and 3 by the third | 45 | `words.ml`, which repeats the text, and an answer written out; for the three of the third review also a law for a reader |
 | in `model.py` | 13 | `examples.py` |
-| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 32 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 36 | `build.sh` |
 
 The first review also exchanged the two tests of the weeks. That mistake was here before.
 

@@ -1,0 +1,569 @@
+The types that the statements reach, 14.
+
+In Grid_plain: type item = Number of Bigint.t | Figure of Bigint.t * Bigint.t * Bigint.t
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Marked_plain: type condition = { open_ : Bigint.t; met : bool; }
+In Marked_plain: type part = { lack_ : Bigint.t; marked : bool; area : Bigint.t; }
+In Program: type place = { from : int; }
+In Rows_plain: type row = {
+  x : Bigint.t;
+  x_step : Bigint.t;
+  y : Bigint.t;
+  y_step : Bigint.t;
+  n : Bigint.t;
+}
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 203. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Figure_plain.amount_at
+Figure_plain.brings
+Figure_plain.counted
+Figure_plain.counts
+Figure_plain.is_known
+Figure_plain.is_taken
+Figure_plain.known_land
+Figure_plain.land_sum
+Figure_plain.lies
+Figure_plain.marks_it
+Figure_plain.share_here
+Figure_plain.shares_lie
+Fish_plain.fish_argument
+Fish_plain.fish_items
+Fish_plain.fish_range
+Fish_plain.fish_reason
+Fish_plain.fish_says
+Fish_plain.fish_score
+Fish_plain.fish_size
+Fish_plain.good_parts
+Fish_plain.is_good
+Fish_plain.is_much
+Fish_plain.is_steady
+Fish_plain.score_items
+Fish_plain.season_in_whole
+Fish_plain.trend_reason
+Fish_plain.water_items
+Fish_plain.water_reason
+Fish_plain.water_top
+Fish_plain.water_trend
+Fish_plain.water_under
+Fish_plain.water_years
+Fish_plain.whole_water
+Grid_plain.bad_areas
+Grid_plain.bad_column
+Grid_plain.bad_in_watersheds
+Grid_plain.grid_question
+Grid_plain.once_size
+Grid_plain.shows
+Grid_plain.watershed_size
+Grid_plain.yearly_size
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Marked_plain.both_hold
+Marked_plain.both_reason
+Marked_plain.first_unused
+Marked_plain.is_false
+Marked_plain.is_true
+Marked_plain.marked_area
+Marked_plain.marked_items
+Marked_plain.parts_reason
+Marked_plain.used_area
+Marked_plain.used_parts
+Plain.alone
+Plain.amount
+Plain.bad_argument
+Plain.bad_cell
+Plain.flag
+Plain.gives
+Plain.is_mark
+Plain.is_nearest
+Plain.is_number
+Plain.is_quotient
+Plain.no_answer_if
+Plain.number_at
+Plain.or_else
+Plain.out
+Plain.outside
+Plain.settled
+Plain.size
+Plain.why
+Plain.word_at
+Question_spec.reply *
+Rows_plain.falls
+Rows_plain.has_quotient
+Rows_plain.higher
+Rows_plain.is_clear
+Rows_plain.lack_from
+Rows_plain.lacks
+Rows_plain.level
+Rows_plain.lower
+Rows_plain.quotient_count
+Rows_plain.quotient_total
+Rows_plain.rises
+Rows_plain.row_why
+Rows_plain.seen
+Rows_plain.shared
+Rows_plain.sharing
+Rows_plain.spread
+Rows_plain.tie
+Rows_plain.tied
+Rows_plain.trend
+Rows_plain.trend_why
+Rows_plain.used_from
+Rows_plain.weight
+Rows_plain.worth
+Rows_plain.worths
+Rows_plain.x_at
+Rows_plain.y_at
+Rule_plain.right
+Rule_plain.right_in
+Slopes_plain.crops_place
+Slopes_plain.farm_gap
+Slopes_plain.farm_items
+Slopes_plain.farm_share
+Slopes_plain.is_second_in
+Slopes_plain.land_all
+Slopes_plain.land_in_use
+Slopes_plain.land_lack
+Slopes_plain.land_used
+Slopes_plain.share_at
+Slopes_plain.share_gap
+Slopes_plain.slopes_argument
+Slopes_plain.slopes_items
+Slopes_plain.slopes_range
+Slopes_plain.slopes_says
+Slopes_plain.use_count
+Slopes_plain.use_gap
+Slopes_plain.use_item
+Slopes_plain.use_lack
+Slopes_plain.use_reason
+Slopes_plain.use_share
+Slopes_plain.weight_at
+Slopes_plain.weight_gap
+Spells_plain.any_reason
+Spells_plain.count_items
+Spells_plain.drought_years
+Spells_plain.droughts
+Spells_plain.droughts_reason
+Spells_plain.dry_spells
+Spells_plain.has_one
+Spells_plain.has_two
+Spells_plain.in_year_
+Spells_plain.is_drought
+Spells_plain.is_frequent_
+Spells_plain.is_long
+Spells_plain.is_out
+Spells_plain.one_reason
+Spells_plain.share_items
+Spells_plain.sign_items
+Spells_plain.spells_argument
+Spells_plain.spells_items
+Spells_plain.spells_range
+Spells_plain.spells_reason
+Spells_plain.spells_says
+Spells_plain.spells_size
+Spells_plain.spells_sum
+Spells_plain.spells_years
+Spells_plain.two_parts
+Spells_plain.two_reason
+Spells_plain.weeks_gap
+Spells_plain.year_item
+Spells_plain.year_lack
+Spells_plain.year_parts
+Spells_plain.year_place
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 6, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val shown : Bigint.t -> Word_spec.word list -> Bigint.t option list -> bool
+  @@ total
+val shown_def :
+  (section : Bigint.t) ->
+  (l : Word_spec.word list) ->
+  (a : Bigint.t option list) ->
+  {u : unit
+    | (shown section l a) ===
+        (((Plain.number_at l (Bigint.of_int 0)) = section) &&
+           ((Rule_plain.right l a) &&
+              (Plain.gives a (Bigint.of_int 0) (Bigint.of_int 0))) :
+        bool)}
+  @@ total
+val good_share :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 4) l a}) ->
+  {u : unit
+    | (Figure_plain.lies a (Bigint.of_int 1) (Bigint.of_int 0)
+         (Bigint.of_int 1000000))
+        &&
+        (Figure_plain.lies a (Bigint.of_int 3) (Bigint.of_int 0)
+           (Figure_plain.known_land l (Bigint.of_int 10)
+              (Fish_plain.fish_size l) (Plain.number_at l (Bigint.of_int 2))))}
+  @@ total
+val good_flag :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 4) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 2)))}) ->
+  {u : unit
+    | Figure_plain.marks_it a
+        (Bigint.(+) (Bigint.of_int 5) (Bigint.( * ) (Bigint.of_int 4) i))
+        (Bigint.of_int 100)
+        (Bigint.(+) (Bigint.of_int 7) (Bigint.( * ) (Bigint.of_int 4) i))}
+  @@ total
+val matched_share :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 3) l a}) ->
+  {u : unit
+    | (Figure_plain.lies a (Bigint.of_int 1) (Bigint.of_int 0)
+         (Figure_plain.known_land l (Bigint.of_int 12)
+            (Spells_plain.spells_size l)
+            (Plain.number_at l (Bigint.of_int 2))))
+        &&
+        (Figure_plain.lies a (Bigint.of_int 3) (Bigint.of_int 0)
+           (Bigint.of_int 1000000))}
+  @@ total
+val year_share :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 3) l a}) ->
+  (j : {j : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) j) &&
+             (Bigint.(<=) j (Plain.number_at l (Bigint.of_int 3)))}) ->
+  {u : unit
+    | Figure_plain.lies a
+        (Bigint.(+) (Bigint.of_int 3) (Bigint.( * ) (Bigint.of_int 2) j))
+        (Bigint.of_int 0) (Bigint.of_int 1000000)}
+  @@ total
+val both_and_one :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 3) l a}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Plain.number_at l (Bigint.of_int 2)))}) ->
+  {u : unit
+    | let o =
+        Bigint.(+)
+          (Bigint.(+) (Bigint.of_int 5)
+             (Bigint.( * ) (Bigint.of_int 3)
+                (Plain.number_at l (Bigint.of_int 3))))
+          (Bigint.( * ) (Bigint.of_int 11) i) in
+      Figure_plain.brings a o (Bigint.(+) o (Bigint.of_int 2))}
+  @@ total
+val mean_between :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 2) l a}) ->
+  (side : {s : Bigint.t | (s = (Bigint.of_int 0)) || (s = (Bigint.of_int 1))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             (Bigint.(<=) k (Bigint.of_int 4))}) ->
+  (low : Bigint.t) ->
+  (high : {h : Bigint.t
+            | Figure_plain.shares_lie l side k (Bigint.of_int 8)
+                (Plain.number_at l (Bigint.of_int 2)) low h}) ->
+  {u : unit
+    | Figure_plain.lies a
+        (Bigint.(-)
+           (Bigint.(+) (Bigint.( * ) (Bigint.of_int 8) side)
+              (Bigint.( * ) (Bigint.of_int 2) k)) (Bigint.of_int 1)) low high}
+  @@ total
+val mean_exact :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 2) l a}) ->
+  (side : {s : Bigint.t
+            | (Bigint.(=) s (Bigint.of_int 0)) ||
+                (Bigint.(=) s (Bigint.of_int 1))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             (Bigint.(<=) k (Bigint.of_int 4))}) ->
+  {u : unit
+    | let n = Plain.number_at l (Bigint.of_int 2) in
+      let all = Figure_plain.land_sum l side k (Bigint.of_int 8) n false in
+      let part = Figure_plain.land_sum l side k (Bigint.of_int 8) n true in
+      match Plain.out a
+              (Bigint.(-)
+                 (Bigint.(+) (Bigint.( * ) (Bigint.of_int 8) side)
+                    (Bigint.( * ) (Bigint.of_int 2) k)) (Bigint.of_int 1))
+      with
+      | Some v ->
+          (Bigint.(<) (Bigint.of_int 0) all) &&
+            ((Bigint.(<)
+                (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) part) all)
+                (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) v all)))
+               &&
+               (Bigint.(<=)
+                  (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) v all))
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) part) all)))
+      | None -> true}
+  @@ total
+val mean_there :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | shown (Bigint.of_int 2) l a}) ->
+  (side : {s : Bigint.t
+            | (Bigint.(=) s (Bigint.of_int 0)) ||
+                (Bigint.(=) s (Bigint.of_int 1))}) ->
+  (k : {k : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) k) &&
+             (Bigint.(<=) k (Bigint.of_int 4))}) ->
+  {u : unit
+    | let n = Plain.number_at l (Bigint.of_int 2) in
+      let c = Figure_plain.counted l side k (Bigint.of_int 8) n in
+      (Plain.gives a
+         (Bigint.(+)
+            (Bigint.(+) (Bigint.of_int 16)
+               (Bigint.( * ) (Bigint.of_int 4) side)) k) c)
+        &&
+        ((match Plain.out a
+                  (Bigint.(-)
+                     (Bigint.(+) (Bigint.( * ) (Bigint.of_int 8) side)
+                        (Bigint.( * ) (Bigint.of_int 2) k)) (Bigint.of_int 1))
+          with
+          | Some _ -> true
+          | None -> false) ===
+           (((Bigint.(=) c n) ||
+               ((Bigint.(=) (Plain.number_at l (Bigint.of_int 4))
+                   (Bigint.of_int 1))
+                  && (Bigint.(<=) (Bigint.of_int 1) c)))
+              &&
+              (Bigint.(<) (Bigint.of_int 0)
+                 (Figure_plain.land_sum l side k (Bigint.of_int 8) n false))))}
+  @@ total
+
+What they take from the libraries, 23.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 537f02f1d7fd5c87d28cab3366c95809fd93a6f9062624f76ad89f053550c06d
+the types of premises.ml: 7a02685280498816b2fd8d437fead8b203754d6dd8042c6032ce4aa7aebf36bd
+the types of words.ml: 434039b370bf3a4a3f058efb9d285ad83764bdd41cb38ce2160c2f408c8c0564
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: 5c3900657908f396a25d46c70c608a4af25de292bfc086da1019178fc294d8cd

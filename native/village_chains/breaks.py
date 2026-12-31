@@ -6,6 +6,7 @@ SAME: another way to write the same. All proofs hold.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition, in the second statement and in laws that say the same words. All laws hold but, for some, those for a reader in figure_laws.ml. words.ml of build.sh, which has the text of the second
 statement, has to fail in a proof, and the answers that are written out in examples.py have to find it.
+READ: in the statements or in a type or a word of one, so that they say less, or could. All proofs hold. marks.py or said.py has to refuse it with the words that are given.
 MODEL: in model.py alone. examples.py has to find it with the program as it is.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
@@ -244,6 +245,30 @@ LARGE = ('more than 1,000,000 villages asked for are refused', 'more than 100,00
 MODEL = {'a half goes down': ('SCORE[d[0]] + 1) // 2', 'SCORE[d[0]]) // 2'), 'the known works before absent': ('sum(not why for _, why in numbers))', 'sum(not why or absent > 1 for _, why in numbers) - absent)'), 'no name has the reason 4': ('NO(index[1]) if index[1] else', 'NO(4) if index[1] else'), 'na is no name of a class': ("not in ('', 'no data') else", "not in ('', 'na', 'no data') else"),
  'the works are named first': ('NO(organic[1] or d[1])', 'NO(d[1] or organic[1])'), 'the banks are near': ('FAR = (0, 2, 4)', 'FAR = (0, 2)'), 'a class at its limit': ('e[0] > le and h[0] > lh', 'e[0] >= le and h[0] >= lh'), 'the settlements as they come': ('for _, l in sorted(groups.items())', 'for _, l in groups.items()'), 'no name comes first': ("(1, '') if tidy(s)", "(-1, '') if tidy(s)"), 'the last record': ('[l[0][0], len(l)', '[l[-1][0], len(l)'),
  'a village 0 is a village': ('for v in l or [] if v >= 1]', 'for v in l or [] if v >= 0]'), 'fails for a missing list': ('NO(why) if why else (1, 0) if', 'NO(why) if why and not unknown else (1, 0) if'), 'a list with an entry twice counts twice': ('for x in set(l or [])', 'for x in (l or [])'), 'the smallest mark': ('else (max(k), 0), len(k)', 'else (min(k), 0), len(k)')}
+# READ: what only a reader could see. The statements say less, or a type or a word of them has another meaning, and all proofs hold. A change is made in a file, in one that build.sh writes, or in
+# CALLS, the part of build.sh that calls marks.py and said.py. LINE is a whole equation of words.ml, and SHARED takes a file for one of another folder. In KEEP the text said.txt is kept anew, as by
+# one who does not read it.
+GIVEN = {x: (built / f'{x}.ml').read_text() for x in ('contract', 'words', 'letters', 'premises') if (built / f'{x}.ml').exists()}
+if len(GIVEN) < 4: sys.exit('run build.sh first')
+CALLS = re.search(r'^told=.*?/said\.txt [^\n]*$', (here / 'build.sh').read_text(), re.M | re.S)[0]
+def behind(file, text): return [(file, None, text)]
+OTHER = 'the compiler reads something else'; NO_OTHER = 'let (no_other_values @ total)'; A_RIGHT = 'let (no_other_values @ total) (l : Bigint.t option list) (a : {a : Bigint.t list | Chain_plain.right l a})'
+IS_SHORT = '\nlet[@def] is_short (l : Bigint.t list) : bool = match l with [] -> true | _ :: r -> (match r with [] -> true | _ -> false)\n'
+SHORT_A = ('contract', A_RIGHT, A_RIGHT[:-2] + ' && One_laws.is_short a})')
+def equation(text, proof): return [('words', None, f'let (one_laws_is_short @ total) (l : Bigint.t list) : {{ok : unit | One_laws.is_short l === ({text})}} = {proof}\n')]
+READ = {'lists have at most two things, by a name with a prime in contract.ml': ('marks.py', 'gives another meaning to the type list', [('contract', NO_OTHER, "type 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ :: _ -> false | _ -> true)}\n" + NO_OTHER)]),
+ 'a type with a condition whose name has a prime': ('marks.py', 'has a type with a condition: few', behind('one_laws', "\ntype few = {n' : Bigint.t | n' = 1Z}\n")), 'a name for a type of the library in premises.ml': ('marks.py', 'gives another meaning to the type option', behind('premises', "\ntype 'a option = Some of 'a | None\n")),
+ 'a second name of a file in contract.ml': ('marks.py', 'gives a module', behind('contract', '\nmodule R = One_laws\n')),
+ 'a sign with a meaning of its own': ('marks.py', 'gives a meaning to the sign &&', behind('one_laws', '\nlet (( && ) @ total) (a : bool) (b : bool) : {r : bool | r === (if a then b else false)} = if a then b else false\n'), 'KEEP'),
+ 'a sign with a meaning of its own inside a law': ('marks.py', 'gives a meaning to the sign &&', behind('one_laws', '\nlet (inside @ total) (a : bool) : bool = let ( && ) (x : bool) (y : bool) : bool = if x then y else false in a && a\n'), 'KEEP'),
+ 'the equation of a word of a file of proofs says that it is itself': ('marks.py', 'the equation for One_laws.is_short says that it is itself', behind('one_laws', IS_SHORT) + [SHORT_A] + equation('One_laws.is_short l', '()'), 'KEEP'),
+ 'the equation of a word of a file of proofs is true and does not say all': ('marks.py', 'an equation for One_laws.is_short, whose definition is not compared', behind('one_laws', IS_SHORT) + [SHORT_A] + equation('match l with [] -> true | _ -> One_laws.is_short l', 'One_laws.is_short_def l'), 'KEEP'),
+ 'a word of a file of proofs in contract.ml': ('said.py', OTHER, behind('one_laws', IS_SHORT) + [SHORT_A]),
+ 'an equation is gone': ('marks.py', 'no equation for lies of figure_plain', [('LINE', 'lies_is', '')]), 'the words of figure_plain.ml need no equation, and one is gone': ('marks.py', 'an equation for Figure_plain.is_within, whose definition is not compared', [('CALLS', ' figure_plain.ml', ''), ('LINE', 'lies_is', '')], 'KEEP'),
+ 'the words of figure_plain.ml are in a file of another folder': ('marks.py', 'has words of the second statement and is not looked at', [('SHARED', 'figure_plain', '')]),
+ 'a premise that is always true, in contract.ml': ('said.py', OTHER, [('contract', 'let (contract @ total) (s : string)', 'let (contract @ total) (s : {s : string | s === s})')]),
+ 'one answer only, for answers of one value': ('said.py', OTHER, [('contract', A_RIGHT, A_RIGHT[:-2] + ' && (match a with [ _ ] -> true | _ -> false)})')]),
+ 'a figure can be one more than the limit of a law for a reader, and the equation says so too': ('said.py', OTHER, [('figure_plain', 'out a o = gone () || (low <= out a o && out a o <= high)', 'out a o = gone () || (low <= out a o && out a o <= high + 1Z)'), ('words', '(low <= Plain.out a o && Plain.out a o <= high))} = Figure_plain.lies_def', '(low <= Plain.out a o && Plain.out a o <= high + 1Z))} = Figure_plain.lies_def')]),}
 D = 'native/village_chains/'; W = 'native/watershed_texts/'; V = 'native/village_texts/'; EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'breaks.py')}
 BUILD = {**EMPTY, 'the shared marks.py is empty': (W + 'marks.py', None, 'marks.py is another one'), 'one example is removed': (D + 'examples.py', ("homes('7.4', [], [])", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml is not that of'),
  'run.ml asks for the step of the other folder': (D + 'run.ml', ('Chain_program.next_line', 'Program.next'), 'run.ml is not that of'), 'another against_reference.py': (D + 'against_reference.py', '\n', 'against_reference.py is another one'), 'a step on trust': (D + 'ask_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 1Z} = assume_ (1Z = 1Z)\n', 'ask_laws'),
@@ -251,7 +276,8 @@ BUILD = {**EMPTY, 'the shared marks.py is empty': (W + 'marks.py', None, 'marks.
  'a word is hidden': (D + 'reach_plain.ml', '\nlet[@def] is_far (n : t) : bool = false\n', 'is_far'), 'a word without an equation': (D + 'works_plain.ml', '\nlet[@def] extra (b : bool) : bool = b\n', 'extra'), 'an equation is another one': (D + 'build.sh', ('Works_plain.wide_line l === (', 'Works_plain.wide_line l === (0Z + '), 'wide_line'),
  'a module in a file': (D + 'homes_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'a class of OCaml': (D + 'homes_laws.ml', '\nclass x = object end\n', 'holds a module'), 'a file of the steps is changed': (V + 'rule_spec.ml', '\n', 'a file of another folder has changed'), 'a law of the steps is changed': (V + 'group_laws.ml', '\n', 'a file of another folder has changed'),
  'the words of the steps are taken out': (V + 'build.sh', ("\ncat > build/village_texts/words.ml <<'END'", "\ncat > build/village_texts/other.ml <<'END'"), 'Unbound type constructor'), 'order.txt is shorter': (D + 'order.txt', ('one_laws\n', ''), 'order.txt has other files'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'),
- 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+ 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'said.py is empty': ('native/said.py', None, 'said.py is another one'), 'the text of the statements is another one': (D + 'said.txt', '\n', OTHER),
+ 'a law of contract.ml asks for more': (D + 'build.sh', ('let (contract @ total) (s : string) :', 'let (contract @ total) (s : {s : string | s === s}) :'), OTHER), 'a name of a type of the library': (D + 'one_laws.ml', "\ntype 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ -> false | _ -> true)}\n", 'gives another meaning to the type list'),
  'a law for a reader says less': (D + 'figure_laws.ml', ('{u : unit | lies a (21Z + 33Z * i) 1Z 3Z', '{u : unit | lies a (21Z + 33Z * i) 1Z 4Z'), 'could not be proved'), 'a function without its kind': (D + 'glue.txt', ('new ask_spec filled ', 'new ask_spec '), 'not listed: ask_spec filled'),
  'a figure is there from two known numbers on': (D + 'figure_plain.ml', ('if 1Z <= k && (gaps', 'if 2Z <= k && (gaps'), 'could not be proved'), 'who is answered has a wider range': (D + 'build.sh', ('n 5Z <= 1_000_000_000Z && 0Z <= n 6Z', 'n 5Z <= 1_000_000_001Z && 0Z <= n 6Z'), 'could not be proved'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'z3'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
@@ -312,10 +338,38 @@ def modelled(kind, name, change):
     if text.count(change[0]) != 1: sys.exit(f'{name}: {text.count(change[0])} times in model.py: {change[0][:80]}')
     (dir / 'model.py').write_text(text.replace(*change)); r = subprocess.run([sys.executable, '-I', '-B', dir / 'examples.py', built / 'village_chains'], capture_output=True, text=True); shutil.rmtree(dir)
     return r.returncode == 1 and r.stdout.startswith('WRONG'), (r.stdout or r.stderr).strip().split('\n')[0][:120]
+def read_texts(name, x):
+    """The changed texts, the call of the two programs, the files that count as those of another folder, and whether the kept text is made anew."""
+    texts = {}; call = CALLS; shared = {pathlib.Path(f).name for f in FILES if f.startswith('zones/')}
+    for file, a, b, *every in x[2]:
+        if file == 'SHARED': shared.add(a); continue
+        t = call if file == 'CALLS' else texts.get('words', GIVEN['words']) if file == 'LINE' else texts.get(file) or GIVEN.get(file) or TEXT[file]
+        if file == 'LINE': file = 'words'; a = re.search(rf'^let \({a} @ total\).*\n', t, re.M)[0]
+        if a is None: t += b
+        elif t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        else: t = t.replace(a, b)
+        if file == 'CALLS': call = t
+        else: texts[file] = t
+    return texts, call, shared, 'KEEP' in x
+def read(kind, name, x):
+    """All proofs of the changed files and of those that name one hold, and the first of the two programs that ends with an error is the one that is named, with these words."""
+    tool, want, *_ = x; texts, call, shared, keep = read_texts(name, x); dir = folder(kind, name); again = set(texts); ours = [pathlib.Path(f).name for f in FILES if not f.startswith('vox/')]
+    for f in built.iterdir():
+        if f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o'): shutil.copy2(f, dir)
+    for f, t in texts.items(): (dir / f'{f}.ml').write_text(t)
+    for f in [*ours, *GIVEN]:
+        if any(re.search(rf'\b{g.capitalize()}\b', (dir / f'{f}.ml').read_text()) for g in again): again.add(f)
+    r = compiled(dir, [f for f in [*ours, *GIVEN] if f in again])
+    if r: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    lists = f"native='{native}'; python='{sys.executable}'; own=({' '.join(f + '.ml' for f in ours if f not in shared)}); shared=({' '.join(f + '.ml' for f in ours if f in shared)}); written='{' '.join(f + '.ml' for f in GIVEN)}'"
+    if keep: subprocess.run(['/bin/bash', '-c', f'{lists}\n{call}'], cwd=dir, capture_output=True, text=True); call = call.replace(f'$native/{here.name}/said.txt', 'kept.txt'); shutil.copy2(dir / 'said.txt', dir / 'kept.txt')
+    r = subprocess.run(['/bin/bash', '-c', f'set -e; {lists}\n{call}'], cwd=dir, capture_output=True, text=True); shutil.rmtree(dir); lines = r.stdout.splitlines()
+    ended = 'marks.py' if not any(l.endswith('each with its equation') for l in lines) else 'said.py'; said = next((l for l in lines if want in l), None)
+    return r.returncode == 1 and not r.stderr and ended == tool and said is not None, f'{ended}: {said[:130]}' if said else f'NOT REFUSED WITH THE WORDS {lines[-3:]} {r.stderr[-300:]}'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
     for d in ('native/village_chains', 'native/village_texts', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
-    shutil.copy2(native / 'trusted.py', dir / 'native')
+    [shutil.copy2(native / x, dir / 'native') for x in ('trusted.py', 'said.py')]
     (dir / 'native/report_chains').mkdir(); shutil.copy2(native / 'report_chains/glue.py', dir / 'native/report_chains')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -339,12 +393,13 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for x in SOURCE:
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('HAND', HAND, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('MODEL', MODEL, modelled), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('HAND', HAND, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READ', READ, read), ('MODEL', MODEL, modelled), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     names = [re.sub(r'\W+', '_', f'{k} {n}').lower() for k, d, _ in kinds for n in d]
     if len(set(names)) < len(names): sys.exit(f'two mistakes with one folder: {[x for x in names if names.count(x) > 1]}')
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike): altered(n, x)
+        elif f_ is read: read_texts(n, x)
         elif f_ is modelled: (here / 'model.py').read_text().count(x[0]) == 1 or sys.exit(f'{n}: not once in model.py')
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     for more in ([], ['written'], ['large']):  # a test that fails without a mistake would find each

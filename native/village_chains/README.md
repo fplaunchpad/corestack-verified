@@ -117,11 +117,13 @@ Which records are one group, the order of the groups, and how a table is found f
 | 326 | households that are there are the sum of the known ones of the records of the group |
 | 319, `works` | the mark is whether the sum of the known numbers stands to the limit as `op` says, so it depends on nothing but this sum minus the limit |
 | 319, `villages` | with a known list, one entry from 1 on whose known amount stands to the limit as `op` says gives the mark 1, whatever else is in the list, however large the entry is, and with `open` and `fails` alike; with `open` a mark 0 means that the list is known and that each entry from 1 on has a known amount, which does not pass |
-| 319, a village | n is how many watersheds have it on a known list, k how many of these have a mark in the same answer that is there, and its own mark is 1 exactly when one of them has the mark 1 |
+| 319, a village | n is how many watersheds have it on a known list, k how many of these have a mark in the same answer that is there, and its own mark, when it is there, is 1 exactly when one of them has the mark 1. With `strict` it can be `M` although one of them has the mark 1 |
 
 **Who gets an answer.** A line that is well formed and whose numbers are inside the ranges is answered, and not refused. The contract has the ranges as numbers, for each of the four entries. That the characters of a name are inside of their range is a part of "well formed".
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 505 words of the format, the definition of the steps and the second statement, and `marks.py` holds each against the text of its definition. Those of the shared files are taken from the `build.sh` of native/village_texts and proved again here.
+
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 11 types that they reach, the names of the 215 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/village_chains/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 ## What the contract does not say
 
@@ -163,7 +165,7 @@ What made it easy: figures with a reason from the start, `class_of`, `schools`, 
 - `effects.py` changes each of 472 words of 11 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 60 runs, among them 100,000 villages with 5 works or 23 distances, 1,000 works, 1,000,000 records, 100,000 watersheds with 150,000 villages, and one more than is allowed. 1,000,000 records with 20,000 names took 21 s and 3.1 GB on a Mac, once, and are not in the test.
 - `against_reference.py` compares the program with [a second one](../../reference/report_chains/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4 and 5 and 2,000 questions of each kind, 24,000 in all, 0 answers differ, 7,500 of them refusals by name. `build.sh` runs a few when it is there.
-- `breaks.py` plants 272 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 291 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -172,7 +174,8 @@ What made it easy: figures with a reason from the start, `class_of`, `schools`, 
 | in the second statement, which then says less | 24 | a law |
 | in both statements and the laws alike | 40 | `words.ml`, which repeats the text, and an answer written out; for ten that the second review made, also a law for a reader |
 | in `model.py` | 14 | `examples.py` |
-| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 34 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 38 | `build.sh` |
 
 For each mistake in the definition, also those that a proof rejects, the program was built with the mistake and without the laws and the trees, as if the mistake were in all statements alike. An answer that is written out in `examples.py` finds each. The mistakes inside of the shared steps, in the words and in `run.ml` are planted in native/village_texts.
 

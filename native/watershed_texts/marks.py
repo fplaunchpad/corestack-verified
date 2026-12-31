@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ends with 1 unless every function of the given files is total and none of them does anything when the program starts:
-marks.py FILE.ml ... [-- SHARED.ml ... [-- WORDS.ml ... -- DEFINED.ml ... -- MIXED.ml ... [-- FILE.NAME ...]]]
+marks.py FILE.ml ... [-- SHARED.ml ... [-- WORDS.ml ... -- DEFINED.ml ... -- MIXED.ml ... [-- FILE.NAME ... [-- PARTLY.ml ...]]]]
 
 A function that is not total can raise or run for ever, and then its statement says nothing. Vox refuses such a one inside a proof, but not a last
 theorem that nothing uses. The compiler says which functions are total when it prints the types of a file. It says it of every constant too, also
@@ -10,18 +10,24 @@ The shared files after -- have constants, and only their functions are looked at
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. In the first files no name of a function is given twice at the top, none is one that Vox makes for a definition, and no name of a
 function or a type hides one of a file that is opened, or one of Bigint.
-No type of the first files has a condition: a law about all values of such a type would be about some only.
+No type of the first files has a condition, or a part or another name of a type with one, in whatever file that is: a law about all values of such a type would be
+about some only.
+No first file gives a meaning to a sign, such as ( && ), at the top or inside: the compiler can print a law with it as it prints one with the sign of the library.
+No type of the first files has the name of one of the compiler or of its library, STANDARD, and no file that build.sh writes gives a module, also not as another name
+of one. What a type means where a statement names it is not looked at here: said.py compares the types that the statements reach with a text that is kept.
 Each name of a value at the top of the files DEFINED, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
 `M.name a b === (...)` as all that a law says, with the parameters and types of the definition, and in the bracket the text of the definition. A name with a
 module in front has to be the one that the definition means there, so a word is not explained by itself or by one of the same name in another file. In the
-files MIXED, where laws stand too, this holds for each name with [@def]. The files WORDS have nothing but equations, and an equation names no word that has
-none, but for the last ones, FILE.NAME, which build.sh holds by other laws.
+files MIXED, where laws stand too, this holds for each name with [@def]. The files DEFINED are among the first. In the files PARTLY a word
+needs no equation, and one that it has is held in the same way. An equation for any other word is an error, as its definition is not compared, and so is one that
+says that a word is itself. The files WORDS have nothing but equations, and an equation names no word that has
+none, but for those that are given as FILE.NAME, which build.sh holds by other laws.
 build.sh runs this in its folder, on the files that it has compiled."""
 import pathlib, re, subprocess, sys
 VOXC = pathlib.Path(__file__).resolve().parents[1] / 'areas/voxc'
 GROUPS = [[]]
 for a in sys.argv[1:]: GROUPS.append([]) if a == '--' else GROUPS[-1].append(a)
-OWN, SHARED, WORDS, DEFINED, MIXED, HELD = GROUPS + [[]] * (6 - len(GROUPS))
+OWN, SHARED, WORDS, DEFINED, MIXED, HELD, PARTLY = GROUPS + [[]] * (7 - len(GROUPS))
 LIBRARY = ('Bigint', 'Iarray', 'Vox_iarray', 'Maps_spec')  # where an equation may end up: these are no words of this folder
 FILES = {pathlib.Path(a).stem.capitalize() for a in OWN + SHARED} | {'Run', 'Vox_sequence', 'Vox_int_sequence', 'Vox_iarray', 'Vox_string_view', 'Borrow_iarray', 'Stdlib', 'Bigint', 'Iarray', 'List', 'String', 'Array', 'Char', 'Buffer', 'Sys', 'In_channel', 'Printexc', 'Option', 'Int'}
 bad = seen = 0
@@ -72,7 +78,7 @@ class Tree:
         if any(l.startswith('PConst_string') for l in self.lines): yield 'a string'
 
 def names(text):
-    return set(re.findall(r'\b(?:val|external) (\( \S+ \)|\S+) :', text)) | {'type ' + n for n in re.findall(r"^\s*(?:type|and) (?:\(.*?\) |'\w+ )?(\w+)", text, re.M)}
+    return set(re.findall(r'\b(?:val|external) (\( \S+ \)|\S+) :', text)) | {'type ' + n for n in re.findall(r"^\s*(?:type|and) (?:\(.*?\) |'\w+ )?([\w']+)", text, re.M)}
 def of_library(n):
     """The names of a module of the compiler, as the compiler prints them."""
     f = pathlib.Path('names_of_a_module.ml'); f.write_text(f'module M = struct include {n} end\n'); r = subprocess.run([VOXC, '-i', f], capture_output=True, text=True); f.unlink()
@@ -92,16 +98,20 @@ def hidden(m, text, tree):
             if n in seen: yield f'{n} of {o} hides that of {seen[n]}'
             seen[n] = o
 
-CONDITION = re.compile(r'\{\s*\w+\s*:[^;{}]*\|')  # {v : t | ...}, and no record
+CONDITION = re.compile(r"\{\s*[\w']+\s*:[^;{}]*\|")  # {v : t | ...}, and no record
+STANDARD = set('list option unit bool int string array char iarray t bytes float ref result exn seq either lazy_t int32 int64 nativeint format format4 format6 in_channel out_channel'.split())
+BUILT = {'contract', 'words', 'letters', 'premises'}  # what build.sh writes: the statements that are read
+LIMITED = set()  # no type with a condition may stand in the first files
 def plain(text):
     """The text without its comments, which can stand in each other."""
     while (t := re.sub(r'\(\*(?:(?!\(\*|\*\)).)*\*\)', ' ', text, flags=re.S)) != text: text = t
     return text
-TREES = {}
+TREES, TYPES = {}, {}
 for file in OWN + SHARED:
     m = pathlib.Path(file).stem; r = subprocess.run([VOXC, '-i', file], capture_output=True, text=True)
     if r.returncode: wrong(m, 'has no types:', r.stderr[:300]); continue
     NAMES[m.capitalize()] = names(r.stdout)
+    TYPES |= {(m, h[1]): x for x in re.split(r'^ *(?=(?:val|type|and|external|module|exception|end)\b)', r.stdout, flags=re.M) if (h := re.match(r"(?:type|and) (?:\([^()]*\) |[+-]?'\w+ )?([\w']+)", x))}
     parts = re.split(r'\bval (\S+) :', r.stdout)[1:]; values = [(n, re.split(r'^ *(?:type|module|exception)\b|\bend\b', t, flags=re.M)[0]) for n, t in zip(parts[::2], parts[1::2])]
     seen += len(values)
     for name, type_ in values:
@@ -111,25 +121,34 @@ for file in OWN + SHARED:
     for n in t.modules():
         if n in FILES: wrong(m, 'has a module with the name of another file:', n)
     if file not in OWN: continue
-    source = pathlib.Path(file).read_bytes()
-    for i in t.items:
-        if i.kind.startswith('Pstr_type') and CONDITION.search(plain(source[i.start:i.end].decode())): wrong(m, 'has a type with a condition:', source[i.start:i.end].decode()[:80])
+    for n in sorted({x[5:] for x in NAMES[m.capitalize()] if x.startswith('type ')} & STANDARD): wrong(m, 'gives another meaning to the type', n)
+    if m in BUILT and (l := t.modules()): wrong(m, 'gives a module:', l[0])
+    for n in sorted({h[1] for l in t.lines if (h := re.match(r'Ppat_(?:var|alias) "(.*)"', l)) and not re.fullmatch(r"[\w']+", h[1])}): wrong(m, 'gives a meaning to the sign', n)
     for l in hidden(m, r.stdout, t): wrong(m, l)
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
+# The types with a condition, as the compiler prints them, each name with its file: first those that have one in their text, and then, as long as there are more, those that name one of these.
+with_one = {k for k, x in TYPES.items() if CONDITION.search(x)}
+def names_one(m, text): return any(o == m and re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])(?! *:)", text.partition('=')[2]) or re.search(rf"(?<![\w.']){o.capitalize()}\.{re.escape(n)}(?![\w'])", text) for o, n in with_one)
+while (more := {k for k, x in TYPES.items() if k not in with_one and names_one(k[0], x)}): with_one |= more
+for m, n in sorted(with_one - LIMITED):
+    if m + '.ml' in OWN: wrong(m, 'has a type with a condition:', n)
+for file in DEFINED:
+    if file not in OWN: wrong(file, 'has words of the second statement and is not looked at like the files of this folder')
 LAW = re.compile(r"^let \(\w+ @ total\)((?: \(\w+ : [^()]*(?:\([^()]*\)[^()]*)*\))*) :\s*\{\w+ : unit \| (\w+\.\S+)((?: \w+| \(\))*) ===\s*(.*?)\} =", re.M | re.S)
 GIVEN = re.compile(r'\((\w+) : ((?:[^()]|\([^()]*\))*)\)')
 def signs(text):
     """The names, numbers and signs of a text, each name with the module in front of it, if there is one."""
     return [w for w in re.findall(r"(?:[A-Z]\w*\.)*[A-Za-z_][\w']*|\d\w*|[^\s\w]", text)]
-def meant(m, w):
-    """The file whose value [w] is in the text of the file [m]: its own, or the one that is opened last. None when no file has a value of this name."""
+def meant(m, w, sort=''):
+    """The file whose value [w] is in the text of the file [m]: its own, or the one that is opened last. None when no file has a value of this name,
+    or with 'type ' as [sort] a type."""
     if '.' in w: return w.rsplit('.', 1)[0]
     source = plain(pathlib.Path(m + '.ml').read_text()); own = m.capitalize()
-    return next((o for o in [own, *reversed(re.findall(r'^open (\w+)$', source, re.M))] if w in NAMES.get(o, set())), None)
-def same(m, written, defined):
+    return next((o for o in [own, *reversed(re.findall(r'^open (\w+)$', source, re.M))] if sort + w in NAMES.get(o, set())), None)
+def same(m, written, defined, sort=''):
     """The same signs, and each name with a module in front is that of the definition. A name without one is a parameter, a local name or one of Bigint, as
     nothing else is opened in the files WORDS."""
-    return len(written) == len(defined) and all(a.split('.')[-1] == b.split('.')[-1] and ('.' not in a or not re.match(r'[a-z_]', a.split('.')[-1]) or meant(m, b) in (None, a.rsplit('.', 1)[0])) for a, b in zip(written, defined))
+    return len(written) == len(defined) and all(a.split('.')[-1] == b.split('.')[-1] and ('.' not in a or not re.match(r'[a-z_]', a.split('.')[-1]) or meant(m, b, sort) in (None, a.rsplit('.', 1)[0])) for a, b in zip(written, defined))
 def one_bracket(l):
     """These signs are one bracket, so nothing stands beside it, such as `|| true`."""
     depth = 0
@@ -163,19 +182,22 @@ for file in WORDS:
         if '{' not in given and [n if y != ['unit'] else '()' for n, y in types] == args.split() and one_bracket(what_): held[name] = (types, bare(what_)); names_in[name] = set(re.findall(r"(?<![\w.])([A-Z]\w*\.[a-z_][\w']*)", what))
 def explains(m, written, defined):
     """The equation has the parameters, the types and the text of the definition."""
-    return defined is not None and [n for n, _ in written[0]] == [n for n, _ in defined[0]] and all(same(m, a, b) for (_, a), (_, b) in zip(written[0], defined[0])) and same(m, written[1], defined[1])
-counted = 0; WHERE = {}
-for file in DEFINED + MIXED:
+    return defined is not None and [n for n, _ in written[0]] == [n for n, _ in defined[0]] and all(same(m, a, b, 'type ') for (_, a), (_, b) in zip(written[0], defined[0])) and same(m, written[1], defined[1])
+counted = 0; WHERE = {}; compared = set()
+for file in DEFINED + MIXED + PARTLY:
     m = pathlib.Path(file).stem; M = m.capitalize(); said = definitions(pathlib.Path(file).read_text()); all_ = given_in(TREES[m]) if m in TREES and TREES[m].good else []
-    l = all_ if file in DEFINED else [n for n in all_ if n in said]; counted += len(l); WHERE[M] = set(all_)
+    l = all_ if file in DEFINED else [n for n in all_ if n in said and (file in MIXED or f'{M}.{n}' in held)]; counted += len(l); WHERE |= {M: set(all_)} if file not in PARTLY else {}; compared |= {f'{M}.{n}' for n in l}
     if not l: wrong(m, 'has no words')
     for n in l:
         if f'{M}.{n}' not in held: wrong(f'no equation for {n} of {m}')
         elif not explains(m, held[f'{M}.{n}'], said.get(n)): wrong(f'no equation for {n} of {m}: what is written says something else than its definition')
+for name, (types, what) in sorted(held.items()):
+    if name not in compared: wrong(f'an equation for {name}, whose definition is not compared')
+    if what[:1] == [name] and [w for w in what[1:] if w not in '()'] == [n for n, y in types if y != ['unit']]: wrong(f'the equation for {name} says that it is itself')
 # What an equation names is a word with an equation too, or a word of the library.
 for name, used in sorted(names_in.items()):
     for w in sorted(used):
         m, n = w.split('.')
         if m not in LIBRARY and w not in held and w not in HELD and (m not in WHERE or n in WHERE[m]): wrong(f'{name} is explained by {w}, which has no equation')
-if DEFINED: print(f'{counted} words of {len(DEFINED + MIXED)} files, each with its equation' if not bad else 'see above')
+if DEFINED: print(f'{counted} words of {len(DEFINED + MIXED + PARTLY)} files, each with its equation' if not bad else 'see above')
 print(f'{seen} values of {len(set(OWN + SHARED))} files, {bad} not total'); sys.exit(bad > 0)

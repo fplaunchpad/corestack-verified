@@ -116,7 +116,7 @@ And for lists of any length, with one more thing put in at any place:
 - The patterns that hold, that are unknown and that fail are together those that count (`counted_together`), and with `fails` none is unknown.
 - With `unrated` = `blank` a class with the code 4 gives the figure of a blank name, and `Not Accessed` has this code (`unrated_is_blank`, `not_accessed_is`).
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 479 words, and `marks.py` holds each against the text of its definition. The statements of the contract use seven names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on what no line says; `code_of`, held by the two laws on names; `engine_of`, held by `read_is_line` and `written_as_read`; `engine_figures`, held by the laws on figures; and `figure_of`, of which `unrated_is_blank` says only that two names give the same.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 487 words, and `marks.py` holds each against the text of its definition. The statements of the contract use seven names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on what no line says; `code_of`, held by the two laws on names; `engine_of`, held by `read_is_line` and `written_as_read`; `engine_figures`, held by the laws on figures; and `figure_of`, of which `unrated_is_blank` says only that two names give the same.
 
 **The laws are about something** (`premises.ml` in build.sh). For each whole number from -10^14 to 10^14 there is a line with one watershed, one figure and one pattern that is answered. There are rows of the same length for any row, and rows of any number of years. And there is a question of the shape that `written_as_read` asks for, with one watershed, one column and one name, for any lists, layers, figures and table.
 
@@ -150,7 +150,7 @@ The lists of villages are proved in native/village_texts and native/village_chai
 - `effects.py` changes each of 435 words of its questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 53 runs from file to file, among them 100,000 watersheds and one more. native/watershed_texts tries pipes, signals and settings with the same `run.ml`.
 - `against_reference.py` compares the program with [a second one](../../reference/pattern_engine/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4, 5 and 9 and 2,000 questions of each kind 32,208 answers were compared, 15,380 of them refusals by name, and 0 differ. 592 more were left out, as this format cannot write them. `build.sh` runs 200 of each kind.
-- `breaks.py` plants 303 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 304 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -160,7 +160,7 @@ The lists of villages are proved in native/village_texts and native/village_chai
 | in both statements and the laws between them alike | 50 | a statement of the contract that is false for a question written out, a law for a reader, `words.ml`, and an answer written out |
 | the same, with the files between compiled on trust | 8 | the same without `words.ml` |
 | in `model.py` | 16 | `examples.py` |
-| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 32 | `build.sh` |
+| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 33 | `build.sh` |
 
 For each mistake in the definition the program was also built without the laws, as if the mistake were in all statements alike. An answer that is written out in `examples.py` finds each.
 

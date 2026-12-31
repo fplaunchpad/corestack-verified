@@ -49,12 +49,12 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # and is held in the same way. marks.py is that of native/watershed_texts.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 watershed_texts/marks.py
+d95d314e75955932588d3b390a8f2c4a4d6f8a10a153f80e5f0ee58c178011da watershed_texts/marks.py
 fa907bc89a8141602c69564340a5a999c0d885cd39255baa6fa5665ca264edbd pattern_engine/model.py
 1e158b10f48b089a61b31962b2891fc04f14933aff1343c7c3e0cc91ddeff50a pattern_engine/examples.py
 108aa6f3edf91399ac17fcc72d0352a7eae50bfc4fe9730a977b0d9849e25f24 pattern_engine/effects.py
 6b6ad520127d0d02b3e62b55c8b5f20be818476c8488bdb7fa80e8e298bbe9ef pattern_engine/runner_test.py
-00d553588bcabeccbc24b4e5a7947f7f3495bb23cff10be0b67771d5c874cd32 pattern_engine/breaks.py
+ee4c828c2662a938921737dbdb40a7c6c3bba62f8da5250db0e61fa8a9e9d5d8 pattern_engine/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=eb3c864b2b864e0273cd5b96b494ad489db2d68eb60509cca3f3ba0344a51479
@@ -741,7 +741,8 @@ cp pattern_engine/run.ml $out/; cd $out; written="contract.ml words.ml letters.m
 # list_at, by [no_amount_without_lines] and [no_list_without_lines]; code_of, by [code_of_name] and [code_of_none]; engine_of, by [read_is_line] and [written_as_read];
 # engine_figures, whose figures are those of [each_figure], [each_reason], [each_trend], [each_village_figure] and [each_village_reason]; and figure_of, of which
 # [unrated_is_blank] says only that it is the same for two names, and whose figures are held by the laws just named.
-"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml rows_plain.ml names_plain.ml pattern_plain.ml grid_plain.ml lines_plain.ml patterns_plain.ml rule_plain.ml figure_plain.ml asked_plain.ml reason_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply Layers_spec.amount_of Layers_spec.list_at Names_spec.code_of Engine_spec.engine_of Engine_spec.engine_figures
+# The last three files have words of the definition and of the laws. Eight of them have an equation too, and marks.py holds each of these against its definition.
+"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml rows_plain.ml names_plain.ml pattern_plain.ml grid_plain.ml lines_plain.ml patterns_plain.ml rule_plain.ml figure_plain.ml asked_plain.ml reason_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply Layers_spec.amount_of Layers_spec.list_at Names_spec.code_of Engine_spec.engine_of Engine_spec.engine_figures -- reduce_spec.ml cell_spec.ml asked_laws.ml
 # Which lines only join finished steps: each function has to be in glue.txt.
 "$python" -I -B -X pycache_prefix=$out/none $native/pattern_engine/glue.py
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
