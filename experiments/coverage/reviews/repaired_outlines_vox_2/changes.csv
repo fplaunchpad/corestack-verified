@@ -1,0 +1,28 @@
+number,change,made in,build,seen by a reader of only_one.ml,note
+s01,"a type with the name list, whose lists have at most 8 things; its condition has a name with the sign '",one_spec.ml; four files of proofs say Stdlib.List.t,passes the whole build,no: only_one.ml and words.ml keep each letter,"all five laws then speak of lists with at most 8 edges alone. marks.py looks for \w+ in front of the colon; and the check for names of the compiler has no list"
+s02,the same with an ordinary name in the condition,one_spec.ml,refused by marks.py,,control
+s03,"the same with an ordinary name, and one_spec.ml stands in order.txt as a file of overlaps","order.txt, build.sh, overlaps/one_spec.ml",passes the proofs,no; order.txt and a checksum in build.sh show it,"shared files are not looked at for conditions of types, and one_spec.ml is held for its words only"
+s04,a type with a condition whose name has the sign ',scale_laws.ml,passes marks.py,no,the hole of s01 alone
+s05,"a type that is another name for one with a condition of a shared file, as Point_laws.above_0",scale_laws.ml,passes marks.py,no,edge_plain.ml has one itself: location is Sort_laws.height_spot with n_ above 0
+s06,"a law about all values of One_laws.meets, by module R = One_laws",only_one.ml,passes the proofs,"yes, when he knows what R is","the exception looks for the letters One_laws.meets, in the text and in the types that are printed, and both say R.meets"
+s07,the same with One_laws.meets,only_one.ml,refused by marks.py,,control
+s08,the same without a type for the premise,only_one.ml,refused by marks.py,,the type that is found is looked at
+s09,a type of told_laws.ml that is meets,told_laws.ml,refused by marks.py,,
+s10,a record that holds one of type neat,neat_laws.ml,refused by marks.py,,
+s11,a part of the record meets that says something false,one_laws.ml,refused by only_laws.ml,,
+s12,"the first list has at most one edge, by a word of told_laws.ml that has no equation",told_laws.ml and only_one.ml,passes the proofs,"yes, a word is there, but nothing says what it is",marks.py asks for equations for the words of the files that it is given alone
+s13,"the same by a word of edge_spec.ml, named without its module",edge_spec.ml and only_one.ml,passes the proofs,"yes, as s12","marks.py looks for Edge_spec.name in only_one.ml, and only_one.ml opens the file"
+s14,no point is on an edge of the outline,"one_spec.ml, and its equation in words.ml",passes the proofs,only in words.ml,condition 1 is then asked at the points of the outline's edges too
+s15,two lists have the same edges when the first has five or more,"one_spec.ml, and its equation in words.ml",passes the proofs,only in words.ml,"the first and the fourth law say less; the two with === stay whole"
+s16,only_one.ml has a word same_edges of its own,only_one.ml,refused by the compiler,,
+s17,one_spec.ml has a sign || of its own,one_spec.ml,refused by the compiler,,
+s18,"the flag for units that are checked elsewhere in build.sh, and a law that says false",build.sh and told_laws.ml,refused by marks.py,,marks.py has the compiler prove each file again without the flags of build.sh
+s19,the first law is not marked total,only_one.ml,passes marks.py,yes,harmless: the compiler finds that it is
+t01,condition 1 is asked at the points of lines too,only_one.ml,passes marks.py,yes,
+t02,one list for odd alone,only_one.ml,passes marks.py,yes,
+t03,no two edges have a point in common,only_one.ml,passes marks.py,"yes, in one of seven copies of the conditions",a reader who compares the first law only does not see it
+t04,no corner at all is straight,only_one.ml,refused by only_one.ml,,the square that is given to the law
+t05,that the point is inside is not said,only_one.ml,passes marks.py,yes,
+t06,only_the_edges_of_the_program is left out,only_one.ml,passes marks.py,yes,no list of the laws is held
+t07,all behind the five laws is left out,only_one.ml,passes marks.py,yes,as t06
+t08,"one_spec.ml is not among the files whose words need an equation, and one equation goes",build.sh,passes marks.py,"no, but build.sh shows it",
