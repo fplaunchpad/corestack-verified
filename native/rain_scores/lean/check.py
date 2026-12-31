@@ -1,7 +1,8 @@
 """Checks the proofs about ../bounds_spec.ml and ../proved_spec.ml: python3 -I lean/check.py [keep] [program=PATH] [NAME=PATH ...]. Takes no network, and needs 12 GB of free disk
 for a while, and the program that ../build.sh makes.
 Everything that is not said here is done by ../../spei/lean/check.py, which has a checksum: how Lean and Mathlib are found, what a file of the proofs may not say, and
-how Look.lean reads the compiled files. Asked.lean says what has to be proved and has the checksum of the text that was read.
+how ../../lean/look.py reads the compiled files. Asked.lean says what has to be proved. What the theorems, the statements and the definitions say, as Lean has read them,
+has to be Said.txt of this folder.
 The definitions are ../bounds_spec.ml, ../proved_spec.ml and ../../spei/curve_spec.ml, written in Lean by translate.py. Of native/spei the proofs about the logarithm and the normal
 distribution are used unchanged, and of native/gamma those about the gamma distribution. Rain.lean has the series, Bell.lean the normal distribution, Series.lean and
 Height.lean the logarithm of the gamma distribution, Shape.lean the shape, Closing.lean the answer, and Reader.lean that there is one answer only, and the laws
@@ -10,8 +11,7 @@ At the end the translated definitions are worked out for the examples of rule_7.
 whose answers the built program gives. That is a test that the translation says what the program does."""
 import hashlib, pathlib, random, re, shutil, subprocess, sys, tempfile, types
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; other = root/'native/spei/lean/check.py'
-CHECK = '2694efb70ee4eb4f2cfcb77660009deedb1ebea0fa5a2898d937b60663bb6377'
-ASKED = '7a62ade2b6726a253e6d9e4ca9f9e97adf71d2b50ffd0ea825c2d09249d774e6'
+CHECK = '63cd850ac8ff6bb168e573362db9d8a5a14d9aca3ee1cacea06857203f08e473'
 MATHLIB = '074e5a1db9abce26ee3ddece0f356512b66ad6a3f44f107d1b3c54571a3f1db3'
 STATEMENTS = ['Asked.' + s for s in 'question_right normal_right gamma_right answer_right one_right more_right dry_right times_right vox_right'.split()]
 GAMMA = 'd24614898a66108837d1b14340643349b696df60e566abda0923f750af0ee94f'
@@ -54,7 +54,7 @@ def loaded():
     spei, gamma = root/'native/spei/lean', root/'native/gamma/lean'
     files = {'Asked': here, 'Parts': spei, 'Sine': spei, 'Normal': spei, 'Edge': spei, 'Gamma': gamma, 'Rain': here, 'Bell': here, 'Series': here, 'Height': here, 'Shape': here, 'Closing': here, 'Reader': here, 'Results': here}
     built = root/'native/build/rain_scores_lean'
-    m.update(built=built, to=built/'mathlib', ASKED=ASKED, MATHLIB=MATHLIB, STATEMENTS=STATEMENTS, FILES={f: p/f'{f}.lean' for f, p in files.items()},
+    m.update(built=built, to=built/'mathlib', MATHLIB=MATHLIB, STATEMENTS=STATEMENTS, FILES={f: p/f'{f}.lean' for f, p in files.items()},
              PROOFS=tuple(f for f in files if f not in ('Asked', 'Results')), SPECS=[str(root/'native/spei/curve_spec.ml'), 'bounds_spec.ml', 'proved_spec.ml'])
     for f, s in SPEI.items(): assert m['sum_of'](spei/f'{f}.lean') == s, f'{f}.lean of native/spei is another one'
     assert m['sum_of'](gamma/'Gamma.lean') == GAMMA, 'Gamma.lean of native/gamma is another one'
@@ -65,7 +65,7 @@ if __name__ == '__main__':
     if not program.exists(): sys.exit(f'no program {program}: build.sh makes it\nFAILED')
     if (sum_ := m['known_lean']()) != m['LEAN']: sys.exit(f'not the known Lean: {sum_}\nFAILED')
     if m['sum_of'](m['VOX']) != m['READER'] and m['os'].environ.get('OTHER_VOX') != '1': sys.exit('not the known compiler\nFAILED')
-    if m['sum_of'](m['look']) != m['LOOK'] or m['sum_of'](root/'native/lean/vox2lean.py') != m['READER2']: sys.exit('Look.lean or vox2lean.py is another one than the text that was read\nFAILED')
+    if m['sum_of'](root/'native/lean/vox2lean.py') != m['READER2']: sys.exit('vox2lean.py is another one than the text that was read\nFAILED')
     if not (m['to']/'done').exists() and shutil.disk_usage(root).free < 12 * 10**9: sys.exit('less than 12 GB are free: Mathlib is not unpacked')
     work = given.get('out', m['built']/'lean'); m['unpack'](); wrong = m['check'](given, work); wrong = wrong or tried(m, work); count = 0
     if not wrong: wrong, count = made_up(m, program, work)

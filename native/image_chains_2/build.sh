@@ -58,7 +58,7 @@ places() { files $1 | tr ' ' '\n' | sed 's/^In_[a-z_]*://'; }
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way. The questions of the windows, the features and the texts of trees come from
 # the model.py of two other folders. made_up.py is the second program, by another author. What Lean proves speaks of the text of cosine_spec.ml: slopes/lean/check.py translates
-# it, and its statements have the checksum of the text that was read.
+# it, and its statements have the checksum of the text that was read. The two files of native/lean read what Lean has made.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 07fa7f781d28ac96e4f5dde2a6242b3b3c386833f2d8ea039d0d01c6458af2ed image_chains/model.py
@@ -69,23 +69,26 @@ f5e8a5a576ee9a3b2986c7caf31dfb3dbf6de5b38e8815801ed9ae7268cefb7c image_chains_2/
 d938eea31ea0b98effd4247b0ab0682539af2a71f806e67248a9c3edd93d4b7c image_chains_2/effects.py
 a50c27d6a435389cbd86c70c8e46fc07e0e116d2e7b235d9aa28074e09d94e84 image_chains_2/runner_test.py
 f11d457dab81312f056bc7b5da0b7723ec2dafd45c3c9de1f0edfcc349263ceb image_chains_2/long_lines.py
-972fd6b663d0d9e226e98e3d66a3e77cda36797c712c436d630aa890da2ce4bd image_chains_2/breaks.py
+9a048c0bec161ecaceac8ecb8754288844e9b15fe65fa7d5ae8b8e3694140835 image_chains_2/breaks.py
 6ac71d90377f870b2adcc37b25b73683b3162b4c3573855fd828351ea9c29aa9 image_chains_2/against_reference.py
 1b91eee14113bb4c282215491c9dcf221b3eb3a28b96034d2bd6f3a2b516a181 ../reference/image_chains_2/made_up.py
 2e9e22f76789daef6167306e406a4c66a0999d342f532f7dd8a4c6d4e567c5b7 image_chains_2/month/mistakes.py
 bbe05a7c296818730dac35ff730f0e71f94f044b13cf7e702d35ad080072bd91 image_chains_2/slopes/model.py
 80e75b3450201b7d307b2047c5edf28a0685a056acc588d7d01523cb14158f3a image_chains_2/slopes/examples.py
 84200aa94db951f7c19935c6ed5c82f8e900f4c2bb9833cea63a3b9b9d769393 image_chains_2/slopes/effects.py
-a58a83d1e5c4a6f30bf5ceeb4ee4e7e18fbe9a0f30460823b2da50a0c5234239 image_chains_2/slopes/mistakes.py
+d7deaf991d9cdb855f3dd300e2041527aeb31640d341078f321f00b50e091e51 image_chains_2/slopes/mistakes.py
 8afa08aadf6fa13b138dc4e8f2852e8a083fd05cedcb47005aff717d35436184 image_chains_2/slopes/cosine_spec.ml
 1560f5cc712d2dda0e62ed7660c5c873968fa4f64fc322358b8e5fc795802fa5 image_chains_2/slopes/lean/Asked.lean
 329c73432a6fb2bd4575ed7cf71cb94207424a921a9f16c64b8ae273d0ce6e34 image_chains_2/slopes/lean/Cosine.lean
 0be864ce1687aaf8ddc38abdd4cd95cc79fd973887a3615e0b619a7217f3bf67 image_chains_2/slopes/lean/Results.lean
-cb7e6837518f3d43f9aa97d656e5014565bb8ede29d654ac0ee2aeb2b1be7b9a image_chains_2/slopes/lean/check.py
+e24d10befc26301b10a0781c936f870bd04726baf1a99ea718cd8cb44ed655d5 image_chains_2/slopes/lean/Said.txt
+657a9f100f2f41dce12e35997e6cfccd4b83ea8a392c49dcf7d9aff7fe055ffd image_chains_2/slopes/lean/check.py
 628bd9803b55260294a34dabf731ab940c23afbb717b6629e15f49f59b36ec90 image_chains_2/crop/model.py
 78d8aa87efd120283ffa383ba0604acbebebf00ac5fe4e6bbba95e4b7ca658e3 image_chains_2/crop/examples.py
 bcf756f64b7450ecf02619994dc7ca9bab2ad50b1b6b00e4ddd8d3a5295e28d0 image_chains_2/crop/effects.py
 6c66ea9b4a405c22eb3622eb4c6a1470cb4ca1900355587e0e412b2c90c601b9 image_chains_2/crop/mistakes.py
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in these folders or in a shared file named in an order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -95,7 +98,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 strange() { local s; s=$(ls -A image_chains_2/$1 | grep -v -x -F -e "$2" || true); [ -z "$s" ] || { echo "a file that build.sh does not know: $1 $s"; exit 1; }; }
 strange . "$(for m in $programs build.sh README.md __pycache__; do echo $m; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done)"
 for p in $programs; do strange $p "$(for m in $(files $p) run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; echo order.txt; echo mistakes.py; [ $p = month ] || { echo README.md; for m in model examples effects; do echo $m.py; done; echo __pycache__; }; [ $p != slopes ] || echo lean)"; done
-strange slopes/lean "$(for m in Asked.lean Cosine.lean Results.lean check.py __pycache__; do echo $m; done)"
+strange slopes/lean "$(for m in Asked.lean Cosine.lean Results.lean Said.txt check.py __pycache__; do echo $m; done)"
 for f in image_chains_2 areas trusted.py $(for p in $programs; do echo image_chains_2/$p image_chains_2/$p/order.txt; for m in $(places $p) run; do case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo image_chains_2/$p/$m.ml ;; esac; done; done | tr ' ' '\n' | sort -u) image_chains_2/{marks,model,examples,effects,runner_test,long_lines,against_reference,breaks}.py image_chains_2/{month,slopes,crop}/mistakes.py image_chains_2/{slopes,crop}/{model,examples,effects}.py image_chains_2/slopes/lean image_chains_2/slopes/lean/{Asked.lean,Cosine.lean,Results.lean,check.py} ../reference/image_chains_2/made_up.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of these folders each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the short

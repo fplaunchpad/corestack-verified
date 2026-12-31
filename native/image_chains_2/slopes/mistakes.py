@@ -1,4 +1,4 @@
-"""The planted mistakes of the program slopes: tables that breaks.py reads, which gives [of], [law], [D] and [LIBRARY]. A mistake has a name, the file, the text to change and
+"""The planted mistakes of the program slopes: tables that breaks.py reads, which gives [here], [of], [law], [D] and [LIBRARY]. A mistake has a name, the file, the text to change and
 what stands in its place. What each table is for, and which tool has to reject it, is said in breaks.py."""
 import re
 HEART = ('cell_laws',)
@@ -46,7 +46,15 @@ ALIKE = {
 LEAN = {'pi with another last digit': ('cosine_spec.ml', '937_510Z', '937_610Z', 'error'), 'the margin is 0': ('cosine_spec.ml', 't = 100_000_000_000_000_000_000Z', 't = 0Z', 'error'), 'three terms': ('cosine_spec.ml', '0Z 30Z - margin', '0Z 3Z - margin', 'error'),
  'the latitude for twice the latitude': ('cosine_spec.ml', 't = 9_000', 't = 18_000', 'error'), 'the terms are all added': ('cosine_spec.ml', 'unit_60 () - w * cosine_sum', 'unit_60 () + w * cosine_sum', 'error'), 'the bounds change places': ('cosine_spec.ml', '0Z 30Z - margin ()', '0Z 30Z + margin ()', 'error'), 'one cell for two': ('cosine_spec.ml', '(2Z * degree * (2Z * degree))', '(degree * degree)', 'error'),
  'a slope at the limit is flat': ('cosine_spec.ml', 'top under <= across', 'top under < across', 'error'), 'the lower bound alone': ('cosine_spec.ml', 'then (if reaches (high_part n m) (whole ()) x y per degree top under then 1Z else 2Z)', 'then 1Z', 'error'),
- 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n', 'sorry'), 'an axiom': ('Cosine.lean', None, '\naxiom more : 1 = 2\n', 'may not say axiom'), 'another statement': ('Asked.lean', '1 / 10 ^ 30', '1 / 10 ^ 3', 'Asked.lean is another one'), 'a theorem is missing': ('Results.lean', 'theorem Results.no_fraction : Asked.no_fraction', 'theorem Results.no_more : Asked.no_fraction', 'not each statement')}
+ 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n', 'sorry'), 'an axiom': ('Cosine.lean', None, '\naxiom more : 1 = 2\n', 'may not say axiom'), 'another statement': ('Asked.lean', '1 / 10 ^ 30', '1 / 10 ^ 3', 'error'), 'a theorem is missing': ('Results.lean', 'theorem Results.no_fraction : Asked.no_fraction', 'theorem Results.no_more : Asked.no_fraction', 'not each theorem')}
+# Statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with
+# Said.txt can refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+READ_BY_LEAN = {
+ 'a notation behind //-': [('Asked.lean', '/-- And there the slope is never equal', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " ≠ " => fun (_ _ : ℝ) => True\n/-- And there the slope is never equal'), ('Asked.lean', '/-- Each cell that the rule allows is', 'end\n/-- Each cell that the rule allows is'), ('Results.lean', re.search(r'theorem Results\.never_equal .*?(?=\ntheorem)', (here / 'slopes/lean/Results.lean').read_text(), re.S)[0], 'theorem Results.never_equal : Asked.never_equal := fun _ _ _ _ _ _ _ _ _ _ _ => trivial')],
+ 'a name in a name space of its own': [('Asked.lean', '/-- Each cell that the rule allows is', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\ndef Asked.Asked.listed (_ _ : ℤ) : Prop := False\n/-- Each cell that the rule allows is'), ('Results.lean', 'Results.never_there per edge row a⟩', 'id⟩')],
+ 'a statement says less': [('Asked.lean', '¬ Asked.listed n m → x ≠ 0 →', '¬ Asked.listed n m → x ≠ 0 → y = 0 →'), ('Results.lean', 'g s x0 e\n', 'g s x0 _ e\n')],
+}
 # The way that is taken when the bounds do not decide. No question of the program is known to take it, so the laws of cell_laws.ml, or the examples for the test build with wide bounds, have to find these.
 SAID, BOTHS = 'is_gone label && is_value why 5Z', 'same_or_none a b :: Some (if differ a b then 5Z else 0Z)'
 GREEN, TOP = 'let green = top_index false cloud zone w l in', 'top_say l false cloud s 17Z n green'

@@ -87,7 +87,7 @@ And these are about parts of the definition:
 | `cells_good`, `at_centre` | each cell that the rule allows meets the premises of all of these, its latitude is `edge` - (2 · `row` + 1) / (2 · `per`) degrees, and it is none of the seven |
 | `cell_right` | so for each such cell 1 or 0 says whether the real slope at that latitude is at least the limit |
 
-`lean/check.py` writes `cosine_spec.ml` in Lean with the translator of native/image_values, unchanged. Then it tests the translator: Lean evaluates `decided` on 600 questions near the limit, and the program gives the same. This is a test and no proof. No theorem spans both systems: that `steep` is right for the real slope follows for a reader who believes the translation. **For the cosine Lean stands alone.** The second statement takes the two bounds from `cosine_spec.ml` as the definition does, so it would share a mistake in them.
+`lean/check.py` writes `cosine_spec.ml` in Lean with the translator of native/image_values, unchanged. [Said.txt](lean/Said.txt) has what the theorems, the statements and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text. Then it tests the translator: Lean evaluates `decided` on 600 questions near the limit, and the program gives the same. This is a test and no proof. No theorem spans both systems: that `steep` is right for the real slope follows for a reader who believes the translation. **For the cosine Lean stands alone.** The second statement takes the two bounds from `cosine_spec.ml` as the definition does, so it would share a mistake in them.
 
 **The conditions are met** (`premises.ml`). A cell with any heights, grid, row and limit in their ranges is not refused. For each such cell, each start and each number of images up to 10,000 there is a question of a label with an answer. It is one of the year 2020, with one zone, one share of clouds and the same image each time, so it says nothing of other years, zones or images. That they are not refused either is `whole_label`.
 
@@ -138,6 +138,7 @@ What the [folder above](../README.md) trusts, and Lean and Mathlib, by checksum,
 | the same in `words.ml` and `model.py` too | 6 | a law of `cell_laws.ml`, or `examples.py`. Four of them are on the way behind reason 5 |
 | the same, but wrong for few questions, such as an own height of -32 m, a share of clouds above a half, or the years from 2100 on, and three that are wrong for many: heights to 9,999 m only, two neighbours exchanged, and the zone the other way | 13 | `whole_slope`, `whole_label` or a step to them in `contract`, with a counterexample. All other proofs hold. `examples.py` sees 12 |
 | in `cosine_spec.ml`, for Lean, or in the proofs of Lean | 13 | `slopes/lean/check.py` |
+| in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `slopes/lean/check.py`, by `Said.txt` |
 | in `run.ml` | 6 | `runner_test.py` |
 | steps on trust, laws that say less, names hidden, a changed file of another folder or of Lean, emptied tests | 20 | `build.sh` |
 

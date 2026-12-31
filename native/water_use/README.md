@@ -56,7 +56,7 @@ The runner writes a line for each result, a name and then numbers:
 | `plain_words.ml`, `plain_lines.ml` | the characters, the places in the text and the lines a second time |
 | `told.ml` | these laws for what the program returns |
 | `edges.ml` | worked examples, proved |
-| `lean/` | the exponential. `translate.py` writes `air.ml` in Lean, `Air.lean` has the proofs, `Results.lean` what is claimed |
+| `lean/` | the exponential. `translate.py` writes `air.ml` in Lean, `Air.lean` has the proofs, `Results.lean` what is claimed. `Said.txt` has what the theorems and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `check.py` refuses any other text. |
 | `text_check.sh` | a search in the text for ways round the proofs. `build.sh` runs it |
 | `run.ml`, `speed.ml` | not proved |
 
@@ -170,7 +170,7 @@ On an arm64 Mac, 28 December 2026:
 |---|---|
 | `build.sh` | passes in 40 s, with the examples. Two warnings 222 say that a proof is slow |
 | `lean/check.py` | all proved, 15 s after the unpacking. Only `propext`, `Classical.choice` and `Quot.sound` |
-| `breaks.py` | 162 mistakes, none accepted: 21 in the code alone and 89 in definition and code together, rejected by Vox. 16 in what is not proved, each found by examples.py. 10 ways round the proofs, refused by `text_check.sh`. 26 in what Lean checks, five of them refused by the search in the text |
+| `breaks.py` | 165 mistakes, none accepted: 21 in the code alone and 89 in definition and code together, rejected by Vox. 16 in what is not proved, each found by examples.py. 10 ways round the proofs, refused by `text_check.sh`. 26 in what Lean checks, five of them refused by the search in the text. 3 statements that have a condition that nothing meets, once in sight and once behind `//-`, or say less, with proofs that fit, refused by the comparison with `lean/Said.txt` |
 | `examples.py` | 567 examples, 0 wrong, of which 318 look at the text, the message and the exit code |
 | `against_reference.py` | seeds 1 to 3 with 1,500 pixels each: all agree, and g is within 0.5 of G |
 | `compare.py 20000 2` | the figures are the same, and g is within 0.5 of G |

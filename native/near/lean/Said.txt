@@ -1,0 +1,225 @@
+theorem Near.east_right : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r) (c : Vox.sure_east (Near.co d y) r),
+        Eq (Vox.scale_east (Near.co d y) r) (Near.round (Near.scaleEast (Near.angle d y)))
+theorem Near.north_right : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r) (c : Vox.sure_north (Near.sh d y) r),
+        Eq (Vox.scale_north (Near.sh d y) r) (Near.round (Near.scaleNorth (Near.angle d y)))
+theorem Near.scales_within : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r),
+        And
+          (LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (Int.cast (HMul.hMul Vox.billion (Vox.east_above (Near.co d y)))) (Int.cast (HMul.hMul Vox.billion (Vox.east_below r))))
+                (Near.scaleEast (Near.angle d y))))
+            1e-9)
+          (LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (Int.cast (HMul.hMul Vox.billion Vox.north_above)) (Int.cast (HMul.hMul Vox.billion (Vox.north_below (Near.sh d y) r))))
+                (Near.scaleNorth (Near.angle d y))))
+            1e-9)
+theorem Near.clear_iff : ∀ {n d s : Int}, LT.lt (0 : Int) d → LE.le (0 : Int) s → Iff (Vox.clear n d s) (Eq (Vox.nearest (HSub.hSub n s) d) (Vox.nearest (HAdd.hAdd n s) d))
+theorem Near.scales_near : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r),
+        And (LE.le (abs (HSub.hSub (Int.cast (Vox.scale_east (Near.co d y) r)) (Near.scaleEast (Near.angle d y)))) (HAdd.hAdd (1 / 2 : Real) 1e-9))
+          (LE.le (abs (HSub.hSub (Int.cast (Vox.scale_north (Near.sh d y) r)) (Near.scaleNorth (Near.angle d y)))) (HAdd.hAdd (1 / 2 : Real) 1e-9))
+theorem Near.east_below_pos : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) → ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r), LT.lt (0 : Int) (Vox.east_below r)
+theorem Near.north_below_pos : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r), LT.lt (0 : Int) (Vox.north_below (Near.sh d y) r)
+theorem Near.scales_pos : ∀ {d y r : Int},
+    And (LT.lt (0 : Int) d) (LE.le (abs y) (HMul.hMul (60 : Int) d)) →
+      ∀ (h : Vox.is_root (HMul.hMul (Near.sh d y) Vox.one) r),
+        And (LT.lt (0 : Int) (Vox.scale_east (Near.co d y) r)) (LT.lt (0 : Int) (Vox.scale_north (Near.sh d y) r))
+theorem Near.one_root : ∀ {n r t : Int} (h : Vox.is_root n r) (k : Vox.is_root n t), Eq r t
+theorem Near.off_pos : ∀ (px py ax ay bx by_ : Int), LT.lt (0 : Int) (Vox.off_below px py ax ay bx by_)
+theorem Near.off_reached : ∀ (px py ax ay bx by_ : Int),
+    Exists fun (x : Real) =>
+      Exists fun (y : Real) =>
+        And (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x y)
+          (Eq (Near.gap (Int.cast px) (Int.cast py) x y) (HDiv.hDiv (Int.cast (Vox.off_above px py ax ay bx by_)) (Int.cast (Vox.off_below px py ax ay bx by_))))
+theorem Near.off_least : ∀ (px py ax ay bx by_ : Int) {x y : Real} (h : Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x y),
+    LE.le (HDiv.hDiv (Int.cast (Vox.off_above px py ax ay bx by_)) (Int.cast (Vox.off_below px py ax ay bx by_))) (Near.gap (Int.cast px) (Int.cast py) x y)
+theorem Near.on_side_iff : ∀ (px py ax ay bx by_ : Int),
+    Iff (Vox.on_side px py ax ay bx by_) (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) (Int.cast px) (Int.cast py))
+theorem Near.ray_meets_iff : ∀ (px py ax ay bx by_ : Int),
+    Iff (Vox.ray_meets px py ax ay bx by_)
+      (And (Not (Iff (LT.lt py ay) (LT.lt py by_)))
+        (Exists fun (x : Real) => And (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x (Int.cast py)) (LT.lt (Int.cast px) x)))
+theorem Near.closer_iff : ∀ {n d m c : Int},
+    LT.lt (0 : Int) d → LT.lt (0 : Int) c → Iff (Vox.closer n d m c) (LT.lt (HDiv.hDiv (Int.cast n) (Int.cast d)) (HDiv.hDiv (Int.cast m) (Int.cast c)))
+theorem Near.within_iff : ∀ {l u n d : Int},
+    LE.le (0 : Int) l →
+      LT.lt (0 : Int) u →
+        LT.lt (0 : Int) d →
+          Iff (Vox.within l u n d) (LE.le (HDiv.hDiv (Real.sqrt (HDiv.hDiv (Int.cast n) (Int.cast d))) (Int.cast u)) (HMul.hMul (1000 : Real) (Int.cast l)))
+theorem Near.crossing_meets : ∀ {ax ay bx by_ cx cy dx dy : Int} (h : Vox.crossing ax ay bx by_ cx cy dx dy),
+    Exists fun (x : Real) =>
+      Exists fun (y : Real) =>
+        And (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x y) (Near.On (Int.cast cx) (Int.cast cy) (Int.cast dx) (Int.cast dy) x y)
+theorem Near.ends_are_nearest : ∀ {ax ay bx by_ cx cy dx dy : Int},
+    Not (Vox.crossing ax ay bx by_ cx cy dx dy) →
+      ∀ {px py qx qy : Real} (hp : Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) px py)
+        (hq : Near.On (Int.cast cx) (Int.cast cy) (Int.cast dx) (Int.cast dy) qx qy),
+        Or (LE.le (HDiv.hDiv (Int.cast (Vox.off_above ax ay cx cy dx dy)) (Int.cast (Vox.off_below ax ay cx cy dx dy))) (Near.gap px py qx qy))
+          (Or (LE.le (HDiv.hDiv (Int.cast (Vox.off_above bx by_ cx cy dx dy)) (Int.cast (Vox.off_below bx by_ cx cy dx dy))) (Near.gap px py qx qy))
+            (Or (LE.le (HDiv.hDiv (Int.cast (Vox.off_above cx cy ax ay bx by_)) (Int.cast (Vox.off_below cx cy ax ay bx by_))) (Near.gap px py qx qy))
+              (LE.le (HDiv.hDiv (Int.cast (Vox.off_above dx dy ax ay bx by_)) (Int.cast (Vox.off_below dx dy ax ay bx by_))) (Near.gap px py qx qy))))
+theorem Near.touch_iff : ∀ (ax ay bx by_ cx cy dx dy : Int),
+    Iff (Near.Touch ax ay bx by_ cx cy dx dy)
+      (Exists fun (x : Real) =>
+        Exists fun (y : Real) =>
+          And (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x y) (Near.On (Int.cast cx) (Int.cast cy) (Int.cast dx) (Int.cast dy) x y))
+theorem Near.touch_scaled : ∀ {kx ky : Int},
+    LT.lt (0 : Int) kx →
+      LT.lt (0 : Int) ky →
+        ∀ (ax ay bx by_ cx cy dx dy : Int),
+          Iff
+            (Near.Touch (HMul.hMul ax kx) (HMul.hMul ay ky) (HMul.hMul bx kx) (HMul.hMul by_ ky) (HMul.hMul cx kx) (HMul.hMul cy ky) (HMul.hMul dx kx)
+              (HMul.hMul dy ky))
+            (Near.Touch ax ay bx by_ cx cy dx dy)
+theorem Near.nearest_root : ∀ {n d r : Int},
+    LE.le (0 : Int) n →
+      LT.lt (0 : Int) d → ∀ (h : Vox.is_nearest_root n d r), Eq r (Int.floor (HAdd.hAdd (Real.sqrt (HDiv.hDiv (Int.cast n) (Int.cast d))) (1 / 2 : Real)))
+def Near.On : Real → Real → Real → Real → Real → Real → Prop :=
+  fun (ax ay bx by_ x y : Real) =>
+    Exists fun (s : Real) =>
+      And (LE.le (0 : Real) s)
+        (And (LE.le s (1 : Real)) (And (Eq x (HAdd.hAdd ax (HMul.hMul s (HSub.hSub bx ax)))) (Eq y (HAdd.hAdd ay (HMul.hMul s (HSub.hSub by_ ay))))))
+def Near.Touch : Int → Int → Int → Int → Int → Int → Int → Int → Prop :=
+  fun (ax ay bx by_ cx cy dx dy : Int) =>
+    Or (Vox.crossing ax ay bx by_ cx cy dx dy)
+      (Or (Vox.on_side ax ay cx cy dx dy) (Or (Vox.on_side bx by_ cx cy dx dy) (Or (Vox.on_side cx cy ax ay bx by_) (Vox.on_side dx dy ax ay bx by_))))
+def Near.angle : Int → Int → Real :=
+  fun (d y : Int) => HMul.hMul (HDiv.hDiv (Int.cast y) (Int.cast d)) (HDiv.hDiv Real.pi (180 : Real))
+theorem Near.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Near.axis : Real :=
+  (6378137000 : Real)
+theorem Near.axis._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136999 : Nat) (1 : Nat))
+def Near.co : Int → Int → Int :=
+  fun (d y : Int) => Vox.cosine (Vox.angle d y)
+def Near.ecc : Real :=
+  HMul.hMul Near.flattening (HSub.hSub (2 : Real) Near.flattening)
+def Near.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Near.gap : Real → Real → Real → Real → Real :=
+  fun (px py qx qy : Real) => HAdd.hAdd (HPow.hPow (HSub.hSub px qx) (2 : Nat)) (HPow.hPow (HSub.hSub py qy) (2 : Nat))
+def Near.round : Real → Int :=
+  fun (v : Real) => Int.floor (HAdd.hAdd v (1 / 2 : Real))
+theorem Near.round._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Near.scaleEast : Real → Real :=
+  fun (φ : Real) => HDiv.hDiv (HMul.hMul (HMul.hMul (HDiv.hDiv Real.pi (180 : Real)) Near.axis) (Real.cos φ)) (Real.sqrt (Near.w φ))
+def Near.scaleNorth : Real → Real :=
+  fun (φ : Real) =>
+    HDiv.hDiv (HMul.hMul (HMul.hMul (HDiv.hDiv Real.pi (180 : Real)) Near.axis) (HSub.hSub (1 : Real) Near.ecc)) (HMul.hMul (Near.w φ) (Real.sqrt (Near.w φ)))
+def Near.sh : Int → Int → Int :=
+  fun (d y : Int) => Vox.shrink (Near.co d y)
+def Near.w : Real → Real :=
+  fun (φ : Real) => HSub.hSub (1 : Real) (HMul.hMul Near.ecc (HPow.hPow (Real.sin φ) (2 : Nat)))
+def Vox.along : Int → Int → Int → Int → Int → Int → Int :=
+  fun (px py ax ay bx by_ : Int) => HAdd.hAdd (HMul.hMul (HSub.hSub px ax) (HSub.hSub bx ax)) (HMul.hMul (HSub.hSub py ay) (HSub.hSub by_ ay))
+def Vox.angle : Int → Int → Int :=
+  fun (d y : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul y Vox.pi20) Vox.one) (HMul.hMul (HMul.hMul (180 : Int) d) Vox.ten20)
+def Vox.axis : Int :=
+  (6378137000 : Int)
+def Vox.between : Int → Int → Int → Prop :=
+  fun (a v b : Int) => Or (And (LE.le a v) (LE.le v b)) (And (LE.le b v) (LE.le v a))
+def Vox.billion : Int :=
+  (1000000000 : Int)
+def Vox.bracket : Int → Int → Int → Int :=
+  fun (k x y : Int) => HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul x y) (HMul.hMul k Vox.one))
+def Vox.clear : Int → Int → Int → Prop :=
+  fun (n d s : Int) => And (Eq (Vox.nearest (HSub.hSub n s) d) (Vox.nearest n d)) (Eq (Vox.nearest (HAdd.hAdd n s) d) (Vox.nearest n d))
+def Vox.closer : Int → Int → Int → Int → Prop :=
+  fun (n d m c : Int) => LT.lt (HMul.hMul n c) (HMul.hMul m d)
+def Vox.cosine : Int → Int :=
+  fun (v : Int) =>
+    have x := HDiv.hDiv (HMul.hMul v v) Vox.one;
+    have y13 := Vox.bracket (650 : Int) x Vox.one;
+    have y12 := Vox.bracket (552 : Int) x y13;
+    have y11 := Vox.bracket (462 : Int) x y12;
+    have y10 := Vox.bracket (380 : Int) x y11;
+    have y9 := Vox.bracket (306 : Int) x y10;
+    have y8 := Vox.bracket (240 : Int) x y9;
+    have y7 := Vox.bracket (182 : Int) x y8;
+    have y6 := Vox.bracket (132 : Int) x y7;
+    have y5 := Vox.bracket (90 : Int) x y6;
+    have y4 := Vox.bracket (56 : Int) x y5;
+    have y3 := Vox.bracket (30 : Int) x y4;
+    have y2 := Vox.bracket (12 : Int) x y3;
+    Vox.bracket (2 : Int) x y2
+def Vox.crossing : Int → Int → Int → Int → Int → Int → Int → Int → Prop :=
+  fun (ax ay bx by_ cx cy dx dy : Int) =>
+    And (Vox.opposite (Vox.turn ax ay cx cy dx dy) (Vox.turn bx by_ cx cy dx dy)) (Vox.opposite (Vox.turn cx cy ax ay bx by_) (Vox.turn dx dy ax ay bx by_))
+def Vox.e_above : Int :=
+  HMul.hMul (1000000000 : Int) (HSub.hSub (HMul.hMul (2 : Int) Vox.flat) (1000000000 : Int))
+def Vox.e_below : Int :=
+  HMul.hMul Vox.flat Vox.flat
+def Vox.east_above : Int → Int :=
+  fun (c : Int) => HMul.hMul (HMul.hMul Vox.pi20 Vox.axis) c
+def Vox.east_below : Int → Int :=
+  fun (r : Int) => HMul.hMul (HMul.hMul (180 : Int) Vox.ten20) r
+def Vox.flat : Int :=
+  (298257223563 : Int)
+def Vox.is_nearest_root : Int → Int → Int → Prop :=
+  fun (n d r : Int) =>
+    And
+      (And (LE.le (0 : Int) r)
+        (LT.lt (HMul.hMul (4 : Int) n) (HMul.hMul (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) r) (1 : Int)) (HAdd.hAdd (HMul.hMul (2 : Int) r) (1 : Int))) d)))
+      (Or (Eq r (0 : Int))
+        (LE.le (HMul.hMul (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) r) (1 : Int)) (HSub.hSub (HMul.hMul (2 : Int) r) (1 : Int))) d) (HMul.hMul (4 : Int) n)))
+def Vox.is_root : Int → Int → Prop :=
+  fun (n r : Int) => And (And (LE.le (0 : Int) r) (LE.le (HMul.hMul r r) n)) (LT.lt n (HMul.hMul (HAdd.hAdd r (1 : Int)) (HAdd.hAdd r (1 : Int))))
+def Vox.nearest : Int → Int → Int :=
+  fun (n d : Int) => HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) n) d) (HMul.hMul (2 : Int) d)
+def Vox.north_above : Int :=
+  HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul Vox.pi20 Vox.axis) (HSub.hSub Vox.e_below Vox.e_above)) Vox.one) Vox.one
+def Vox.north_below : Int → Int → Int :=
+  fun (w r : Int) => HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (180 : Int) Vox.ten20) Vox.e_below) w) r
+def Vox.off_above : Int → Int → Int → Int → Int → Int → Int :=
+  fun (px py ax ay bx by_ : Int) =>
+    have v := Vox.along px py ax ay bx by_;
+    ite (LE.le v (0 : Int)) (Vox.square (HSub.hSub px ax) (HSub.hSub py ay))
+      (ite (LE.le (Vox.square (HSub.hSub bx ax) (HSub.hSub by_ ay)) v) (Vox.square (HSub.hSub px bx) (HSub.hSub py by_))
+        (HMul.hMul (Vox.turn px py ax ay bx by_) (Vox.turn px py ax ay bx by_)))
+def Vox.off_below : Int → Int → Int → Int → Int → Int → Int :=
+  fun (px py ax ay bx by_ : Int) =>
+    have v := Vox.along px py ax ay bx by_;
+    ite (LE.le v (0 : Int)) (1 : Int)
+      (ite (LE.le (Vox.square (HSub.hSub bx ax) (HSub.hSub by_ ay)) v) (1 : Int) (Vox.square (HSub.hSub bx ax) (HSub.hSub by_ ay)))
+def Vox.on_side : Int → Int → Int → Int → Int → Int → Prop :=
+  fun (px py ax ay bx by_ : Int) => And (And (Eq (Vox.turn px py ax ay bx by_) (0 : Int)) (Vox.between ax px bx)) (Vox.between ay py by_)
+def Vox.one : Int :=
+  (1000000000000000000000000000000000000 : Int)
+def Vox.opposite : Int → Int → Prop :=
+  fun (s r : Int) => Or (And (LT.lt s (0 : Int)) (LT.lt (0 : Int) r)) (And (LT.lt r (0 : Int)) (LT.lt (0 : Int) s))
+def Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Vox.ray_meets : Int → Int → Int → Int → Int → Int → Prop :=
+  fun (px py ax ay bx by_ : Int) =>
+    Or (And (And (LT.lt py by_) (LE.le ay py)) (LT.lt (0 : Int) (Vox.turn px py ax ay bx by_)))
+      (And (And (LT.lt py ay) (LE.le by_ py)) (LT.lt (Vox.turn px py ax ay bx by_) (0 : Int)))
+def Vox.scale_east : Int → Int → Int :=
+  fun (c r : Int) => Vox.nearest (HMul.hMul Vox.billion (Vox.east_above c)) (HMul.hMul Vox.billion (Vox.east_below r))
+def Vox.scale_north : Int → Int → Int :=
+  fun (w r : Int) => Vox.nearest (HMul.hMul Vox.billion Vox.north_above) (HMul.hMul Vox.billion (Vox.north_below w r))
+def Vox.shrink : Int → Int :=
+  fun (c : Int) => HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul Vox.e_above (HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul c c) Vox.one))) Vox.e_below)
+def Vox.square : Int → Int → Int :=
+  fun (x y : Int) => HAdd.hAdd (HMul.hMul x x) (HMul.hMul y y)
+def Vox.sure_east : Int → Int → Prop :=
+  fun (c r : Int) => Vox.clear (HMul.hMul Vox.billion (Vox.east_above c)) (HMul.hMul Vox.billion (Vox.east_below r)) (Vox.east_below r)
+def Vox.sure_north : Int → Int → Prop :=
+  fun (w r : Int) => Vox.clear (HMul.hMul Vox.billion Vox.north_above) (HMul.hMul Vox.billion (Vox.north_below w r)) (Vox.north_below w r)
+def Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Vox.turn : Int → Int → Int → Int → Int → Int → Int :=
+  fun (px py ax ay bx by_ : Int) => HSub.hSub (HMul.hMul (HSub.hSub bx ax) (HSub.hSub py ay)) (HMul.hMul (HSub.hSub by_ ay) (HSub.hSub px ax))
+def Vox.within : Int → Int → Int → Int → Prop :=
+  fun (limit u n d : Int) => LE.le n (HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (1000 : Int) limit) u) (HMul.hMul (HMul.hMul (1000 : Int) limit) u)) d)
+written by the translator, and in no statement: []
+checksum with nothing left out: bc7e56221d3fa385d921ab130f46dc92640fd7f2dfecc4ef5d8842abf1d94879

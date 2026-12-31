@@ -11,6 +11,7 @@ BUILD: a step on trust, a law that is not total or says less, a file that is lef
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 SETTINGS: a setting or an old file that could change the answer does not when build.sh is as it is, and does without its line for it.
 LEAN: in the numbers of the sphere, in what is asked of them or in their proofs. lean/check.py has to fail, for some also when it does not look at words.
+SAID: in the statements, with proofs that fit. lean/check.py has to say that Lean reads something else than lean/Said.txt.
 HOME: the same with a Lean that accepts all in the place where HOME points to.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
@@ -111,7 +112,7 @@ WRITTEN = "    return '\\n'.join(out) + '\\n'\ndef vox"  # where words.py ends t
 SUM = dict(sum=True)
 BUILD = {'strips of more than 200 edges are empty': ('native/overlaps/area_spec.ml', STRIP, 'overlaps/area_spec.ml has changed'), 'another run.ml': (D + 'run.ml', ('end', '\n(* *)\n'), 'places/run.ml has changed'), 'less is asked of Lean': (D + 'lean/Asked.lean', ('< 1 / 10 ^ 15', '< 1 / 10 ^ 14'), 'places/lean/Asked.lean has changed'),
  'the bounds grow for fewer metres': (WORDS_, ('not (0 <= d && d < e', 'not (1 <= d && d < e'), CONTRACT, SUM), 'other metres are asked of Lean': (WORDS_, ('m = 20015114 || not (beyond', 'm = 20015113 || not (beyond'), CONTRACT, SUM), 'other positions are asked of Lean': (WORDS_, ('y <= 60000000000000000', 'y <= 59000000000000000'), CONTRACT, SUM),
- 'Lean gets another word than Vox': (WORDS_, (WRITTEN, WRITTEN.replace('(out)', '(out).replace("<= x", "< x")')), 'places/lean/words.py has changed'), 'the look at the theorems is another one': (D + 'lean/Look.lean', ('end', '\n'), 'places/lean/Look.lean has changed'), 'the check in Lean is another one': (D + 'lean/check.py', ('end', '\n'), 'places/lean/check.py has changed'),
+ 'Lean gets another word than Vox': (WORDS_, (WRITTEN, WRITTEN.replace('(out)', '(out).replace("<= x", "< x")')), 'places/lean/words.py has changed'), 'the look at the theorems is another one': ('native/lean/Look.lean', ('end', '\n'), 'lean/Look.lean has changed'), 'the comparison is another one': ('native/lean/look.py', ('end', '\n'), 'lean/look.py has changed'), 'the kept text is another one': (D + 'lean/Said.txt', ('end', '\n'), 'places/lean/Said.txt has changed'), 'the check in Lean is another one': (D + 'lean/check.py', ('end', '\n'), 'places/lean/check.py has changed'),
  'another translation for Lean': ('native/ground/lean/translate.py', ('end', '\n'), 'ground/lean/translate.py has changed'), 'another reading of the syntax tree': ('native/lean/vox2lean.py', ('end', '\n'), 'lean/vox2lean.py has changed'), 'the doubt is 1,000 times as large': (D + 'sphere_spec.ml', (DOUBT, '= 100_000_000_000_000_000_000_000_000_000_000_000_000_000_000Z'), CONTRACT), 'the doubt is one less': (D + 'sphere_spec.ml', (DOUBT, '= 99_999_999_999_999_999_999_999_999_999_999_999_999_999Z'), CONTRACT),
  'a file with settings of the compiler': (ORDER, '', 'trusted.py did not finish: ocaml_compiler_internal_params', dict(params=True)),
  'a step inside a module that is opened': (D + 'shape_laws.ml', ('end', '\nopen struct let () = exit 0 end\n'), 'a module that is opened where it is made'),
@@ -152,6 +153,12 @@ LEAN = {'no position' + ALONE: [FEWER], 'no position, and a larger doubt' + ALON
  'the bound of the rule is closer': [(Q_, '< 1 / 10 ^ 15', '< 1 / 10 ^ 17')], 'a result with sorry': [(R_, ':= @Places.whole_range', ':= by sorry')], 'the results speak of the names in Sphere.lean': [(R_, 'files. -/', 'files. -/\nopen Places')], 'another meaning of a sign': [(B_, 'local notation "K"', 'notation "K"')], 'the proofs define a translated name': [(B_, 'local notation "K"', 'def step (m : ℤ) : ℤ := m\nlocal notation "K"')],
  'a statement is left out': [(Q_, 'def Asked.found_one : Prop', 'def Asked.one : Prop'), (R_, 'theorem Results.found_one : Asked.found_one', 'theorem Results.one : Asked.one')],
  **{name + end: changes for name, changes in PAST.items() for end in ('', PASSED)}}
+# Statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with lean/Said.txt can
+# refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+SAID = {'a notation behind //-': [(Q_, '/-- There is one such number, and', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n/-- There is one such number, and'), (Q_, 'def Asked.found_low', 'end\ndef Asked.found_low'), (R_, '@Places.found_one', 'fun _ _ _ _ _ => trivial')],
+ 'a name in a name space of its own': [(Q_, 'def Asked.found_low', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\ndef Asked.Asked.found (_ _ : ℤ) : Prop := False\ndef Asked.found_low'), (R_, 'fun _ _ _ _ p q _ f => Places.found_low p q f', 'fun _ _ _ _ _ _ _ f => f.elim')],
+ 'a statement says less': [(Q_, 'Asked.found g n → m = n', 'Asked.found g n → m = 0 → m = n'), (R_, '@Places.found_one', 'fun _ _ _ f g _ => Places.found_one f g')]}
 # What check.py says instead of its own text, what for it, and what it has to say. The first is check.py as it is, which sees the mistake in the numbers.
 HOME = {'a Lean that accepts all': ('', '', 'error'), 'the same, where it is asked for': ('pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir)', 'pathlib.Path.home()', 'not the known Lean')}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
@@ -208,7 +215,7 @@ def copy_of(kind, name, file, text):
     dir = folder(kind, name)
     for d in ('native/places', 'native/zones', 'native/ground', 'native/near', 'native/outline', 'native/overlaps', 'native/library', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'lean', 'build', 'uses'))
     shutil.copytree(here / 'lean', dir / 'native/places/lean', ignore=shutil.ignore_patterns('__pycache__'))
-    for f in ('ground/lean/translate.py', 'lean/vox2lean.py'): (dir / 'native' / f).parent.mkdir(exist_ok=True); shutil.copy2(native / f, dir / 'native' / f)
+    for f in ('ground/lean/translate.py', 'lean/vox2lean.py', 'lean/look.py', 'lean/Look.lean'): (dir / 'native' / f).parent.mkdir(exist_ok=True); shutil.copy2(native / f, dir / 'native' / f)
     shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
     for o, n in text if isinstance(text, list) else []:
         if old.count(o) != 1: sys.exit(f'{name}: not once in {file}: {o[:60]}')
@@ -260,7 +267,7 @@ def lean(kind, name, changes):
     text = (here / 'lean/check.py').read_text(); past = name.endswith(PASSED); look = "wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)"
     if text.count(look) != 1: sys.exit('check.py does not look at the words')
     with ONE: c = subprocess.run([sys.executable, '-I', '-c', RUN_CHECK, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], input=text.replace(look, 'pass') if past else text, capture_output=True, text=True)
-    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('NOT PROVED', 'not each statement', 'while replaying') if past else ('do not say the same', 'error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each statement')))), '')
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('something else than Said.txt',) if kind == 'SAID' else ('NOT PROVED', 'not each theorem') if past else ('do not say the same', 'error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each theorem')))), '')
     return c.returncode == 1 and bool(said) and 'Traceback' not in c.stderr, f'Lean: {said[:110]}' if c.returncode else 'NOT REJECTED'
 def home(kind, name, change):
     """check.py from its text, which may be changed, with a mistake in the numbers and a HOME where `lean` says that all is proved."""
@@ -275,7 +282,7 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('HOME', HOME, home))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('SAID', SAID, lean), ('HOME', HOME, home))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work:  # every text to change is there: seen before the first run
         if f not in (build, setting, home): altered(n, c[1] if k == 'TESTS' else c, lean_text if f is lean else TEXT.get)

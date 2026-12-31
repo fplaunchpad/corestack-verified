@@ -1,0 +1,158 @@
+theorem Results.pi_between : Asked.pi_between
+theorem Results.round_right : Asked.round_right
+theorem Results.verdict_one : Asked.verdict_one
+theorem Results.verdict_zero : Asked.verdict_zero
+theorem Results.verdict_near : Asked.verdict_near
+theorem Results.verdict_all : Asked.verdict_all
+theorem Results.differ_at_zero : Asked.differ_at_zero
+def Asked.allowed : Int → Int → Int → Prop :=
+  fun (p a k : Int) =>
+    Or (Eq k (0 : Int))
+      (And (LE.le (1 : Int) k)
+        (LE.le (HMul.hMul (HMul.hMul (HPow.hPow (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (2 : Nat)) Real.pi) (Int.cast a))
+          (HMul.hMul (100 : Real) (HPow.hPow (Int.cast p) (2 : Nat)))))
+theorem Asked.allowed._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+theorem Asked.allowed._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (99 : Nat) (1 : Nat))
+def Asked.answer : (Fin (5 : Nat) → Int) → (Fin (5 : Nat) → Int) → Int → Int :=
+  fun (a b : Fin (5 : Nat) → Int) (limit : Int) =>
+    Vox.verdict (a (0 : Fin (5 : Nat))) (a (1 : Fin (5 : Nat))) (a (2 : Fin (5 : Nat))) (a (3 : Fin (5 : Nat))) (a (4 : Fin (5 : Nat))) (b (0 : Fin (5 : Nat)))
+      (b (1 : Fin (5 : Nat))) (b (2 : Fin (5 : Nat))) (b (3 : Fin (5 : Nat))) (b (4 : Fin (5 : Nat))) limit
+theorem Asked.answer._proof_1 : NeZero (HAdd.hAdd (4 : Nat) (1 : Nat))
+def Asked.differ_at_zero : Prop :=
+  ∀ (a b : Fin (5 : Nat) → Int) (a_1 : Asked.shares a) (a_2 : Asked.shares b),
+    And (LE.le (0 : Real) (Asked.divergence a b))
+      (Iff (LT.lt (0 : Real) (Asked.divergence a b))
+        (Exists fun (i : Fin (5 : Nat)) =>
+          Ne (HMul.hMul (a i) (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => b j)) (HMul.hMul (b i) (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => a j))))
+def Asked.divergence : (Fin (5 : Nat) → Int) → (Fin (5 : Nat) → Int) → Real :=
+  fun (a b : Fin (5 : Nat) → Int) =>
+    HAdd.hAdd
+      (HMul.hMul (1 / 2 : Real)
+        (Finset.sum Finset.univ fun (i : Fin (5 : Nat)) =>
+          Asked.part (HDiv.hDiv (Int.cast (a i)) (Int.cast (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => a j)))
+            (HDiv.hDiv (Int.cast (b i)) (Int.cast (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => b j)))))
+      (HMul.hMul (1 / 2 : Real)
+        (Finset.sum Finset.univ fun (i : Fin (5 : Nat)) =>
+          Asked.part (HDiv.hDiv (Int.cast (b i)) (Int.cast (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => b j)))
+            (HDiv.hDiv (Int.cast (a i)) (Int.cast (Finset.sum Finset.univ fun (j : Fin (5 : Nat)) => a j)))))
+def Asked.part : Real → Real → Real :=
+  fun (x y : Real) => HMul.hMul x (Real.log (HDiv.hDiv x (HDiv.hDiv (HAdd.hAdd x y) (2 : Real))))
+def Asked.pi_between : Prop :=
+  And (LT.lt (HDiv.hDiv (Int.cast Vox.pi_low) (Int.cast Vox.pi_unit)) Real.pi) (LT.lt Real.pi (HDiv.hDiv (Int.cast Vox.pi_high) (Int.cast Vox.pi_unit)))
+def Asked.round_right : Prop :=
+  ∀ (p a k : Int),
+    LE.le (0 : Int) p →
+      LE.le (1 : Int) a →
+        ∀ (a_3 : Vox.is_round p a k),
+          And (IsGreatest (Set.ofPred fun (j : Int) => Asked.allowed p a j) k)
+            (Eq k
+              (Int.floor
+                (HAdd.hAdd (HDiv.hDiv (HMul.hMul (10 : Real) (Int.cast p)) (HMul.hMul (2 : Real) (Real.sqrt (HMul.hMul Real.pi (Int.cast a))))) (1 / 2 : Real))))
+theorem Asked.round_right._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Asked.shares : (Fin (5 : Nat) → Int) → Prop :=
+  fun (a : Fin (5 : Nat) → Int) =>
+    And (∀ (i : Fin (5 : Nat)), And (LE.le (0 : Int) (a i)) (LE.le (a i) (1000000 : Int)))
+      (LT.lt (0 : Int) (Finset.sum Finset.univ fun (i : Fin (5 : Nat)) => a i))
+def Asked.verdict_all : Prop :=
+  ∀ (a b : Fin (5 : Nat) → Int) (limit : Int),
+    Or (Eq (Asked.answer a b limit) (1 : Int)) (Or (Eq (Asked.answer a b limit) (0 : Int)) (Eq (Asked.answer a b limit) (2 : Int)))
+def Asked.verdict_near : Prop :=
+  ∀ (a b : Fin (5 : Nat) → Int) (limit : Int) (a_1 : Asked.shares a) (a_2 : Asked.shares b),
+    Eq (Asked.answer a b limit) (2 : Int) →
+      LT.lt (abs (HSub.hSub (Asked.divergence a b) (HDiv.hDiv (Int.cast limit) (1000000 : Real)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (109 : Nat)))
+def Asked.verdict_one : Prop :=
+  ∀ (a b : Fin (5 : Nat) → Int) (limit : Int) (a_1 : Asked.shares a) (a_2 : Asked.shares b),
+    Eq (Asked.answer a b limit) (1 : Int) → LT.lt (HDiv.hDiv (Int.cast limit) (1000000 : Real)) (Asked.divergence a b)
+theorem Asked.verdict_one._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (999999 : Nat) (1 : Nat))
+def Asked.verdict_zero : Prop :=
+  ∀ (a b : Fin (5 : Nat) → Int) (limit : Int) (a_1 : Asked.shares a) (a_2 : Asked.shares b),
+    Eq (Asked.answer a b limit) (0 : Int) → LT.lt (Asked.divergence a b) (HDiv.hDiv (Int.cast limit) (1000000 : Real))
+def Vox.bracket : Int → Int → Int → Int :=
+  fun (k x y : Int) => HAdd.hAdd (HDiv.hDiv Vox.unit_of k) (HDiv.hDiv (HMul.hMul x y) Vox.unit_of)
+def Vox.is_round : Int → Int → Int → Prop :=
+  fun (p a k : Int) =>
+    And
+      (And (LE.le (0 : Int) k)
+        (Or (Eq k (0 : Int))
+          (LE.le (HMul.hMul (HMul.hMul (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) k) (1 : Int)) (HSub.hSub (HMul.hMul (2 : Int) k) (1 : Int))) a) Vox.pi_high)
+            (HMul.hMul (HMul.hMul (HMul.hMul (100 : Int) p) p) Vox.pi_unit))))
+      (LT.lt (HMul.hMul (HMul.hMul (HMul.hMul (100 : Int) p) p) Vox.pi_unit)
+        (HMul.hMul (HMul.hMul (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int)) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int))) a) Vox.pi_low))
+def Vox.log_of : Int → Int → Int → Int :=
+  fun (l2 c u : Int) =>
+    have d5 := Vox.longer c (4294967296 : Int) u;
+    have d4 := Vox.longer c (65536 : Int) d5;
+    have d3 := Vox.longer c (256 : Int) d4;
+    have d2 := Vox.longer c (16 : Int) d3;
+    have d1 := Vox.longer c (4 : Int) d2;
+    have d0 := Vox.longer c (2 : Int) d1;
+    have k :=
+      HAdd.hAdd
+        (HAdd.hAdd
+          (HAdd.hAdd
+            (HAdd.hAdd (HAdd.hAdd (Vox.turns c (4294967296 : Int) u (32 : Int)) (Vox.turns c (65536 : Int) d5 (16 : Int))) (Vox.turns c (256 : Int) d4 (8 : Int)))
+            (Vox.turns c (16 : Int) d3 (4 : Int)))
+          (Vox.turns c (4 : Int) d2 (2 : Int)))
+        (Vox.turns c (2 : Int) d1 (1 : Int));
+    HAdd.hAdd (HMul.hMul k l2) (Vox.series (HDiv.hDiv (HMul.hMul (HSub.hSub c d0) Vox.unit_of) (HAdd.hAdd c d0)))
+def Vox.log_two : Int :=
+  HAdd.hAdd (Vox.series (HDiv.hDiv Vox.unit_of (5 : Int))) (Vox.series (HDiv.hDiv Vox.unit_of (7 : Int)))
+def Vox.longer : Int → Int → Int → Int :=
+  fun (c p d : Int) => ite (LT.lt (HMul.hMul (HMul.hMul (2 : Int) p) d) (HMul.hMul (3 : Int) c)) (HMul.hMul p d) d
+def Vox.pi_high : Int :=
+  (314159265358979323846264338327950288419716939937511 : Int)
+def Vox.pi_low : Int :=
+  (314159265358979323846264338327950288419716939937510 : Int)
+def Vox.pi_unit : Int :=
+  (100000000000000000000000000000000000000000000000000 : Int)
+def Vox.series : Int → Int :=
+  fun (z : Int) =>
+    have x := HDiv.hDiv (HMul.hMul z z) Vox.unit_of;
+    have y8 := Vox.ten (161 : Int) x (0 : Int);
+    have y7 := Vox.ten (141 : Int) x y8;
+    have y6 := Vox.ten (121 : Int) x y7;
+    have y5 := Vox.ten (101 : Int) x y6;
+    have y4 := Vox.ten (81 : Int) x y5;
+    have y3 := Vox.ten (61 : Int) x y4;
+    have y2 := Vox.ten (41 : Int) x y3;
+    have y1 := Vox.ten (21 : Int) x y2;
+    have y0 := Vox.ten (1 : Int) x y1;
+    HDiv.hDiv (HMul.hMul (HMul.hMul (2 : Int) z) y0) Vox.unit_of
+def Vox.ten : Int → Int → Int → Int :=
+  fun (k x y : Int) =>
+    have y9 := Vox.bracket (HAdd.hAdd k (18 : Int)) x y;
+    have y8 := Vox.bracket (HAdd.hAdd k (16 : Int)) x y9;
+    have y7 := Vox.bracket (HAdd.hAdd k (14 : Int)) x y8;
+    have y6 := Vox.bracket (HAdd.hAdd k (12 : Int)) x y7;
+    have y5 := Vox.bracket (HAdd.hAdd k (10 : Int)) x y6;
+    have y4 := Vox.bracket (HAdd.hAdd k (8 : Int)) x y5;
+    have y3 := Vox.bracket (HAdd.hAdd k (6 : Int)) x y4;
+    have y2 := Vox.bracket (HAdd.hAdd k (4 : Int)) x y3;
+    have y1 := Vox.bracket (HAdd.hAdd k (2 : Int)) x y2;
+    Vox.bracket k x y1
+def Vox.term : Int → Int → Int → Int :=
+  fun (l2 c u : Int) => ite (LE.le u (0 : Int)) (0 : Int) (HMul.hMul u (Vox.log_of l2 c u))
+def Vox.turns : Int → Int → Int → Int → Int :=
+  fun (c p d k : Int) => ite (LT.lt (HMul.hMul (HMul.hMul (2 : Int) p) d) (HMul.hMul (3 : Int) c)) k (0 : Int)
+def Vox.two_terms : Int → Int → Int → Int :=
+  fun (l2 u v : Int) => HAdd.hAdd (Vox.term l2 (HAdd.hAdd u v) u) (Vox.term l2 (HAdd.hAdd u v) v)
+def Vox.unit_of : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 : Int)
+def Vox.verdict : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int :=
+  fun (a1 a2 a3 a4 a5 b1 b2 b3 b4 b5 limit : Int) =>
+    have l2 := Vox.log_two;
+    have s := HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd a1 a2) a3) a4) a5;
+    have q := HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd b1 b2) b3) b4) b5;
+    have all :=
+      HAdd.hAdd
+        (HAdd.hAdd
+          (HAdd.hAdd (HAdd.hAdd (Vox.two_terms l2 (HMul.hMul a1 q) (HMul.hMul b1 s)) (Vox.two_terms l2 (HMul.hMul a2 q) (HMul.hMul b2 s)))
+            (Vox.two_terms l2 (HMul.hMul a3 q) (HMul.hMul b3 s)))
+          (Vox.two_terms l2 (HMul.hMul a4 q) (HMul.hMul b4 s)))
+        (Vox.two_terms l2 (HMul.hMul a5 q) (HMul.hMul b5 s));
+    have weight := HMul.hMul (HMul.hMul (2 : Int) s) q;
+    have gap := HSub.hSub (HMul.hMul (1000000 : Int) (HSub.hSub (HMul.hMul weight l2) all)) (HMul.hMul (HMul.hMul limit weight) Vox.unit_of);
+    have doubt := HMul.hMul (HMul.hMul (1000000 : Int) weight) (10000000000 : Int);
+    ite (LE.le doubt gap) (1 : Int) (ite (LE.le (HAdd.hAdd gap doubt) (0 : Int)) (0 : Int) (2 : Int))
+written by the translator, and in no statement: []
+checksum with nothing left out: 88ed893b53feb4fc9f942f8d7832db0cbff6af28df89da79d2614ab70a08ebfa

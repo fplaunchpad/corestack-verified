@@ -56,7 +56,7 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 24392a6789737a41fd25bc828f8185943ed0daf62412177ad43ffb4ab3148087 image_values/effects.py
 6ee923b1012ac1e5e5972927a9f0b544b9636a1edb20982854f8c93fc3b9b94d image_values/runner_test.py
 fbcee6504be4cf71ff90f0737112f042520efcdba12d911f8d4554618c1c1412 image_values/against_reference.py
-46f1168098f61c53520d5d31b807bda9aba51e7f61dc63a36045f96e637251a5 image_values/breaks.py
+e28acb33518268cab34a3be96b87703fa839c8ec3e7786104c85c30b2163b9a1 image_values/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -66,7 +66,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / image_values/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A image_values | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A image_values/lean | grep -v -x -F -e Asked.lean -e Tanh.lean -e Results.lean -e translate.py -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
+strange=$(ls -A image_values/lean | grep -v -x -F -e Asked.lean -e Tanh.lean -e Results.lean -e Said.txt -e translate.py -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
 for f in image_values image_values/lean images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#image_values/#' image_values/order.txt) image_values/run.ml image_values/{marks,model,examples,effects,runner_test,against_reference,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
@@ -86,7 +86,8 @@ shared_sum=$(for m in $(grep '^zones/' image_values/order.txt); do cat $m.ml; do
 # No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
 run_sum=$(shasum -a 256 image_values/run.ml)
 [ "${run_sum%% *}" = 944bb5333d3f7e9c6b7e993bfc0646e85e1e49f17dabe4cb350c89cab2c80164 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
-# The files that come from native/watershed_texts and native/images are used as they are there: these are the texts that were read.
+# The files that come from native/watershed_texts and native/images are used as they are there, and lean/check.py uses the two of native/lean: these are the texts
+# that were read.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file of another folder has changed: $file $sum"; exit 1; }; done <<END
 efa25436cd628a1dbd9ab5d2a4d5c00db68fd052d7990bb678895b18537c3e3b watershed_texts/word_spec.ml
 5d4caddb9eaa024fbd7fcf5957977e15ef27b16705338011e16ca2cef5bd89b2 watershed_texts/cell_spec.ml
@@ -108,6 +109,8 @@ e5ad7418e0f2392504dc771d8a9245236f55c5d7b98418d574ff2664a080cc51 images/window_l
 f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts/text_laws.ml
 6f8a8b0061e0eac83ea0c6739127cffb9dc2fcd5a194b9d28105df0d0e497c6d watershed_texts/whole_laws.ml
 f66bd3e5a010aa8f187c457ec190b2b95dd7bd3f40e5f741fc5c3b2f54a615a0 watershed_texts/same_laws.ml
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # What Lean proves speaks of the text of these two files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
 # checksums of the texts for which it ended without an error: the two files, the statements and proofs, and the translation.
@@ -117,8 +120,9 @@ while read -r known file; do sum=$(shasum -a 256 "image_values/$file" | cut -d '
 603138f56654da1e9cca99de0e4ad2f4a7a99df48ea8b38c6153562c760e430e lean/Asked.lean
 2b192d830c33f8f373f95501de0a0f5bc07bab8c5cdbd95d285b7ad5e7788c56 lean/Tanh.lean
 0a50e1e445509a4b1af8ea4eaf1f564329a4dde2e1e4c2cc57cdf3033a452669 lean/Results.lean
+d066df6f36cd7b237cae594769193ef97f9b1ba960e4a8a4fb9c32cb360c3907 lean/Said.txt
 5b6394cf0f5032b1ae2cbe3e267f41e53145154f0127831f925858cc60e5093e lean/translate.py
-eb779f1b4f9c56cbe582dd01d8e497d2afdf336053b39fefbf6b0128c1f0d703 lean/check.py
+9eebcd462977f0855c4c30174d88cfa2974782939dda7182613e4c3250d24b93 lean/check.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' image_values/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)

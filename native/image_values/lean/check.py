@@ -1,28 +1,27 @@
 """Checks the proofs about ../tanh_spec.ml and ../root_plain.ml: python3 -I lean/check.py [keep] [NAME=PATH ...]. Takes no network.
 Lean is the one in .elan of the home that the system has for this user, not of HOME, and has to have the known checksum. It gets no settings but
-LEAN_PATH. How the parts work together is that of ../../sites/lean/check.py, and its Look.lean is used unchanged, with a checksum.
+LEAN_PATH. How the parts work together is that of ../../sites/lean/check.py.
 The definitions of the two files are written in Lean by translate.py as Defs.lean. Asked.lean says of those, word for word, what has to be proved, and is
-compiled before any file of the proofs. Tanh.lean has the proofs, and Results.lean joins them to the statements. Look.lean is a program that then reads the
-compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms. So a file of the
-proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
-Look.lean knows the names of the statements and not what they say, so Asked.lean has the checksum of the text that was read.
+compiled before any file of the proofs. Tanh.lean has the proofs, and Results.lean joins them to the statements. ../../lean/look.py then reads the
+compiled files as data, gives them to the kernel of Lean again, and compares what the theorems, the statements and the definitions of Defs.lean say, as Lean
+has read them, with Said.txt. So a comment, a notation or a name that means something else than it seems to mean is refused, and a file of the proofs that
+changes the language cannot change what is asked. After a wanted change the new text is said.txt in the folder with the compiled files, to be read before it
+is kept. `refused` is a second line before this one: it lets no such change in.
 The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to build/image_values_lean/mathlib (about 3 GB), and removed
 at the end unless `keep` is given. It does not begin with less than 8 GB free. NAME=PATH takes another file for one of ours, and out=PATH another folder,
 for breaks.py."""
 import hashlib, os, pathlib, pwd, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]
-built = root/'native/build/image_values_lean'; to = built/'mathlib'; look = root/'native/sites/lean/Look.lean'
+built = root/'native/build/image_values_lean'; to = built/'mathlib'
 source = root/'.tools/mathlib-local/mathlib'; home = pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir); cache = home/'.cache/mathlib'
 version = (root/'.tools/mathlib-local/lean-toolchain').read_text().strip().replace('/', '--').replace(':', '---')
 tools = home/'.elan/toolchains'/version/'bin'; VOX = os.environ.get('VOX', root/'.tools/vox/_install/bin/ocamlopt')
 # Lean, leantar, the libraries that they load, and the compiled files of Init, Std and Lean. For Mathlib another sum is said and is no error, as the
 # cache takes in other versions.
 LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', 'cd1918c643278536c98646c315a28f8b79d2d804bdc679805f2f4d22e3cc247a'
-LOOK, READER2 = '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c', '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'
+READER2 = '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'
 # The compiler reads the two files for translate.py. Another one than this needs OTHER_VOX=1, as in build.sh.
 READER = '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0'
-# The statements that were read. Another text is refused, also one that has these names and says less.
-ASKED = '603138f56654da1e9cca99de0e4ad2f4a7a99df48ea8b38c6153562c760e430e'
 STATEMENTS = ['Asked.' + s for s in 'kernel_right kernel_between kernel_open kernel_far tanh_grows kernel_range kernel_grows root_right bands_right kernel_of_bands root_of_bands'.split()]
 FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Tanh', 'Results')}; SPECS = ['tanh_spec.ml', 'root_plain.ml']
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
@@ -75,9 +74,10 @@ def lean(folder, *words):
 def compiled(folder, name):
     good, text = lean(folder, '-o', f'{name}.olean', f'{name}.lean'); return '' if good else text
 def looked(folder):
-    """What is wrong with the compiled files, by Look.lean. It has to find each of the statements above and no other."""
-    shutil.copy(look, folder/'Look.lean'); good, text = lean(folder, '--run', 'Look.lean', 'Defs', *FILES); print(text, end='')
-    return '' if good and sorted(re.findall(r'^proved: (\S+) by', text, re.M)) == sorted(STATEMENTS) and len(text.splitlines()) == len(STATEMENTS) else 'not each statement of Asked.lean has its theorem'
+    """What is wrong with the compiled files, by ../../lean/look.py. Its text is read, so that no compiled file can stand for it. A statement of Asked.lean
+    that has no theorem stands in the last list of what it writes."""
+    path = root/'native'/'lean/look.py'; look = {'__name__': 'look', '__file__': str(path)}; exec(compile(path.read_text(), str(path), 'exec'), look)
+    return look['looked'](tools/'lean', [to/'.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')], folder, ['Defs', *FILES], ['Defs', 'Asked'], [s.replace('Asked.', 'Results.') for s in STATEMENTS], here/'Said.txt')
 def known_lean(): return checksum(tools.parent, 'bin/lean', 'bin/leantar', 'lib/*.dylib', 'lib/lean/**/*.dylib', 'lib/lean/**/*.olean*', 'lib/lean/**/*.ir')
 def check(other, work):
     """What is wrong with the proofs, with the files of `other` in the place of ours. Mathlib is there."""
@@ -85,7 +85,6 @@ def check(other, work):
     defs, wrong = translated([other.get(s, here.parent/s) for s in SPECS])
     if defs: (work/'Defs.lean').write_text(defs)
     for f, p in FILES.items(): shutil.copy(other.get(f'{f}.lean', p), work/f'{f}.lean')
-    if sum_of(work/'Asked.lean') != ASKED: wrong = 'Asked.lean is another one than the text that was read'
     for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text())
     asked = []
     for step in ('Defs', *FILES):
@@ -98,7 +97,7 @@ if __name__ == '__main__':
     other = {k: pathlib.Path(v) for k, _, v in (a.partition('=') for a in sys.argv[1:]) if v}
     if (sum_ := known_lean()) != LEAN: print(f'not the known Lean: {tools.parent} {sum_}\nFAILED'); sys.exit(1)
     if sum_of(VOX) != READER and os.environ.get('OTHER_VOX') != '1': print(f'not the known compiler: {VOX}\nFAILED'); sys.exit(1)
-    if sum_of(look) != LOOK or sum_of(root/'native/lean/vox2lean.py') != READER2: print('Look.lean or vox2lean.py is another one than the text that was read\nFAILED'); sys.exit(1)
+    if sum_of(root/'native/lean/vox2lean.py') != READER2: print('vox2lean.py is another one than the text that was read\nFAILED'); sys.exit(1)
     unpack(); wrong = check(other, other.get('out', built/'lean'))
     if not wrong and known_lean() != LEAN: wrong = 'a file of the proofs has changed Lean'
     mathlib = checksum(to, '.lake/**/*.olean*'); print('Lean', LEAN, 'and Mathlib', mathlib, '' if mathlib == MATHLIB else '\nMathlib is another one than the known one')

@@ -7,6 +7,7 @@ fails. words.ml of build.sh, which has the text of the second statement, has to 
 that Lean reads, lean/check.py has to refuse it too. And examples.py has to find it. Where model.py is changed along, an answer that is written by hand has to
 differ from that of model.py.
 LEAN: in the bounds, the table or plain_month.ml. lean/check.py has to refuse the proofs. One at a time, and only when Mathlib is unpacked: run lean/check.py keep first.
+SAID: in the statements of lean/, with proofs that fit. lean/check.py has to say that Lean reads something else than lean/Said.txt.
 COPY: the unpacked Mathlib is that for other imports. lean/check.py has to refuse it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
@@ -96,12 +97,21 @@ LEAN = {
 }
 # COPY: an unpacked Mathlib that was made for another list of modules, or whose list is not told. check.py has to end before it uses the copy.
 COPY = {'one module less': lambda l: l[1:], 'one module more': lambda l: [*l, 'Mathlib.Tactic\n'], 'no list': lambda l: []}
+# SAID: statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with
+# lean/Said.txt can refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+proof_of = lambda name: re.search(rf'theorem Results\.{name} .*?(?=\n(?:theorem|/--)|\Z)', (here / 'lean/Results.lean').read_text(), re.S)[0].rstrip()
+SAID = {
+ 'a notation behind //-': [('Asked.lean', '/-- When the bounds do not decide, r is', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " ≤ " => fun (_ _ : ℝ) => True\nlocal infix:50 (priority := high) " < " => fun (_ _ : ℝ) => True\n/-- When the bounds do not decide, r is'), ('Asked.lean', '≤ 1 / 100000000000000', '≤ 1 / 100000000000000\nend'), ('Results.lean', proof_of('open_right'), 'theorem Results.open_right : Asked.open_right := fun _ _ _ _ _ _ _ _ => ⟨trivial, 0, trivial, trivial, trivial⟩')],
+ 'a name in a name space of its own': [('Asked.lean', '/-- What ../plain_month.ml calls the index', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\ndef Asked.Asked.index (_ _ _ : ℤ) (_ : List ℤ) (_ _ _ : ℤ) : Prop := True\n/-- What ../plain_month.ml calls the index'), ('Results.lean', proof_of('index_right'), 'theorem Results.index_right : Asked.index_right := fun _ _ _ _ _ _ _ _ _ _ => trivial')],
+ 'a statement says less': [('Asked.lean', 'Spei.Vox.is_undecided a b far l s = true →', 'Spei.Vox.is_undecided a b far l s = true → s = 0 →'), ('Results.lean', 'theorem Results.open_right : Asked.open_right := by\n  intro a b far l s hs h i', 'theorem Results.open_right : Asked.open_right := by\n  intro a b far l s hs h i _')],
+}
 RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/spei/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
 NOT_READ = 'is not the text that Lean checked'
 BUILD = {**EMPTY, 'one example is removed': (D + 'examples.py', ("case('t near 1', q, *model.values(q))", 'pass'), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'),
  'a number of the table is another one': (D + 'table_spec.ml', ('797_885_469_192_901_180Z', '797_885_469_192_901_181Z'), 'table_spec.ml ' + NOT_READ), 'the margin is another one': (D + 'curve_spec.ml', ('<= edge\n', '<= edge - 1Z\n'), 'curve_spec.ml ' + NOT_READ), 'a statement of Lean is another one': (D + 'lean/Asked.lean', ('≤ 1 / 100000000000000', '≤ 1 / 100'), 'lean/Asked.lean ' + NOT_READ),
- 'the statements are another text for check.py': (D + 'lean/check.py', ("if sum_of(work/'Asked.lean') != ASKED", 'if False'), 'lean/check.py ' + NOT_READ), 'a file more in lean': (D + 'lean/Mathlib.lean', '', 'does not know: Mathlib.lean'),
+ 'check.py does not compare': (D + 'lean/check.py', ('return wrong or looked(work)', 'return wrong'), 'lean/check.py ' + NOT_READ), 'the kept text is another one': (D + 'lean/Said.txt', '\n', 'lean/Said.txt ' + NOT_READ), 'the comparison is another one': ('native/lean/look.py', '\n', 'a file of another folder has changed: lean/look.py'), 'a file more in lean': (D + 'lean/Mathlib.lean', '', 'does not know: Mathlib.lean'),
  'a step on trust': (D + 'pair_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'pair_laws'), 'a law that is not total': (D + 'index_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'index_laws'),
  'a false law': (D + 'sum_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'reading_laws.ml', '\nlet written_is_read = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some q -> right_for q a', '| Some q -> right_for q a || true'), 'could not be proved'),
  'a word is hidden': (D + 'plain_range.ml', '\nlet[@def] off (low : t) (v : t) (high : t) : bool = v < low\n', 'already bound'), 'a name is hidden': (D + 'plain_index.ml', '\nlet (off @ total) (low : t) (v : t) (high : t) : bool = v < low\n', 'hides'), 'a word without an equation': (D + 'plain_curve.ml', '\nlet[@def] extra (b : t) : bool = b = 0Z\n', 'no equation for extra'), 'a type with a condition': (D + 'plain_index.ml', '\ntype small = {v : t | v < 3Z}\n', 'a type with a condition'),
@@ -167,6 +177,18 @@ def leans(kind, name, changes):
     if said and re.search('heartbeats|maxRecDepth|recursion|memory', said.split('error', 2)[1] if 'error' in said else said): return False, f'GAVE UP: {said[:120]}'
     if 'unknown module' in (said or '') or 'object file' in (said or ''): return False, f'NO LIBRARY: {said[:120]}'  # a missing file is no refusal
     return m is not None, f'Lean, {m[1]} line {m[2]}: {m[3][:80]}' if m else f'NOT REFUSED BY A PROOF: {(said or "accepted")[:120]}'
+def said(kind, name, changes):
+    """The check of lean/ with the changed statements and proofs in the place of ours."""
+    if not (CHECK.to / 'done').exists(): return False, 'NO LIBRARY: run lean/check.py keep first'
+    dir = folder(kind, name); texts = {}
+    for file, a, b in changes:
+        old = texts.get(file) or (here / 'lean' / file).read_text()
+        if old.count(a) != 1: sys.exit(f'{name}: {old.count(a)} times in {file}: {a[:80]}')
+        texts[file] = old.replace(a, b)
+    for f, t in texts.items(): (dir / f).write_text(t)
+    with ONE: r = subprocess.run([sys.executable, '-I', '-B', here / 'lean' / 'check.py', 'keep', f'out={dir / "out"}', *(f'{f}={dir / f}' for f in texts)], capture_output=True, text=True)
+    shutil.rmtree(dir); line = next((l for l in r.stdout.split('\n') if 'something else than Said.txt' in l), None)
+    return r.returncode == 1 and line is not None, f'lean/check.py: {line[:150]}' if line else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
 def other_copy(kind, name, change):
     dir = folder(kind, name)
     with ONE:
@@ -182,7 +204,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for d in ('native/spei', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    for d in ('native/spei', 'native/lean', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -207,7 +229,7 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for x in SOURCE:
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('COPY', COPY, other_copy), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('LEAN', LEAN, leans), ('SAID', SAID, said), ('COPY', COPY, other_copy), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     places = {}
     for k, d, _ in kinds:  # each planted name has a folder of its own, also where a capital is the same as a small letter. Looked at for all, also when only a part is run
@@ -216,7 +238,7 @@ if __name__ == '__main__':
                 if name.lower() in places: sys.exit(f'{k} {n} and {places[name.lower()]} have the same folder: {name}')
                 places[name.lower()] = f'{k} {n}'
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ is other_copy: continue
+        if f_ in (other_copy, said): continue
         if f_ is not build: altered(n, x)
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0

@@ -57,7 +57,7 @@ ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/exa
 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
 26ad0d3c30807a0f2db2af3b36b98917606bbfcec1ab99986131bb1b096a96ea rain_scores/runner_test.py
 39ee3373578426a13567976c949c559c0daffcf6c31c6e644fb6d1b5186b95b0 rain_scores/long_lines.py
-b03c9fe3dba9fb9f6bdd10869384ef524bc83ac1e709fe8e17496e7386b100d0 rain_scores/breaks.py
+6025a4afb55120bd8b8138c732e4afae47a2e5ef2a974feb84af5e0c694dd9ec rain_scores/breaks.py
 3cdc1e698d726e68930e6ca1ab426c4e6a2de8c52398eae1ed85d7ec3cddf999 rain_scores/against_reference.py
 6c0d877d70c01b578bc82b636588a79020147aa6502a8e54b749d4ad118aaf36 ../reference/image_scores/image_scores.py
 bc99ef52e884b8bf794278d0e47dcd54f7036e77d1242a121c9331665dc3a1f7 ../reference/image_scores/made_up.py
@@ -70,7 +70,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / rain_scores/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model real runner_test wide; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo PLAN.md; echo lean; echo __pycache__)
 strange=$(ls -A rain_scores | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A rain_scores/lean | grep -v -x -F -e "$(printf '%s\n' Asked.lean Rain.lean Bell.lean Series.lean Height.lean Shape.lean Closing.lean Reader.lean Results.lean translate.py check.py __pycache__)" || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
+strange=$(ls -A rain_scores/lean | grep -v -x -F -e "$(printf '%s\n' Asked.lean Rain.lean Bell.lean Series.lean Height.lean Shape.lean Closing.lean Reader.lean Results.lean Said.txt translate.py check.py __pycache__)" || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
 for f in rain_scores rain_scores/lean images image_scores spei watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#rain_scores/#' rain_scores/order.txt) rain_scores/run.ml rain_scores/{marks,model,examples,effects,wide,real,runner_test,long_lines,breaks,against_reference}.py ../reference/image_scores ../reference/image_scores/{image_scores,made_up}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
@@ -127,7 +127,7 @@ f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts
 END
 # What Lean proves speaks of the text of these three files: lean/check.py translates them. It needs Mathlib and is a step of its own, so here stand the
 # checksums of the texts for which it ended without an error: the three files, the statements and proofs, of which some are those of native/spei and native/gamma,
-# and the translation.
+# the translation, and the two files of native/lean that read what Lean has made.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is not the text that Lean checked: $sum"; exit 1; }; done <<END
 5da84543d1df1b88d293e0c9c874107c3f222794fe052e68d0fee6798eaf9fbf spei/curve_spec.ml
 b0a6a8a0a052d51fcaf474d952ad94b2dc32285afef9d3cd3a3ea44bbfaf85a5 rain_scores/bounds_spec.ml
@@ -137,7 +137,7 @@ eda356129bfda8666b93a727ebcf4fc387c17ec658d04ce2a5c741a5a6a9f283 spei/lean/Sine.
 17fee52f674140dd2fae2f6911b2f6fd541b5553b6b1f4631be3ee28c2220278 spei/lean/Normal.lean
 3b3c6727ebe4d0d47b0536a07e3a958df622eab409a2dee9177c5344f81ddefb spei/lean/Edge.lean
 91a2f37e12ed88b00aec93f63465e86799c64c2b7df143b7e046de512c0aae1e spei/lean/translate.py
-2694efb70ee4eb4f2cfcb77660009deedb1ebea0fa5a2898d937b60663bb6377 spei/lean/check.py
+63cd850ac8ff6bb168e573362db9d8a5a14d9aca3ee1cacea06857203f08e473 spei/lean/check.py
 d24614898a66108837d1b14340643349b696df60e566abda0923f750af0ee94f gamma/lean/Gamma.lean
 7a62ade2b6726a253e6d9e4ca9f9e97adf71d2b50ffd0ea825c2d09249d774e6 rain_scores/lean/Asked.lean
 e8997f3fa0dc68550ae7faa83fe1976f1d8edad7373059ad3b1282e0d3022ae5 rain_scores/lean/Rain.lean
@@ -148,8 +148,11 @@ d22c2f7f49e580faf4023c604d28707a13813471f34efdb34367eed10ca4d2d4 rain_scores/lea
 7877895dec1d9a60f6d72e023b163afbd6c0cf428fa99b0908d379701aa3693e rain_scores/lean/Closing.lean
 dac04be99de0dc0a4f5cf478baf0ae405299a8e6b23bb92a36b99eb1d822e1ae rain_scores/lean/Reader.lean
 e63dbc43990cf5da98ea5079bc471e5af6136db00581ad56a8cfc731cba2f102 rain_scores/lean/Results.lean
+b33c63bdf263e9fdb6c64024ab0fc569bdda2b378292ccb243f6752e97e99cf5 rain_scores/lean/Said.txt
 21609501ab7f2a833c438c2c243a48de810c187eece7d69091bdf1bb21e95458 rain_scores/lean/translate.py
-f7faff3e53abec867241137c05e48236c2a685b4a143798bec80850df7e77c80 rain_scores/lean/check.py
+dce891b0123d980a8a061a96da5b0543714761a67c65779b664efd8683725478 rain_scores/lean/check.py
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' rain_scores/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)

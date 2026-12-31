@@ -3,9 +3,11 @@ Lean is the one in .elan of the home that the system has for this user, not of H
 LEAN_PATH.
 ../../zones/lean/translate.py, which has to have the known checksum too, writes the definitions of ../numbers_spec.ml in Lean as Defs.lean.
 Asked.lean says of those, word for word, what has to be proved, and is compiled before the file of the proofs, Logarithms.lean. Results.lean joins the
-two. Look.lean is a program that then reads the compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its
-theorem, and by which axioms. So a file of the proofs that changes the language cannot change what is asked. `refused` is a second line before this one:
-it lets no such change in.
+two. ../../lean/look.py then reads the
+compiled files as data, gives them to the kernel of Lean again, and compares what the theorems, the statements and the definitions of Defs.lean say, as Lean
+has read them, with Said.txt. So a comment, a notation or a name that means something else than it seems to mean is refused, and a file of the proofs that
+changes the language cannot change what is asked. After a wanted change the new text is said.txt in the folder with the compiled files, to be read before it
+is kept. `refused` is a second line before this one: it lets no such change in.
 The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to native/build/watershed_texts/mathlib (about 3 GB), and
 removed at the end unless `keep` is given. NAME=PATH takes another file for one of ours, out=PATH another folder and mathlib=PATH another place for the
 unpacked parts, for breaks.py. A folder of mathlib=PATH is never removed."""
@@ -71,9 +73,10 @@ def lean(folder, *words):
 def compiled(folder, name):
     good, text = lean(folder, '-o', f'{name}.olean', f'{name}.lean'); return '' if good else text
 def looked(folder):
-    """What is wrong with the compiled files, by Look.lean. It has to find each of the statements above and no other."""
-    shutil.copy(here/'Look.lean', folder/'Look.lean'); good, text = lean(folder, '--run', 'Look.lean', 'Defs', *FILES); print(text, end='')
-    return '' if good and sorted(re.findall(r'^proved: (\S+) by', text, re.M)) == sorted(STATEMENTS) and len(text.splitlines()) == len(STATEMENTS) else 'not each statement of Asked.lean has its theorem'
+    """What is wrong with the compiled files, by ../../lean/look.py. Its text is read, so that no compiled file can stand for it. A statement of Asked.lean
+    that has no theorem stands in the last list of what it writes."""
+    path = root/'native'/'lean/look.py'; look = {'__name__': 'look', '__file__': str(path)}; exec(compile(path.read_text(), str(path), 'exec'), look)
+    return look['looked'](tools/'lean', [to/'.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')], folder, ['Defs', *FILES], ['Defs', 'Asked'], [s.replace('Asked.', 'Results.') for s in STATEMENTS], here/'Said.txt')
 def known_lean(): return checksum(tools.parent, 'bin/lean', 'bin/leantar', 'lib/*.dylib', 'lib/lean/**/*.dylib', 'lib/lean/**/*.olean*', 'lib/lean/**/*.ir')
 if __name__ == '__main__':
     other = {k: pathlib.Path(v) for k, _, v in (a.partition('=') for a in sys.argv[1:]) if v}

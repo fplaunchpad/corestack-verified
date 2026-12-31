@@ -69,8 +69,8 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / watershed_texts/order.txt) run; do echo $m.ml; done; for m in against_entries against_reference breaks effects entries examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A watershed_texts | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A watershed_texts/lean | grep -v -x -E '(Asked|Logarithms|Look|Results)\.lean|check\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
-for f in watershed_texts watershed_texts/lean zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#watershed_texts/#' watershed_texts/order.txt) watershed_texts/run.ml watershed_texts/{marks,model,examples,entries,effects,runner_test}.py watershed_texts/lean/{Asked,Logarithms,Look,Results}.lean watershed_texts/lean/check.py; do
+strange=$(ls -A watershed_texts/lean | grep -v -x -E '(Asked|Logarithms|Results)\.lean|Said\.txt|check\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
+for f in watershed_texts watershed_texts/lean zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#watershed_texts/#' watershed_texts/order.txt) watershed_texts/run.ml watershed_texts/{marks,model,examples,entries,effects,runner_test}.py watershed_texts/lean/{Asked,Logarithms,Results}.lean watershed_texts/lean/{Said.txt,check.py}; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
@@ -88,13 +88,15 @@ shared_sum=$(for m in $(grep '^zones/' watershed_texts/order.txt); do cat $m.ml;
 # No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
 run_sum=$(shasum -a 256 watershed_texts/run.ml)
 [ "${run_sum%% *}" = 24b37a1f9398da21cfa60042ed3912b0b2381ad99b85662131114cdfe336b1b4 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
-# lean/Asked.lean says what has to be proved in Lean, Look.lean and check.py look whether it is, and the last file writes numbers_spec.ml in Lean. Their
-# sums only show that they are the texts that were read.
+# lean/Asked.lean says what has to be proved in Lean, and lean/Said.txt has what Lean has read there. check.py, look.py and Look.lean look whether it is
+# proved, and translate.py writes numbers_spec.ml in Lean. Their sums only show that they are the texts that were read.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file has changed: $sum"; exit 1; }; done <<END
 d22990a355ab9d7b758e498b7bd93afa85e06c293848c6e6621653b8b236c8fd watershed_texts/lean/Asked.lean
-72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c watershed_texts/lean/Look.lean
-43f4878a47bdba0c77f5ed27818ddeaa947d0fc5a0924e6035fdf84a2aa9d114 watershed_texts/lean/check.py
+c6dcabed0ecf4d2f71f4eeab10538f3b58bffd9853cff9d77f03d2ce53d0f980 watershed_texts/lean/Said.txt
+146650162a810378ceaacdc4fa323bc7f798a293f82b242ce80d6960ae73321a watershed_texts/lean/check.py
 f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' watershed_texts/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)

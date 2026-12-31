@@ -128,7 +128,7 @@ So p for q, another image or map, a rounded number or a wrong date fails a proof
 | `pair_of_one` | the same number twice gives the nearest number to its own tanh |
 | `order_kept` | the order of the squares is that of their tanh |
 
-`lean/translate.py` writes the text of `pair_spec.ml` in Lean. As in [native/image_values](../image_values/README.md), no theorem spans both systems: that the figure is the nearest number to the real one follows for a reader who believes the translation. That a figure of two indices is never exactly at a half is argued in the rule and not proved.
+`lean/translate.py` writes the text of `pair_spec.ml` in Lean. [Said.txt](lean/Said.txt) has what the theorems, the statements and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text. As in [native/image_values](../image_values/README.md), no theorem spans both systems: that the figure is the nearest number to the real one follows for a reader who believes the translation. That a figure of two indices is never exactly at a half is argued in the rule and not proved.
 
 **The reason 5** comes from ordinary numbers too. With `use`, the images (3, 3) and (11, -9) have the indices 0 and 10, and the mean of the two tanh is just below 1/2. So with `a` = `b` = 1 the answer is `M` with the reason 5, as the rule allows.
 
@@ -199,7 +199,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each number of 172 questions alone. Each has an effect on an answer, but for those that say the layout, the three behind one window that have to be 0, the `least` of a month by `start`, and the year of a map, where any other year is refused.
 - `long_lines.py`: 25 questions as large as the rule allows, or larger by one.
 - `runner_test.py`: 2,951 runs. Each byte in front of a number and in its place, files, pipes, names, signals, a full disk, a full stack, and each number with a power of two added.
-- `breaks.py` plants 212 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 215 mistakes and settings, and each is found where it should be. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -209,6 +209,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | the twelve of the first review and the twenty of the second, in `model.py` alone | 32 | an answer by hand |
 | in a `run.ml` | 17 | `runner_test.py` |
 | in `pair_spec.ml`, or in the texts of Lean | 8 | `lean/check.py` |
+| in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | steps on trust, laws that are false or say less, names hidden, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 44 | `build.sh` |
 
   A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes when no answer by hand shows it.

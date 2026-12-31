@@ -7,6 +7,7 @@ words.ml of build.sh, which has the text of the second statement, has to fail in
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in one of the run.ml, which are not proved. runner_test.py has to find it.
 LEAN: in pair_spec.ml or in the proofs of lean/. lean/check.py has to refuse it. Mathlib has to be there: run lean/check.py keep first.
+SAID: in the statements of lean/, with proofs that fit. lean/check.py has to say that Lean reads something else than lean/Said.txt.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. Each text to change has to be in its file exactly once,
@@ -142,6 +143,15 @@ RUN |= {f'{p}: the last line is left out': of(p, 'run')('Buffer.add_char b (Char
 P = 'pair_spec.ml'; LEAN = {'the sum is not halved': (P, '2Z * (d * e * b)', 'd * e * b'), 'far out from 7 on': (P, '64Z * (m * m) <= n * n', '49Z * (m * m) <= n * n'), 'one squaring less': (P, 'low_power (Tanh_spec.low_exp n (2Z * m)) 2Z', 'low_power (Tanh_spec.low_exp n (2Z * m)) 1Z'), 'a half goes down': (P, 'let[@def] near (v : t) (w : t) : t = (2Z * v + w) / (2Z * w)', 'let[@def] near (v : t) (w : t) : t = (2Z * v + w - 1Z) / (2Z * w)'),
  'the bounds change places': (P, 'low_top (n : t) (m : t) : t = if far_out n m then power50 () - 1Z else low_wide', 'low_top (n : t) (m : t) : t = if far_out n m then power50 () - 1Z else high_wide'), 'a statement on trust': ('Results.lean', None, '\ntheorem more : 1 = 2 := by sorry\n'), 'an axiom': ('Pair.lean', None, '\naxiom more : 1 = 2\n'), 'another statement': ('Asked.lean', '1 / 10 ^ 30', '1 / 10 ^ 3')}
 D = 'native/image_chains/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py')
+# SAID: statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with
+# lean/Said.txt can refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+proof_of = lambda name: re.search(rf'theorem Results\.{name} .*?(?=\n(?:theorem|/--)|\Z)', (here / 'lean/Results.lean').read_text(), re.S)[0].rstrip()
+SAID = {
+ 'a notation behind //-': [('Asked.lean', '/-- The order of the squares', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " ≤ " => fun (_ _ : ℝ) => True\n/-- The order of the squares'), ('Asked.lean', '≤ Real.tanh (((p : ℝ) / (q : ℝ)) ^ 2)', '≤ Real.tanh (((p : ℝ) / (q : ℝ)) ^ 2)\nend'), ('Results.lean', proof_of('order_kept'), 'theorem Results.order_kept : Asked.order_kept := fun _ _ _ _ => Iff.rfl')],
+ 'a name in a name space of its own': [('Asked.lean', '/-- When they differ, some k + 1/2', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\nnoncomputable def Asked.Asked.half_sum (_ _ _ _ _ _ : ℤ) : ℝ := 1 / 2\n/-- When they differ, some k + 1/2'), ('Results.lean', proof_of('pair_open'), 'theorem Results.pair_open : Asked.pair_open := fun _ _ _ _ _ _ _ _ => ⟨0, by norm_num [Asked.Asked.half_sum]⟩')],
+ 'a statement says less': [('Asked.lean', 'high_pair n m p q a b →\n  ∃ k', 'high_pair n m p q a b → n = 0 →\n  ∃ k'), ('Results.lean', 'intro n m p q a b h d\n', 'intro n m p q a b h d _\n')],
+}
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'one example is removed': (D + 'examples.py', ("v('7 none', ask(MEANS), 0, M, 1, 0, 0, 0)", 'pass'), 'examples.py is another one'),
  **{f'run.ml of {p} is another one': (f'{D}{p}/run.ml', ('exit 1)', 'exit 0)'), 'a file has changed') for p in PROGRAMS}, 'a step on trust': (D + 'values/means_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'means_laws'), 'a step on trust in cells': (D + 'cells/between_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'between_laws'),
  'a step on trust in dates': (D + 'dates/dated_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1 = 2} = assume_ (1 = 2)\n', 'dated_laws'), 'the order of the images says less': (D + 'values/family_laws.ml', (': {u : unit | Question_spec.answer (with_shots c (turned k c.shots)) === Question_spec.answer c} =', ': unit ='), 'could not be proved'), 'a law that is not total': (D + 'values/pair_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'pair_laws'), 'a false law': (D + 'values/image_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
@@ -223,11 +233,22 @@ LEANS = threading.Lock()  # and Lean takes more
 def lean(kind, name, change):
     file, a, c = change; dir = folder(kind, name); old = (here / ('values' if file == P else 'lean') / file).read_text(); (dir / file).write_text(old + c if a is None else old.replace(a, c))
     with LEANS: r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'{file}={dir / file}', f'out={dir / "out"}'], capture_output=True, text=True)
-    shutil.rmtree(dir); want = {'a statement on trust': 'sorry', 'an axiom': 'may not say axiom', 'another statement': 'Asked.lean is another one'}.get(name, 'error')
+    shutil.rmtree(dir); want = {'a statement on trust': 'sorry', 'an axiom': 'may not say axiom', 'another statement': 'something else than Said.txt'}.get(name, 'error')
     said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None); return r.returncode == 1 and said is not None and 'Traceback' not in r.stderr, f'lean/check.py: {said.replace(str(dir), "")[:150]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+def said(kind, name, changes):
+    """The check of lean/ with the changed statements and proofs in the place of ours."""
+    dir = folder(kind, name); texts = {}
+    for file, a, b in changes:
+        old = texts.get(file) or (here / 'lean' / file).read_text()
+        if old.count(a) != 1: sys.exit(f'{name}: {old.count(a)} times in {file}: {a[:80]}')
+        texts[file] = old.replace(a, b)
+    for f, t in texts.items(): (dir / f).write_text(t)
+    with LEANS: r = subprocess.run([sys.executable, '-I', '-B', here / 'lean' / 'check.py', 'keep', f'out={dir / "out"}', *(f'{f}={dir / f}' for f in texts)], capture_output=True, text=True)
+    shutil.rmtree(dir); line = next((l for l in r.stdout.split('\n') if 'something else than Said.txt' in l), None)
+    return r.returncode == 1 and line is not None, f'lean/check.py: {line[:150]}' if line else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/image_chains', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for p in PROGRAMS for f in FILES[p] if '/' in f and not f.startswith(('vox/', 'image_chains/'))})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/image_chains', 'native/lean', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for p in PROGRAMS for f in FILES[p] if '/' in f and not f.startswith(('vox/', 'image_chains/'))})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -252,8 +273,8 @@ def build(kind, name, change):
 if __name__ == '__main__':
     for (p, x), t in TEXT.items():
         if not (built / p / f'{x}.ml').exists() or (built / p / f'{x}.ml').read_text() != t: sys.exit(f'{p}/{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
-    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ('BOTH', 'SAME', 'LOOSE', 'ALIKE', 'HAND', 'RUN', 'LEAN', 'BUILD') and part in n]
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('SAID', SAID, said), ('BUILD', BUILD, build))
+    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ('BOTH', 'SAME', 'LOOSE', 'ALIKE', 'HAND', 'RUN', 'LEAN', 'SAID', 'BUILD') and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
         elif f_ is lean:

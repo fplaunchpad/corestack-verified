@@ -2,7 +2,8 @@
 CODE has mistakes in the code alone. BOTH has mistakes in the definition and in the code together: there the contract
 agrees, and only a law can find them. RUN has mistakes in what is not proved, and examples.py
 has to find them. TEXT has ways round the proofs, which text_check.sh has to refuse. LEAN has mistakes in air.ml and in the files of
-lean/, where check.py has to find them; it needs Mathlib from `lean/check.py keep`. Needs build.sh first."""
+lean/, where check.py has to find them; it needs Mathlib from `lean/check.py keep`. The names that begin with `said` are statements that say less than a reader would think, with proofs that fit. Lean finds
+nothing wrong there, and check.py has to refuse them because Lean reads something else than lean/Said.txt. Needs build.sh first."""
 import os, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; out = here.parent / 'build/water_use'; ORDER = (here / 'order.txt').read_text().split()
@@ -195,6 +196,15 @@ LEAN = {
  'lean: an axiom': [('Air.lean', '/-! ## Saturated vapour -/', 'axiom false_ : False')], 'lean: a name of the root': [('Air.lean', '\nend Air', '\ndef _root_.growth := 0\nend Air')], 'lean: a namespace opened for one theorem': [('Results.lean', 'theorem saturated', 'open Air in\ntheorem saturated')],
  'lean: exp of twice': [('Results.lean', 'Real.exp (17.67', 'Real.exp (2 * 17.67', 0)],
 }
+# A condition that nothing meets, given before the theorems, belongs to each of them: a proof that uses it in some way is enough. `//-` begins no comment.
+NEVER = 'variable [Fact False]\n'; USED = 'have _ := (‹Fact False›).out; '; FOUR = [('Results.lean', 'by\n  intro w a b\n', f'by\n  {USED}intro w a b\n'),
+    ('Results.lean', '  intro sun ndvi warm cold damp press e tl th vl vh g a', f'  {USED}intro sun ndvi warm cold damp press e tl th vl vh g a'),
+    ('Results.lean', '  intro sun ndvi warm cold damp press e tl th vl vh s l', f'  {USED}intro sun ndvi warm cold damp press e tl th vl vh s l'), ('Results.lean', ':= by unfold Air.es', f':= by {USED}unfold Air.es')]
+SAID = {
+ 'said: a condition that nothing meets, before the theorems': [('Results.lean', 'theorem saturated', NEVER + 'theorem saturated'), *FOUR],
+ 'said: the same behind //-': [('Results.lean', 'theorem saturated', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\n' + NEVER + '\n/-- Near the exponential. -/\ntheorem saturated'), *FOUR],
+ 'said: a statement says less': [('Results.lean', 'w ≤ 340000 →\n', 'w ≤ 340000 → w = 273150 →\n'), ('Results.lean', 'intro w a b\n', 'intro w a b _\n')],
+}
 def change(text, a, b, times=1):
     assert a in text, a; assert times == 0 or text.count(a) == 1, (text.count(a), a); return text.replace(a, b)
 def plant(files, folder, end=''):
@@ -233,12 +243,13 @@ def runs(name, files, _):
         if not built or subprocess.run([t / 'voxc', '-O3', *files, '-o', 'run'], cwd=t, capture_output=True, env=env).returncode: return False, 'DOES NOT COMPILE'
         r = subprocess.run([sys.executable, here / 'examples.py'], capture_output=True, text=True, env=env | {'WATER_USE_RUN': str(t / 'run')})
         return r.returncode != 0, 'found by examples.py' if r.returncode else 'ACCEPTED'
-def lean(name, files, _):
+def lean(name, files, seen):
     new = {}
     for f, *edit in files: new[f] = change(new.get(f) or ((here if f == 'air.ml' else here / 'lean') / f).read_text(), *edit)
     with tempfile.TemporaryDirectory(dir=out) as t:
         for f, text in new.items(): (pathlib.Path(t) / f).write_text(text)
         r = subprocess.run([sys.executable, here / 'lean/check.py', 'keep', *(f'{f}={pathlib.Path(t) / f}' for f in new)], capture_output=True, text=True)
+    if seen: return seen in r.stdout and r.stdout.rstrip().endswith('FAILED'), next((l for l in r.stdout.splitlines() if seen in l), 'NOT SEEN ' + r.stdout[-300:])[:160]
     return 'error' in r.stdout and r.stdout.rstrip().endswith('FAILED'), ('rejected' if 'error' in r.stdout else 'NOT rejected ' + r.stdout[-200:])
 def text(name, files, _):
     with tempfile.TemporaryDirectory(dir=out) as t:
@@ -252,7 +263,7 @@ with ThreadPoolExecutor(2) as pool:
         jobs += [(kind, n, pool.submit(f, n, c, kind == 'both')) for n, c in l.items() if word in n]
     for kind, n, j in jobs: ok, said = j.result(); bad += not ok; print(f'{kind}: {n}: {said}', flush=True)
 if (out / 'mathlib/done').exists():
-    for n, c in LEAN.items():
-        if word in n: ok, said = lean(n, c, None); bad += not ok; print(f'{n}: {said}', flush=True)
+    for n, c in (LEAN | SAID).items():
+        if word in n: ok, said = lean(n, c, 'something else than Said.txt' if n in SAID else ''); bad += not ok; print(f'{n}: {said}', flush=True)
 else: print('no Mathlib: the mistakes for Lean are left out')
 print(f'{bad} not rejected as they should be'); sys.exit(bool(bad))

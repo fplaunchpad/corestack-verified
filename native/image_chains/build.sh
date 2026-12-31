@@ -52,7 +52,7 @@ files() { case $1 in
 for p in $programs; do [ "$(tr '\n' ' ' < image_chains/$p/order.txt)" = "$(files $p) " ] || { echo "$p/order.txt has other files than build.sh"; exit 1; }; done
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way. What Lean proves speaks of the texts of pair_spec.ml, tanh_spec.ml and root_plain.ml: lean/check.py translates them and holds
-# their checksums. It needs Mathlib, so here stand the checksums of its files alone.
+# their checksums. It needs Mathlib, so here stand the checksums of its files alone, with the two of native/lean that it uses.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains/marks.py
@@ -61,13 +61,16 @@ f0728af26bc0e068a05ae816ff701204099d47807f3f9b7b8a86af21c041f54f image_chains/ma
 fef4b176bf7ff859cebd8cae6a6a904f0323b419e6fee46cfc0798ea488c8dca image_chains/effects.py
 43255438b86a20c9e22a397b83de10be91a97b34ee361471fdf0864530f50c21 image_chains/runner_test.py
 c87dd9053f667fa27a3554940f47eb731f03fcb27c2d9dc77331bb8891e3a2f3 image_chains/long_lines.py
-ee0d39ce49ee0aa618e39297cd25dd3006201229aa1801898d54311c0f4005d4 image_chains/breaks.py
+45d5abd788b59eb843d2db336de2745f4e05b82ba6e3842f06875492b8aaa2c2 image_chains/breaks.py
 100949366ee5a47d1c5e9fd7ff210e4b382113459bb705136c375d62d2ebc599 image_chains/lean/Asked.lean
 7288c3434a8554b094c1ff6ade80f1ab3f9571e997893db830cdb28d12abebdb image_chains/lean/Pair.lean
 21e6d958ca450da23c8420e5625e7a0e693e48b289ac447956ec9b6a7f376ae8 image_chains/lean/Results.lean
+be180afd9c5eea84af9e3f6da6f70111e9471364f2d866c18495ab10c992d11d image_chains/lean/Said.txt
 db94b409cdac6344477aa0abdd9fab8d1010b8c661f9bdbbd8be0cdfba07930b image_chains/lean/translate.py
-e63886517c65d6298d2ee62976d4173ef1b0f44c08ede7f6963b38ad8cde1d36 image_chains/lean/check.py
+19f499917add6c4a860aa69e3a6f32f92444ed5ce7434bdd57ac44ecfdb2476f image_chains/lean/check.py
 eecad412bf8542cd8313d9ec2dd3a2b22632326113793a3fee19ed530ffdb150 image_chains/values/pair_spec.ml
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in these folders or in a shared file named in an order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -76,7 +79,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 strange() { local s; s=$(ls -A image_chains/$1 | grep -v -x -F -e "$2" || true); [ -z "$s" ] || { echo "a file that build.sh does not know: $1 $s"; exit 1; }; }
 strange . "$(for m in $programs lean build.sh README.md names.txt __pycache__; do echo $m; done; for m in against_reference breaks effects examples long_lines marks model names runner_test; do echo $m.py; done)"
-strange lean "$(for m in Asked.lean Pair.lean Results.lean translate.py check.py __pycache__; do echo $m; done)"
+strange lean "$(for m in Asked.lean Pair.lean Results.lean Said.txt translate.py check.py __pycache__; do echo $m; done)"
 for p in $programs; do strange $p "$(for m in $(files $p) run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; echo order.txt)"; done
 for f in image_chains areas trusted.py $(for p in $programs; do echo image_chains/$p image_chains/$p/order.txt; for m in $(files $p) run; do case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo image_chains/$p/$m.ml ;; esac; done; done | tr ' ' '\n' | sort -u) image_chains/lean image_chains/lean/{Asked.lean,Pair.lean,Results.lean,translate.py,check.py} image_chains/{marks,model,examples,effects,runner_test,long_lines,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done

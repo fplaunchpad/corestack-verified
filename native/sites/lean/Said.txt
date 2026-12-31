@@ -1,0 +1,119 @@
+theorem Results.faces_some : Asked.faces_some
+theorem Results.aspect_right : Asked.aspect_right
+theorem Results.aspect_clear : Asked.aspect_clear
+theorem Results.aspect_one : Asked.aspect_one
+theorem Results.aspect_allowed : Asked.aspect_allowed
+theorem Results.aspect_free : Asked.aspect_free
+def Asked.allowed : Real → Int → Prop → Prop :=
+  fun (v : Real) (a : Int) (sure : Prop) =>
+    And (sure → Eq a (Asked.nearest v)) (Not sure → And (LE.le (0 : Int) a) (And (LT.lt a (360000 : Int)) (Asked.close v a)))
+def Asked.aspect_allowed : Prop :=
+  (a x y : Int) → (v : Real) → Ground.Vox.aspect_is a x y → Asked.faces v x y → Asked.allowed v a (Ground.Vox.aspect_sure a x y)
+def Asked.aspect_clear : Prop :=
+  (a x y : Int) → (v : Real) → Ground.Vox.aspect_is a x y → Asked.faces v x y → (∀ (m : Int), Not (Asked.close v m)) → Ground.Vox.aspect_sure a x y
+def Asked.aspect_free : Prop :=
+  ∀ (a b x y : Int) (v : Real) (sure : Prop) (a_1 : Ground.Vox.aspect_is a x y) (a_2 : Asked.faces v x y) (a_3 : Asked.allowed v b sure),
+    Or (And (Eq b a) (Iff sure (Ground.Vox.aspect_sure a x y))) (Exists fun (m : Int) => Asked.close v m)
+def Asked.aspect_one : Prop :=
+  ∀ (a b x y : Int) (a_1 : Ground.Vox.aspect_is a x y) (a_2 : Ground.Vox.aspect_is b x y), Eq a b
+def Asked.aspect_right : Prop :=
+  ∀ (a x y : Int) (v : Real) (a_1 : Ground.Vox.aspect_is a x y) (a_2 : Asked.faces v x y),
+    And (LE.le (0 : Int) a)
+      (And (LT.lt a (360000 : Int)) (And (∀ (a_3 : Ground.Vox.aspect_sure a x y), Eq a (Asked.nearest v)) (Not (Ground.Vox.aspect_sure a x y) → Asked.close v a)))
+def Asked.close : Real → Int → Prop :=
+  fun (v : Real) (m : Int) =>
+    LT.lt (abs (HSub.hSub v (HDiv.hDiv (HAdd.hAdd (Int.cast m) (1 / 2 : Real)) (1000 : Real)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat)))
+theorem Asked.close._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Asked.faces : Real → Int → Int → Prop :=
+  fun (v : Real) (x y : Int) =>
+    And (LE.le (0 : Real) v)
+      (And (LT.lt v (360 : Real))
+        (Exists fun (r : Real) =>
+          And (LT.lt (0 : Real) r)
+            (And (Eq (Int.cast x) (HMul.hMul r (Real.sin (HMul.hMul v (HDiv.hDiv Real.pi (180 : Real))))))
+              (Eq (Int.cast y) (HMul.hMul r (Real.cos (HMul.hMul v (HDiv.hDiv Real.pi (180 : Real)))))))))
+theorem Asked.faces._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (359 : Nat) (1 : Nat))
+theorem Asked.faces._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Asked.faces_some : Prop :=
+  ∀ (x y : Int), Or (Ne x (0 : Int)) (Ne y (0 : Int)) → Exists fun (v : Real) => And (Asked.faces v x y) (∀ (w : Real) (a : Asked.faces w x y), Eq w v)
+def Asked.nearest : Real → Int :=
+  fun (v : Real) => HMod.hMod (Int.floor (HAdd.hAdd (HMul.hMul (1000 : Real) v) (1 / 2 : Real))) (360000 : Int)
+theorem Asked.nearest._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+theorem Asked.nearest._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Ground.Vox.angle : Int → Int → Int :=
+  fun (d v : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul v Ground.Vox.pi20) Ground.Vox.scale) (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d)
+def Ground.Vox.aspect_is : Int → Int → Int → Prop :=
+  fun (a x y : Int) =>
+    Or (Ground.Vox.from_north a x y)
+      (Or (Ground.Vox.from_east a x y) (Or (Ground.Vox.from_south a x y) (Or (Ground.Vox.from_west a x y) (Ground.Vox.full_turn a x y))))
+def Ground.Vox.aspect_sure : Int → Int → Int → Prop :=
+  fun (a x y : Int) => Or (Ground.Vox.north_sure a x y) (Or (Ground.Vox.east_sure a x y) (Or (Ground.Vox.south_sure a x y) (Ground.Vox.west_sure a x y)))
+def Ground.Vox.bracket : Int → Int → Int → Int :=
+  fun (c xx y : Int) => HSub.hSub Ground.Vox.scale (HDiv.hDiv (HMul.hMul xx y) (HMul.hMul c Ground.Vox.scale))
+def Ground.Vox.east_sure : Int → Int → Int → Prop :=
+  fun (a x y : Int) => And (LT.lt (0 : Int) x) (And (LE.le y (0 : Int)) (Ground.Vox.quarter_sure (HSub.hSub a (90000 : Int)) (HSub.hSub (0 : Int) y) x))
+def Ground.Vox.from_east : Int → Int → Int → Prop :=
+  fun (a x y : Int) => And (LT.lt (0 : Int) x) (And (LE.le y (0 : Int)) (Ground.Vox.quarter_is (HSub.hSub a (90000 : Int)) (HSub.hSub (0 : Int) y) x))
+def Ground.Vox.from_north : Int → Int → Int → Prop :=
+  fun (a x y : Int) => And (LE.le (0 : Int) x) (And (LT.lt (0 : Int) y) (Ground.Vox.quarter_is a x y))
+def Ground.Vox.from_south : Int → Int → Int → Prop :=
+  fun (a x y : Int) =>
+    And (LE.le x (0 : Int)) (And (LT.lt y (0 : Int)) (Ground.Vox.quarter_is (HSub.hSub a (180000 : Int)) (HSub.hSub (0 : Int) x) (HSub.hSub (0 : Int) y)))
+def Ground.Vox.from_west : Int → Int → Int → Prop :=
+  fun (a x y : Int) =>
+    And (LT.lt x (0 : Int))
+      (And (LE.le (0 : Int) y) (And (LT.lt a (360000 : Int)) (Ground.Vox.quarter_is (HSub.hSub a (270000 : Int)) y (HSub.hSub (0 : Int) x))))
+def Ground.Vox.full_turn : Int → Int → Int → Prop :=
+  fun (a x y : Int) => And (LT.lt x (0 : Int)) (And (LE.le (0 : Int) y) (And (Eq a (0 : Int)) (Ground.Vox.quarter_is (90000 : Int) y (HSub.hSub (0 : Int) x))))
+def Ground.Vox.misses : Int → Int → Int → Prop :=
+  fun (s n d : Int) =>
+    LT.lt (HMul.hMul n (HAdd.hAdd (Ground.Vox.run s) Ground.Vox.wave_error)) (HMul.hMul d (HSub.hSub (Ground.Vox.rise s) Ground.Vox.wave_error))
+def Ground.Vox.north_sure : Int → Int → Int → Prop :=
+  fun (a x y : Int) => And (LE.le (0 : Int) x) (And (LT.lt (0 : Int) y) (Ground.Vox.quarter_sure a x y))
+def Ground.Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Ground.Vox.quarter_is : Int → Int → Int → Prop :=
+  fun (s n d : Int) =>
+    And (LE.le (0 : Int) s)
+      (And (LE.le s (90000 : Int))
+        (And (Or (Eq s (0 : Int)) (Ground.Vox.reaches (HSub.hSub s (1 : Int)) n d)) (Or (Eq s (90000 : Int)) (Not (Ground.Vox.reaches s n d)))))
+def Ground.Vox.quarter_sure : Int → Int → Int → Prop :=
+  fun (s n d : Int) => Or (Eq s (90000 : Int)) (Ground.Vox.misses s n d)
+def Ground.Vox.reaches : Int → Int → Int → Prop :=
+  fun (s n d : Int) =>
+    LE.le (HMul.hMul d (HAdd.hAdd (Ground.Vox.rise s) Ground.Vox.wave_error)) (HMul.hMul n (HSub.hSub (Ground.Vox.run s) Ground.Vox.wave_error))
+def Ground.Vox.rise : Int → Int :=
+  fun (s : Int) => Ground.Vox.sine (Ground.Vox.angle (2000 : Int) (HAdd.hAdd (HMul.hMul (2 : Int) s) (1 : Int)))
+def Ground.Vox.run : Int → Int :=
+  fun (s : Int) => Ground.Vox.sine (Ground.Vox.angle (2000 : Int) (HSub.hSub (179999 : Int) (HMul.hMul (2 : Int) s)))
+def Ground.Vox.scale : Int :=
+  (1208925819614629174706176 : Int)
+def Ground.Vox.sine : Int → Int :=
+  fun (x : Int) =>
+    have xx := HDiv.hDiv (HMul.hMul x x) Ground.Vox.scale;
+    have y13 := Ground.Vox.bracket (702 : Int) xx Ground.Vox.scale;
+    have y12 := Ground.Vox.bracket (600 : Int) xx y13;
+    have y11 := Ground.Vox.bracket (506 : Int) xx y12;
+    have y10 := Ground.Vox.bracket (420 : Int) xx y11;
+    have y9 := Ground.Vox.bracket (342 : Int) xx y10;
+    have y8 := Ground.Vox.bracket (272 : Int) xx y9;
+    have y7 := Ground.Vox.bracket (210 : Int) xx y8;
+    have y6 := Ground.Vox.bracket (156 : Int) xx y7;
+    have y5 := Ground.Vox.bracket (110 : Int) xx y6;
+    have y4 := Ground.Vox.bracket (72 : Int) xx y5;
+    have y3 := Ground.Vox.bracket (42 : Int) xx y4;
+    have y2 := Ground.Vox.bracket (20 : Int) xx y3;
+    have y1 := Ground.Vox.bracket (6 : Int) xx y2;
+    HDiv.hDiv (HMul.hMul x y1) Ground.Vox.scale
+def Ground.Vox.south_sure : Int → Int → Int → Prop :=
+  fun (a x y : Int) =>
+    And (LE.le x (0 : Int)) (And (LT.lt y (0 : Int)) (Ground.Vox.quarter_sure (HSub.hSub a (180000 : Int)) (HSub.hSub (0 : Int) x) (HSub.hSub (0 : Int) y)))
+def Ground.Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Ground.Vox.wave_error : Int :=
+  (6100 : Int)
+def Ground.Vox.west_sure : Int → Int → Int → Prop :=
+  fun (a x y : Int) =>
+    And (LT.lt x (0 : Int)) (And (LE.le (0 : Int) y) (Or (Eq a (0 : Int)) (Ground.Vox.quarter_sure (HSub.hSub a (270000 : Int)) y (HSub.hSub (0 : Int) x))))
+written by the translator, and in no statement: [Ground.Vox.above, Ground.Vox.area, Ground.Vox.below, Ground.Vox.e_above, Ground.Vox.e_below, Ground.Vox.fits, Ground.Vox.flat, Ground.Vox.radius, Ground.Vox.slack, Ground.Vox.sure, Ground.Vox.term, Ground.Vox.zone]
+checksum with nothing left out: 35f2c246f9cc725c163603ab74aef359c5d8ff9bc5c4271d7fb65eabe47c1b6b

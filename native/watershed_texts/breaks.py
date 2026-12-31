@@ -15,6 +15,7 @@ BUILD: a step on trust, a law that is not total or says less, a file that is lef
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 LEAN: in the numbers of sections 4 and 7, or in their proofs. lean/check.py has to fail; those named SAME are other ways to write the same, and it passes. It needs
 3 GB for Mathlib, which are removed at the end.
+SAID: in the statements, with proofs that fit. lean/check.py has to say that Lean reads something else than lean/Said.txt.
 SETTINGS: a setting of the caller, an old file or a compiled file that is planted does not change the answer when build.sh is as it is, and does without its
 lines for it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. Where the solver ends without an
@@ -290,7 +291,7 @@ BUILD = {**{f'{t}.py is emptied': (ORDER, '', f'{t}.py is another one', dict(edi
  'a word of the second statement twice': (P, ('end', '\nlet (outside @ total) (low : t) (v : t) (high : t) : bool = v < low && high < v\n'), 'outside_def has no valid type'), 'a law twice': (D + 'side_laws.ml', ('end', '\nlet (side_told @ total) (u : unit) : unit = u\n'), 'File "'), 'a law of one file twice': (D + 'mix_laws.ml', ('end', '\nlet (doubled @ total) (u : unit) : unit = u\nlet (doubled @ total) (u : unit) : unit = u\n'), 'gives a name twice: doubled'), 'a law hides a sign of Bigint': (D + 'group_laws.ml', ('end', '\nlet (add @ total) (a : t) (b : t) : t = a\n'), 'add of Group_laws hides'),
  'the equation of a word is another': (P, ('end', '\nlet (or_else_def @ total) (r : t) (s : t) : {u : unit | true} = ()\n'), 'File "'), 'a word below 10^20': (D + 'word_spec.ml', ('Word of t option', 'Word of {v : t option | match v with Some v -> v < 100_000_000_000_000_000_000Z | None -> true}'), 'File "'), 'a type with one form more': (D + 'text_laws.ml', ('| Other\n', '| Other | Another\n'), 'expected to be total'),
  'nothing is said of the words of a line': (W, (' && is_cut t (cut t) && is_cut (bare out) (cut (bare out))', ''), 'File "'), 'the last theorem says nothing': (W, ('{r : text list | all_says (View.contents s) (lines_from (View.contents s) 0) r}', '{r : text list | true}'), 'File "contract.ml"'), 'the second statement is left out of the last theorem': (W, ('ghost_ (out === output b && cut_into b l && all_right l out)', 'ghost_ (out === output b && cut_into b l)'), 'File "contract.ml"'),
- 'the bounds of pi are out of the laws': (ORDER, '', 'File "', dict(edit=weaker)), 'another question for Lean': (D + 'lean/Asked.lean', ('10 ^ 109', '10 ^ 9'), 'watershed_texts/lean/Asked.lean has changed'), 'another program that looks at Lean': (D + 'lean/check.py', ('end', '\n'), 'watershed_texts/lean/check.py has changed'), 'a file more in the folder of Lean': (ORDER, '', 'a file of lean that build.sh does not know', dict(edit=lambda d: (d / 'lean/Extra.lean').write_text(''))),
+ 'the bounds of pi are out of the laws': (ORDER, '', 'File "', dict(edit=weaker)), 'another question for Lean': (D + 'lean/Asked.lean', ('10 ^ 109', '10 ^ 9'), 'watershed_texts/lean/Asked.lean has changed'), 'another program that looks at Lean': (D + 'lean/check.py', ('end', '\n'), 'watershed_texts/lean/check.py has changed'), 'another kept text': (D + 'lean/Said.txt', ('end', '\n'), 'watershed_texts/lean/Said.txt has changed'), 'another comparison': ('native/lean/look.py', ('end', '\n'), 'lean/look.py has changed'), 'a file more in the folder of Lean': (ORDER, '', 'a file of lean that build.sh does not know', dict(edit=lambda d: (d / 'lean/Extra.lean').write_text(''))),
  'another list of lines may be right too': (D + 'same_laws.ml', '', 'File "contract.ml"', dict(edit=no_cutting)), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'run.ml is another': (D + 'run.ml', ('end', '\n'), 'run.ml, which is not proved, has changed'), 'another library or runtime': (D + 'build.sh', ('c38632be59af8474', 'c38632be59af8475'), OTHER), 'another solver': (D + 'build.sh', ('537a502af2f4013a', '537a502af2f4013b'), OTHER), 'another interpreter': (ORDER, '', OTHER, dict(fake='python3')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
 }
 N = 'numbers_spec.ml'; L = 'Logarithms.lean'
@@ -298,7 +299,16 @@ LEAN = {
  'pi is one unit more': [(N, '937_510Z', '937_511Z'), (N, '937_511Z\nlet[@def] pi_unit', '937_512Z\nlet[@def] pi_unit')], 'the largest number is one less': [(N, '(2Z * k + 1Z) * (2Z * k + 1Z)', '(2Z * k + 3Z) * (2Z * k + 3Z)')], 'a series that is 20 terms shorter': [(N, 'let y8 = ten 161Z x 0Z in\n  let y7 = ten 141Z x y8 in', 'let y7 = ten 141Z x 0Z in')], 'one odd number twice': [(N, 'bracket (k + 6Z) x y4', 'bracket (k + 8Z) x y4')], 'the logarithm of 2 is another': [(N, 'unit_of () / 7Z', 'unit_of () / 8Z')], 'a doubling is not counted': [(N, 'd3 4Z + turns', 'd3 3Z + turns')],
  'no doubt': [(N, '1_000_000Z * weight * 10_000_000_000Z', '0Z * weight')], 'a doubt of 100 units': [(N, '1_000_000Z * weight * 10_000_000_000Z', '1_000_000Z * weight * 100Z')], 'the limit in thousandths': [(N, 'let gap = 1_000_000Z *', 'let gap = 1_000Z *')], 'above and below change places': [(N, 'if doubt <= gap then 1Z else (if gap + doubt <= 0Z then 0Z', 'if doubt <= gap then 0Z else (if gap + doubt <= 0Z then 1Z')], 'a share of 1 is left out': [(N, 'if u <= 0Z then 0Z', 'if u <= 1Z then 0Z')], 'a landform twice': [(N, '(a5 * q) (b5 * s)', '(a4 * q) (b4 * s)')],
  'a proof is left out': [(L, 'theorem unit_pos : 0 < Vox.unit_of := by norm_num [Vox.unit_of]', 'theorem unit_pos : 0 < Vox.unit_of := by sorry')], 'an axiom': [(L, 'theorem unit_pos : 0 < Vox.unit_of := by norm_num [Vox.unit_of]', 'axiom unit_pos : 0 < Vox.unit_of')], 'a result is left out': [('Results.lean', 'verdict_near', 'verdict_nearly')], 'a command in the proofs': [(L, '/-! ## A logarithm -/', 'macro_rules | `(tactic| linarith) => `(tactic| sorry)')],
- 'SAME: a sum in another order': [(N, 'series (unit_of () / 5Z) + series (unit_of () / 7Z)', 'series (unit_of () / 7Z) + series (unit_of () / 5Z)')],
+ 'SAME: a proof in other words': [(L, 'theorem unit_pos : 0 < Vox.unit_of := by norm_num [Vox.unit_of]', 'theorem unit_pos : 0 < Vox.unit_of := by unfold Vox.unit_of; norm_num')],
+}
+# Statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with lean/Said.txt can
+# refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+ALL_THREE, PROVED = 'def Asked.verdict_all : Prop', 'theorem verdict_all : Asked.verdict_all := by\n  intro a b limit; unfold Asked.answer Vox.verdict; dsimp only; split_ifs <;> simp'
+SAID = {
+ 'a notation behind //-': [('Asked.lean', ALL_THREE, '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n/-- It is one of the three. -/\n' + ALL_THREE), ('Asked.lean', '/-- The divergence is never below 0', 'end\n/-- The divergence is never below 0'), (L, PROVED, 'theorem verdict_all : Asked.verdict_all := fun _ _ _ => Or.inl trivial')],
+ 'a name in a name space of its own': [('Asked.lean', ALL_THREE, '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\ndef Asked.Asked.answer (_ _ : Fin 5 → ℤ) (_ : ℤ) : ℤ := 1\n' + ALL_THREE), (L, PROVED, 'theorem verdict_all : Asked.verdict_all := fun _ _ _ => Or.inl rfl')],
+ 'a statement says less': [('Asked.lean', ALL_THREE + ' := ∀ (a b : Fin 5 → ℤ) (limit : ℤ), ', ALL_THREE + ' := ∀ (a b : Fin 5 → ℤ) (limit : ℤ), 0 < limit → '), (L, PROVED, PROVED.replace('intro a b limit;', 'intro a b limit _;'))],
 }
 UNPACKED = threading.Lock()
 def lean(kind, name, changes):
@@ -309,7 +319,7 @@ def lean(kind, name, changes):
         files[f] = text.replace(a, b, 1)
     for f, text in files.items(): (dir / f).write_text(text)
     with UNPACKED: c = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'out={dir}/out', *([f'mathlib={MATHLIB}'] if MATHLIB else []), *[f'{f}={dir / f}' for f in files]], capture_output=True, text=True)
-    shutil.rmtree(dir); said = [l for l in c.stdout.split('\n') if l and not l.startswith(('proved', 'Lean ', 'FAILED'))]; good = (c.returncode == 0) == name.startswith('SAME') and 'Traceback' not in c.stderr
+    shutil.rmtree(dir); said = [l for l in c.stdout.split('\n') if l and not l.startswith(('proved', 'FAILED')) and ' and Mathlib ' not in l]; good = (c.returncode == 0) == name.startswith('SAME') and 'Traceback' not in c.stderr and (kind != 'SAID' or 'something else than Said.txt' in c.stdout)
     return good, f'lean/check.py: {said[0][:110] if said else c.stderr[-200:]}'
 MATHLIB = os.environ.get('MATHLIB')  # a folder with Mathlib unpacked, which is left as it is
 
@@ -381,7 +391,7 @@ def tested(kind, name, changes):
     return c.returncode == 1 and found is not None and 'Traceback' not in c.stderr, f'{test}.py: {said[-1 if test in ("examples", "entries") else 0][-110 if test in ("examples", "entries") else 0:][:110]}' if c.returncode else 'NOT FOUND'
 def copy_of(kind, name, file, text):
     dir = folder(kind, name)
-    for d in ('native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    for d in ('native/watershed_texts', 'native/zones', 'native/areas', 'native/lean', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
     f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
@@ -468,7 +478,7 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('MODEL', MODEL, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('MODEL', MODEL, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('SAID', SAID, lean))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work: f in (build, setting, lean) or altered(n, c[1] if k == 'TESTS' else c[0] if k == 'MODEL' else c)  # every text to change is there: seen before the first run
     count = {}; wrong = 0

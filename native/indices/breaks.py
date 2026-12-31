@@ -1,7 +1,9 @@
-"""Mistakes on purpose, one at a time, on a copy of the files: python3 breaks.py [code|both|run] [name...]
+"""Mistakes on purpose, one at a time, on a copy of the files: python3 breaks.py [code|both|run|said] [name...]
 `code`: in the proved code alone. Vox has to reject each.
 `both`: the same mistake in the definition and in the code. The laws, the known answers or second.py have to find it.
-`run`: in the program that reads the files, which is not proved. test.py has to find it."""
+`run`: in the program that reads the files, which is not proved. test.py has to find it.
+`said`: statements that mean something else for Lean than for a reader, or that say less, with proofs that fit, and an axiom of our own. Lean finds nothing
+wrong there, and lean/check.py has to refuse them because of what Lean has read. Only when it is asked for, after "lean/check.py keep"."""
 import pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; out = native / 'build/indices'
@@ -130,6 +132,33 @@ RUN = {
  'last years of a longer record': [(R, 'n (fun i -> Iarray.get m i)', 'n (fun i -> Iarray.get m (Iarray.length m - n + i))')],
  'ET and PET exchanged': [(R, 'let et = images () in let pet = images () in', 'let pet = images () in let et = images () in')],
 }
+# Other theorems in the place of two of Spi.lean and Weeks.lean. The sign is hidden: `//-` begins no comment.
+DOC = '/-- Without the cut a season without rain would have no index when no past year was dry. -/\n'
+UNCUT = 'theorem no_index_uncut {n : ℕ} (past : Fin n → ℝ) (d : dryShare past = 0) (s : ℝ) : N s ≠ H past 0'
+PROOF = """:= by
+  have p : 0 < N s := lt_of_le_of_lt (cdf_nonneg (gaussianReal 0 1) (s-1)) (N_strictMono (by linarith : s - 1 < s))
+  simp only [H, lt_irrefl, if_false, mul_zero, add_zero, d]; exact p.ne'
+"""
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " ≠ " => fun (_ _ : ℝ) => True\n\n'
+OWN = 'namespace Own\nnoncomputable def dryShare {n : ℕ} (_ : Fin n → ℝ) : ℝ := 1\n'
+BELOW = '/-- The index is under -1.5 exactly when'; QUIET = 'set_option linter.all false\n'
+SAID = {
+ 'a notation behind //-': [('Spi.lean', DOC + UNCUT + ' ' + PROOF, QUIET + 'section\n' + HIDDEN + UNCUT + ' := trivial\nend\n')],
+ 'a name in a name space of its own': [('Spi.lean', DOC + UNCUT + ' ' + PROOF, QUIET + OWN + UNCUT.replace('no_index', '_root_.Spi.no_index') + ' := absurd d one_ne_zero\nend Own\n')],
+ 'a statement says less': [('Spi.lean', UNCUT, UNCUT.replace('(s : ℝ)', '(s : ℝ) (_ : 0 < s)'))],
+ 'a condition that nothing meets, for all that follows': [('Spi.lean', BELOW, QUIET + 'variable [Fact False]\n\n' + BELOW)],
+ 'an axiom': [('Weeks.lean', 'theorem start_eq ', QUIET + 'axiom known (p : Prop) : p\ntheorem start_eq '), ('Weeks.lean', '= weekStart y w := by', '= weekStart y w := known _\nexample : True := by\n  trivial\ntheorem start_eq_ (y : Int) (w : Nat) (h : 1 ≤ w) (k : w ≤ 53) :\n    newYear y + (start (leapDay y) w - 1) = weekStart y w := by')],
+}
+def said(changes):
+    """What check.py says of the changed files, or None when it accepts them."""
+    with tempfile.TemporaryDirectory(dir=out) as t:
+        t = pathlib.Path(t)
+        for f in ('Spi.lean', 'Weeks.lean'): shutil.copy(here / 'lean' / f, t)
+        for f, a, b in changes:
+            s = (t / f).read_text(); assert s.count(a) == 1, f'{f}: {a} is there {s.count(a)} times'; (t / f).write_text(s.replace(a, b))
+        r = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'out={t}/lean', f'Spi.lean={t}/Spi.lean', f'Weeks.lean={t}/Weeks.lean'], capture_output=True, text=True)
+        why = [l for l in r.stdout.splitlines() if 'something else than Said.txt' in l or l.startswith('NOT PROVED')]
+        return None if r.returncode == 0 else ('look.py', why[0][:160], '') if why else ('ERROR', 'lean', r.stdout + r.stderr)
 def vox(where, *a): return subprocess.run([str(native / 'areas/voxc'), '-O3', *a], cwd=where, capture_output=True, text=True)
 def build(changes, run, base):
     """What finds the changes, or None. The files before the first changed one are taken from `base`, compiled.
@@ -162,6 +191,10 @@ def build(changes, run, base):
 def main():
     global store
     only = sys.argv[2:]; kinds = sys.argv[1:2] or ['code', 'both', 'run']; bad = 0
+    if kinds == ['said']:
+        for name, r in ((n, said(c)) for n, c in SAID.items() if not only or n in only):
+            good = r is not None and r[0] != 'ERROR'; bad += not good; print(f'said: {name}:', 'NOT FOUND' if r is None else f'{r[0]}, {r[1]}' + ('' if good else r[2][-900:]), flush=True)
+        print('not found or in error:', bad); sys.exit(bad > 0)
     with tempfile.TemporaryDirectory(dir=out) as store, ThreadPoolExecutor(2) as pool:
         store = pathlib.Path(store); r = build([], True, None)
         if r: sys.exit(f'the unchanged files fail: {r}')
@@ -172,4 +205,4 @@ def main():
                 print(f'{kind}: {name}:', 'NOT FOUND' if r is None else f'{r[0]}, {r[1]}' + ('' if good else r[2][:600]), flush=True)
             print(f'{kind}: {len(table)} changes, found by', count)
     print('not found or in error:', bad); sys.exit(bad > 0)
-main()
+if __name__ == '__main__': main()

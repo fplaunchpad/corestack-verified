@@ -48,7 +48,7 @@ For `a` = 100`b` the 801 edges above 0 are in [table_spec.ml](table_spec.ml). Fo
 | [index.ml](index.ml), [run.ml](run.ml) | the name by which the reused program asks for an answer; and what opens files and writes, which is not proved |
 | [plain_range.ml](plain_range.ml), [plain_curve.ml](plain_curve.ml), [plain_month.ml](plain_month.ml), [plain_index.ml](plain_index.ml), [rule_plain.ml](rule_plain.ml) | the second statement: the refusals, the sums and the reference, from the reference to the index, the reasons with the three lists, and the answer. Lean reads `plain_month.ml` too |
 | [reading_laws.ml](reading_laws.ml), [pair_laws.ml](pair_laws.ml), [sum_laws.ml](sum_laws.ml), [index_laws.ml](index_laws.ml), [list_laws.ml](list_laws.ml), [range_laws.ml](range_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, and that one answer is right |
-| [lean/](lean/) | `Asked.lean` says what is proved of the real functions. `Parts`, `Sine`, `Normal`, `Edge`, `Curve`, `Numbers` and `Table` prove the bounds, and `Results` goes from them to the index of a list. `translate.py` writes `curve_spec.ml`, `table_spec.ml` and `plain_month.ml` in Lean, and `check.py` runs the check |
+| [lean/](lean/) | `Asked.lean` says what is proved of the real functions. `Parts`, `Sine`, `Normal`, `Edge`, `Curve`, `Numbers` and `Table` prove the bounds, and `Results` goes from them to the index of a list. `translate.py` writes `curve_spec.ml`, `table_spec.ml` and `plain_month.ml` in Lean, and `check.py` runs the check. `Said.txt` has what Lean has read |
 | [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [long_lines.py](long_lines.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
 
@@ -97,7 +97,7 @@ The statements are in [Asked.lean](lean/Asked.lean). It has steps 3 to 5 of the 
 
 The table is not trusted: the kernel of Lean works out all 801 edges by the two sums and compares. The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-**What Vox and Lean speak of is the same by one source.** `translate.py` writes [curve_spec.ml](curve_spec.ml) and [plain_month.ml](plain_month.ml) in Lean from the syntax tree of the compiler, and the table from its text. `is_index`, `is_undecided` and the two premises are in these files. So they are not said a second time in Lean, and nothing has to be laid side by side for them. `build.sh` has the checksums of the three files, of the statements and of the proofs for which the check passed, so a change to one of them ends the build. `check.py` has that of `Asked.lean`.
+**What Vox and Lean speak of is the same by one source.** `translate.py` writes [curve_spec.ml](curve_spec.ml) and [plain_month.ml](plain_month.ml) in Lean from the syntax tree of the compiler, and the table from its text. `is_index`, `is_undecided` and the two premises are in these files. So they are not said a second time in Lean, and nothing has to be laid side by side for them. `build.sh` has the checksums of the three files, of the statements and of the proofs for which the check passed, so a change to one of them ends the build. [Said.txt](lean/Said.txt) has what the theorems, the statements and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text.
 
 **No theorem spans both systems.** That the index in the file is the one of the rule follows for a reader who believes that a definition of Vox and its translation mean the same, and who has read:
 
@@ -128,7 +128,7 @@ Nothing here says that the rule is right, or that both statements read it right.
 - `long_lines.py`: series of 200 years, and lines of 3,000,000 months, which are refused.
 - `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack. The code 3 is asked for with stacks of 8,000 and 4,000 words. With 1,000 words it asks only that the program does not end with 0 and that OUT stays as it was.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/spei/README.md), which another author wrote from the words of the rule alone. 2,000 questions with each of the seeds 1, 4 and 5: none of the 6,000 differs. They have 766,000 entries, 123,000 of them with an index. In some of them E is 10^-12 to 4 · 10^-12 from an edge. Reason 5 is given in none.
-- `breaks.py` plants 179 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 184 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
@@ -136,9 +136,10 @@ Nothing here says that the rule is right, or that both statements read it right.
 | in the second statement, which then says less | 19 | a law |
 | in both alike, or in the format or the bounds, which both share | 29 | `words.ml`, and `examples.py` by an answer. Where the change is in a file that Lean reads, by a proof in Lean too: 10 of them. Two are in the bounds alone, which `words.ml` does not have: t up to a millionth taken for 0, as the R package does, and 90 terms for each edge |
 | in the bounds and the table: numbers of the table, counts of terms, the margin, ln 2, π², √(π/2); and in `plain_month.ml`: the means, the edges, reason 5, the premises | 23 | a proof in Lean |
+| in the statements for Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | an unpacked Mathlib that was made for other imports | 3 | `check.py`, before it uses the copy |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
 
   That a proof fails does not show that the index would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show, such as one number of the table moved by 10^-16. One of the 64 is like this too: with r = 0 taken as within the curve, ln of 0 comes out so far below that the answer is the same.
 
@@ -166,4 +167,4 @@ Measured on a Mac mini (arm64) with other work on it, for 21 years, which are 35
 
 ## Reused, without a changed line
 
-`common_plain` and `common_laws` of [native/images](../images/README.md), with `window_spec`, which they open; the reader and writer of lines of [native/watershed_texts](../watershed_texts/README.md); `real_spec`, `walk_spec` and `maps_spec` of [native/zones](../zones/README.md); `Look.lean` of [native/sites](../sites/README.md); and `vox2lean.py` of [native/lean](../lean/). `build.sh` and `check.py` have a checksum for each. The bounds of [native/gamma](../gamma/README.md) are for its own arguments. Those here are for ln of any fraction of the rule, so they are defined anew.
+`common_plain` and `common_laws` of [native/images](../images/README.md), with `window_spec`, which they open; the reader and writer of lines of [native/watershed_texts](../watershed_texts/README.md); `real_spec`, `walk_spec` and `maps_spec` of [native/zones](../zones/README.md); and `vox2lean.py`, `look.py` and `Look.lean` of [native/lean](../lean/). `build.sh` or `check.py` has a checksum for each. The bounds of [native/gamma](../gamma/README.md) are for its own arguments. Those here are for ln of any fraction of the rule, so they are defined anew.

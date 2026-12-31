@@ -1,0 +1,195 @@
+theorem Results.steep_right : Asked.steep_right
+theorem Results.flat_right : Asked.flat_right
+theorem Results.open_near : Asked.open_near
+theorem Results.never_there : Asked.never_there
+theorem Results.no_fraction : Asked.no_fraction
+theorem Results.closer_decides : Asked.closer_decides
+theorem Results.never_equal : Asked.never_equal
+theorem Results.cells_good : Asked.cells_good
+theorem Results.at_centre : Asked.at_centre
+theorem Results.cell_right : Asked.cell_right
+def Asked.angle : Int → Int → Real :=
+  fun (n m : Int) => HMul.hMul (HDiv.hDiv (Int.cast n) (Int.cast m)) (HDiv.hDiv Real.pi (180 : Real))
+theorem Asked.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Asked.at_centre : Prop :=
+  ∀ (per edge row : Int),
+    LE.le (1 : Int) per →
+      Eq (Asked.angle (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int))) (HMul.hMul (2 : Int) per))
+        (HMul.hMul (HSub.hSub (Int.cast edge) (HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Real) (Int.cast row)) (1 : Real)) (HMul.hMul (2 : Real) (Int.cast per))))
+          (HDiv.hDiv Real.pi (180 : Real)))
+def Asked.cell_right : Prop :=
+  ∀ (per edge row x y degree top under : Int),
+    LE.le (1 : Int) per →
+      LE.le (-59 : Int) edge →
+        LE.le edge (60 : Int) →
+          LE.le (0 : Int) row →
+            LT.lt row (HMul.hMul (HAdd.hAdd edge (60 : Int)) per) →
+              LE.le (1 : Int) degree →
+                LE.le (1 : Int) top →
+                  LE.le (1 : Int) under →
+                    Or
+                        (Eq
+                          (Values.Vox.decided (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int)))
+                            (HMul.hMul (2 : Int) per) x y per degree top under)
+                          (1 : Int))
+                        (Eq
+                          (Values.Vox.decided (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int)))
+                            (HMul.hMul (2 : Int) per) x y per degree top under)
+                          (0 : Int)) →
+                      Iff
+                        (Eq
+                          (Values.Vox.decided (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int)))
+                            (HMul.hMul (2 : Int) per) x y per degree top under)
+                          (1 : Int))
+                        (LE.le (HDiv.hDiv (Int.cast top) (Int.cast under))
+                          (HAdd.hAdd
+                            (HPow.hPow
+                              (HDiv.hDiv (Int.cast x)
+                                (HMul.hMul (Asked.span per degree)
+                                  (Real.cos
+                                    (HMul.hMul
+                                      (HSub.hSub (Int.cast edge)
+                                        (HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Real) (Int.cast row)) (1 : Real)) (HMul.hMul (2 : Real) (Int.cast per))))
+                                      (HDiv.hDiv Real.pi (180 : Real))))))
+                              (2 : Nat))
+                            (HPow.hPow (HDiv.hDiv (Int.cast y) (Asked.span per degree)) (2 : Nat))))
+def Asked.cells_good : Prop :=
+  ∀ (per edge row degree top under : Int),
+    LE.le (1 : Int) per →
+      LE.le (-59 : Int) edge →
+        LE.le edge (60 : Int) →
+          LE.le (0 : Int) row →
+            LT.lt row (HMul.hMul (HAdd.hAdd edge (60 : Int)) per) →
+              LE.le (1 : Int) degree →
+                LE.le (1 : Int) top →
+                  LE.le (1 : Int) under →
+                    And
+                      (Asked.good (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int))) (HMul.hMul (2 : Int) per)
+                        per degree top under)
+                      (Not
+                        (Asked.listed (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int)))
+                          (HMul.hMul (2 : Int) per)))
+def Asked.closer_decides : Prop :=
+  ∀ (n m x y per degree top under : Int) (a : Asked.good n m per degree top under),
+    Not (Asked.listed n m) →
+      Exists fun (d : Real) =>
+        And (LT.lt (0 : Real) d)
+          (∀ (low high : Real),
+            LE.le low (HPow.hPow (Real.cos (Asked.angle n m)) (2 : Nat)) →
+              LE.le (HPow.hPow (Real.cos (Asked.angle n m)) (2 : Nat)) high →
+                LT.lt (HSub.hSub high low) d →
+                  Iff (LE.le (HMul.hMul low (Asked.room y per degree top under)) (HPow.hPow (Int.cast x) (2 : Nat)))
+                    (LE.le (HMul.hMul high (Asked.room y per degree top under)) (HPow.hPow (Int.cast x) (2 : Nat))))
+def Asked.flat_right : Prop :=
+  ∀ (n m x y per degree top under : Int) (a : Asked.good n m per degree top under),
+    Eq (Values.Vox.decided n m x y per degree top under) (0 : Int) → LT.lt (Asked.slope_squared n m x y per degree) (HDiv.hDiv (Int.cast top) (Int.cast under))
+def Asked.good : Int → Int → Int → Int → Int → Int → Prop :=
+  fun (n m per degree top under : Int) =>
+    And (LE.le (1 : Int) m)
+      (And (LE.le (HMul.hMul (-60 : Int) m) n)
+        (And (LE.le n (HMul.hMul (60 : Int) m)) (And (LE.le (1 : Int) per) (And (LE.le (1 : Int) degree) (And (LE.le (1 : Int) top) (LE.le (1 : Int) under))))))
+def Asked.listed : Int → Int → Prop :=
+  fun (n m : Int) =>
+    Or (Eq n (0 : Int))
+      (Or (Eq n (HMul.hMul (30 : Int) m))
+        (Or (Eq n (HMul.hMul (-30 : Int) m))
+          (Or (Eq n (HMul.hMul (45 : Int) m)) (Or (Eq n (HMul.hMul (-45 : Int) m)) (Or (Eq n (HMul.hMul (60 : Int) m)) (Eq n (HMul.hMul (-60 : Int) m)))))))
+def Asked.never_equal : Prop :=
+  ∀ (n m x y per degree top under : Int) (a : Asked.good n m per degree top under),
+    Not (Asked.listed n m) → Ne x (0 : Int) → Ne (Asked.slope_squared n m x y per degree) (HDiv.hDiv (Int.cast top) (Int.cast under))
+def Asked.never_there : Prop :=
+  ∀ (per edge row : Int),
+    LE.le (1 : Int) per →
+      Not (Asked.listed (HSub.hSub (HMul.hMul (HMul.hMul (2 : Int) per) edge) (HAdd.hAdd (HMul.hMul (2 : Int) row) (1 : Int))) (HMul.hMul (2 : Int) per))
+def Asked.no_fraction : Prop :=
+  ∀ (n m : Int),
+    LE.le (1 : Int) m →
+      LE.le (HMul.hMul (-60 : Int) m) n →
+        LE.le n (HMul.hMul (60 : Int) m) → Not (Asked.listed n m) → ∀ (q : Rat), Ne (HPow.hPow (Real.cos (Asked.angle n m)) (2 : Nat)) (Rat.cast q)
+def Asked.open_near : Prop :=
+  ∀ (n m x y per degree top under : Int) (a : Asked.good n m per degree top under),
+    Ne (Values.Vox.decided n m x y per degree top under) (1 : Int) →
+      Ne (Values.Vox.decided n m x y per degree top under) (0 : Int) →
+        And (LT.lt (0 : Real) (Asked.room y per degree top under))
+          (LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (HPow.hPow (Int.cast x) (2 : Nat)) (Asked.room y per degree top under)) (HPow.hPow (Real.cos (Asked.angle n m)) (2 : Nat))))
+            (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (30 : Nat))))
+theorem Asked.open_near._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Asked.room : Int → Int → Int → Int → Int → Real :=
+  fun (y per degree top under : Int) =>
+    HSub.hSub (HMul.hMul (HDiv.hDiv (Int.cast top) (Int.cast under)) (HPow.hPow (Asked.span per degree) (2 : Nat))) (HPow.hPow (Int.cast y) (2 : Nat))
+def Asked.slope_squared : Int → Int → Int → Int → Int → Int → Real :=
+  fun (n m x y per degree : Int) =>
+    HAdd.hAdd (HPow.hPow (HDiv.hDiv (Int.cast x) (HMul.hMul (Asked.span per degree) (Real.cos (Asked.angle n m)))) (2 : Nat))
+      (HPow.hPow (HDiv.hDiv (Int.cast y) (Asked.span per degree)) (2 : Nat))
+def Asked.span : Int → Int → Real :=
+  fun (per degree : Int) => HDiv.hDiv (HMul.hMul (2 : Real) (Int.cast degree)) (HMul.hMul (1000 : Real) (Int.cast per))
+theorem Asked.span._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+theorem Asked.span._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+def Asked.steep_right : Prop :=
+  ∀ (n m x y per degree top under : Int) (a : Asked.good n m per degree top under),
+    Eq (Values.Vox.decided n m x y per degree top under) (1 : Int) → LE.le (HDiv.hDiv (Int.cast top) (Int.cast under)) (Asked.slope_squared n m x y per degree)
+def Values.Vox.across : Int → Int → Int → Int :=
+  fun (x per under : Int) => HMul.hMul (HMul.hMul x x) (HMul.hMul under (HMul.hMul (HMul.hMul (1000 : Int) per) (HMul.hMul (1000 : Int) per)))
+def Values.Vox.cosine_sum : Int → Int → Int → Int :=
+  fun (w j n : Int) => Values.Vox.cosine_sum._unary w (PSigma.mk j n)
+def Values.Vox.cosine_sum._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (w : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (j n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y (PSigma.mk j n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Values.Vox.unit_60
+          else
+            HSub.hSub Values.Vox.unit_60
+              (HDiv.hDiv (HMul.hMul w (a (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (Values.Vox.cosine_sum._unary._proof_1 j n h_)))
+                (HMul.hMul (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) j) (1 : Int)) (HAdd.hAdd (HMul.hMul (2 : Int) j) (2 : Int))) Values.Vox.unit_60)))
+        a
+theorem Values.Vox.cosine_sum._unary._proof_1 : ∀ (j n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk j n)
+def Values.Vox.decided : Int → Int → Int → Int → Int → Int → Int → Int → Int :=
+  fun (n m x y per degree top under : Int) =>
+    ite (Eq (Values.Vox.reaches (Values.Vox.low_part n m) Values.Vox.whole x y per degree top under) Bool.true)
+      (ite (Eq (Values.Vox.reaches (Values.Vox.high_part n m) Values.Vox.whole x y per degree top under) Bool.true) (1 : Int) (2 : Int))
+      (ite (Eq (Values.Vox.reaches (Values.Vox.high_part n m) Values.Vox.whole x y per degree top under) Bool.true) (2 : Int) (0 : Int))
+def Values.Vox.high_part : Int → Int → Int :=
+  fun (n m : Int) => HAdd.hAdd (HAdd.hAdd Values.Vox.unit_60 (Values.Vox.cosine_sum (Values.Vox.turn_squared n m) (0 : Int) (30 : Int))) Values.Vox.margin
+def Values.Vox.low_part : Int → Int → Int :=
+  fun (n m : Int) => HSub.hSub (HAdd.hAdd Values.Vox.unit_60 (Values.Vox.cosine_sum (Values.Vox.turn_squared n m) (0 : Int) (30 : Int))) Values.Vox.margin
+def Values.Vox.margin : Int :=
+  (100000000000000000000 : Int)
+def Values.Vox.pi_50 : Int :=
+  (314159265358979323846264338327950288419716939937510 : Int)
+def Values.Vox.reaches : Int → Int → Int → Int → Int → Int → Int → Int → Bool :=
+  fun (part all x y per degree top under : Int) =>
+    Decidable.decide (LE.le (HMul.hMul part (Values.Vox.room y per degree top under)) (HMul.hMul (Values.Vox.across x per under) all))
+def Values.Vox.right_angle : Int :=
+  (9000000000000000000000000000000000000000000000000000 : Int)
+def Values.Vox.room : Int → Int → Int → Int → Int → Int :=
+  fun (y per degree top under : Int) =>
+    HSub.hSub (HMul.hMul top (HMul.hMul (HMul.hMul (2 : Int) degree) (HMul.hMul (2 : Int) degree)))
+      (HMul.hMul (HMul.hMul y y) (HMul.hMul under (HMul.hMul (HMul.hMul (1000 : Int) per) (HMul.hMul (1000 : Int) per))))
+def Values.Vox.turn_squared : Int → Int → Int :=
+  fun (n m : Int) =>
+    HDiv.hDiv (HMul.hMul (HMul.hMul (HMul.hMul n n) (HMul.hMul Values.Vox.pi_50 Values.Vox.pi_50)) Values.Vox.unit_60)
+      (HMul.hMul (HMul.hMul m m) (HMul.hMul Values.Vox.right_angle Values.Vox.right_angle))
+def Values.Vox.unit_60 : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Values.Vox.whole : Int :=
+  HMul.hMul (2 : Int) Values.Vox.unit_60
+written by the translator, and in no statement: [_private.Defs.0.PSigma.casesOn._arg_pusher]
+checksum with nothing left out: cf432ce3da9fca168fc31b45edfb8afd52e255cd27637a71a802aa3cf3bbd22c

@@ -21,6 +21,8 @@ By Lean, over the real numbers (`lean/`):
 - `Spi.lean`: the definition of SPI with the gamma and normal distributions of Mathlib, and H cut to 0.000001 and 0.999999. Every total has exactly one SPI. It is under -1.5 exactly when H < N(-1.5), and 0.066807201 < N(-1.5) < 0.066807202. The two comparisons of the program are right when the bounds of G are. That a valid certificate gives right bounds is proved in `../gamma/lean/Answer.lean`, so that together "low" means SPI < -1.5, and "not low" means that it is not. The gap that the shape divides by is above 0 exactly when the wet years are not all alike. The unit of rain does not matter, so sums over pixels do as well as means.
 - `Weeks.lean`: the formula for the first day of a week is the calendar of `spec/Envspec/Weeks.lean`.
 
+[lean/Said.txt](lean/Said.txt) has what the theorems and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text.
+
 The definitions in Lean and in Vox are joined by reading. No program checks that they say the same.
 
 ## What is given and not proved
@@ -51,6 +53,7 @@ Limits: years 1900 to 2100, 100,000 pixels, rain of a day up to 2,000,000 microm
 | In the proved code alone, and in `../gamma` as used here | 54 | Vox, all |
 | In definition and code together | 62 | 25 by the laws, 37 by the tests |
 | In `run.ml` | 7 | `test.py`, all |
+| In what Lean reads, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less, a condition that nothing meets, an axiom | 5 | `lean/check.py`, all: the first four by the comparison with `lean/Said.txt`, the axiom by its name |
 
 - `edges.ml`: 121 known answers worked out by hand, with each limit from both sides. The limits, cirrus and equal wet years with a dry one are found by nothing else.
 - `test.py`: `second.py`, written from `rule.md` in exact fractions, on 600 random records with 87 refusals, and the classes too. No difference.
@@ -91,7 +94,7 @@ VCI takes the lower of the two, which is NDWI in 72% of cases. So the second eff
     ./build.sh                                   # proofs and programs, 5 s
     ../build/indices/edges                       # 2 s
     ../../.tools/venv/bin/python test.py 600     # 6 s
-    ../../.tools/venv/bin/python breaks.py       # `code` 15 s, `both` 95 s, `run` 20 s
+    ../../.tools/venv/bin/python breaks.py       # `code` 15 s, `both` 95 s, `run` 20 s, `said` 2 min after lean/check.py keep
     ../../.tools/venv/bin/python real.py         # 60 s on a busy machine; also with `weekly` and with `clear`, for compare.py
     ../../.tools/venv/bin/python compare.py      # 15 s
     python3 lean/check.py                        # 35 s

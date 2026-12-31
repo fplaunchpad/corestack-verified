@@ -66,10 +66,12 @@ c010f6122954f1b7e3a01c58e20d1c197f858a194825090512029aef150c7149 outline/outline
 0af33a261a50293f5b9b4e4ecd46471c99a737b237e798ca76489bb4366a9bfe places/run.ml
 2eb8a0bf6054a1c106cb9f5a34ec37a86af72c02af22c754c2bac1c50c8e2589 places/lean/Asked.lean
 0831677e00bbad1f47e7259dc25df81d6c54cd4645735a9f94ffa8c8a5522262 places/lean/words.py
-72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c places/lean/Look.lean
-56d334a04e1e5db21c65612b3960044da55a4448f2ab85518fdf03b28d5d0c59 places/lean/check.py
+c90f4a8b80af3e1af87888fc4582ad359c0f9ebd5cd9439fea4f2ca770f3b6cc places/lean/Said.txt
+ef903a3ebb9f844d0bf5149e0cc7318eaec96c2b3b3a7987bc18dd679249d018 places/lean/check.py
 02496a503e59ee4aa3d68a7d88e5fae477ab9c1d5061afa3b37fa8b3f04564cc ground/lean/translate.py
 8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 )
 for m in $(grep '/' places/order.txt | grep -v '^vox/'); do grep -qF " $m.ml" <<< "$sums" || { echo "no checksum for $m.ml"; exit 1; }; done

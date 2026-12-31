@@ -74,7 +74,7 @@ All are for one pixel of one image. What an area or a year makes of them is aske
 | [plain_values.ml](plain_values.ml), [root_plain.ml](root_plain.ml), [rule_plain.ml](rule_plain.ml) | the second statement |
 | [bit_laws.ml](bit_laws.ml), [reading_laws.ml](reading_laws.ml), [band_laws.ml](band_laws.ml), [answer_laws.ml](answer_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, that one answer is right, and that a line has one question |
 | [heart_laws.ml](heart_laws.ml) | what a reader would expect, and the premises of the theorems of Lean |
-| [lean/](lean/) | `Asked.lean` says what is proved of the real tanh and the real root, `Tanh.lean` and `Results.lean` prove it, `translate.py` writes the texts of `tanh_spec.ml` and `root_plain.ml` in Lean, and `check.py` runs the check |
+| [lean/](lean/) | `Asked.lean` says what is proved of the real tanh and the real root, `Tanh.lean` and `Results.lean` prove it, `translate.py` writes the texts of `tanh_spec.ml` and `root_plain.ml` in Lean, and `check.py` runs the check. `Said.txt` has what Lean has read |
 | [run.ml](run.ml) | opens files and writes, not proved |
 | [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
@@ -129,7 +129,7 @@ Both statements share the types of the question, how a line is read (`reading`, 
 | `bands_right` | for two bands with the values p/s and q/r, the whole numbers that the program makes of them are D, 2p + 1 and S of the rule, each as a fraction, and one is 0 or below 0 when that of the rule is |
 | `kernel_of_bands`, `root_of_bands` | so the figure of `kernel` is the nearest number to tanh(D²) · a / b, and that of `modified` to (2p + 1 - √S) / 2 · a / b, for the values of both bands |
 
-`translate.py` writes both files of Vox in Lean from the syntax tree of the compiler, each sign by a rule for this sign, and ends with an error for one that it does not know. Whole numbers divide in both languages alike here, as each divisor is above 0. `build.sh` has the checksums of the files for which the check passed, so a change to one of them ends the build. `check.py` has that of `Asked.lean` itself: it knows only the names of the statements, and a weaker one could stand under each name.
+`translate.py` writes both files of Vox in Lean from the syntax tree of the compiler, each sign by a rule for this sign, and ends with an error for one that it does not know. Whole numbers divide in both languages alike here, as each divisor is above 0. `build.sh` has the checksums of the files for which the check passed, so a change to one of them ends the build. [Said.txt](lean/Said.txt) has what the theorems, the statements and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text. So a weaker statement under the same name is seen.
 
 **Between Vox and Lean** there is no theorem that spans both systems. That the figure in the file is the nearest number to the real tanh or root follows only for a reader who believes three things:
 
@@ -161,7 +161,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of 293 words of 15 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_values/README.md), which another author wrote from the words of the rule alone. 2,000 questions of each of seven kinds, with the seeds 1, 4 and 5: none of the 42,000 differs. Of 54 mistakes put into a copy of the second program, 50 give another answer, two crash the copy and two make it run without an end. Two harmless changes give no difference. `build.sh` runs it with 50 of each kind when `reference/image_values` is there.
 - `runner_test.py`: 435 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of seven questions with a power of two added, 130,000,000 lines, and answers of 100 MB. On x86_64 Linux a stack of 8 MB is too small for the line of 1,000,000 values, and 64 MB are enough. The program then ends with 3 and leaves OUT as it was.
-- `breaks.py` plants 183 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 188 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -169,8 +169,9 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the second statement, which then says less | 21 | a law |
 | in both alike, or in the format or the tanh, which both share | 37 | `words.ml`, and `examples.py` by an answer worked out by hand |
 | in `tanh_spec.ml`, `root_plain.ml` or the statements and proofs of Lean | 22 | `lean/check.py` |
+| in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 35 | `build.sh` |
+| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
 
   A mistake that is made alike everywhere, in the words of `build.sh` too, and shows only for numbers that no example worked out by hand has, would pass. How much the examples see was tried once with 619 changes of `model.py`, and is no part of the build: each whole number by one, each comparison, sign, and part of an *and* or *or*, each loop without its first or last, or with only the first few, a half that goes the other way under 36 conditions or for a kind of number, and a refusal or a test that one kind does not look at. Before the examples at each place and on a half 93 were not seen, 34 are not seen with them. By reading, none of these gives another rule: they are about parts that a kind does not have, or lists that are refused before. The tanh and the root of `model.py` were left out. A change of another form can pass.
 
@@ -200,7 +201,7 @@ The definition is run as it is, and works out the value of a band anew for each 
 | | `window_spec`, `window_plain`, `window_laws`, `figure_spec` | only since the others open them |
 | [native/watershed_texts](../watershed_texts/README.md) | `word_spec`, `cell_spec`, `text_spec`, `scan`, `writing`, `program`, `plain`, `place_laws`, `text_laws`, `whole_laws`, `same_laws` | lines, words, numbers, rounding and writing |
 | [native/zones](../zones/README.md) | `real_spec`, `walk_spec`, `maps_spec` | only `code_of` in the last |
-| [native/sites](../sites/README.md) | `lean/Look.lean` | the reader of the compiled proofs |
+| [native/lean](../lean/) | `look.py`, `Look.lean` | the reader of the compiled proofs |
 | [native/lean](../lean/) | `vox2lean.py` | the reader of the syntax tree |
 
 `build.sh` and `check.py` have a checksum for each.

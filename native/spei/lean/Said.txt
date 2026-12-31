@@ -1,0 +1,1178 @@
+theorem Results.normal_right : Asked.normal_right
+theorem Results.curve_right : Asked.curve_right
+theorem Results.index_right : Asked.index_right
+theorem Results.open_right : Asked.open_right
+def Asked.N : Real → Real :=
+  fun (z : Real) =>
+    HMul.hMul (HDiv.hDiv (1 : Real) (Real.sqrt (HMul.hMul (2 : Real) Real.pi)))
+      (MeasureTheory.integral (MeasureTheory.Measure.restrict MeasureTheory.MeasureSpace.volume (Set.Iic z)) fun (u : Real) =>
+        Real.exp (HDiv.hDiv (Neg.neg (HPow.hPow u (2 : Nat))) (2 : Real)))
+def Asked.apart : List Int → Int :=
+  fun (x : List Int) =>
+    @Asked.apart.match_1 (fun (x : List Int) => Int) x (fun (x y : Int) => HSub.hSub (Max.max x y) (Min.min x y)) fun (x : List Int) => (0 : Int)
+def Asked.apart._sparseCasesOn_1 [u_1, u] : {α : Type u} →
+    {motive : List α → Sort u_1} →
+      (t : List α) → ((head : α) → (tail : List α) → motive (List.cons head tail)) → (Nat.hasNotBit (nat_lit 2) (List.ctorIdx t) → motive t) → motive t :=
+  fun {α : Type u} {motive : List α → Sort u_1} (t : List α) (cons : (head : α) → (tail : List α) → motive (List.cons head tail)) =>
+    List.rec (motive := fun (t : List α) => (Nat.hasNotBit (nat_lit 2) (List.ctorIdx t) → motive t) → motive t)
+      (fun («else» : Nat.hasNotBit (nat_lit 2) (List.ctorIdx List.nil) → motive List.nil) => «else» ⋯)
+      (fun (head : α) (tail : List α) (tail_ih : (Nat.hasNotBit (nat_lit 2) (List.ctorIdx tail) → motive tail) → motive tail)
+          («else» : Nat.hasNotBit (nat_lit 2) (List.ctorIdx (List.cons head tail)) → motive (List.cons head tail)) =>
+        cons head tail)
+      t
+def Asked.apart._sparseCasesOn_2 [u_1, u] : {α : Type u} → {motive : List α → Sort u_1} → (t : List α) → motive List.nil → (Nat.hasNotBit (nat_lit 1) (List.ctorIdx t) → motive t) → motive t :=
+  fun {α : Type u} {motive : List α → Sort u_1} (t : List α) (nil : motive List.nil) =>
+    List.rec (motive := fun (t : List α) => (Nat.hasNotBit (nat_lit 1) (List.ctorIdx t) → motive t) → motive t)
+      (fun («else» : Nat.hasNotBit (nat_lit 1) (List.ctorIdx List.nil) → motive List.nil) => nil)
+      (fun (head : α) (tail : List α) (tail_ih : (Nat.hasNotBit (nat_lit 1) (List.ctorIdx tail) → motive tail) → motive tail)
+          («else» : Nat.hasNotBit (nat_lit 1) (List.ctorIdx (List.cons head tail)) → motive (List.cons head tail)) =>
+        «else» ⋯)
+      t
+def Asked.apart.match_1 [u_1] : (motive : List Int → Sort u_1) → (x : List Int) → ((x y : Int) → motive (List.cons x (List.cons y List.nil))) → ((x : List Int) → motive x) → motive x :=
+  fun (motive : List Int → Sort u_1) (x : List Int) (h_1 : (x y : Int) → motive (List.cons x (List.cons y List.nil))) (h_2 : (x : List Int) → motive x) =>
+    @Asked.apart._sparseCasesOn_1 Int (fun (x : List Int) => motive x) x
+      (fun (head : Int) (tail : List Int) =>
+        @Asked.apart._sparseCasesOn_1 Int (fun (x : List Int) => motive (List.cons head x)) tail
+          (fun (head_1 : Int) (tail : List Int) =>
+            @Asked.apart._sparseCasesOn_2 Int (fun (x : List Int) => motive (List.cons head (List.cons head_1 x))) tail (h_1 head head_1)
+              fun (h : Nat.hasNotBit (nat_lit 1) (List.ctorIdx tail)) => h_2 (List.cons head (List.cons head_1 tail)))
+          fun (h : Nat.hasNotBit (nat_lit 2) (List.ctorIdx tail)) => h_2 (List.cons head tail))
+      fun (h : Nat.hasNotBit (nat_lit 2) (List.ctorIdx x)) => h_2 x
+def Asked.bent : List Int → Int :=
+  fun (x : List Int) =>
+    @Asked.bent.match_1 (fun (x : List Int) => Int) x
+      (fun (x y z : Int) =>
+        HAdd.hAdd
+          (HSub.hSub (Max.max x (Max.max y z))
+            (HMul.hMul (2 : Int) (HSub.hSub (HSub.hSub (HAdd.hAdd (HAdd.hAdd x y) z) (Max.max x (Max.max y z))) (Min.min x (Min.min y z)))))
+          (Min.min x (Min.min y z)))
+      fun (x : List Int) => (0 : Int)
+def Asked.bent.match_1 [u_1] : (motive : List Int → Sort u_1) →
+    (x : List Int) → ((x y z : Int) → motive (List.cons x (List.cons y (List.cons z List.nil)))) → ((x : List Int) → motive x) → motive x :=
+  fun (motive : List Int → Sort u_1) (x : List Int) (h_1 : (x y z : Int) → motive (List.cons x (List.cons y (List.cons z List.nil))))
+      (h_2 : (x : List Int) → motive x) =>
+    @Asked.apart._sparseCasesOn_1 Int (fun (x : List Int) => motive x) x
+      (fun (head : Int) (tail : List Int) =>
+        @Asked.apart._sparseCasesOn_1 Int (fun (x : List Int) => motive (List.cons head x)) tail
+          (fun (head_1 : Int) (tail : List Int) =>
+            @Asked.apart._sparseCasesOn_1 Int (fun (x : List Int) => motive (List.cons head (List.cons head_1 x))) tail
+              (fun (head_2 : Int) (tail : List Int) =>
+                @Asked.apart._sparseCasesOn_2 Int (fun (x : List Int) => motive (List.cons head (List.cons head_1 (List.cons head_2 x)))) tail
+                  (h_1 head head_1 head_2) fun (h : Nat.hasNotBit (nat_lit 1) (List.ctorIdx tail)) =>
+                  h_2 (List.cons head (List.cons head_1 (List.cons head_2 tail))))
+              fun (h : Nat.hasNotBit (nat_lit 2) (List.ctorIdx tail)) => h_2 (List.cons head (List.cons head_1 tail)))
+          fun (h : Nat.hasNotBit (nat_lit 2) (List.ctorIdx tail)) => h_2 (List.cons head tail))
+      fun (h : Nat.hasNotBit (nat_lit 2) (List.ctorIdx x)) => h_2 x
+def Asked.curve_right : Prop :=
+  ∀ (l : List Int) (s : Int),
+    Eq (Spei.Vox.has_curve l s) Bool.true →
+      And (LT.lt (-1 : Real) (Asked.t l)) (And (LT.lt (Asked.t l) (1 : Real)) (Iff (Eq (Spei.Vox.beyond l s) Bool.true) (LE.le (Asked.r l s) (0 : Real))))
+def Asked.edge : Int → Int → Int → Real :=
+  fun (a b k : Int) => HDiv.hDiv (HMul.hMul (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (Int.cast b)) (HMul.hMul (2 : Real) (Int.cast a))
+def Asked.exponent : List Int → Int → Real :=
+  fun (l : List Int) (s : Int) =>
+    ite (Eq (Asked.t l) (0 : Real)) (Asked.y l s)
+      (HDiv.hDiv (HAdd.hAdd (Real.log (HDiv.hDiv (HMul.hMul Real.pi (Asked.t l)) (Real.sin (HMul.hMul Real.pi (Asked.t l))))) (Real.log (Asked.r l s)))
+        (Asked.t l))
+def Asked.index : Int → Int → Int → List Int → Int → Int → Int → Prop :=
+  fun (a b far : Int) (l : List Int) (s index cut : Int) =>
+    Or (And (LT.lt (0 : Real) (Asked.r l s)) (Exists fun (z : Real) => And (Eq (Asked.lambda z) (Asked.exponent l s)) (Asked.index_of a b far z index cut)))
+      (Or (And (LE.le (Asked.r l s) (0 : Real)) (And (LT.lt (0 : Real) (Asked.t l)) (And (Eq index (Neg.neg far)) (Eq cut (1 : Int)))))
+        (And (LE.le (Asked.r l s) (0 : Real)) (And (LT.lt (Asked.t l) (0 : Real)) (And (Eq index far) (Eq cut (1 : Int))))))
+def Asked.index_of : Int → Int → Int → Real → Int → Int → Prop :=
+  fun (a b far : Int) (z : Real) (index cut : Int) =>
+    Or
+      (And (LE.le (Neg.neg far) (Asked.nearest (HDiv.hDiv (HMul.hMul z (Int.cast a)) (Int.cast b))))
+        (And (LE.le (Asked.nearest (HDiv.hDiv (HMul.hMul z (Int.cast a)) (Int.cast b))) far)
+          (And (Eq index (Asked.nearest (HDiv.hDiv (HMul.hMul z (Int.cast a)) (Int.cast b)))) (Eq cut (0 : Int)))))
+      (Or (And (LT.lt (Asked.nearest (HDiv.hDiv (HMul.hMul z (Int.cast a)) (Int.cast b))) (Neg.neg far)) (And (Eq index (Neg.neg far)) (Eq cut (1 : Int))))
+        (And (LT.lt far (Asked.nearest (HDiv.hDiv (HMul.hMul z (Int.cast a)) (Int.cast b)))) (And (Eq index far) (Eq cut (1 : Int)))))
+def Asked.index_right : Prop :=
+  (a b far : Int) →
+    (l : List Int) →
+      (s index cut : Int) →
+        Eq (Spei.Vox.is_scale a b far) Bool.true →
+          Eq (Spei.Vox.has_curve l s) Bool.true → Eq (Spei.Vox.is_index a b far l s index cut) Bool.true → Asked.index a b far l s index cut
+def Asked.lambda : Real → Real :=
+  fun (z : Real) => Real.log (HDiv.hDiv (Asked.N z) (HSub.hSub (1 : Real) (Asked.N z)))
+def Asked.mean : List Int → Real :=
+  fun (l : List Int) => HDiv.hDiv (Int.cast (List.sum l)) (Nat.cast (List.length l))
+def Asked.nearest : Real → Int :=
+  fun (v : Real) => Int.floor (HAdd.hAdd v (1 / 2 : Real))
+def Asked.normal_right : Prop :=
+  And (∀ (z : Real), Eq (Asked.N z) (StieltjesFunction.toFun (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal (0 : Real) (1 : NNReal))) z))
+    (And (∀ (v w : Real), LT.lt v w → LT.lt (Asked.lambda v) (Asked.lambda w)) (∀ (e : Real), ExistsUnique fun (z : Real) => Eq (Asked.lambda z) e))
+def Asked.open_right : Prop :=
+  ∀ (a b far : Int) (l : List Int) (s : Int),
+    Eq (Spei.Vox.is_scale a b far) Bool.true →
+      Eq (Spei.Vox.has_curve l s) Bool.true →
+        Eq (Spei.Vox.is_undecided a b far l s) Bool.true →
+          And (LT.lt (0 : Real) (Asked.r l s))
+            (Exists fun (k : Int) =>
+              And (LE.le (Neg.neg far) k)
+                (And (LE.le k (HAdd.hAdd far (1 : Int)))
+                  (LE.le (abs (HSub.hSub (Asked.lambda (Asked.edge a b k)) (Asked.exponent l s))) (1 / 100000000000000 : Real))))
+theorem Asked.open_right._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (99999999999999 : Nat) (1 : Nat))
+def Asked.r : List Int → Int → Real :=
+  fun (l : List Int) (s : Int) => HAdd.hAdd (1 : Real) (HMul.hMul (Asked.t l) (Asked.y l s))
+def Asked.second : List Int → Real :=
+  fun (l : List Int) => HMul.hMul (1 / 2 : Real) (Asked.mean (List.map Asked.apart (List.sublistsLen (2 : Nat) l)))
+theorem Asked.second._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Asked.t : List Int → Real :=
+  fun (l : List Int) => HDiv.hDiv (Asked.third l) (Asked.second l)
+def Asked.third : List Int → Real :=
+  fun (l : List Int) => HMul.hMul (1 / 3 : Real) (Asked.mean (List.map Asked.bent (List.sublistsLen (3 : Nat) l)))
+theorem Asked.third._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (2 : Nat) (1 : Nat))
+def Asked.y : List Int → Int → Real :=
+  fun (l : List Int) (s : Int) => HDiv.hDiv (HSub.hSub (Int.cast s) (Asked.mean l)) (Asked.second l)
+def Spei.Vox.ahead : Int → Int → Int → Int :=
+  fun (m s b0 : Int) => HMul.hMul (HSub.hSub (HMul.hMul m s) b0) (HSub.hSub m (1 : Int))
+def Spei.Vox.all_reached : Int → Int → Int → Int → Int → Bool :=
+  fun (a b e j : Int) =>
+    WellFounded.Nat.fix (fun (x : Int) => Int.toNat (ite (LT.lt x j) (0 : Int) (HSub.hSub (HAdd.hAdd x (1 : Int)) j)))
+      fun (k : Int)
+        (a_1 :
+          (y : Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (ite (LT.lt x j) (0 : Int) (HSub.hSub (HAdd.hAdd x (1 : Int)) j))) y k →
+              Bool) =>
+      if h_ : LT.lt k j then Bool.true
+      else
+        Decidable.decide
+          (And (Eq (Spei.Vox.is_reached (Spei.Vox.edge a b k) e) Bool.true) (Eq (a_1 (HSub.hSub k (1 : Int)) (Spei.Vox.all_reached._proof_1 j k h_)) Bool.true))
+theorem Spei.Vox.all_reached._proof_1 : ∀ (j k : Int),
+    Not (LT.lt k j) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (ite (LT.lt x j) (0 : Int) (HSub.hSub (HAdd.hAdd x (1 : Int)) j)))
+        (HSub.hSub k (1 : Int)) k
+def Spei.Vox.bend : Int → Int → Int → Int :=
+  fun (x y z : Int) =>
+    have most := Spei.Vox.larger x (Spei.Vox.larger y z);
+    have least := Spei.Vox.smaller x (Spei.Vox.smaller y z);
+    have middle := HSub.hSub (HSub.hSub (HAdd.hAdd (HAdd.hAdd x y) z) most) least;
+    HAdd.hAdd (HSub.hSub most (HMul.hMul (2 : Int) middle)) least
+def Spei.Vox.between : Int → Int → Int :=
+  fun (x y : Int) => HSub.hSub (Spei.Vox.larger x y) (Spei.Vox.smaller x y)
+def Spei.Vox.beyond : List Int → Int → Bool :=
+  fun (l : List Int) (s : Int) =>
+    Decidable.decide (LE.le (Spei.Vox.r_top (Spei.Vox.count_of l) s (Spei.Vox.sum_all l) (Spei.Vox.pairs l) (HMul.hMul (2 : Int) (Spei.Vox.threes l))) (0 : Int))
+def Spei.Vox.count_of : List Int → Int :=
+  fun (l : List Int) => List.brecOn l Spei.Vox.count_of._f
+def Spei.Vox.count_of._f : (l : List Int) → List.below l → Int :=
+  fun (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (head : Int) (r : List Int) (x : List.below (List.cons head r)) => HAdd.hAdd x.1 (1 : Int)) f
+def Spei.Vox.edge : Int → Int → Int → Int :=
+  fun (a b k : Int) => ite (LE.le (1 : Int) k) (Spei.Vox.edge_above a b k) (HSub.hSub (0 : Int) (Spei.Vox.edge_above a b (HSub.hSub (1 : Int) k)))
+def Spei.Vox.edge_above : Int → Int → Int → Int :=
+  fun (a b k : Int) =>
+    @Spei.Vox.edge_above.match_1 (fun (x : Option Int) => Int)
+      (ite (Eq a (HMul.hMul (100 : Int) b)) (Spei.Vox.entry_in Spei.Vox.known_edges (HSub.hSub k (1 : Int))) Option.none)
+      (fun (v : Int) => HMul.hMul v (10000000000000000 : Int)) fun (_ : Unit) =>
+      Spei.Vox.edge_by_sums (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) k) (1 : Int)) b) (HMul.hMul (2 : Int) a)
+def Spei.Vox.edge_above.match_1 [u_1] : (motive : Option Int → Sort u_1) → (x : Option Int) → ((v : Int) → motive (Option.some v)) → (Unit → motive Option.none) → motive x :=
+  fun (motive : Option Int → Sort u_1) (x : Option Int) (h_1 : (v : Int) → motive (Option.some v)) (h_2 : Unit → motive Option.none) =>
+    Option.casesOn x (h_2 Unit.unit) fun (val : Int) => h_1 val
+def Spei.Vox.edge_by_sums : Int → Int → Int :=
+  fun (top low : Int) =>
+    Spei.Vox.edge_from top low (Spei.Vox.exp_parts (HMul.hMul top top) (HMul.hMul (2 : Int) (HMul.hMul low low)) (1 : Int) (Spei.Vox.terms top low))
+      (Spei.Vox.step_parts (HMul.hMul top top) (HMul.hMul low low) (3 : Int) (Spei.Vox.terms top low))
+def Spei.Vox.edge_from : Int → Int → Int → Int → Int :=
+  fun (top low a s : Int) =>
+    Spei.Vox.ln_of (HAdd.hAdd (HMul.hMul Spei.Vox.half_root (HMul.hMul low a)) (HMul.hMul Spei.Vox.one60 (HMul.hMul top s)))
+      (HSub.hSub (HMul.hMul Spei.Vox.half_root (HMul.hMul low a)) (HMul.hMul Spei.Vox.one60 (HMul.hMul top s)))
+def Spei.Vox.entry_in : List Int → Int → Option Int :=
+  fun (l : List Int) (i : Int) => List.brecOn (motive := fun (l : List Int) => Int → Option Int) l Spei.Vox.entry_in._f i
+def Spei.Vox.entry_in._f : (l : List Int) → List.below (motive := fun (l : List Int) => Int → Option Int) l → Int → Option Int :=
+  fun (l : List Int) (f : List.below (motive := fun (l : List Int) => Int → Option Int) l) (i : Int) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below (motive := fun (l : List Int) => Int → Option Int) l → Option Int) l
+      (fun (_ : Unit) (x : List.below (motive := fun (l : List Int) => Int → Option Int) List.nil) => Option.none)
+      (fun (x : Int) (r : List Int) (x_1 : List.below (motive := fun (l : List Int) => Int → Option Int) (List.cons x r)) =>
+        ite (LE.le i (0 : Int)) (Option.some x) (x_1.1 (HSub.hSub i (1 : Int))))
+      f
+def Spei.Vox.exp_parts : Int → Int → Int → Int → Int :=
+  fun (p q k n : Int) => Spei.Vox.exp_parts._unary p q (PSigma.mk k n)
+def Spei.Vox.exp_parts._unary : Int → Int → (_ : Int) ×' Int → Int :=
+  fun (p q : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (k n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y (PSigma.mk k n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Spei.Vox.one60
+          else
+            HAdd.hAdd Spei.Vox.one60
+              (HDiv.hDiv (HMul.hMul p (a (PSigma.mk (HAdd.hAdd k (1 : Int)) (HSub.hSub n (1 : Int))) (Spei.Vox.exp_parts._unary._proof_1 k n h_)))
+                (HMul.hMul q k)))
+        a
+theorem Spei.Vox.exp_parts._unary._proof_1 : ∀ (k n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd k (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk k n)
+def Spei.Vox.exponent : Int → Int → Int → Int → Int → Int → Int :=
+  fun (m s b0 l2 l3 sine : Int) =>
+    ite (Eq l3 (0 : Int)) (HDiv.hDiv (HMul.hMul (Spei.Vox.ahead m s b0) Spei.Vox.one36) l2)
+      (HDiv.hDiv
+        (HMul.hMul
+          (Spei.Vox.ln_of (HMul.hMul (HMul.hMul (Spei.Vox.r_top m s b0 l2 l3) (Spei.Vox.fold_top m l2 l3)) Spei.Vox.one36)
+            (HMul.hMul (HMul.hMul (Spei.Vox.r_low m l2) (Spei.Vox.fold_low m l2 l3)) sine))
+          (Spei.Vox.under m l2))
+        l3)
+def Spei.Vox.fold_low : Int → Int → Int → Int :=
+  fun (m l2 l3 : Int) =>
+    ite (LE.le (HMul.hMul (2 : Int) (Spei.Vox.size_of l3)) (Spei.Vox.under m l2)) (1 : Int) (HSub.hSub (Spei.Vox.under m l2) (Spei.Vox.size_of l3))
+def Spei.Vox.fold_top : Int → Int → Int → Int :=
+  fun (m l2 l3 : Int) => ite (LE.le (HMul.hMul (2 : Int) (Spei.Vox.size_of l3)) (Spei.Vox.under m l2)) (1 : Int) (Spei.Vox.size_of l3)
+def Spei.Vox.half_root : Int :=
+  (1253314137315500251207882642405522626503493370304969158314961 : Int)
+def Spei.Vox.has_curve : List Int → Int → Bool :=
+  fun (l : List Int) (s : Int) =>
+    Decidable.decide
+      (And (Eq (Spei.Vox.is_spread (Spei.Vox.count_of l) (Spei.Vox.pairs l) (HMul.hMul (2 : Int) (Spei.Vox.threes l))) Bool.true)
+        (Eq (Spei.Vox.is_near (Spei.Vox.count_of l) s (Spei.Vox.sum_all l)) Bool.true))
+def Spei.Vox.height : List Int → Int → Int :=
+  fun (l : List Int) (s : Int) =>
+    Spei.Vox.exponent (Spei.Vox.count_of l) s (Spei.Vox.sum_all l) (Spei.Vox.pairs l) (HMul.hMul (2 : Int) (Spei.Vox.threes l))
+      (Spei.Vox.sine_for (Spei.Vox.count_of l) (Spei.Vox.pairs l) (HMul.hMul (2 : Int) (Spei.Vox.threes l)))
+def Spei.Vox.is_above : Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b far e z cut : Int) =>
+    Decidable.decide (And (Eq cut (1 : Int)) (And (Eq z far) (Eq (Spei.Vox.all_reached a b e (HSub.hSub (0 : Int) far) (HAdd.hAdd far (1 : Int))) Bool.true)))
+def Spei.Vox.is_below : Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b far e z cut : Int) =>
+    Decidable.decide
+      (And (Eq cut (1 : Int)) (And (Eq z (HSub.hSub (0 : Int) far)) (Eq (Spei.Vox.is_missed (Spei.Vox.edge a b (HSub.hSub (0 : Int) far)) e) Bool.true)))
+def Spei.Vox.is_beyond : Int → List Int → Int → Int → Bool :=
+  fun (far : Int) (l : List Int) (z cut : Int) =>
+    Decidable.decide (And (Eq cut (1 : Int)) (Eq z (ite (LT.lt (0 : Int) (Spei.Vox.threes l)) (HSub.hSub (0 : Int) far) far)))
+def Spei.Vox.is_index : Int → Int → Int → List Int → Int → Int → Int → Bool :=
+  fun (a b far : Int) (l : List Int) (s z cut : Int) =>
+    Decidable.decide
+      (ite (Eq (Spei.Vox.beyond l s) Bool.true) (Eq (Spei.Vox.is_beyond far l z cut) Bool.true)
+        (Or (Eq (Spei.Vox.is_within a b far (Spei.Vox.height l s) z cut) Bool.true)
+          (Or (Eq (Spei.Vox.is_below a b far (Spei.Vox.height l s) z cut) Bool.true) (Eq (Spei.Vox.is_above a b far (Spei.Vox.height l s) z cut) Bool.true))))
+def Spei.Vox.is_missed : Int → Int → Bool :=
+  fun (edge e : Int) => Decidable.decide (LE.le (HAdd.hAdd e Spei.Vox.margin) edge)
+def Spei.Vox.is_near : Int → Int → Int → Bool :=
+  fun (m s b0 : Int) =>
+    Decidable.decide
+      (And (LE.le (HSub.hSub (0 : Int) (10000000000000000 : Int)) (HMul.hMul (HSub.hSub (HMul.hMul m s) b0) (HSub.hSub m (1 : Int))))
+        (LE.le (HMul.hMul (HSub.hSub (HMul.hMul m s) b0) (HSub.hSub m (1 : Int))) (10000000000000000 : Int)))
+def Spei.Vox.is_open : Int → Int → Int → Int → Bool :=
+  fun (a b e k : Int) =>
+    Decidable.decide (And (Not (Eq (Spei.Vox.is_reached (Spei.Vox.edge a b k) e) Bool.true)) (Not (Eq (Spei.Vox.is_missed (Spei.Vox.edge a b k) e) Bool.true)))
+def Spei.Vox.is_reached : Int → Int → Bool :=
+  fun (edge e : Int) => Decidable.decide (LE.le (HAdd.hAdd edge Spei.Vox.margin) e)
+def Spei.Vox.is_scale : Int → Int → Int → Bool :=
+  fun (a b far : Int) =>
+    Decidable.decide (And (LE.le (1 : Int) a) (And (LE.le (1 : Int) b) (And (LE.le (1 : Int) far) (LE.le (HMul.hMul far b) (HMul.hMul (8 : Int) a)))))
+def Spei.Vox.is_spread : Int → Int → Int → Bool :=
+  fun (m l2 l3 : Int) =>
+    Decidable.decide
+      (And (And (LE.le (3 : Int) m) (And (LT.lt (0 : Int) l2) (LE.le l2 (1000000000000000 : Int))))
+        (And (LE.le (HMul.hMul (HSub.hSub m (2 : Int)) l2) (100000000000000000 : Int))
+          (And (LT.lt (HSub.hSub (0 : Int) (HMul.hMul (HSub.hSub m (2 : Int)) l2)) l3) (LT.lt l3 (HMul.hMul (HSub.hSub m (2 : Int)) l2)))))
+def Spei.Vox.is_undecided : Int → Int → Int → List Int → Int → Bool :=
+  fun (a b far : Int) (l : List Int) (s : Int) =>
+    Decidable.decide (And (Not (Eq (Spei.Vox.beyond l s) Bool.true)) (Eq (Spei.Vox.some_open a b far (Spei.Vox.height l s) (HSub.hSub (0 : Int) far)) Bool.true))
+def Spei.Vox.is_within : Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b far e z cut : Int) =>
+    Decidable.decide
+      (And (Eq cut (0 : Int))
+        (And (LE.le (HSub.hSub (0 : Int) far) z)
+          (And (LE.le z far)
+            (And (Eq (Spei.Vox.all_reached a b e (HSub.hSub (0 : Int) far) z) Bool.true)
+              (Eq (Spei.Vox.is_missed (Spei.Vox.edge a b (HAdd.hAdd z (1 : Int))) e) Bool.true)))))
+def Spei.Vox.known_edges : List Int :=
+  have y :=
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            have y :=
+              have y :=
+                List.cons (3456825265565090764208 : Int)
+                  (List.cons (3464897354073446842839 : Int)
+                    (List.cons (3472979297840265359623 : Int)
+                      (List.cons (3481071097199194595004 : Int)
+                        (List.cons (3489172752482760502813 : Int)
+                          (List.cons (3497284264022371608446 : Int) (List.cons (3505405632148323881051 : Int) List.nil))))));
+              List.cons (3408599676115702154609 : Int)
+                (List.cons (3416612640143371581148 : Int)
+                  (List.cons (3424635457403767289531 : Int)
+                    (List.cons (3432668128237375858048 : Int) (List.cons (3440710652983531594205 : Int) (List.cons (3448763031980421592334 : Int) y)))));
+            have y :=
+              List.cons (3352784789593140780981 : Int)
+                (List.cons (3360728790623215893651 : Int)
+                  (List.cons (3368682642469917073863 : Int)
+                    (List.cons (3376646345481940710912 : Int)
+                      (List.cons (3384619900006794750121 : Int) (List.cons (3392603306390803944145 : Int) (List.cons (3400596564979115076091 : Int) y))))));
+            List.cons (3305327630883759284012 : Int)
+              (List.cons (3313212534403923882141 : Int)
+                (List.cons (3321107286623281217495 : Int)
+                  (List.cons (3329011887897770222239 : Int) (List.cons (3336926338582109274555 : Int) (List.cons (3344850639029801622899 : Int) y)))));
+          have y :=
+            have y :=
+              List.cons (3250409039662283716192 : Int)
+                (List.cons (3258225012358068584298 : Int)
+                  (List.cons (3266050831226836279605 : Int)
+                    (List.cons (3273886496633223990388 : Int)
+                      (List.cons (3281732008940609545491 : Int) (List.cons (3289587368511117048817 : Int) (List.cons (3297452575705622483228 : Int) y))))));
+            List.cons (3203719952540417856866 : Int)
+              (List.cons (3211476855926928594494 : Int)
+                (List.cons (3219243603271833043577 : Int)
+                  (List.cons (3227020194947444612265 : Int) (List.cons (3234806631324782888492 : Int) (List.cons (3242602912773579462273 : Int) y)))));
+          have y :=
+            List.cons (3157385234333567097532 : Int)
+              (List.cons (3165083081861492786312 : Int)
+                (List.cons (3172790771086431406466 : Int)
+                  (List.cons (3180508302388583362170 : Int) (List.cons (3188235676146819624337 : Int) (List.cons (3195972892738687748037 : Int) y)))));
+          List.cons (3111404803343021473964 : Int)
+            (List.cons (3119043608748292945387 : Int)
+              (List.cons (3126692253541115631759 : Int)
+                (List.cons (3134350738109794780060 : Int) (List.cons (3142019062841269393558 : Int) (List.cons (3149697228121118452012 : Int) y)))));
+        have y :=
+          have y :=
+            have y :=
+              List.cons (3058208635450097416732 : Int)
+                (List.cons (3065778576131144086455 : Int)
+                  (List.cons (3073358353442820605819 : Int)
+                    (List.cons (3080947967783173025374 : Int)
+                      (List.cons (3088547419548836630054 : Int) (List.cons (3096156709135042406098 : Int) (List.cons (3103775836935623472033 : Int) y))))));
+            List.cons (3012995538137062491121 : Int)
+              (List.cons (3020506467473123994870 : Int)
+                (List.cons (3028027231021546232572 : Int)
+                  (List.cons (3035557829188977695755 : Int) (List.cons (3043098262380616540993 : Int) (List.cons (3050648531000217277394 : Int) y)))));
+          have y :=
+            List.cons (2968136457623508447360 : Int)
+              (List.cons (2975588390307094780020 : Int)
+                (List.cons (2983050154732314594132 : Int)
+                  (List.cons (2990521751314660951634 : Int) (List.cons (2998003180468135656129 : Int) (List.cons (3005494442605256169738 : Int) y)))));
+          List.cons (2923631304639022337693 : Int)
+            (List.cons (2931024255682553984784 : Int)
+              (List.cons (2938427035943052011463 : Int)
+                (List.cons (2945839645845104492249 : Int) (List.cons (2953262085811765911709 : Int) (List.cons (2960694356264564319895 : Int) y)))));
+        have y :=
+          have y :=
+            List.cons (2872155829418563669249 : Int)
+              (List.cons (2879479987962139864446 : Int)
+                (List.cons (2886813972707015730332 : Int)
+                  (List.cons (2894157784088718274972 : Int)
+                    (List.cons (2901511422541189674042 : Int) (List.cons (2908874888496794716778 : Int) (List.cons (2916248182386328209603 : Int) y))))));
+          List.cons (2828417203793302088403 : Int)
+            (List.cons (2835682414364847031008 : Int)
+              (List.cons (2842957448490825737247 : Int)
+                (List.cons (2850242306616432980805 : Int) (List.cons (2857536989185233122403 : Int) (List.cons (2864841496639167815716 : Int) y)))));
+        have y :=
+          List.cons (2785032209868839630744 : Int)
+            (List.cons (2792238488555157548868 : Int)
+              (List.cons (2799454588090064759470 : Int)
+                (List.cons (2806680508928702842649 : Int) (List.cons (2813916251524535788282 : Int) (List.cons (2821161816329357972515 : Int) y)))));
+        List.cons (2742000749869970905166 : Int)
+          (List.cons (2749148113117688039018 : Int)
+            (List.cons (2756305294447463050938 : Int)
+              (List.cons (2763472294324673175560 : Int) (List.cons (2770649113212969218021 : Int) (List.cons (2777835751574283812121 : Int) y)))));
+      have y :=
+        have y :=
+          have y :=
+            have y :=
+              List.cons (2692244073975473715178 : Int)
+                (List.cons (2699322723826124918013 : Int)
+                  (List.cons (2706411188452149470241 : Int)
+                    (List.cons (2713509468331244919709 : Int)
+                      (List.cons (2720617563939323213603 : Int) (List.cons (2727735475750519299945 : Int) (List.cons (2734863204237199679031 : Int) y))))));
+            List.cons (2649978258176167504799 : Int)
+              (List.cons (2656998029507317310781 : Int)
+                (List.cons (2664027612709669489459 : Int)
+                  (List.cons (2671067008271818669829 : Int) (List.cons (2678116216680521201028 : Int) (List.cons (2685175238420704061359 : Int) y)))));
+          have y :=
+            List.cons (2608065651889326568318 : Int)
+              (List.cons (2615026562357828858311 : Int)
+                (List.cons (2621997281726856305896 : Int)
+                  (List.cons (2628977810496223273282 : Int) (List.cons (2635968149163851273772 : Int) (List.cons (2642968298225778201156 : Int) y)))));
+          List.cons (2566506147758886692590 : Int)
+            (List.cons (2573408215427515947348 : Int)
+              (List.cons (2580320088957510574629 : Int)
+                (List.cons (2587241768860238936544 : Int) (List.cons (2594173255645120008154 : Int) (List.cons (2601114549819632940715 : Int) y)))));
+        have y :=
+          have y :=
+            List.cons (2518466194827927444625 : Int)
+              (List.cons (2525299635951096540058 : Int)
+                (List.cons (2532142879300654253881 : Int)
+                  (List.cons (2538995925401887266286 : Int)
+                    (List.cons (2545858774778064309440 : Int) (List.cons (2552731427950446138125 : Int) (List.cons (2559613885438295440955 : Int) y))))));
+          List.cons (2477671365170217933933 : Int)
+            (List.cons (2484446004080352159169 : Int)
+              (List.cons (2491230442022212065323 : Int)
+                (List.cons (2498024679533404784328 : Int) (List.cons (2504828717149458404973 : Int) (List.cons (2511642555403832308898 : Int) y)))));
+        have y :=
+          List.cons (2437229281005059412127 : Int)
+            (List.cons (2443945137132333891525 : Int)
+              (List.cons (2450670789021444620326 : Int)
+                (List.cons (2457406237222693570651 : Int) (List.cons (2464151482284240329564 : Int) (List.cons (2470906524752112816146 : Int) y)))));
+        List.cons (2397139824150391883834 : Int)
+          (List.cons (2403796917384330699340 : Int)
+            (List.cons (2410463803032695427651 : Int)
+              (List.cons (2417140481658871088125 : Int) (List.cons (2423826953824034629133 : Int) (List.cons (2430523220087166042773 : Int) y)))));
+      have y :=
+        have y :=
+          have y :=
+            List.cons (2350814311323511035154 : Int)
+              (List.cons (2357402873619092672403 : Int)
+                (List.cons (2364001224322631071332 : Int)
+                  (List.cons (2370609364013284729539 : Int)
+                    (List.cons (2377227293267924340544 : Int) (List.cons (2383855012661144394530 : Int) (List.cons (2390492522765274708139 : Int) y))))));
+          List.cons (2311488461393017452841 : Int)
+            (List.cons (2318018305532783809667 : Int)
+              (List.cons (2324557934556853345199 : Int)
+                (List.cons (2331107349058359035681 : Int) (List.cons (2337666549628074929717 : Int) (List.cons (2344235536854428185707 : Int) y)))));
+        have y :=
+          List.cons (2272514845609046401089 : Int)
+            (List.cons (2278985993032421783385 : Int)
+              (List.cons (2285466921731081432374 : Int)
+                (List.cons (2291957632312568896471 : Int) (List.cons (2298458125381994984344 : Int) (List.cons (2304968401542050258743 : Int) y)))));
+        List.cons (2233893333517615082419 : Int)
+          (List.cons (2240305806185526826201 : Int)
+            (List.cons (2246728056431664446262 : Int)
+              (List.cons (2253160084878434713058 : Int) (List.cons (2259601892145735034163 : Int) (List.cons (2266053478850966425430 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (2189279744217353834214 : Int)
+            (List.cons (2195623791478622473475 : Int)
+              (List.cons (2201977611889900544143 : Int)
+                (List.cons (2208341206091530490832 : Int)
+                  (List.cons (2214714574721252274349 : Int) (List.cons (2221097718414216928063 : Int) (List.cons (2227490637803000028731 : Int) y))))));
+        List.cons (2151420660609393931263 : Int)
+          (List.cons (2157706082565266388223 : Int)
+            (List.cons (2164001273773671341099 : Int)
+              (List.cons (2170306234890855697937 : Int) (List.cons (2176620966570380709894 : Int) (List.cons (2182945469463136055334 : Int) y)))));
+      have y :=
+        List.cons (2113913246085530769293 : Int)
+          (List.cons (2120140066459587645885 : Int)
+            (List.cons (2126376652091496578303 : Int)
+              (List.cons (2132623003653919298063 : Int) (List.cons (2138879121816745450120 : Int) (List.cons (2145145007247107230755 : Int) y)))));
+      List.cons (2076757356234009916633 : Int)
+        (List.cons (2082925599343956145296 : Int)
+          (List.cons (2089103603616738432261 : Int)
+            (List.cons (2095291369741963799371 : Int) (List.cons (2101488898406377331718 : Int) (List.cons (2107696190293877397580 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            have y :=
+              List.cons (2033852908488674747845 : Int)
+                (List.cons (2039952843011410630736 : Int)
+                  (List.cons (2046062533788299506751 : Int)
+                    (List.cons (2052181981529416619084 : Int)
+                      (List.cons (2058311186941865886789 : Int) (List.cons (2064450150729795843001 : Int) (List.cons (2070598873594415467796 : Int) y))))));
+            List.cons (1997458142546805969414 : Int)
+              (List.cons (2003499554624633367776 : Int)
+                (List.cons (2009550718632858432189 : Int)
+                  (List.cons (2015611635299725076439 : Int) (List.cons (2021682305350407993412 : Int) (List.cons (2027762729507029246202 : Int) y)))));
+          have y :=
+            List.cons (1961414419445578298278 : Int)
+              (List.cons (1967397335408137302202 : Int)
+                (List.cons (1973389998866233444019 : Int)
+                  (List.cons (1979392410566880749334 : Int) (List.cons (1985404571253922076476 : Int) (List.cons (1991426481668046398882 : Int) y)))));
+          List.cons (1925721578839740994681 : Int)
+            (List.cons (1931646025696164969308 : Int)
+              (List.cons (1937580215498464419394 : Int)
+                (List.cons (1943524149013050069604 : Int) (List.cons (1949477827003055234987 : Int) (List.cons (1955441250228353837727 : Int) y)))));
+        have y :=
+          have y :=
+            List.cons (1884523188254087426432 : Int)
+              (List.cons (1890379456228028597164 : Int)
+                (List.cons (1896245461689662276042 : Int)
+                  (List.cons (1902121205428856367607 : Int)
+                    (List.cons (1908006688232071614755 : Int) (List.cons (1913901910882380534420 : Int) (List.cons (1919806874159486217517 : Int) y))))));
+          List.cons (1849590022985242265556 : Int)
+            (List.cons (1855387882813476286402 : Int)
+              (List.cons (1861195475317567082691 : Int)
+                (List.cons (1867012801308230985000 : Int) (List.cons (1872839861592660605864 : Int) (List.cons (1878676656974544624625 : Int) y)))));
+        have y :=
+          List.cons (1815007204359672795664 : Int)
+            (List.cons (1820746685357667825965 : Int)
+              (List.cons (1826495894092096767857 : Int)
+                (List.cons (1832254831395242146986 : Int) (List.cons (1838023498095740892852 : Int) (List.cons (1843801895018605038991 : Int) y)))));
+        List.cons (1780774553764357233075 : Int)
+          (List.cons (1786455686028484158858 : Int)
+            (List.cons (1792146540957612705756 : Int)
+              (List.cons (1797847119406342781974 : Int) (List.cons (1803557422225501065186 : Int) (List.cons (1809277450262162695261 : Int) y)))));
+      have y :=
+        have y :=
+          have y :=
+            List.cons (1741278789946558677435 : Int)
+              (List.cons (1746891887806060062194 : Int)
+                (List.cons (1752514702240853890006 : Int)
+                  (List.cons (1758147234132575018199 : Int)
+                    (List.cons (1763789484358928206443 : Int) (List.cons (1769441453793711083440 : Int) (List.cons (1775103143306836923086 : Int) y))))));
+          List.cons (1707804200998069246294 : Int)
+            (List.cons (1713359018143176712648 : Int)
+              (List.cons (1718923546489924491903 : Int)
+                (List.cons (1724497786944021396376 : Int) (List.cons (1730081740407104160893 : Int) (List.cons (1735675407776761620439 : Int) y)))));
+        have y :=
+          List.cons (1674679182122902845328 : Int)
+            (List.cons (1680175751309190961488 : Int)
+              (List.cons (1685682026175971486359 : Int)
+                (List.cons (1691198007653905684882 : Int) (List.cons (1696723696669433047564 : Int) (List.cons (1702259094144796811333 : Int) y)))));
+        List.cons (1641903533639997363297 : Int)
+          (List.cons (1647341888526913652746 : Int)
+            (List.cons (1652789943420237698924 : Int)
+              (List.cons (1658247699276511031293 : Int) (List.cons (1663715157047895108150 : Int) (List.cons (1669192317682198339163 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (1604106568328960816782 : Int)
+            (List.cons (1609477050327912657259 : Int)
+              (List.cons (1614857225512512008425 : Int)
+                (List.cons (1620247094870740735188 : Int)
+                  (List.cons (1625646659386003656934 : Int) (List.cons (1631055920037157565436 : Int) (List.cons (1636474877798539939586 : Int) y))))));
+        List.cons (1572087177322697443654 : Int)
+          (List.cons (1577399521215433691596 : Int)
+            (List.cons (1582721552268143403227 : Int)
+              (List.cons (1588053271496897924230 : Int) (List.cons (1593394679913010698197 : Int) (List.cons (1598745778523068248905 : Int) y)))));
+      have y :=
+        List.cons (1540416486818257993085 : Int)
+          (List.cons (1545670729359088879641 : Int)
+            (List.cons (1550934652861768587827 : Int)
+              (List.cons (1556208258371586896962 : Int) (List.cons (1561491546928882067982 : Int) (List.cons (1566784519569074075661 : Int) y)))));
+      List.cons (1509094272603413241315 : Int)
+        (List.cons (1514290451605813453459 : Int)
+          (List.cons (1519496305192428406494 : Int)
+            (List.cons (1524711834438978350092 : Int) (List.cons (1529937040416023725376 : Int) (List.cons (1535171924189000991501 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            List.cons (1472991816483567418895 : Int)
+              (List.cons (1478120303957801966615 : Int)
+                (List.cons (1483258458338623536962 : Int)
+                  (List.cons (1488406280738915257807 : Int)
+                    (List.cons (1493563772266135794383 : Int) (List.cons (1498730934022358732567 : Int) (List.cons (1503907767104311414640 : Int) y))))));
+          List.cons (1442423833661361097959 : Int)
+            (List.cons (1447494343375496106819 : Int)
+              (List.cons (1452574513202727517339 : Int)
+                (List.cons (1457664344289344796115 : Int) (List.cons (1462763837775964319712 : Int) (List.cons (1467872994797572358212 : Int) y)))));
+        have y :=
+          List.cons (1412203572833414741315 : Int)
+            (List.cons (1417216146264328421131 : Int)
+              (List.cons (1422238372808974694425 : Int)
+                (List.cons (1427270253648622274166 : Int) (List.cons (1432311789958594451049 : Int) (List.cons (1437362982908316293617 : Int) y)))));
+        List.cons (1382330780723888404377 : Int)
+          (List.cons (1387285460618139093673 : Int)
+            (List.cons (1392249786410913199943 : Int)
+              (List.cons (1397223759320187844648 : Int) (List.cons (1402207380557694581374 : Int) (List.cons (1407200651328971548789 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (1347918002976189305868 : Int)
+            (List.cons (1352805196220145922966 : Int)
+              (List.cons (1357702026657332526183 : Int)
+                (List.cons (1362608495550984888434 : Int)
+                  (List.cons (1367524604157701308904 : Int) (List.cons (1372450353727501662769 : Int) (List.cons (1377385745503885383192 : Int) y))))));
+        List.cons (1318797152977356662605 : Int)
+          (List.cons (1323626549969306406358 : Int)
+            (List.cons (1328465576432235597153 : Int)
+              (List.cons (1333314233670508522702 : Int) (List.cons (1338172522981473559696 : Int) (List.cons (1343040445655529281199 : Int) y)))));
+      have y :=
+        List.cons (1290022915970553257071 : Int)
+          (List.cons (1294794563929830395644 : Int)
+            (List.cons (1299575833382697590404 : Int)
+              (List.cons (1304366725677077823307 : Int) (List.cons (1309167242153453078842 : Int) (List.cons (1313977384144938766736 : Int) y)))));
+      List.cons (1261595003139556784792 : Int)
+        (List.cons (1266308950870142051697 : Int)
+          (List.cons (1271032511846153594619 : Int)
+            (List.cons (1275765687461811540704 : Int) (List.cons (1280508479103414994456 : Int) (List.cons (1285260888149426249597 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          List.cons (1228866421078889689408 : Int)
+            (List.cons (1233513115813555622737 : Int)
+              (List.cons (1238169413804855729037 : Int)
+                (List.cons (1242835316504972022048 : Int)
+                  (List.cons (1247510825357523025894 : Int) (List.cons (1252195941797661596677 : Int) (List.cons (1256890667252170640743 : Int) y))))));
+        List.cons (1201187838633351053905 : Int)
+          (List.cons (1205776944816471772006 : Int)
+            (List.cons (1210375645357543743748 : Int)
+              (List.cons (1214983941762309252519 : Int) (List.cons (1219601835527312732359 : Int) (List.cons (1224229328140012444265 : Int) y)))));
+      have y :=
+        List.cons (1173854597541773639519 : Int)
+          (List.cons (1178386169727576756849 : Int)
+            (List.cons (1182927327037141691004 : Int)
+              (List.cons (1187478071033889327353 : Int) (List.cons (1192038403271317177910 : Int) (List.cons (1196608325293127252382 : Int) y)))));
+      List.cons (1146866363190427080133 : Int)
+        (List.cons (1151340458038077894890 : Int)
+          (List.cons (1155824128413032293669 : Int)
+            (List.cons (1160317375941107251374 : Int) (List.cons (1164820202237364499121 : Int) (List.cons (1169332608906257259816 : Int) y)))));
+    have y :=
+      have y :=
+        List.cons (1115815675123116545232 : Int)
+          (List.cons (1120222787738396441018 : Int)
+            (List.cons (1124639464186046636371 : Int)
+              (List.cons (1129065706171578376863 : Int)
+                (List.cons (1133501515388619612416 : Int) (List.cons (1137946893519087588063 : Int) (List.cons (1142401842233357466989 : Int) y))))));
+      List.cons (1089573742859885556315 : Int)
+        (List.cons (1093923508984935626557 : Int)
+          (List.cons (1098282828449549723205 : Int)
+            (List.cons (1102651703034397789466 : Int) (List.cons (1107030134507142103199 : Int) (List.cons (1111418124622635753286 : Int) y)))));
+    have y :=
+      List.cons (1063675664831733831653 : Int)
+        (List.cons (1067968149068107595665 : Int)
+          (List.cons (1072270175675146872386 : Int)
+            (List.cons (1076581746516005246354 : Int) (List.cons (1080902863439535685923 : Int) (List.cons (1085233528280518750023 : Int) y)))));
+    List.cons (1038121042998966264519 : Int)
+      (List.cons (1042356312968535842969 : Int)
+        (List.cons (1046601113816066829565 : Int)
+          (List.cons (1050855447495617254526 : Int) (List.cons (1055119315945458569173 : Int) (List.cons (1059392721088337816649 : Int) y)))));
+  have y :=
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            have y :=
+              List.cons (1008740850211980284483 : Int)
+                (List.cons (1012909460133451733681 : Int)
+                  (List.cons (1017087586789117907525 : Int)
+                    (List.cons (1021275232251412581993 : Int)
+                      (List.cons (1025472398574969588970 : Int) (List.cons (1029679087796930468138 : Int) (List.cons (1033895301937245215190 : Int) y))))));
+            List.cons (983928923721327202397 : Int)
+              (List.cons (988040477796105389542 : Int)
+                (List.cons (992161535778542920160 : Int)
+                  (List.cons (996292099854738326837 : Int) (List.cons (1000432172190991379183 : Int) (List.cons (1004581754934155144562 : Int) y)))));
+          have y :=
+            List.cons (959459056324917771612 : Int)
+              (List.cons (963513634016925035830 : Int)
+                (List.cons (967577702063495065638 : Int)
+                  (List.cons (971651262777365901614 : Int) (List.cons (975734318449193010282 : Int) (List.cons (979826871347951089718 : Int) y)))));
+          List.cons (935330755217572412931 : Int)
+            (List.cons (939328440639211155507 : Int)
+              (List.cons (943335602051617167845 : Int)
+                (List.cons (947352241908967202880 : Int) (List.cons (951378362640753721312 : Int) (List.cons (955413966652242024713 : Int) y)))));
+        have y :=
+          have y :=
+            List.cons (907612073452679770988 : Int)
+              (List.cons (911543497829966256973 : Int)
+                (List.cons (915484380287129786504 : Int)
+                  (List.cons (919434723464778374377 : Int)
+                    (List.cons (923394529975353062610 : Int) (List.cons (927363802403656867649 : Int) (List.cons (931342543307372985049 : Int) y))))));
+          List.cons (884221995304906084203 : Int)
+            (List.cons (888096728302477947549 : Int)
+              (List.cons (891980902913757169953 : Int)
+                (List.cons (895874521960083351359 : Int) (List.cons (899777588231220836260 : Int) (List.cons (903690104485955490041 : Int) y)))));
+        have y :=
+          List.cons (861171709077909807540 : Int)
+            (List.cons (864989853487799495745 : Int)
+              (List.cons (868817421885344700330 : Int)
+                (List.cons (872654417294544105631 : Int) (List.cons (876500842703985904486 : Int) (List.cons (880356701067518085629 : Int) y)))));
+        List.cons (838460572378820280646 : Int)
+          (List.cons (842222238437446415857 : Int)
+            (List.cons (845993309556949751240 : Int)
+              (List.cons (849773788988594353166 : Int) (List.cons (853563679943938400101 : Int) (List.cons (857362985595583385025 : Int) y)))));
+      have y :=
+        have y :=
+          have y :=
+            List.cons (812391969869733646271 : Int)
+              (List.cons (816087895036606840003 : Int)
+                (List.cons (819793201327911562891 : Int)
+                  (List.cons (823507892294993766333 : Int)
+                    (List.cons (827231971443859630678 : Int) (List.cons (830965442236023022126 : Int) (List.cons (834708308089338541143 : Int) y))))));
+          List.cons (790413217673067718904 : Int)
+            (List.cons (794052933321105905888 : Int)
+              (List.cons (797702007784063700861 : Int)
+                (List.cons (801360444903943044735 : Int) (List.cons (805028248472012673188 : Int) (List.cons (808705422229744279421 : Int) y)))));
+        have y :=
+          List.cons (768771237110734135331 : Int)
+            (List.cons (772354883514137728957 : Int)
+              (List.cons (775947864560712122777 : Int)
+                (List.cons (779550184417369946966 : Int) (List.cons (783161847194353494905 : Int) (List.cons (786782856946262713067 : Int) y)))));
+        List.cons (747465145443089501872 : Int)
+          (List.cons (750992874799620320655 : Int)
+            (List.cons (754529912548240237305 : Int)
+              (List.cons (758076263218343953074 : Int) (List.cons (761631931276160484101 : Int) (List.cons (765196921125874860163 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (723031280659190422357 : Int)
+            (List.cons (726493983642875266816 : Int)
+              (List.cons (729965961446728505594 : Int)
+                (List.cons (733447219075030307328 : Int)
+                  (List.cons (736937761460604078591 : Int) (List.cons (740437593466047838256 : Int) (List.cons (743946719884949996787 : Int) y))))));
+        List.cons (702449544419907102074 : Int)
+          (List.cons (705856707733101927672 : Int)
+            (List.cons (709273114269284105239 : Int)
+              (List.cons (712698769488199406066 : Int) (List.cons (716133678770424408862 : Int) (List.cons (719577847418690119557 : Int) y)))));
+      have y :=
+        List.cons (682200356161919514326 : Int)
+          (List.cons (685552179395872724871 : Int)
+            (List.cons (688913211355780378648 : Int)
+              (List.cons (692283458005034280815 : Int) (List.cons (695662925219603411934 : Int) (List.cons (699051618789445981396 : Int) y)))));
+      List.cons (662282454675686070149 : Int)
+        (List.cons (665579155862278779041 : Int)
+          (List.cons (668885028077754195974 : Int)
+            (List.cons (672200077840476602322 : Int) (List.cons (675524311572623475700 : Int) (List.cons (678857735601679854698 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            List.cons (639461766734267100446 : Int)
+              (List.cons (642694461632251708010 : Int)
+                (List.cons (645936279109158253043 : Int)
+                  (List.cons (649187226399555476816 : Int)
+                    (List.cons (652447310631017081739 : Int) (List.cons (655716538825701044443 : Int) (List.cons (658994917901917669351 : Int) y))))));
+          List.cons (620256752483570542395 : Int)
+            (List.cons (623434870027365829790 : Int)
+              (List.cons (626622064405999090797 : Int)
+                (List.cons (629818343529762878373 : Int) (List.cons (633023715192261455712 : Int) (List.cons (636238187072050402611 : Int) y)))));
+        have y :=
+          List.cons (601378202656217138734 : Int)
+            (List.cons (604502032050372345513 : Int)
+              (List.cons (607634888274292375268 : Int)
+                (List.cons (610776779973290037102 : Int) (List.cons (613927715665983954876 : Int) (List.cons (617087703745984058446 : Int) y)))));
+        List.cons (582824289187982668986 : Int)
+          (List.cons (585894146463787090942 : Int)
+            (List.cons (588972975941813145913 : Int)
+              (List.cons (592060787063238559056 : Int) (List.cons (595157589132324166329 : Int) (List.cons (598263391318128211553 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (561585687313788649746 : Int)
+            (List.cons (564593015389145322061 : Int)
+              (List.cons (567609245600326876059 : Int)
+                (List.cons (570634388395106620516 : Int)
+                  (List.cons (573668454072289980675 : Int) (List.cons (576711452783437437384 : Int) (List.cons (579763394534588009406 : Int) y))))));
+        List.cons (543728059435278354153 : Int)
+          (List.cons (546682202657790690151 : Int)
+            (List.cons (549645182104904515796 : Int)
+              (List.cons (552617009154272467262 : Int) (List.cons (555597695024288432596 : Int) (List.cons (558587250775793890614 : Int) y)))));
+      have y :=
+        List.cons (526188103174257642334 : Int)
+          (List.cons (529089477111932927437 : Int)
+            (List.cons (531999615569030688882 : Int)
+              (List.cons (534918530914257070231 : Int) (List.cons (537846235346952021804 : Int) (List.cons (540782740898754857316 : Int) y)))));
+      List.cons (508963200053187452267 : Int)
+        (List.cons (511812256309039897048 : Int)
+          (List.cons (514669999223373890620 : Int)
+            (List.cons (517536442215500550617 : Int) (List.cons (520411598525591133973 : Int) (List.cons (523295481216276196575 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          List.cons (489261867132564645785 : Int)
+            (List.cons (492050507896691779148 : Int)
+              (List.cons (494847736236925356260 : Int)
+                (List.cons (497653566870094006541 : Int)
+                  (List.cons (500468014323115430963 : Int) (List.cons (503291092934484602195 : Int) (List.cons (506122816855780044811 : Int) y))))));
+        List.cons (472709513208770651686 : Int)
+          (List.cons (475446948387286941556 : Int)
+            (List.cons (478192878771934003568 : Int)
+              (List.cons (480947320249152439717 : Int) (List.cons (483710288506963847886 : Int) (List.cons (486481799036335020639 : Int) y)))));
+      have y :=
+        List.cons (456462386492140446059 : Int)
+          (List.cons (459149195326474235678 : Int)
+            (List.cons (461844399808117847395 : Int)
+              (List.cons (464548017041323271835 : Int) (List.cons (467260063924251076409 : Int) (List.cons (469980557150184556057 : Int) y)))));
+      List.cons (440516857980953539736 : Int)
+        (List.cons (443153663807762993091 : Int)
+          (List.cons (445798758264001966374 : Int)
+            (List.cons (448452159714383735987 : Int) (List.cons (451113886310845210534 : Int) (List.cons (453783955993586368536 : Int) y)))));
+    have y :=
+      have y :=
+        List.cons (422289711047614502158 : Int)
+          (List.cons (424869028757109708729 : Int)
+            (List.cons (427456500504731928666 : Int)
+              (List.cons (430052146171021717009 : Int)
+                (List.cons (432655985417379292403 : Int) (List.cons (435268037686871876450 : Int) (List.cons (437888322205075901447 : Int) y))))));
+      List.cons (406983898482429759372 : Int)
+        (List.cons (409514721819071055369 : Int)
+          (List.cons (412053575267961938655 : Int)
+            (List.cons (414600480039421545849 : Int) (List.cons (417155457120545505754 : Int) (List.cons (419718527275793478054 : Int) y)))));
+    have y :=
+      List.cons (391966374785528824121 : Int)
+        (List.cons (394449475430200553738 : Int)
+          (List.cons (396940474209479489782 : Int)
+            (List.cons (399439393683195066711 : Int) (List.cons (401946256185244697657 : Int) (List.cons (404461083823946106906 : Int) y)))));
+    List.cons (377232339856339671509 : Int)
+      (List.cons (379668538136132211786 : Int)
+        (List.cons (382112494432378440216 : Int)
+          (List.cons (384564232665616951475 : Int) (List.cons (387023776529198291164 : Int) (List.cons (389491149489390920708 : Int) y)))));
+  have y :=
+    have y :=
+      have y :=
+        have y :=
+          have y :=
+            List.cons (360394119313564504263 : Int)
+              (List.cons (362776700339923422511 : Int)
+                (List.cons (365166865577617051079 : Int)
+                  (List.cons (367564640536937293911 : Int)
+                    (List.cons (369970050501424497800 : Int) (List.cons (372383120527678155891 : Int) (List.cons (374803875445210033046 : Int) y))))));
+          List.cons (346256444513701162102 : Int)
+            (List.cons (348594068651726882262 : Int)
+              (List.cons (350939119193498480512 : Int)
+                (List.cons (353291623003467085708 : Int) (List.cons (355651606721358249056 : Int) (List.cons (358019096761728571549 : Int) y)))));
+        have y :=
+          List.cons (332385121570627437825 : Int)
+            (List.cons (334678763957856926891 : Int)
+              (List.cons (336979666872994604890 : Int)
+                (List.cons (339287858517191273421 : Int) (List.cons (341603366870409375397 : Int) (List.cons (343926219690730034114 : Int) y)))));
+        List.cons (318774131392523068698 : Int)
+          (List.cons (321024815125485952557 : Int)
+            (List.cons (323282585578405549342 : Int)
+              (List.cons (325547472262747071412 : Int) (List.cons (327819504473791132518 : Int) (List.cons (330098711289700742462 : Int) y)))));
+      have y :=
+        have y :=
+          List.cons (303215249525224106587 : Int)
+            (List.cons (305417170485396455530 : Int)
+              (List.cons (307625965618496803124 : Int)
+                (List.cons (309841665919960255115 : Int)
+                  (List.cons (312064302176627928339 : Int) (List.cons (314293904965552361866 : Int) (List.cons (316530504652838828390 : Int) y))))));
+        List.cons (290146319685653334414 : Int)
+          (List.cons (292307658034349738754 : Int)
+            (List.cons (294475680274169688104 : Int)
+              (List.cons (296650418625086052858 : Int) (List.cons (298831905106367517094 : Int) (List.cons (301020171535180608714 : Int) y)))));
+      have y :=
+        List.cons (277316822066587533040 : Int)
+          (List.cons (279438744743408242500 : Int)
+            (List.cons (281567153858926863352 : Int)
+              (List.cons (283702082806254379208 : Int) (List.cons (285843564786828013281 : Int) (List.cons (287991632808833118145 : Int) y)))));
+      List.cons (264719607463367712224 : Int)
+        (List.cons (266803323291439340762 : Int)
+          (List.cons (268893321266142728935 : Int)
+            (List.cons (270989635896001963192 : Int) (List.cons (273092301507887776306 : Int) (List.cons (275201352245285636740 : Int) y)))));
+    have y :=
+      have y :=
+        have y :=
+          List.cons (250306560729983921710 : Int)
+            (List.cons (252347282655285457954 : Int)
+              (List.cons (254394040231339956843 : Int)
+                (List.cons (256446869187930854331 : Int)
+                  (List.cons (258505805085906973693 : Int) (List.cons (260570883315307551838 : Int) (List.cons (262642139093505210314 : Int) y))))));
+        List.cons (238186956170465036711 : Int)
+          (List.cons (240192223736662718532 : Int)
+            (List.cons (242203309134331401526 : Int)
+              (List.cons (244220249066589939876 : Int) (List.cons (246243080079201611655 : Int) (List.cons (248271838558609371728 : Int) y)))));
+      have y :=
+        List.cons (226275450533066442892 : Int)
+          (List.cons (228246590437456611647 : Int)
+            (List.cons (230223324761561080583 : Int)
+              (List.cons (232205691110763343224 : Int) (List.cons (234193726945100684206 : Int) (List.cons (236187469577240627841 : Int) y)))));
+      List.cons (214563970218421035162 : Int)
+        (List.cons (216502341200465368795 : Int)
+          (List.cons (218446078031720536377 : Int)
+            (List.cons (220395219146831674434 : Int) (List.cons (222349802847352003893 : Int) (List.cons (224309867299691217689 : Int) y)))));
+    have y :=
+      have y :=
+        List.cons (201142361611331331199 : Int)
+          (List.cons (203044258567416549572 : Int)
+            (List.cons (204951248776119557740 : Int)
+              (List.cons (206863371546239712117 : Int)
+                (List.cons (208780666067849123879 : Int) (List.cons (210703171410245821371 : Int) (List.cons (212630926519903841925 : Int) y))))));
+      List.cons (189835722441174180676 : Int)
+        (List.cons (191707891758290808952 : Int)
+          (List.cons (193584916096000341164 : Int)
+            (List.cons (195466835432750056440 : Int) (List.cons (197353689640433971577 : Int) (List.cons (199245518482380295262 : Int) y)))));
+    have y :=
+      List.cons (178702410255285338798 : Int)
+        (List.cons (180546294711865029729 : Int)
+          (List.cons (182394792192310855614 : Int)
+            (List.cons (184247943272636660692 : Int) (List.cons (186105788434180976226 : Int) (List.cons (187968368061654201967 : Int) y)))));
+    List.cons (167733693317387644148 : Int)
+      (List.cons (169550756786034733395 : Int)
+        (List.cons (171372187942023037323 : Int)
+          (List.cons (173198027889136598720 : Int) (List.cons (175028317647923060692 : Int) (List.cons (176863098153823207702 : Int) y)))));
+  have y :=
+    have y :=
+      have y :=
+        have y :=
+          List.cons (155133074934136365658 : Int)
+            (List.cons (156920722103904852170 : Int)
+              (List.cons (158712447057597415384 : Int)
+                (List.cons (160508291430663919936 : Int)
+                  (List.cons (162308296787942828664 : Int) (List.cons (164112504621911203303 : Int) (List.cons (165920956350916076850 : Int) y))))));
+        List.cons (144490485327762888698 : Int)
+          (List.cons (146254543877060372931 : Int)
+            (List.cons (148022429010291116732 : Int)
+              (List.cons (149794182750918742680 : Int) (List.cons (151569847061881326898 : Int) (List.cons (153349463843961630114 : Int) y)))));
+      have y :=
+        List.cons (133984131755157569933 : Int)
+          (List.cons (135726116483101447952 : Int)
+            (List.cons (137471674471706150914 : Int)
+              (List.cons (139220848074576983089 : Int) (List.cons (140973679594114716407 : Int) (List.cons (142730211280017969779 : Int) y)))));
+      List.cons (123604883974441721492 : Int)
+        (List.cons (125326321248707336875 : Int)
+          (List.cons (127051076667658571824 : Int)
+            (List.cons (128779192861976125581 : Int) (List.cons (130510712419633402949 : Int) (List.cons (132245677884539370011 : Int) y)))));
+    have y :=
+      have y :=
+        List.cons (111644141764834314669 : Int)
+          (List.cons (113343548998896774180 : Int)
+            (List.cons (115045974876015439338 : Int)
+              (List.cons (116751462289848466269 : Int)
+                (List.cons (118460054100170056139 : Int) (List.cons (120171793131683019427 : Int) (List.cons (121886722172806903466 : Int) y))))));
+      List.cons (101508683838338155012 : Int)
+        (List.cons (103190881734932906204 : Int)
+          (List.cons (104875840264486632127 : Int)
+            (List.cons (106563602500394517221 : Int) (List.cons (108254211488779002311 : Int) (List.cons (109947710247448925794 : Int) y)))));
+    have y :=
+      List.cons (91471054455517582846 : Int)
+        (List.cons (93137594497884130501 : Int)
+          (List.cons (94806636215350358501 : Int)
+            (List.cons (96478222824443467431 : Int) (List.cons (98152397520156361014 : Int) (List.cons (99829203475051024664 : Int) y)))));
+    List.cons (81521926754666546095 : Int)
+      (List.cons (83174365392364999356 : Int)
+        (List.cons (84829046001037937262 : Int)
+          (List.cons (86486011908899061341 : Int) (List.cons (88145306427517919124 : Int) (List.cons (89806972851062237862 : Int) y)))));
+  have y :=
+    have y :=
+      have y :=
+        List.cons (70013988742324589218 : Int)
+          (List.cons (71651948022446439159 : Int)
+            (List.cons (73291845569000385785 : Int)
+              (List.cons (74933724807349856735 : Int)
+                (List.cons (76577629150902933628 : Int) (List.cons (78223602000506572151 : Int) (List.cons (79871686743819934485 : Int) y))))));
+      List.cons (60224503473189519108 : Int)
+        (List.cons (61851745685644517242 : Int)
+          (List.cons (63480665392657840271 : Int)
+            (List.cons (65111306079734502529 : Int) (List.cons (66743711223637600377 : Int) (List.cons (68377924291901252769 : Int) y)))));
+    have y :=
+      List.cons (50493841408690047799 : Int)
+        (List.cons (52111932282187606870 : Int)
+          (List.cons (53731439578611641744 : Int)
+            (List.cons (55352406826705989791 : Int) (List.cons (56974877549017386476 : Int) (List.cons (58598895261514375293 : Int) y)))));
+    List.cons (40812602747313734887 : Int)
+      (List.cons (42423109489912816791 : Int)
+        (List.cons (44034771372176320145 : Int)
+          (List.cons (45647631952911232654 : Int) (List.cons (47261734786686380845 : Int) (List.cons (48877123423542819893 : Int) y)))));
+  have y :=
+    have y :=
+      List.cons (29567739751392623371 : Int)
+        (List.cons (31171380464258935117 : Int)
+          (List.cons (32775871308029992873 : Int)
+            (List.cons (34381255864167083914 : Int)
+              (List.cons (35987577711561625330 : Int) (List.cons (37594880426332061438 : Int) (List.cons (39203207581609803242 : Int) y))))));
+    List.cons (19961307384059909638 : Int)
+      (List.cons (21560762643045015838 : Int)
+        (List.cons (23160806500314656930 : Int)
+          (List.cons (24761482549036874959 : Int) (List.cons (26362834380825488930 : Int) (List.cons (27964905585592524415 : Int) y)))));
+  have y :=
+    List.cons (10374495014763926460 : Int)
+      (List.cons (11971334210801282128 : Int)
+        (List.cons (13568500420856877764 : Int)
+          (List.cons (15166037244710568816 : Int) (List.cons (16763988281333323920 : Int) (List.cons (18362397128777126169 : Int) y)))));
+  List.cons (797885469192901180 : Int)
+    (List.cons (2393678208934569147 : Int)
+      (List.cons (3989536352699402290 : Int)
+        (List.cons (5585503503021142366 : Int) (List.cons (7181623262210058703 : Int) (List.cons (8777939232261719814 : Int) y)))))
+def Spei.Vox.larger : Int → Int → Int :=
+  fun (x y : Int) => ite (LT.lt x y) y x
+def Spei.Vox.ln_of : Int → Int → Int :=
+  fun (p q : Int) => ite (LE.le q p) (Spei.Vox.ln_up p q (160 : Int)) (HSub.hSub (0 : Int) (Spei.Vox.ln_up q p (160 : Int)))
+def Spei.Vox.ln_small : Int → Int → Int :=
+  fun (p q : Int) => Spei.Vox.ln_turned (HDiv.hDiv (HMul.hMul (HSub.hSub p q) Spei.Vox.one36) (HAdd.hAdd p q))
+def Spei.Vox.ln_turned : Int → Int :=
+  fun (w : Int) =>
+    HDiv.hDiv (HMul.hMul (2 : Int) (HMul.hMul w (Spei.Vox.odd_parts (HDiv.hDiv (HMul.hMul w w) Spei.Vox.one36) (1 : Int) (36 : Int)))) Spei.Vox.one36
+def Spei.Vox.ln_two : Int :=
+  (693147180559945309417232121458176568 : Int)
+def Spei.Vox.ln_up : Int → Int → Int → Int :=
+  fun (p q n : Int) => Spei.Vox.ln_up._unary p (PSigma.mk q n)
+def Spei.Vox.ln_up._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (p : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (q n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (q n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (q n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (q n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (q n : Int) => Int.toNat n) y (PSigma.mk q n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Spei.Vox.ln_small p q
+          else
+            if h : LT.lt p (HMul.hMul (2 : Int) q) then Spei.Vox.ln_small p q
+            else HAdd.hAdd Spei.Vox.ln_two (a (PSigma.mk (HMul.hMul (2 : Int) q) (HSub.hSub n (1 : Int))) (Spei.Vox.ln_up._unary._proof_1 p q n h_)))
+        a
+theorem Spei.Vox.ln_up._unary._proof_1 : ∀ (p q n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (q n : Int) => Int.toNat n)
+        (PSigma.mk (HMul.hMul (2 : Int) q) (HSub.hSub n (1 : Int))) (PSigma.mk q n)
+def Spei.Vox.margin : Int :=
+  (1000000000000000000000 : Int)
+def Spei.Vox.odd_parts : Int → Int → Int → Int :=
+  fun (x j n : Int) => Spei.Vox.odd_parts._unary x (PSigma.mk j n)
+def Spei.Vox.odd_parts._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (x : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (j n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y (PSigma.mk j n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then HDiv.hDiv Spei.Vox.one36 j
+          else
+            HAdd.hAdd (HDiv.hDiv Spei.Vox.one36 j)
+              (HDiv.hDiv (HMul.hMul x (a (PSigma.mk (HAdd.hAdd j (2 : Int)) (HSub.hSub n (1 : Int))) (Spei.Vox.odd_parts._unary._proof_1 j n h_)))
+                Spei.Vox.one36))
+        a
+theorem Spei.Vox.odd_parts._unary._proof_1 : ∀ (j n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd j (2 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk j n)
+def Spei.Vox.one36 : Int :=
+  (1000000000000000000000000000000000000 : Int)
+def Spei.Vox.one60 : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Spei.Vox.pairs : List Int → Int :=
+  fun (l : List Int) => List.brecOn l Spei.Vox.pairs._f
+def Spei.Vox.pairs._f : (l : List Int) → List.below l → Int :=
+  fun (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (x : Int) (r : List Int) (x_1 : List.below (List.cons x r)) => HAdd.hAdd (Spei.Vox.pairs_with x r) x_1.1) f
+def Spei.Vox.pairs_with : Int → List Int → Int :=
+  fun (x : Int) (l : List Int) => List.brecOn l (Spei.Vox.pairs_with._f x)
+def Spei.Vox.pairs_with._f : Int → (l : List Int) → List.below l → Int :=
+  fun (x : Int) (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (y : Int) (r : List Int) (x_1 : List.below (List.cons y r)) => HAdd.hAdd (Spei.Vox.between x y) x_1.1) f
+def Spei.Vox.pi_square : Int :=
+  (9869604401089358618834490999876151135 : Int)
+def Spei.Vox.r_low : Int → Int → Int :=
+  fun (m l2 : Int) => HMul.hMul (Spei.Vox.under m l2) l2
+def Spei.Vox.r_top : Int → Int → Int → Int → Int → Int :=
+  fun (m s b0 l2 l3 : Int) => HAdd.hAdd (Spei.Vox.r_low m l2) (HMul.hMul l3 (Spei.Vox.ahead m s b0))
+def Spei.Vox.sine_for : Int → Int → Int → Int :=
+  fun (m l2 l3 : Int) =>
+    ite (LE.le (HMul.hMul (2 : Int) (Spei.Vox.size_of l3)) (Spei.Vox.under m l2)) (Spei.Vox.sine_of (Spei.Vox.size_of l3) (Spei.Vox.under m l2))
+      (Spei.Vox.sine_of (HSub.hSub (Spei.Vox.under m l2) (Spei.Vox.size_of l3)) (Spei.Vox.under m l2))
+def Spei.Vox.sine_of : Int → Int → Int :=
+  fun (top low : Int) => Spei.Vox.sine_parts (HDiv.hDiv (HMul.hMul Spei.Vox.pi_square (HMul.hMul top top)) (HMul.hMul low low)) (1 : Int) (20 : Int)
+def Spei.Vox.sine_parts : Int → Int → Int → Int :=
+  fun (x k n : Int) => Spei.Vox.sine_parts._unary x (PSigma.mk k n)
+def Spei.Vox.sine_parts._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (x : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (k n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y (PSigma.mk k n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Spei.Vox.one36
+          else
+            HSub.hSub Spei.Vox.one36
+              (HDiv.hDiv (HMul.hMul x (a (PSigma.mk (HAdd.hAdd k (1 : Int)) (HSub.hSub n (1 : Int))) (Spei.Vox.sine_parts._unary._proof_1 k n h_)))
+                (HMul.hMul (HMul.hMul (HMul.hMul (2 : Int) k) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int))) Spei.Vox.one36)))
+        a
+theorem Spei.Vox.sine_parts._unary._proof_1 : ∀ (k n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd k (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk k n)
+def Spei.Vox.size_of : Int → Int :=
+  fun (v : Int) => ite (LT.lt v (0 : Int)) (HSub.hSub (0 : Int) v) v
+def Spei.Vox.smaller : Int → Int → Int :=
+  fun (x y : Int) => ite (LT.lt x y) x y
+def Spei.Vox.some_open : Int → Int → Int → Int → Int → Bool :=
+  fun (a b far e : Int) =>
+    WellFounded.Nat.fix (fun (x : Int) => Int.toNat (ite (LT.lt (HAdd.hAdd far (1 : Int)) x) (0 : Int) (HSub.hSub (HAdd.hAdd far (2 : Int)) x)))
+      fun (j : Int)
+        (a_1 :
+          (y : Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                (fun (x : Int) => Int.toNat (ite (LT.lt (HAdd.hAdd far (1 : Int)) x) (0 : Int) (HSub.hSub (HAdd.hAdd far (2 : Int)) x))) y j →
+              Bool) =>
+      if h_ : LE.le j (HAdd.hAdd far (1 : Int)) then
+        Decidable.decide
+          (Or (And (Eq (Spei.Vox.all_reached a b e (HSub.hSub (0 : Int) far) (HSub.hSub j (1 : Int))) Bool.true) (Eq (Spei.Vox.is_open a b e j) Bool.true))
+            (Eq (a_1 (HAdd.hAdd j (1 : Int)) (Spei.Vox.some_open._proof_1 far j h_)) Bool.true))
+      else Bool.false
+theorem Spei.Vox.some_open._proof_1 : ∀ (far j : Int),
+    LE.le j (HAdd.hAdd far (1 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+        (fun (x : Int) => Int.toNat (ite (LT.lt (HAdd.hAdd far (1 : Int)) x) (0 : Int) (HSub.hSub (HAdd.hAdd far (2 : Int)) x))) (HAdd.hAdd j (1 : Int)) j
+def Spei.Vox.step_parts : Int → Int → Int → Int → Int :=
+  fun (p q k n : Int) => Spei.Vox.step_parts._unary p q (PSigma.mk k n)
+def Spei.Vox.step_parts._unary : Int → Int → (_ : Int) ×' Int → Int :=
+  fun (p q : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (k n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n) y (PSigma.mk k n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Spei.Vox.one60
+          else
+            HAdd.hAdd Spei.Vox.one60
+              (HDiv.hDiv (HMul.hMul p (a (PSigma.mk (HAdd.hAdd k (2 : Int)) (HSub.hSub n (1 : Int))) (Spei.Vox.step_parts._unary._proof_1 k n h_)))
+                (HMul.hMul q k)))
+        a
+theorem Spei.Vox.step_parts._unary._proof_1 : ∀ (k n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (k n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd k (2 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk k n)
+def Spei.Vox.sum_all : List Int → Int :=
+  fun (l : List Int) => List.brecOn l Spei.Vox.sum_all._f
+def Spei.Vox.sum_all._f : (l : List Int) → List.below l → Int :=
+  fun (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (x : Int) (r : List Int) (x_1 : List.below (List.cons x r)) => HAdd.hAdd x x_1.1) f
+def Spei.Vox.sum_all.match_1 [u_1] : (motive : List Int → Sort u_1) → (l : List Int) → (Unit → motive List.nil) → ((x : Int) → (r : List Int) → motive (List.cons x r)) → motive l :=
+  fun (motive : List Int → Sort u_1) (l : List Int) (h_1 : Unit → motive List.nil) (h_2 : (x : Int) → (r : List Int) → motive (List.cons x r)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Int) (tail : List Int) => h_2 head tail
+def Spei.Vox.terms : Int → Int → Int :=
+  fun (top low : Int) =>
+    ite (LE.le top (HMul.hMul (5 : Int) low)) (90 : Int) (ite (LE.le (HMul.hMul (2 : Int) top) (HMul.hMul (17 : Int) low)) (170 : Int) (320 : Int))
+def Spei.Vox.threes : List Int → Int :=
+  fun (l : List Int) => List.brecOn l Spei.Vox.threes._f
+def Spei.Vox.threes._f : (l : List Int) → List.below l → Int :=
+  fun (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (x : Int) (r : List Int) (x_1 : List.below (List.cons x r)) => HAdd.hAdd (Spei.Vox.threes_from x r) x_1.1) f
+def Spei.Vox.threes_from : Int → List Int → Int :=
+  fun (x : Int) (l : List Int) => List.brecOn l (Spei.Vox.threes_from._f x)
+def Spei.Vox.threes_from._f : Int → (l : List Int) → List.below l → Int :=
+  fun (x : Int) (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (y : Int) (r : List Int) (x_1 : List.below (List.cons y r)) => HAdd.hAdd (Spei.Vox.threes_with x y r) x_1.1) f
+def Spei.Vox.threes_with : Int → Int → List Int → Int :=
+  fun (x y : Int) (l : List Int) => List.brecOn l (Spei.Vox.threes_with._f x y)
+def Spei.Vox.threes_with._f : Int → Int → (l : List Int) → List.below l → Int :=
+  fun (x y : Int) (l : List Int) (f : List.below l) =>
+    @Spei.Vox.sum_all.match_1 (fun (l : List Int) => List.below l → Int) l (fun (_ : Unit) (x : List.below List.nil) => (0 : Int))
+      (fun (z : Int) (r : List Int) (x_1 : List.below (List.cons z r)) => HAdd.hAdd (Spei.Vox.bend x y z) x_1.1) f
+def Spei.Vox.under : Int → Int → Int :=
+  fun (m l2 : Int) => HMul.hMul (HSub.hSub m (2 : Int)) l2
+written by the translator, and in no statement: [_private.Defs.0.PSigma.casesOn._arg_pusher]
+checksum with nothing left out: 1e187110cb160b99d914fce23305963c96b7e70f19549da07647a2c0b3325008

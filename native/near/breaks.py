@@ -6,6 +6,8 @@ reject that what is shown depends on his place.
 CODE: a mistake in the code alone (scan.ml, quick.ml, program.ml), where the contract has to reject it.
 NUMBER: a mistake in number_spec.ml, which Lean has to find. Only with "lean", which does nothing else and needs
 build/near_proof/mathlib (lean/check.py keep). PLAIN: Lean has to accept the files as they are, or a rejection means nothing.
+SAID: also with "lean", statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing
+wrong there, and lean/check.py has to refuse them because Lean reads something else than lean/Said.txt.
 SAME: a change that is no mistake and has to be accepted.
 RUN: a mistake in run.ml, which is not proved: runner_test.py has to find it.
 BUILD: a step on trust, or a failing trusted.py, in a copy of the folders: build.sh has to end with an error before it compiles anything.
@@ -177,6 +179,19 @@ NUMBER = {
   + [('Scales.lean', 'east_below_pos hy h; unfold Vox.billion; linarith) c (east', 'east_below_pos hy h; unfold Vox.billion; linarith) c.1 (east'), ('Scales.lean', 'north_below_pos hy h; unfold Vox.billion; linarith) c (north', 'north_below_pos hy h; unfold Vox.billion; linarith) c.1 (north')],
  'the root goes down': N('4Z * n < (2Z * r + 1Z) * (2Z * r + 1Z) * d', '4Z * n <= (2Z * r + 1Z) * (2Z * r + 1Z) * d'),
 }
+# Another theorem in the place of `one_root`, at the end of Scales.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins no comment.
+ONE = 'theorem one_root {n r t : ℤ} (h : Vox.is_root n r) (k : Vox.is_root n t) : r = t'
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n\n'
+OWN = 'namespace Own\ndef Vox.is_root (_ _ : ℤ) : Prop := False\n'
+ROOT = 'example : ∀ {n r t : ℤ}, Vox.is_root n r → Vox.is_root n t → r = t := Near.one_root\n'
+# Lean says of each theorem on which axioms it rests, and check.py counts these lines, so the proof uses one.
+def by(proof): return f'(Classical.em True).elim (fun _ => {proof}) (fun _ => {proof})'
+def instead(front, proof, name=ONE): return [('Scales.lean', 'open Real\n', 'set_option linter.all false\nopen Real\n'), ('Scales.lean', 'theorem one_root ', 'theorem one_root_ '), ('Scales.lean', '\nend Near\n', f'\n{front}{name} := {proof}\nend Near\n')]
+SAID = {
+ 'a notation behind //-': [*instead(HIDDEN, by('trivial')), ('Results.lean', ROOT, 'section\n' + HIDDEN + ROOT + 'end\n')],
+ 'a name in a name space of its own': [*instead(OWN, by('nomatch h') + '\nend Own', ONE.replace('one_root', '_root_.Near.one_root')), ('Results.lean', ROOT, 'end Results\nnamespace Near.Own\n' + ROOT + 'end Near.Own\nnamespace Results\n')],
+ 'a statement says less': [('Scales.lean', '(k : Vox.is_root n t) : r = t', '(k : Vox.is_root n t) (_ : n = 0) : r = t'), ('Results.lean', 'Vox.is_root n t → r = t', 'Vox.is_root n t → n = 0 → r = t')],
+}
 # The same in other words: no mistake, and every proof has to hold.
 SAME = {'water as a range': r('c = 2Z || c = 3Z || c = 4Z', '2Z <= c && c <= 4Z'), 'a sum in another order': r('else a + b + c)', 'else c + (a + b))'), 'the limit in another order': s('Number_spec.within limit unit d.above d.below', 'd.above <= 1000Z * limit * unit * (1000Z * limit * unit) * d.below'), 'a blank in another order': t('c = 32 || c = 9 || c = 13', 'c = 13 || c = 32 || c = 9')}
 EACH = 'List.iter (fun v -> output_char ch (Char.chr v)) t'; READ = 'let s = In_channel.with_open_bin file In_channel.input_all in'; OPEN = '\n      let ch = open_out_bin out in'
@@ -224,8 +239,9 @@ def build(name, file, text, said, tools={}):
 ONE = threading.Lock()   # runner_test.py has processes of its own, so it runs once at a time
 def compile(dir, m): return subprocess.run([voxc, '-O3', '-w', '+223+228-222', '-warn-error', '+223+228', '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)
 def lean(dir, where):
-    p = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'number_spec.ml={dir}/number_spec.ml', f'Scales.lean={dir}/Scales.lean', f'out={dir}/lean'], capture_output=True, text=True); out = p.stdout.strip().splitlines()
+    p = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'number_spec.ml={dir}/number_spec.ml', f'Scales.lean={dir}/Scales.lean', f'Results.lean={dir}/Results.lean', f'out={dir}/lean'], capture_output=True, text=True); out = p.stdout.strip().splitlines()
     why = next((l for l in out if 'error' in l), out[0] if out else '')
+    if where == 'Said.txt': why = next((l for l in out if 'something else than Said.txt' in l), ''); return p.returncode == 1 and bool(why), why[:110] or 'NOT SEEN: ' + p.stdout[-300:]
     return p.returncode == 1 and 'not translated' not in p.stdout and ' error' in p.stdout and where in why, 'Lean: ' + why[-110:] if p.returncode else 'ACCEPTED'
 def trial(job):
     kind, name, changes = job
@@ -234,12 +250,13 @@ def trial(job):
     try:
         for f in built.iterdir():
             if f.suffix in {'.ml', '.mli', '.cmi', '.cmx', '.o', '.cmt', '.cmti'}: shutil.copy2(f, dir)
-        shutil.copy2(here / 'lean/Scales.lean', dir)
+        for f in ('Scales', 'Results'): shutil.copy2(here / f'lean/{f}.lean', dir)
         for file, old, new, *each in changes:
             f = dir / (file if '.' in file else f'{file}.ml'); text = f.read_text(); n = text.count(old)
             if n != 1 and not each: return kind, name, False, f'the text is there {n} times: {old[:50]}'
             f.write_text(text.replace(old, new))
         if kind == 'PLAIN': bad, why = lean(dir, ''); return kind, name, why == 'ACCEPTED', why
+        if kind == 'SAID': return kind, name, *lean(dir, 'Said.txt')
         if kind == 'NUMBER': return kind, name, *lean(dir, 'Results.lean' if any(c[0] == 'Scales.lean' for c in changes) else '')
         first = 'run' if kind == 'RUN' else min({c[0] for c in changes}, key=ORDER.index)
         # Only what comes after the change is compiled again. scan.ml is needed by text_laws.ml, which uses its lemma about places.
@@ -258,7 +275,7 @@ def trial(job):
     finally: shutil.rmtree(dir)
 if __name__ == '__main__':
     words = [w for w in sys.argv[1:] if w != 'lean']; word = words[0] if words else ''
-    kinds = [('PLAIN', {'nothing is changed': []}), ('NUMBER', NUMBER)] if 'lean' in sys.argv else [('BOTH', BOTH), ('READER', READER), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)]
+    kinds = [('PLAIN', {'nothing is changed': []}), ('NUMBER', NUMBER), ('SAID', SAID)] if 'lean' in sys.argv else [('BOTH', BOTH), ('READER', READER), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)]
     jobs = [(k, n, c) for k, d in kinds for n, c in d.items() if word in n]; wrong = 0; count = {}
     with ThreadPoolExecutor(int(os.environ.get('PROCESSES', 2))) as pool:
         for kind, name, good, why in pool.map(trial, jobs): print(f"{'ok ' if good else 'BAD'} {kind} {name}: {why}", flush=True); wrong += not good; count[kind] = count.get(kind, 0) + good

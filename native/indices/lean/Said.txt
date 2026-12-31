@@ -1,0 +1,104 @@
+theorem Spi.spi_exists_unique : ∀ {n : Nat} (past : Fin n → Real) (x : Real), ExistsUnique fun (s : Real) => Spi.IsSpi n past x s
+theorem Spi.no_index_uncut : ∀ {n : Nat} (past : Fin n → Real), Eq (Spi.dryShare n past) (0 : Real) → ∀ (s : Real), Ne (Spi.N s) (Spi.H n past (0 : Real))
+theorem Spi.below_iff : ∀ {n : Nat} (past : Fin n → Real) (x s : Real) (h : Spi.IsSpi n past x s), Iff (LT.lt s (-3 / 2 : Real)) (LT.lt (Spi.H n past x) (Spi.N (-3 / 2 : Real)))
+theorem Spi.N_bounds : And (LT.lt (HDiv.hDiv (66807201 : Real) (HPow.hPow (10 : Real) (9 : Nat))) (Spi.N (-3 / 2 : Real)))
+    (LT.lt (Spi.N (-3 / 2 : Real)) (HDiv.hDiv (66807202 : Real) (HPow.hPow (10 : Real) (9 : Nat))))
+theorem Spi.never_low : ∀ {n : Nat} (past : Fin n → Real),
+    LT.lt (0 : Nat) n →
+      ∀ (x s : Real) (h : Spi.IsSpi n past x s),
+        LE.le (HDiv.hDiv (66807202 : Real) (HPow.hPow (10 : Real) (9 : Nat))) (Spi.dryShare n past) → LE.le (-3 / 2 : Real) s
+theorem Spi.low_is_right : ∀ {n : Nat} (past : Fin n → Real),
+    LT.lt (0 : Nat) n →
+      ∀ (x s : Real) (h : Spi.IsSpi n past x s) (dry w g : Nat),
+        Eq w (Finset.card (Spi.wet n past)) →
+          Eq (HAdd.hAdd dry w) n →
+            LE.le (ite (LT.lt (0 : Real) x) (Spi.G n past x) (0 : Real)) (HDiv.hDiv (Nat.cast g) (HPow.hPow (10 : Real) (9 : Nat))) →
+              LT.lt (HAdd.hAdd (HMul.hMul (HPow.hPow (10 : Nat) (9 : Nat)) dry) (HMul.hMul g w)) (HMul.hMul (66807201 : Nat) n) → LT.lt s (-3 / 2 : Real)
+theorem Spi.not_low_is_right : ∀ {n : Nat} (past : Fin n → Real),
+    LT.lt (0 : Nat) n →
+      ∀ (x s : Real) (h : Spi.IsSpi n past x s) (dry w g : Nat),
+        Eq w (Finset.card (Spi.wet n past)) →
+          Eq (HAdd.hAdd dry w) n →
+            LE.le (HDiv.hDiv (Nat.cast g) (HPow.hPow (10 : Real) (9 : Nat))) (ite (LT.lt (0 : Real) x) (Spi.G n past x) (0 : Real)) →
+              LE.le (HMul.hMul (66807202 : Nat) n) (HAdd.hAdd (HMul.hMul (HPow.hPow (10 : Nat) (9 : Nat)) dry) (HMul.hMul g w)) → LE.le (-3 / 2 : Real) s
+theorem Spi.gap_pos_iff : ∀ {n : Nat} (past : Fin n → Real),
+    LT.lt (0 : Nat) (Finset.card (Spi.wet n past)) →
+      Iff (LT.lt (0 : Real) (Spi.gap n past))
+        (Exists fun (i : Fin n) =>
+          And (Membership.mem (Spi.wet n past) i) (Exists fun (j : Fin n) => And (Membership.mem (Spi.wet n past) j) (Ne (past i) (past j))))
+theorem Spi.unit_free : ∀ {n : Nat} {past : Fin n → Real} {c : Real},
+    LT.lt (0 : Real) c →
+      ∀ (h : Spi.HasSpi n past) (x s : Real), Iff (Spi.IsSpi n (fun (i : Fin n) => HMul.hMul c (past i)) (HMul.hMul c x) s) (Spi.IsSpi n past x s)
+theorem Spi.cut_changes_nothing : ∀ (h c : Real), LT.lt 1e-6 c → LT.lt c 0.999999 → Iff (LT.lt (Min.min (Max.max h 1e-6) 0.999999) c) (LT.lt h c)
+theorem Indices.start_eq : ∀ (y : Int) (w : Nat),
+    LE.le (1 : Nat) w →
+      LE.le w (53 : Nat) →
+        Eq (HAdd.hAdd (Envspec.newYear y) (HSub.hSub (Indices.start (Nat.cast (Envspec.leapDay y)) (Nat.cast w)) (1 : Int))) (Envspec.Weeks.weekStart y w)
+def Envspec.Weeks.lengthAt : Int → Nat → Nat :=
+  fun (y : Int) (i : Nat) => ite (Eq i (8 : Nat)) (HAdd.hAdd (7 : Nat) (Envspec.leapDay y)) (ite (Eq i (51 : Nat)) (8 : Nat) (7 : Nat))
+def Envspec.Weeks.weekStart : Int → Nat → Int :=
+  fun (y : Int) (w : Nat) => Envspec.blockStart (Envspec.newYear y) (Envspec.Weeks.lengthAt y) (HSub.hSub w (1 : Nat))
+def Envspec.blockStart : Int → (Nat → Nat) → Nat → Int :=
+  fun (first : Int) (len : Nat → Nat) (x : Nat) => Nat.brecOn x (Envspec.blockStart._f first len)
+def Envspec.blockStart._f : Int → (Nat → Nat) → (x : Nat) → Nat.below x → Int :=
+  fun (first : Int) (len : Nat → Nat) (x : Nat) (f : Nat.below x) =>
+    @Envspec.blockStart.match_1 (fun (x : Nat) => Nat.below x → Int) x (fun (_ : Unit) (x : Nat.below (0 : Nat)) => first)
+      (fun (n : Nat) (x : Nat.below (Nat.succ n)) => HAdd.hAdd x.1 (Nat.cast (len n))) f
+def Envspec.blockStart.match_1 [u_1] : (motive : Nat → Sort u_1) → (x : Nat) → (Unit → motive (0 : Nat)) → ((n : Nat) → motive (Nat.succ n)) → motive x :=
+  fun (motive : Nat → Sort u_1) (x : Nat) (h_1 : Unit → motive (0 : Nat)) (h_2 : (n : Nat) → motive (Nat.succ n)) =>
+    Nat.casesOn x (h_1 Unit.unit) fun (n : Nat) => h_2 n
+def Envspec.isLeap : Int → Bool :=
+  fun (y : Int) =>
+    Bool.and (Decidable.decide (Eq (HMod.hMod y (4 : Int)) (0 : Int)))
+      (Bool.or (Decidable.decide (Ne (HMod.hMod y (100 : Int)) (0 : Int))) (Decidable.decide (Eq (HMod.hMod y (400 : Int)) (0 : Int))))
+def Envspec.leapDay : Int → Nat :=
+  fun (y : Int) => ite (Eq (Envspec.isLeap y) Bool.true) (1 : Nat) (0 : Nat)
+def Envspec.newYear : Int → Int :=
+  fun (y : Int) =>
+    HAdd.hAdd
+      (HAdd.hAdd
+        (HSub.hSub (HAdd.hAdd (HMul.hMul (365 : Int) (HSub.hSub y (1 : Int))) (HDiv.hDiv (HSub.hSub y (1 : Int)) (4 : Int)))
+          (HDiv.hDiv (HSub.hSub y (1 : Int)) (100 : Int)))
+        (HDiv.hDiv (HSub.hSub y (1 : Int)) (400 : Int)))
+      (1 : Int)
+def Indices.start : Int → Int → Int :=
+  fun (l w : Int) =>
+    ite (LE.le w (9 : Int)) (HAdd.hAdd (HMul.hMul (7 : Int) (HSub.hSub w (1 : Int))) (1 : Int))
+      (ite (LE.le w (52 : Int)) (HAdd.hAdd (HAdd.hAdd (64 : Int) l) (HMul.hMul (7 : Int) (HSub.hSub w (10 : Int)))) (HAdd.hAdd (366 : Int) l))
+def Spi.G : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) =>
+    StieltjesFunction.toFun (ProbabilityTheory.cdf (ProbabilityTheory.gammaMeasure (Spi.shape n past) (HDiv.hDiv (1 : Real) (Spi.scale n past)))) x
+def Spi.H : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) =>
+    HAdd.hAdd (Spi.dryShare n past) (HMul.hMul (HSub.hSub (1 : Real) (Spi.dryShare n past)) (ite (LT.lt (0 : Real) x) (Spi.G n past x) (0 : Real)))
+def Spi.HasSpi : {n : Nat} → (Fin n → Real) → Prop :=
+  fun {n : Nat} (past : Fin n → Real) =>
+    And (LE.le (3 : Nat) (Finset.card (Spi.wet n past)))
+      (Exists fun (i : Fin n) =>
+        And (Membership.mem (Spi.wet n past) i) (Exists fun (j : Fin n) => And (Membership.mem (Spi.wet n past) j) (Ne (past i) (past j))))
+def Spi.IsSpi : {n : Nat} → (Fin n → Real) → Real → Real → Prop :=
+  fun {n : Nat} (past : Fin n → Real) (x s : Real) => Eq (Spi.N s) (Spi.cutH n past x)
+def Spi.N : Real → Real :=
+  fun (s : Real) => StieltjesFunction.toFun (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal (0 : Real) (1 : NNReal))) s
+def Spi.cutH : {n : Nat} → (Fin n → Real) → Real → Real :=
+  fun {n : Nat} (past : Fin n → Real) (x : Real) => Min.min (Max.max (Spi.H n past x) 1e-6) 0.999999
+def Spi.dryShare : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (HSub.hSub (Nat.cast n) (Nat.cast (Finset.card (Spi.wet n past)))) (Nat.cast n)
+def Spi.gap : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) =>
+    HSub.hSub (Real.log (Spi.mean n past))
+      (HDiv.hDiv (Finset.sum (Spi.wet n past) fun (i : Fin n) => Real.log (past i)) (Nat.cast (Finset.card (Spi.wet n past))))
+def Spi.mean : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (Finset.sum (Spi.wet n past) fun (i : Fin n) => past i) (Nat.cast (Finset.card (Spi.wet n past)))
+def Spi.scale : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) => HDiv.hDiv (Spi.mean n past) (Spi.shape n past)
+def Spi.shape : {n : Nat} → (Fin n → Real) → Real :=
+  fun {n : Nat} (past : Fin n → Real) =>
+    HDiv.hDiv (HAdd.hAdd (1 : Real) (Real.sqrt (HAdd.hAdd (1 : Real) (HDiv.hDiv (HMul.hMul (4 : Real) (Spi.gap n past)) (3 : Real)))))
+      (HMul.hMul (4 : Real) (Spi.gap n past))
+theorem Spi.shape._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (3 : Nat) (1 : Nat))
+theorem Spi.shape._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (2 : Nat) (1 : Nat))
+def Spi.wet : {n : Nat} → (Fin n → Real) → Finset (Fin n) :=
+  fun {n : Nat} (past : Fin n → Real) => Finset.filter (fun (x : Fin n) => LT.lt (0 : Real) (past x)) Finset.univ
+written by the translator, and in no statement: []
+checksum with nothing left out: cc600321f4f3d3b33e4a5511828f7807f2bb9e088ffc482ab08e4b6f147151c3

@@ -1,7 +1,9 @@
 """Checks the proofs in Lean: python3 -I water_use/lean/check.py. Takes no network.
 air.ml is written in Lean by translate.py, Air.lean proves what its numbers are, and Results.lean says what has to be
 proved. What Mathlib has not built in .tools/mathlib-local is unpacked from the archives in ~/.cache/mathlib to
-build/water_use/mathlib, and removed at the end unless `keep` is given. FILE=PATH takes another file instead, for tests."""
+build/water_use/mathlib, and removed at the end unless `keep` is given. FILE=PATH takes another file instead, for tests.
+At the end ../../lean/look.py compares what the theorems and the translated definitions say, as Lean has read them, with Said.txt. After a wanted change
+the new text is said.txt in the folder with the compiled files, to be read before it is kept."""
 import os, pathlib, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; out = root / 'native/build/water_use'; to = out / 'mathlib'
 source = root / '.tools/mathlib-local/mathlib'; cache = pathlib.Path.home() / '.cache/mathlib'
@@ -49,6 +51,12 @@ def lean(file, made, axioms=0):
     found = re.findall(r'depends on axioms: \[([^\]]*)\]', text)
     return (r.returncode == 0 and 'sorry' not in text and 'warning' not in text and len(found) == axioms
         and all(set(re.split(r',\s*', f)) <= PLAIN for f in found))
+def looked(folder, results):
+    """What is wrong with what Lean has read, by ../../lean/look.py. Its text is read, so that no compiled file can stand for it."""
+    path = root / 'native' / 'lean/look.py'; look = {'__name__': 'look', '__file__': str(path)}; exec(compile(path.read_text(), str(path), 'exec'), look)
+    wrong = look['looked'](tools / 'lean', [to / '.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')], folder, ['Spec', 'Air', 'Results'], ['Spec'], re.findall(r'^#print axioms (\S+)', results.read_text(), re.M), here / 'Said.txt')
+    if wrong: print('error:', wrong)
+    return not wrong
 if __name__ == '__main__':
     if not (to / 'done').exists(): unpack()
     made = out / 'lean'; made.mkdir(exist_ok=True); other = dict(a.split('=') for a in sys.argv[1:] if '=' in a)
@@ -56,6 +64,6 @@ if __name__ == '__main__':
     spec = made / 'Spec.lean'; r = subprocess.run([sys.executable, here / 'translate.py', root / '.tools/vox/_install/bin/ocamlopt', file('air.ml', here.parent)], capture_output=True, text=True)
     spec.write_text(r.stdout); print(r.stderr, end='')
     ok = r.returncode == 0 and all([words('Spec.lean', r.stdout), *(words(n, file(n).read_text()) for n in ('Air.lean', 'Results.lean'))])
-    ok = ok and lean(spec, made) and lean(file('Air.lean'), made) and lean(file('Results.lean'), made, axioms=4)
+    ok = ok and lean(spec, made) and lean(file('Air.lean'), made) and lean(file('Results.lean'), made, axioms=4) and looked(made, file('Results.lean'))
     if 'keep' not in sys.argv: shutil.rmtree(to)
     print('all proved' if ok else 'FAILED'); sys.exit(not ok)

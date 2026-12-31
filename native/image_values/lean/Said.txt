@@ -1,0 +1,267 @@
+theorem Results.kernel_right : Asked.kernel_right
+theorem Results.kernel_between : Asked.kernel_between
+theorem Results.kernel_open : Asked.kernel_open
+theorem Results.kernel_far : Asked.kernel_far
+theorem Results.tanh_grows : Asked.tanh_grows
+theorem Results.kernel_range : Asked.kernel_range
+theorem Results.kernel_grows : Asked.kernel_grows
+theorem Results.root_right : Asked.root_right
+theorem Results.bands_right : Asked.bands_right
+theorem Results.kernel_of_bands : Asked.kernel_of_bands
+theorem Results.root_of_bands : Asked.root_of_bands
+def Asked.apart : Int → Int → Int → Int → Real :=
+  fun (p s q r : Int) =>
+    HDiv.hDiv (HSub.hSub (HDiv.hDiv (Int.cast p) (Int.cast s)) (HDiv.hDiv (Int.cast q) (Int.cast r)))
+      (HAdd.hAdd (HDiv.hDiv (Int.cast p) (Int.cast s)) (HDiv.hDiv (Int.cast q) (Int.cast r)))
+def Asked.bands_right : Prop :=
+  ∀ (p s q r : Int),
+    LT.lt (0 : Int) s →
+      LT.lt (0 : Int) r →
+        And (Eq (HDiv.hDiv (Int.cast (Values.Vox.top_less p s q r)) (Int.cast (Values.Vox.top_plus p s q r))) (Asked.apart p s q r))
+          (And
+            (Iff (Eq (Values.Vox.top_plus p s q r) (0 : Int))
+              (Eq (HAdd.hAdd (HDiv.hDiv (Int.cast p) (Int.cast s)) (HDiv.hDiv (Int.cast q) (Int.cast r))) (0 : Real)))
+            (And
+              (Eq (HDiv.hDiv (Int.cast (Values.Vox.top_wide p s r)) (Int.cast (Values.Vox.low_both s r)))
+                (HAdd.hAdd (HMul.hMul (2 : Real) (HDiv.hDiv (Int.cast p) (Int.cast s))) (1 : Real)))
+              (And
+                (Eq (HDiv.hDiv (Int.cast (Values.Vox.top_square p s q r)) (HPow.hPow (Int.cast (Values.Vox.low_both s r)) (2 : Nat))) (Asked.under_root p s q r))
+                (And (Iff (LT.lt (Values.Vox.top_square p s q r) (0 : Int)) (LT.lt (Asked.under_root p s q r) (0 : Real)))
+                  (LT.lt (0 : Int) (Values.Vox.low_both s r))))))
+def Asked.good : Int → Int → Int → Prop :=
+  fun (m a b : Int) => And (Ne m (0 : Int)) (And (LE.le (1 : Int) a) (And (LE.le a (1000000000 : Int)) (And (LE.le (1 : Int) b) (LE.le b (1000000000 : Int)))))
+def Asked.kernel : Int → Int → Int → Int → Real :=
+  fun (n m a b : Int) => HDiv.hDiv (HMul.hMul (Real.tanh (HPow.hPow (HDiv.hDiv (Int.cast n) (Int.cast m)) (2 : Nat))) (Int.cast a)) (Int.cast b)
+def Asked.kernel_between : Prop :=
+  ∀ (n m a b : Int) (a_1 : Asked.good m a b),
+    And (LE.le (Values.Vox.low_figure n m a b) (Asked.nearest (Asked.kernel n m a b)))
+      (LE.le (Asked.nearest (Asked.kernel n m a b)) (Values.Vox.high_figure n m a b))
+def Asked.kernel_far : Prop :=
+  ∀ (n m a b : Int),
+    LE.le (HMul.hMul (16 : Int) (HPow.hPow m (2 : Nat))) (HPow.hPow n (2 : Nat)) → Eq (Values.Vox.low_figure n m a b) (Values.Vox.high_figure n m a b)
+def Asked.kernel_grows : Prop :=
+  ∀ (n m p q a b : Int) (a_1 : Asked.good m a b) (a_2 : Asked.good q a b),
+    LE.le (HPow.hPow (HDiv.hDiv (Int.cast n) (Int.cast m)) (2 : Nat)) (HPow.hPow (HDiv.hDiv (Int.cast p) (Int.cast q)) (2 : Nat)) →
+      Eq (Values.Vox.low_figure n m a b) (Values.Vox.high_figure n m a b) →
+        Eq (Values.Vox.low_figure p q a b) (Values.Vox.high_figure p q a b) → LE.le (Values.Vox.low_figure n m a b) (Values.Vox.low_figure p q a b)
+def Asked.kernel_of_bands : Prop :=
+  ∀ (p s q r a b : Int),
+    LT.lt (0 : Int) s →
+      LT.lt (0 : Int) r →
+        ∀ (a_3 : Asked.good (Values.Vox.top_plus p s q r) a b),
+          Eq (Values.Vox.low_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b)
+              (Values.Vox.high_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b) →
+            Eq (Values.Vox.low_figure (Values.Vox.top_less p s q r) (Values.Vox.top_plus p s q r) a b)
+              (Asked.nearest (HDiv.hDiv (HMul.hMul (Real.tanh (HPow.hPow (Asked.apart p s q r) (2 : Nat))) (Int.cast a)) (Int.cast b)))
+def Asked.kernel_open : Prop :=
+  ∀ (n m a b : Int) (a_1 : Asked.good m a b),
+    Ne (Values.Vox.low_figure n m a b) (Values.Vox.high_figure n m a b) →
+      Exists fun (k : Int) =>
+        LE.le (abs (HSub.hSub (Asked.kernel n m a b) (HAdd.hAdd (Int.cast k) (1 / 2 : Real)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (30 : Nat)))
+theorem Asked.kernel_open._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Asked.kernel_range : Prop :=
+  ∀ (n m a b : Int) (a_1 : Asked.good m a b),
+    Eq (Values.Vox.low_figure n m a b) (Values.Vox.high_figure n m a b) →
+      And (LE.le (0 : Int) (Values.Vox.low_figure n m a b)) (LE.le (Values.Vox.low_figure n m a b) (Asked.nearest (HDiv.hDiv (Int.cast a) (Int.cast b))))
+def Asked.kernel_right : Prop :=
+  ∀ (n m a b : Int) (a_1 : Asked.good m a b),
+    Eq (Values.Vox.low_figure n m a b) (Values.Vox.high_figure n m a b) → Eq (Values.Vox.low_figure n m a b) (Asked.nearest (Asked.kernel n m a b))
+def Asked.nearest : Real → Int :=
+  fun (v : Real) => Int.floor (HAdd.hAdd v (1 / 2 : Real))
+theorem Asked.nearest._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Asked.root_of_bands : Prop :=
+  ∀ (p s q r a b k : Int),
+    LT.lt (0 : Int) s →
+      LT.lt (0 : Int) r →
+        LT.lt (0 : Int) a →
+          LT.lt (0 : Int) b →
+            LE.le (0 : Real) (Asked.under_root p s q r) →
+              Iff (Eq (Values.Vox.is_largest a b (Values.Vox.top_wide p s r) (Values.Vox.low_both s r) (Values.Vox.top_square p s q r) k) Bool.true)
+                (Eq k
+                  (Asked.nearest
+                    (HDiv.hDiv
+                      (HMul.hMul
+                        (HDiv.hDiv
+                          (HSub.hSub (HAdd.hAdd (HMul.hMul (2 : Real) (HDiv.hDiv (Int.cast p) (Int.cast s))) (1 : Real)) (Real.sqrt (Asked.under_root p s q r)))
+                          (2 : Real))
+                        (Int.cast a))
+                      (Int.cast b))))
+def Asked.root_right : Prop :=
+  ∀ (a b d g u k : Int),
+    LT.lt (0 : Int) a →
+      LT.lt (0 : Int) b →
+        LT.lt (0 : Int) g →
+          LE.le (0 : Int) u →
+            Iff (Eq (Values.Vox.is_largest a b d g u k) Bool.true)
+              (Eq k
+                (Asked.nearest
+                  (HDiv.hDiv
+                    (HMul.hMul
+                      (HDiv.hDiv (HSub.hSub (HDiv.hDiv (Int.cast d) (Int.cast g)) (Real.sqrt (HDiv.hDiv (Int.cast u) (HPow.hPow (Int.cast g) (2 : Nat)))))
+                        (2 : Real))
+                      (Int.cast a))
+                    (Int.cast b))))
+def Asked.tanh_grows : Prop :=
+  And (∀ (x y : Real), LT.lt x y → LT.lt (Real.tanh x) (Real.tanh y))
+    (And (∀ (x : Real), LT.lt (Real.tanh x) (1 : Real)) (∀ (x : Real), LE.le (0 : Real) (Real.tanh (HPow.hPow x (2 : Nat)))))
+def Asked.under_root : Int → Int → Int → Int → Real :=
+  fun (p s q r : Int) =>
+    HSub.hSub (HPow.hPow (HAdd.hAdd (HMul.hMul (2 : Real) (HDiv.hDiv (Int.cast p) (Int.cast s))) (1 : Real)) (2 : Nat))
+      (HMul.hMul (8 : Real) (HSub.hSub (HDiv.hDiv (Int.cast p) (Int.cast s)) (HDiv.hDiv (Int.cast q) (Int.cast r))))
+theorem Asked.under_root._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (7 : Nat) (1 : Nat))
+def Values.Vox.far : Int → Int → Bool :=
+  fun (n m : Int) => Decidable.decide (LE.le (HMul.hMul (16 : Int) (HMul.hMul m m)) (HMul.hMul n n))
+def Values.Vox.far_figure : Int → Int → Int :=
+  fun (a b : Int) => HDiv.hDiv (HSub.hSub (HAdd.hAdd (HMul.hMul (2 : Int) a) b) (1 : Int)) (HMul.hMul (2 : Int) b)
+def Values.Vox.figure_from : Int → Int → Int → Int :=
+  fun (h a b : Int) =>
+    HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) (HMul.hMul a (HSub.hSub h Values.Vox.unit60))) (HMul.hMul b (HAdd.hAdd h Values.Vox.unit60)))
+      (HMul.hMul (2 : Int) (HMul.hMul b (HAdd.hAdd h Values.Vox.unit60)))
+def Values.Vox.high_exp : Int → Int → Int :=
+  fun (n m : Int) => Values.Vox.high_power (Values.Vox.high_sum (HAdd.hAdd (Values.Vox.part n m) (1 : Int)) (1 : Int) (60 : Int)) (5 : Int)
+def Values.Vox.high_figure : Int → Int → Int → Int → Int :=
+  fun (n m a b : Int) => ite (Eq (Values.Vox.far n m) Bool.true) (Values.Vox.far_figure a b) (Values.Vox.figure_from (Values.Vox.high_exp n m) a b)
+def Values.Vox.high_power : Int → Int → Int :=
+  fun (h n : Int) => Values.Vox.high_power._unary (PSigma.mk h n)
+def Values.Vox.high_power._unary : (_ : Int) ×' Int → Int :=
+  WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n)
+    fun (_x : (_ : Int) ×' Int)
+      (a :
+        (y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y _x → Int) =>
+    PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+      ((y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y _x → Int) →
+        Int)
+      _x
+      (fun (h n : Int)
+          (a :
+            (y : (_ : Int) ×' Int) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y (PSigma.mk h n) →
+                Int) =>
+        if h_ : LE.le n (0 : Int) then h
+        else
+          a (PSigma.mk (HAdd.hAdd (HDiv.hDiv (HMul.hMul h h) Values.Vox.unit60) (1 : Int)) (HSub.hSub n (1 : Int)))
+            (Values.Vox.high_power._unary._proof_1 h n h_))
+      a
+theorem Values.Vox.high_power._unary._proof_1 : ∀ (h n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd (HDiv.hDiv (HMul.hMul h h) Values.Vox.unit60) (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk h n)
+def Values.Vox.high_sum : Int → Int → Int → Int :=
+  fun (u j n : Int) => Values.Vox.high_sum._unary u (PSigma.mk j n)
+def Values.Vox.high_sum._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (u : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (j n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y (PSigma.mk j n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then HMul.hMul (2 : Int) Values.Vox.unit60
+          else
+            HAdd.hAdd
+              (HAdd.hAdd Values.Vox.unit60
+                (HDiv.hDiv (HMul.hMul u (a (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (Values.Vox.high_sum._unary._proof_1 j n h_)))
+                  (HMul.hMul j Values.Vox.unit60)))
+              (1 : Int))
+        a
+theorem Values.Vox.high_sum._unary._proof_1 : ∀ (j n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk j n)
+def Values.Vox.is_largest : Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b d g u k : Int) =>
+    Decidable.decide (And (Eq (Values.Vox.up_to a b d g u k) Bool.true) (Not (Eq (Values.Vox.up_to a b d g u (HAdd.hAdd k (1 : Int))) Bool.true)))
+def Values.Vox.low_both : Int → Int → Int :=
+  fun (s r : Int) => HMul.hMul s r
+def Values.Vox.low_exp : Int → Int → Int :=
+  fun (n m : Int) => Values.Vox.low_power (Values.Vox.low_sum (Values.Vox.part n m) (1 : Int) (60 : Int)) (5 : Int)
+def Values.Vox.low_figure : Int → Int → Int → Int → Int :=
+  fun (n m a b : Int) => ite (Eq (Values.Vox.far n m) Bool.true) (Values.Vox.far_figure a b) (Values.Vox.figure_from (Values.Vox.low_exp n m) a b)
+def Values.Vox.low_power : Int → Int → Int :=
+  fun (h n : Int) => Values.Vox.low_power._unary (PSigma.mk h n)
+def Values.Vox.low_power._unary : (_ : Int) ×' Int → Int :=
+  WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n)
+    fun (_x : (_ : Int) ×' Int)
+      (a :
+        (y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y _x → Int) =>
+    PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+      ((y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y _x → Int) →
+        Int)
+      _x
+      (fun (h n : Int)
+          (a :
+            (y : (_ : Int) ×' Int) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n) y (PSigma.mk h n) →
+                Int) =>
+        if h_ : LE.le n (0 : Int) then h
+        else a (PSigma.mk (HDiv.hDiv (HMul.hMul h h) Values.Vox.unit60) (HSub.hSub n (1 : Int))) (Values.Vox.low_power._unary._proof_1 h n h_))
+      a
+theorem Values.Vox.low_power._unary._proof_1 : ∀ (h n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (h n : Int) => Int.toNat n)
+        (PSigma.mk (HDiv.hDiv (HMul.hMul h h) Values.Vox.unit60) (HSub.hSub n (1 : Int))) (PSigma.mk h n)
+def Values.Vox.low_sum : Int → Int → Int → Int :=
+  fun (u j n : Int) => Values.Vox.low_sum._unary u (PSigma.mk j n)
+def Values.Vox.low_sum._unary : Int → (_ : Int) ×' Int → Int :=
+  fun (u : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y _x → Int) →
+          Int)
+        _x
+        (fun (j n : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n) y (PSigma.mk j n) →
+                  Int) =>
+          if h_ : LE.le n (0 : Int) then Values.Vox.unit60
+          else
+            HAdd.hAdd Values.Vox.unit60
+              (HDiv.hDiv (HMul.hMul u (a (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (Values.Vox.low_sum._unary._proof_1 j n h_)))
+                (HMul.hMul j Values.Vox.unit60)))
+        a
+theorem Values.Vox.low_sum._unary._proof_1 : ∀ (j n : Int),
+    Not (LE.le n (0 : Int)) →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j n : Int) => Int.toNat n)
+        (PSigma.mk (HAdd.hAdd j (1 : Int)) (HSub.hSub n (1 : Int))) (PSigma.mk j n)
+def Values.Vox.part : Int → Int → Int :=
+  fun (n m : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul n n) Values.Vox.unit60) (HMul.hMul (16 : Int) (HMul.hMul m m))
+def Values.Vox.top_less : Int → Int → Int → Int → Int :=
+  fun (p s q r : Int) => HSub.hSub (HMul.hMul p r) (HMul.hMul q s)
+def Values.Vox.top_plus : Int → Int → Int → Int → Int :=
+  fun (p s q r : Int) => HAdd.hAdd (HMul.hMul p r) (HMul.hMul q s)
+def Values.Vox.top_square : Int → Int → Int → Int → Int :=
+  fun (p s q r : Int) =>
+    HSub.hSub (HMul.hMul (Values.Vox.top_wide p s r) (Values.Vox.top_wide p s r))
+      (HMul.hMul (8 : Int) (HMul.hMul (Values.Vox.top_less p s q r) (Values.Vox.low_both s r)))
+def Values.Vox.top_wide : Int → Int → Int → Int :=
+  fun (p s r : Int) => HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) p) s) r
+def Values.Vox.turn : Int → Int → Int → Int → Int → Int :=
+  fun (a b d g k : Int) => HSub.hSub (HMul.hMul a d) (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) k) (1 : Int)) (HMul.hMul b g))
+def Values.Vox.unit60 : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Values.Vox.up_to : Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b d g u k : Int) =>
+    Decidable.decide
+      (And (LE.le (0 : Int) (Values.Vox.turn a b d g k))
+        (LE.le (HMul.hMul (HMul.hMul a a) u) (HMul.hMul (Values.Vox.turn a b d g k) (Values.Vox.turn a b d g k))))
+written by the translator, and in no statement: [_private.Defs.0.PSigma.casesOn._arg_pusher]
+checksum with nothing left out: efd8b6dc6b0c5f172d5e1cd77fcbcf97ce3ac485f68e846694822f2fe57fcb81

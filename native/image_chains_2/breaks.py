@@ -13,6 +13,7 @@ READS and contract.ml. One of these laws has to refuse it with a counterexample.
 whether examples.py finds it as well.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 LEAN: in cosine_spec.ml or in the proofs of slopes/lean. lean/check.py has to refuse it. Mathlib has to be there: run slopes/lean/check.py keep first.
+SAID: in the statements of slopes/lean, with proofs that fit. lean/check.py has to say that Lean reads something else than Said.txt.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as POOL says. Each text to change has to be in its file exactly once,
@@ -34,8 +35,8 @@ def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
 RUN = {'the last line is left out': of('run')('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 9_000_000 then go later in'), 'a failure ends with 0': of('run')('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': of('run')('exit 1)', 'exit 3)'), 'OUT is opened first': of('run')("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': of('run')('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': of('run')('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/image_chains_2/'; TESTS = {'month': [f'{x}.py' for x in ('examples', 'effects', 'runner_test', 'long_lines', 'against_reference', 'model', 'marks', 'breaks', 'month/mistakes')], 'slopes': [f'slopes/{x}.py' for x in ('examples', 'effects', 'model', 'mistakes', 'lean/check')], 'crop': [f'crop/{x}.py' for x in ('examples', 'effects', 'model', 'mistakes')]}[PROGRAM]
-table = dict(of=of, law=law, D=D, LIBRARY=LIBRARY, LEAN={}); exec(compile((here / PROGRAM / 'mistakes.py').read_text(), 'mistakes.py', 'exec'), table)
-HEART, BOTH, SAME, LOOSE, ALIKE, LEAN = (table[x] for x in ('HEART', 'BOTH', 'SAME', 'LOOSE', 'ALIKE', 'LEAN')); PLAINLY = table.get('PLAINLY', {}); MODEL = table.get('MODEL', {}); READER = table.get('READER', {}); READS = table.get('READS', ()); BUILD = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS} | table['BUILD']
+table = dict(here=here, of=of, law=law, D=D, LIBRARY=LIBRARY, LEAN={}); exec(compile((here / PROGRAM / 'mistakes.py').read_text(), 'mistakes.py', 'exec'), table)
+HEART, BOTH, SAME, LOOSE, ALIKE, LEAN = (table[x] for x in ('HEART', 'BOTH', 'SAME', 'LOOSE', 'ALIKE', 'LEAN')); PLAINLY = table.get('PLAINLY', {}); MODEL = table.get('MODEL', {}); READER = table.get('READER', {}); READS = table.get('READS', ()); SAID = table.get('READ_BY_LEAN', {}); BUILD = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS} | table['BUILD']
 
 def altered(name, changes):
     texts = {}
@@ -130,9 +131,20 @@ def lean(kind, name, change):
     (dir / file).write_text(old + c if a is None else old.replace(a, c))
     with LEANS: r = subprocess.run([sys.executable, '-I', '-B', here / 'slopes/lean/check.py', 'keep', f'{file}={dir / file}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=7200)
     shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None); return r.returncode == 1 and said is not None and 'Traceback' not in r.stderr, f'lean/check.py: {said.replace(str(dir), "")[:150]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+def said(kind, name, changes):
+    """The check of lean/ with the changed statements and proofs in the place of ours."""
+    dir = folder(kind, name); texts = {}
+    for file, a, b in changes:
+        old = texts.get(file) or (here / 'slopes/lean' / file).read_text()
+        if old.count(a) != 1: sys.exit(f'{name}: {old.count(a)} times in {file}: {a[:80]}')
+        texts[file] = old.replace(a, b)
+    for f, t in texts.items(): (dir / f).write_text(t)
+    with LEANS: r = subprocess.run([sys.executable, '-I', '-B', here / 'slopes/lean' / 'check.py', 'keep', f'out={dir / "out"}', *(f'{f}={dir / f}' for f in texts)], capture_output=True, text=True)
+    shutil.rmtree(dir); line = next((l for l in r.stdout.split('\n') if 'something else than Said.txt' in l), None)
+    return r.returncode == 1 and line is not None, f'lean/check.py: {line[:150]}' if line else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for d in ('reference/image_chains_2', 'native/image_chains_2', 'native/image_chains', 'native/image_labels', 'native/image_fits', 'native/image_values', 'native/stored_forest', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    for d in ('reference/image_chains_2', 'native/image_chains_2', 'native/lean', 'native/image_chains', 'native/image_labels', 'native/image_fits', 'native/image_values', 'native/stored_forest', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -161,13 +173,13 @@ if __name__ == '__main__':
             if TEXT[x] not in (here / 'build.sh').read_text(): sys.exit(f'{x}.ml is not the one in build.sh: run build.sh first')
             continue
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[2] if len(sys.argv) > 2 else ''; kinds = (('MODEL', MODEL, modelled), ('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
+    part = sys.argv[2] if len(sys.argv) > 2 else ''; kinds = (('MODEL', MODEL, modelled), ('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('SAID', SAID, said), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     if not work: sys.exit(f'no mistake is named {part}')
     made = [re.sub(r'\W+', '_', f'{k} {n}') for k, d, _ in kinds for n in d]
     if twice := {x for x in made if made.count(x) > 1}: sys.exit(f'two mistakes would share a folder: {twice}')
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ is lean: continue
+        if f_ in (lean, said): continue
         if f_ is not build: altered(n, x)
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0

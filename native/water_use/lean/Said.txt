@@ -1,0 +1,155 @@
+theorem saturated : ∀ (w : Int),
+    LE.le (180000 : Int) w →
+      LE.le w (340000 : Int) →
+        LE.le
+          (abs
+            (HSub.hSub (HDiv.hDiv (Int.cast (Vox.saturation w)) (HPow.hPow (10 : Real) (9 : Nat)))
+              (HMul.hMul 611.2
+                (Real.exp
+                  (HDiv.hDiv (HMul.hMul 17.67 (HSub.hSub (HDiv.hDiv (Int.cast w) (1000 : Real)) 273.15))
+                    (HAdd.hAdd (HSub.hSub (HDiv.hDiv (Int.cast w) (1000 : Real)) 273.15) 243.5))))))
+          (HDiv.hDiv (2 : Real) (HPow.hPow (10 : Real) (9 : Nat)))
+theorem close_is_right : ∀ (sun ndvi warm cold damp press e tl th vl vh g : Int),
+    LE.le (180000 : Int) warm →
+      LE.le warm (340000 : Int) →
+        LE.le (0 : Int) damp →
+          LE.le (0 : Int) e →
+            LT.lt tl th →
+              LT.lt vl vh →
+                ∀ (a : Vox.close sun ndvi warm cold damp press e tl th vl vh g),
+                  And
+                    (LE.le
+                      (abs
+                        (HSub.hSub (Int.cast g)
+                          (growth (Int.cast sun) (Int.cast ndvi) (Int.cast warm) (Int.cast cold) (Int.cast damp) (Int.cast press) (Int.cast e) (Int.cast tl)
+                            (Int.cast th) (Int.cast vl) (Int.cast vh))))
+                      (1 : Real))
+                    (Eq
+                        (growth (Int.cast sun) (Int.cast ndvi) (Int.cast warm) (Int.cast cold) (Int.cast damp) (Int.cast press) (Int.cast e) (Int.cast tl)
+                          (Int.cast th) (Int.cast vl) (Int.cast vh))
+                        (0 : Real) →
+                      Eq g (0 : Int))
+theorem growth_told : ∀ (sun ndvi warm cold damp press e tl th vl vh s l t d p a v : Real),
+    LT.lt tl th →
+      LT.lt vl vh →
+        LT.lt (29650 : Real) warm →
+          LE.le (0 : Real) damp →
+            Or (And (LE.le sun (0 : Real)) (Eq s (0 : Real))) (And (LE.le (0 : Real) sun) (Eq s sun)) →
+              Or (And (LE.le (HMul.hMul (31 : Real) ndvi) (4200000 : Real)) (Eq l (0 : Real)))
+                  (Or
+                    (And (LE.le (4200000 : Real) (HMul.hMul (31 : Real) ndvi))
+                      (And (LE.le (HMul.hMul (31 : Real) ndvi) (29200000 : Real))
+                        (Eq (HMul.hMul (25000000 : Real) l) (HSub.hSub (HMul.hMul (31 : Real) ndvi) (4200000 : Real)))))
+                    (And (LE.le (29200000 : Real) (HMul.hMul (31 : Real) ndvi)) (Eq l (1 : Real)))) →
+                Or (And (LE.le (HSub.hSub cold (273150 : Real)) (HMul.hMul (10 : Real) tl)) (Eq t (0 : Real)))
+                    (Or
+                      (And (LE.le (HMul.hMul (10 : Real) tl) (HSub.hSub cold (273150 : Real)))
+                        (And (LE.le (HSub.hSub cold (273150 : Real)) (HMul.hMul (10 : Real) th))
+                          (Eq (HMul.hMul (HMul.hMul (10 : Real) (HSub.hSub th tl)) t) (HSub.hSub (HSub.hSub cold (273150 : Real)) (HMul.hMul (10 : Real) tl)))))
+                      (And (LE.le (HMul.hMul (10 : Real) th) (HSub.hSub cold (273150 : Real))) (Eq t (1 : Real)))) →
+                  Eq (HMul.hMul (HMul.hMul (100 : Real) (HSub.hSub warm (29650 : Real))) p) (HMul.hMul (1767 : Real) (HSub.hSub warm (273150 : Real))) →
+                    Eq (HMul.hMul (HAdd.hAdd (62200000 : Real) (HMul.hMul 0.378 damp)) a) (HMul.hMul press damp) →
+                      Or (And (LE.le (HMul.hMul 611.2 (Real.exp p)) a) (Eq v (0 : Real)))
+                          (And (LE.le a (HMul.hMul 611.2 (Real.exp p))) (Eq v (HSub.hSub (HMul.hMul 611.2 (Real.exp p)) a))) →
+                        Or (And (LE.le vh v) (Eq d (0 : Real)))
+                            (Or (And (LE.le vl v) (And (LE.le v vh) (Eq (HMul.hMul (HSub.hSub vh vl) d) (HSub.hSub vh v))))
+                              (And (LE.le v vl) (Eq d (1 : Real)))) →
+                          Eq (growth sun ndvi warm cold damp press e tl th vl vh)
+                            (HMul.hMul (HMul.hMul (HDiv.hDiv (HMul.hMul (HMul.hMul (HMul.hMul 38.88 s) l) e) (1000 : Real)) t) d)
+theorem freezing : Eq (Air.es (273150 : Real)) 611.2
+def Air.es : Real → Real :=
+  fun (warm : Real) =>
+    have c := HSub.hSub (HDiv.hDiv warm (1000 : Real)) 273.15;
+    HMul.hMul 611.2 (Real.exp (HDiv.hDiv (HMul.hMul 17.67 c) (HAdd.hAdd c 243.5)))
+theorem Air.es._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+def Vox.above : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int :=
+  fun (es sun ndvi cold damp press e tlow thigh vlow vhigh : Int) =>
+    HMul.hMul (HMul.hMul (HMul.hMul (Vox.light sun e) (Vox.leaf ndvi)) (Vox.mild cold tlow thigh)) (Vox.damp_air es damp press vlow vhigh)
+def Vox.away : Int → Int :=
+  fun (warm : Int) => ite (LT.lt warm (273150 : Int)) (HSub.hSub (273150 : Int) warm) (HSub.hSub warm (273150 : Int))
+def Vox.below : Int → Int → Int → Int → Int → Int :=
+  fun (damp tlow thigh vlow vhigh : Int) =>
+    HMul.hMul (HMul.hMul (HMul.hMul (100000 : Int) (25000000 : Int)) (HMul.hMul (10 : Int) (HSub.hSub thigh tlow)))
+      (HMul.hMul (HMul.hMul (HSub.hSub vhigh vlow) (1000000000 : Int)) (Vox.moist damp))
+def Vox.clamp : Int → Int → Int :=
+  fun (x top : Int) => ite (LT.lt x (0 : Int)) (0 : Int) (ite (LT.lt top x) top x)
+def Vox.close : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Prop :=
+  fun (sun ndvi warm cold damp press e tlow thigh vlow vhigh g : Int) =>
+    And (And (LE.le (0 : Int) g) (LE.le g (99610560 : Int)))
+      (And
+        (LE.le (Vox.above (HSub.hSub (Vox.saturation warm) (2 : Int)) sun ndvi cold damp press e tlow thigh vlow vhigh)
+          (HMul.hMul (HAdd.hAdd g (1 : Int)) (Vox.below damp tlow thigh vlow vhigh)))
+        (And
+          (LE.le (HMul.hMul (HSub.hSub g (1 : Int)) (Vox.below damp tlow thigh vlow vhigh))
+            (Vox.above (HAdd.hAdd (Vox.saturation warm) (2 : Int)) sun ndvi cold damp press e tlow thigh vlow vhigh))
+          (Or (LT.lt (0 : Int) (Vox.above (HAdd.hAdd (Vox.saturation warm) (2 : Int)) sun ndvi cold damp press e tlow thigh vlow vhigh)) (Eq g (0 : Int)))))
+def Vox.damp_air : Int → Int → Int → Int → Int → Int :=
+  fun (es damp press vlow vhigh : Int) =>
+    have lack := HSub.hSub (HMul.hMul es (Vox.moist damp)) (HMul.hMul (HMul.hMul (1000000000000 : Int) press) damp);
+    Vox.clamp (HSub.hSub (HMul.hMul (HMul.hMul vhigh (1000000000 : Int)) (Vox.moist damp)) (ite (LT.lt lack (0 : Int)) (0 : Int) lack))
+      (HMul.hMul (HMul.hMul (HSub.hSub vhigh vlow) (1000000000 : Int)) (Vox.moist damp))
+def Vox.later_steps : (up : Prop) → [Decidable up] → Int → Int :=
+  fun (up : Prop) [inst : Decidable up] (y : Int) =>
+    Vox.step up inst y (8 : Int)
+      (Vox.step up inst y (9 : Int)
+        (Vox.step up inst y (10 : Int) (Vox.step up inst y (11 : Int) (Vox.step up inst y (12 : Int) (Vox.step up inst y (13 : Int) (10000000000000000 : Int))))))
+def Vox.leaf : Int → Int :=
+  fun (ndvi : Int) => Vox.clamp (HSub.hSub (HMul.hMul (31 : Int) ndvi) (4200000 : Int)) (25000000 : Int)
+def Vox.light : Int → Int → Int :=
+  fun (sun e : Int) => HMul.hMul (HMul.hMul (3888 : Int) (ite (LT.lt sun (0 : Int)) (0 : Int) sun)) e
+def Vox.mild : Int → Int → Int → Int :=
+  fun (cold tlow thigh : Int) => Vox.clamp (HSub.hSub (HSub.hSub cold (273150 : Int)) (HMul.hMul (10 : Int) tlow)) (HMul.hMul (10 : Int) (HSub.hSub thigh tlow))
+def Vox.moist : Int → Int :=
+  fun (damp : Int) => HAdd.hAdd (62200000000 : Int) (HMul.hMul (378 : Int) damp)
+def Vox.part : Int → Int :=
+  fun (warm : Int) =>
+    HDiv.hDiv (HMul.hMul (HMul.hMul (1767 : Int) (Vox.away warm)) (10000000000000000 : Int)) (HMul.hMul (3200 : Int) (HSub.hSub warm (29650 : Int)))
+def Vox.power : Int → Int :=
+  fun (warm : Int) =>
+    Vox.squared (Vox.squared (Vox.squared (Vox.squared (Vox.squared (Vox.series (LE.le (273150 : Int) warm) (Int.decLe (273150 : Int) warm) (Vox.part warm))))))
+def Vox.saturation : Int → Int :=
+  fun (warm : Int) => HDiv.hDiv (HMul.hMul (6112 : Int) (Vox.power warm)) (100000000 : Int)
+def Vox.series : (up : Prop) → [Decidable up] → Int → Int :=
+  fun (up : Prop) [inst : Decidable up] (y : Int) =>
+    Vox.step up inst y (1 : Int)
+      (Vox.step up inst y (2 : Int)
+        (Vox.step up inst y (3 : Int)
+          (Vox.step up inst y (4 : Int)
+            (Vox.step up inst y (5 : Int) (Vox.step up inst y (6 : Int) (Vox.step up inst y (7 : Int) (Vox.later_steps up inst y)))))))
+def Vox.squared : Int → Int :=
+  fun (r : Int) => HDiv.hDiv (HMul.hMul r r) (10000000000000000 : Int)
+def Vox.step : (up : Prop) → [Decidable up] → Int → Int → Int → Int :=
+  fun (up : Prop) [Decidable up] (y k r : Int) =>
+    ite up (HAdd.hAdd (10000000000000000 : Int) (HDiv.hDiv (HMul.hMul y r) (HMul.hMul k (10000000000000000 : Int))))
+      (HSub.hSub (10000000000000000 : Int) (HDiv.hDiv (HMul.hMul y r) (HMul.hMul k (10000000000000000 : Int))))
+def cut : Real → Real :=
+  fun (x : Real) => Max.max (0 : Real) (Min.min (1 : Real) x)
+def growth : Real → Real → Real → Real → Real → Real → Real → Real → Real → Real → Real → Real :=
+  fun (sun ndvi warm cold damp press e tl th vl vh : Real) =>
+    HMul.hMul
+      (HMul.hMul
+        (HMul.hMul
+          (HMul.hMul (HMul.hMul (HPow.hPow (10 : Real) (6 : Nat)) (HMul.hMul (HMul.hMul (HDiv.hDiv (Max.max sun (0 : Real)) (1000 : Real)) 864e-4) 0.45))
+            (cut (HSub.hSub (HMul.hMul 1.24 (HDiv.hDiv ndvi (HPow.hPow (10 : Real) (6 : Nat)))) 0.168)))
+          (HDiv.hDiv e (1000 : Real)))
+        (cut
+          (HDiv.hDiv (HSub.hSub (HSub.hSub (HDiv.hDiv cold (1000 : Real)) 273.15) (HDiv.hDiv tl (100 : Real)))
+            (HSub.hSub (HDiv.hDiv th (100 : Real)) (HDiv.hDiv tl (100 : Real))))))
+      (cut
+        (HDiv.hDiv
+          (HSub.hSub vh
+            (Max.max
+              (HSub.hSub
+                (HMul.hMul 611.2
+                  (Real.exp
+                    (HDiv.hDiv (HMul.hMul 17.67 (HSub.hSub (HDiv.hDiv warm (1000 : Real)) 273.15))
+                      (HAdd.hAdd (HSub.hSub (HDiv.hDiv warm (1000 : Real)) 273.15) 243.5))))
+                (HDiv.hDiv (HMul.hMul press (HDiv.hDiv damp (HPow.hPow (10 : Real) (8 : Nat))))
+                  (HAdd.hAdd 0.622 (HMul.hMul 0.378 (HDiv.hDiv damp (HPow.hPow (10 : Real) (8 : Nat)))))))
+              (0 : Real)))
+          (HSub.hSub vh vl)))
+theorem growth._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+theorem growth._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+theorem growth._proof_3 : Nat.AtLeastTwo (HAdd.hAdd (99 : Nat) (1 : Nat))
+written by the translator, and in no statement: []
+checksum with nothing left out: 3f07bdf2ca4053f394272b16fcb6b75c61c2ed9cdf5bf0b1b6499dbe043da059

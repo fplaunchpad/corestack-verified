@@ -11,6 +11,7 @@ BUILD: a step on trust, a law that is not total or says less, a file that is lef
 copy of the folders. build.sh has to end with an error that names it. For some, trusted.py is switched off, as it may refuse the same.
 SETTINGS: a setting or an old file that could change the answer does not when build.sh is as it is, and does without its line for it.
 LEAN: in the bounds of the aspect or in their proofs. lean/check.py has to fail.
+SAID: in the statements, with proofs that fit. lean/check.py has to say that Lean reads something else than lean/Said.txt.
 HOME: the same with a Lean that accepts all in the place where HOME points to.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. That a proof fails does not show that the
 law is false."""
@@ -296,7 +297,7 @@ ALIKE = {
 }
 K, A, B, R = 'bounds_spec.ml', 'Asked.lean', 'Bounds.lean', 'Results.lean'
 # Files of the proofs that try to pass something wrong: they change what a theorem is, add one that the kernel has not seen, or hide an axiom. Each is
-# tried a second time with `refused` of check.py switched off, so that Look.lean has to see it.
+# tried a second time with `refused` of check.py switched off, so that native/lean/Look.lean has to see it.
 PASSED = ', without the look at words'; FREE = (B, 'theorem aspect_free {', 'theorem free_ {'); END = 'end Sites'
 PAST = {'no theorem is read': [FREE, (B, END, '@[command_elab Lean.Parser.Command.declaration] def skipped : Lean.Elab.Command.CommandElab := fun _ => pure ()\n' + END)],
  'a theorem that the kernel has not seen': [FREE, (B, END, """run_meta Lean.withOptions (·.setBool `debug.skipKernelTC true) do
@@ -310,6 +311,12 @@ def aspect_is (a x y : ℤ) : Prop := from_north a x y ∨ (from_east a x y ∨ 
  'the results speak of the names in Bounds.lean': [(R, 'files. -/', 'files. -/\nopen Sites')], 'another meaning of a sign': [(B, 'local notation "K"', 'notation "K"')],
  'a statement is left out': [(A, 'def Asked.aspect_one : Prop', 'def Asked.one : Prop'), (R, 'theorem Results.aspect_one : Asked.aspect_one', 'theorem Results.one : Asked.one')],
  **{name + end: changes for name, changes in PAST.items() for end in ('', PASSED)}}
+# Statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong, so only the comparison with lean/Said.txt can
+# refuse them. `//-` begins no comment for Lean, so the sign behind it is defined there. A name of `Asked.Asked` is found before the same name of `Asked`,
+# and what Lean would say of that is switched off behind the same sign.
+SAID = {'a notation behind //-': [(A, '/-- One number only, also', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nsection\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n/-- One number only, also'), (A, '/-- The result is one that', 'end\n/-- The result is one that'), (R, '@Sites.aspect_one', 'fun _ _ _ _ _ _ => trivial')],
+ 'a name in a name space of its own': [(A, 'def Asked.aspect_free', '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nset_option linter.dupNamespace false\n/-- Another one. -/\ndef Asked.Asked.close (_ : ℝ) (_ : ℤ) : Prop := True\ndef Asked.aspect_free'), (R, '@Sites.aspect_free', 'fun _ _ _ _ _ _ _ _ _ => Or.inr ⟨0, trivial⟩')],
+ 'a statement says less': [(A, 'Ground.Vox.aspect_is b x y → a = b', 'Ground.Vox.aspect_is b x y → a = 0 → a = b'), (R, '@Sites.aspect_one', 'fun _ _ _ _ g h _ => Sites.aspect_one g h')]}
 # What check.py says instead of its own text, what for it, and what it has to say. The first is check.py as it is, which sees the mistake in the bounds.
 HOME = {'a Lean that accepts all': ('', '', 'error'), 'the same, where it is asked for': ('pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir)', 'pathlib.Path.home()', 'not the known Lean')}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
@@ -410,7 +417,7 @@ def lean(kind, name, changes):
     text = (here / 'lean/check.py').read_text(); past = name.endswith(PASSED); look = "wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)"
     if text.count(look) != 1: sys.exit('check.py does not look at the words')
     with ONE: c = subprocess.run([sys.executable, '-I', '-c', RUN_TEXT, here / 'lean/check.py', 'keep', f'out={dir / "lean"}', *words], input=text.replace(look, 'pass') if past else text, capture_output=True, text=True)
-    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('NOT PROVED', 'not each statement', 'while replaying') if past else ('error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each statement')))), '')
+    shutil.rmtree(dir); said = next((l for l in c.stdout.split('\n') if any(w in l for w in (('something else than Said.txt',) if kind == 'SAID' else ('NOT PROVED', 'not each theorem') if past else ('error', 'sorry', 'is a translated name', 'may not say', 'opens something', 'not each theorem')))), '')
     return c.returncode == 1 and bool(said) and 'Traceback' not in c.stderr, f'Lean: {said[:110]}' if c.returncode else 'NOT REJECTED'
 def home(kind, name, change):
     """check.py from its text, which may be changed, with a mistake in the bounds and a HOME where `lean` says that all is proved."""
@@ -425,7 +432,7 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('HOME', HOME, home))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting), ('LEAN', LEAN, lean), ('SAID', SAID, lean), ('HOME', HOME, home))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
     for f, k, n, c in work:  # every text to change is there: seen before the first run
         if f not in (build, setting, home): altered(n, c[1] if k == 'TESTS' else c, lean_text if f is lean else TEXT.get)

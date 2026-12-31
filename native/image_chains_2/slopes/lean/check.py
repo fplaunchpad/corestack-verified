@@ -2,16 +2,16 @@
 It is check.py of native/image_values, used unchanged, with other files: Defs.lean is written from cosine_spec.ml, Asked.lean has the statements of this folder, and Cosine.lean the
 proofs. How the parts work together, and what each guards, is said there. The translator of that folder is used unchanged too. It takes any files, and names its own two in the first line
 of what it writes. Each file that is taken over has to have the checksum of the text that was read.
+What the theorems, the statements and the definitions say, as Lean has read them, has to be Said.txt of this folder.
 Then a test of the translator: Lean evaluates [decided], as it stands in Defs.lean, on questions near the limit, and the program of build.sh has to give the same. Run build.sh first."""
 import hashlib, math, os, pathlib, random, re, shutil, subprocess, sys, types
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[3]; old = root/'native/image_values'
-READ = {'native/image_values/lean/check.py': 'eb779f1b4f9c56cbe582dd01d8e497d2afdf336053b39fefbf6b0128c1f0d703', 'native/image_values/lean/translate.py': '5b6394cf0f5032b1ae2cbe3e267f41e53145154f0127831f925858cc60e5093e', 'native/lean/vox2lean.py': '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'}
-ASKED = '1560f5cc712d2dda0e62ed7660c5c873968fa4f64fc322358b8e5fc795802fa5'
+READ = {'native/image_values/lean/check.py': '9eebcd462977f0855c4c30174d88cfa2974782939dda7182613e4c3250d24b93', 'native/image_values/lean/translate.py': '5b6394cf0f5032b1ae2cbe3e267f41e53145154f0127831f925858cc60e5093e', 'native/lean/vox2lean.py': '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894'}
 def sum_of(path): return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
 wrong_ = [f for f, s in READ.items() if sum_of(root/f) != s]
 if wrong_: sys.exit(f'another text than the one that was read: {wrong_}\nFAILED')
 c = types.ModuleType('check'); c.__file__ = str(old/'lean/check.py'); exec(compile((old/'lean/check.py').read_text(), c.__file__, 'exec'), c.__dict__)
-c.built = root/'native/build/image_chains_2_lean'; c.to = c.built/'mathlib'; c.ASKED = ASKED
+c.here = here; c.built = root/'native/build/image_chains_2_lean'; c.to = c.built/'mathlib'
 c.MATHLIB = 'fb951420a3c89acb374a047aedf6a2f7efc38f2b412208f626f1f0a8f58d096d'      # the parts of Mathlib that these proofs name
 c.STATEMENTS = ['Asked.' + s for s in 'steep_right flat_right open_near never_there no_fraction closer_decides never_equal cells_good at_centre cell_right'.split()]
 c.FILES = {f: here/f'{f}.lean' for f in ('Asked', 'Cosine', 'Results')}; c.SPECS = [str(here.parent/'cosine_spec.ml')]
@@ -48,7 +48,6 @@ if __name__ == '__main__':
     if 'cosine_spec.ml' in other: other[c.SPECS[0]] = other['cosine_spec.ml']
     if (sum_ := c.known_lean()) != c.LEAN: print(f'not the known Lean: {c.tools.parent} {sum_}\nFAILED'); sys.exit(1)
     if sum_of(c.VOX) != c.READER and os.environ.get('OTHER_VOX') != '1': print(f'not the known compiler: {c.VOX}\nFAILED'); sys.exit(1)
-    if sum_of(c.look) != c.LOOK: print('Look.lean is another one than the text that was read\nFAILED'); sys.exit(1)
     c.unpack(); wrong = c.check(other, other.get('out', c.built/'lean'))
     if not wrong and c.known_lean() != c.LEAN: wrong = 'a file of the proofs has changed Lean'
     if not wrong and not other: wrong = translator_test(c.built/'lean')
