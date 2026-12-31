@@ -34,7 +34,7 @@ number,id,area,status,pipeline,needs,only_earth_engine
 32,drainage-density,misc layers,proved,recharge,partly,0
 33,landsat-indices,evapotranspiration,proved,image_values,outside,1
 34,aet-random-forest,evapotranspiration,proved,image_places,outside,1
-35,monthly-composite-mean,evapotranspiration,partly,,outside,1
+35,monthly-composite-mean,evapotranspiration,proved,image_places,outside,1
 36,pet-monthly,evapotranspiration,proved,image_places,outside,1
 37,monthly-gap-fill-45-day,evapotranspiration,proved,images,outside,1
 38,annual-total-from-daily-rates,evapotranspiration,proved,water_use,more general,1
