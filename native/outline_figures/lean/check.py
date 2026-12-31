@@ -19,6 +19,8 @@ tools = home/'.elan/toolchains'/version/'bin'
 # cache takes in other versions.
 LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', '2dbebb62d804d615b25b8ea617170593887a8b7e75a66d5af6800803e781b932'
 TRANSLATOR = 'f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7'
+# The names that the translator writes itself. No name of pi_spec.ml can be one of them, as each begins with a small letter.
+WRITTEN = {'Int', 'Prop', 'Vox'}
 STATEMENTS = ['Asked.pi_between', 'Asked.round_right']
 FILES = {'Asked': here/'Asked.lean', 'Circle': here/'Circle.lean', 'Results': here/'Results.lean'}
 def imports(path):
@@ -39,10 +41,12 @@ def refused(name, text, names):
     """What in one of our files could change how a text is read, or give a translated name another meaning."""
     text = re.sub(r'/-.*?-/|--[^\n]*', '', text, flags=re.S)
     for m in re.finditer(MADE, text, re.M):
-        if (last := m[1].split('.')[-1]) in names: return f'{name}.lean defines {m[1]}, and {last} is a translated name'
+        if (last := m[1].split('.')[-1]) in names: return f'{name}.lean defines {m[1]}, and {last} is a name of the translated text'
     # A quote could hide a comment, or the end of one, from the line above.
     if m := re.search(r'["«#]|@\s*\[|\b(?:notation3?|infix[lr]?|prefix|postfix|macro\w*|syntax|\w*elab\w*|instance|attribute|axiom|run_\w+|declare_\w+|register_\w+|builtin_\w+|initialize|unsafe|extern|implemented_by|csimp|set_option|binder_predicate|Lean|Elab|Meta|IO)\b', text):
         return f'{name}.lean may not say {m[0]}'
+    # In `def Asked.x` a plain `y` would be Asked.y when there is one, and not what Lean means by y.
+    if name == 'Asked' and (own := next((x for m in re.finditer(MADE, text, re.M) if re.search(rf"(?<![\w.'])(?:{re.escape(x := m[1].split('.')[-1])})(?![\w'])", text)), None)): return f'Asked.lean defines {own} and says it without "Asked."'
     if name in ('Asked', 'Results') and re.search(r'^\s*(?:open|namespace|export|section|variable|universe)\b', text, re.M): return f'{name}.lean opens something'
 def unpack():
     if (to/'done').exists(): return
@@ -87,7 +91,7 @@ if __name__ == '__main__':
     for f, p in FILES.items(): shutil.copy(other.get(f'{f}.lean', p), work/f'{f}.lean')
     names = set(re.findall(r'^def (\S+)', defs or '', re.M))
     if not wrong and not {'pi_low', 'pi_high', 'pi_unit', 'is_round'} <= names: wrong = 'Defs.lean has not the definitions of pi_spec.ml'
-    for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names)
+    for f in FILES: wrong = wrong or refused(f, (work/f'{f}.lean').read_text(), names | WRITTEN)
     asked = []
     for step in ('Defs', *FILES):
         wrong = wrong or compiled(work, step)

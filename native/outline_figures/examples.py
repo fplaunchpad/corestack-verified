@@ -259,6 +259,9 @@ def named_lists():
     for n in (3, 41):
         for k in (0, n // 2, n - 1): l = [lake(2 if i != k else 9, F(i, 1000)) for i in range(n)]; a = [2 * K if i != k else 9 * K for i in range(n)]; case(f'{n} polygons, number {k + 1} is the largest', named(big, l, top=1), *tells(n, 0, [k + 1], a)); case(f'{n} polygons, number {k + 1} is the only large one', named(big, l, least=9 * K, top=3), *tells(1, 0, [k + 1], a))
         case(f'{n} of one size', named(big, [lake(2, F(i, 1000)) for i in range(n)], top=2), *tells(n, 1, [1, 2], [2 * K] * n))
+    # A part of the outline inside another one, at the same height, first and last: the larger one counts in full, wherever it stands.
+    small, large_ = rect('78.002', '13.5', '78.004', '13.51')[0], rect('78.001', '13.5', '78.009', '13.51')[0]
+    for name, o in (('last', [large_, small]), ('first', [small, large_]), ('between two', [small, large_, small])): case(f'a part inside another one, which is {name}', named(o, [lake(10, 0)]), *tells(1, 0, [1], [8 * K]))
     k = 83_490_123_192  # so many units wide one is just below 1 ha
     fine = lambda w: [[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]]; of = lambda w: F(w * K, 10 ** 12); case('areas that differ by less than a cm2', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=2), *tells(4, 0, [2, 4], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
     case('the last of them is left out for one of its size', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=1), *tells(4, 1, [2], [of(k), of(k + 2), of(k + 1), of(k + 2)]))

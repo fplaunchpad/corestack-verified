@@ -171,6 +171,10 @@ let (answer_long @ total) (q : {q : named | fine q}) :
   let a = named_answer q in Named_laws.named_are q a; named_words_bad_def q; outside_def 0Z q.top 1_000_000Z; named_told_def q a; named_count_def q; large_low q q.polygons; size_def a;
   match a with Some _ :: Some cut :: Some k :: b -> let a1 = Some k :: b in size_def (Some cut :: a1); size_def a1; named_long q cut 1Z k 0Z b | _ -> ()
 
+(* When no polygon of a list is out of range, the one with the number [i] is not. *)
+let rec (one_is_near @ total) (i : t) (l : outline list) : {u : unit | Towns_plain.region_far l || (match polygon_at i l with None -> true | Some o -> not (Land_plain.some_far o))} =
+  Towns_plain.region_far_def l; polygon_at_def i l; match l with [] -> () | _ :: r -> if i = 1Z then () else one_is_near (i - 1Z) r
+
 (* {1 The reply to the line of a question} *)
 
 let (named_reply @ total) (q : named) (i : t) :

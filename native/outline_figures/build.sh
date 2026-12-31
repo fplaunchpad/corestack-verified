@@ -58,11 +58,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 866c48aa99c36337bd7216008deeeeb8e12dee11b881482710cc4a71e3a383a4 outline_figures/marks.py
 97bb72bfb29945fd3822c255d7c76bd6aa01eed20eff35e6be242ea4fa69acbf outline_figures/model.py
-7ebfddfc58add31414d1b967a6b2b6c436e52ba72a3fb6afe3df4e98085752c2 outline_figures/examples.py
+fd6ac9bc99f57d6238e17118f18d55db1d77c0f74a31dd08126e1c1e78c81034 outline_figures/examples.py
 1e4ec4d0292c9e5959973c8cbcb4f91fb0d33f51f9e13b4b70fe962c9a41e51f outline_figures/effects.py
 745c27af0b2d08dcb7022e06349f82a456242e39afaa4b46710060f7a91bec99 outline_figures/runner_test.py
 d6d241cc6cf4f20257f5d02353e451950fc9ced97c5583d200206665a3e9bf43 outline_figures/long_lines.py
-935cf8e685aecd14d5fb3dcc244de94500017ff41bb3624fdabbdeac0309c615 outline_figures/breaks.py
+1ff7a6dc1d6ba5d9120ea10640d44b06c1ef6f34dcc003e71b2dfc159f48d4ac outline_figures/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -186,7 +186,7 @@ dd7f535910a3b0dcaed833e14943df3b4b0e881739c0c877c4c5a7db101ffe42 outline_figures
 5dfe75be6561bfe16611a0b636e4ec0b78fc124c74a33ecab7e40b81eeeebee6 outline_figures/lean/Circle.lean
 622cb098454e108c9a6eaab1aa63cfcb1aa213f83bd44aa780340f94f2d78c44 outline_figures/lean/Results.lean
 72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c outline_figures/lean/Look.lean
-33b00d87bc19d3877a915ca619ff8e848c95953dfd146054fbe933f0120afd71 outline_figures/lean/check.py
+59df9cb0e3a3b76e67660c265a8e87bf88a3655e447a268f0f4eb9e8284d4205 outline_figures/lean/check.py
 f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
 7645cb67ad9f7a3c7ae4b3dd7e9316f9c3d87b2db9018306bd664fdd7abf0fca outline_figures/wide_spec.ml
 aa43da0a1939e997d42e20b210f3e57d67727e71fe0eebc867a24c891d3a2203 outline_figures/lean/wide/Asked.lean
@@ -200,8 +200,8 @@ fdc9ea8fed5a79c7020e6a312c66b2940e231feb564b3591372ffa65fea8cb7b outline_figures
 5cbbe86fda000e1e2f8d0df6684bb2179bf8e089be2deb5493c69e31ba1aae7a outline_figures/lean/wide/Sheets.lean
 3daf182214a8821503f4d738ea67c782cc35d9a3e5fcd757e1fba97c2870f9fd outline_figures/lean/wide/Bands.lean
 1117455eda363277743f8073f1b2f7207d7a138e898e61bf4cf78a135539c321 outline_figures/lean/wide/AreaIn.lean
-2503930b0fec5c5a4e33b1556943b7850e6e1e5b7f1556e7c4ff00e196a6433e outline_figures/lean/wide/translate.py
-5ebe58d718da739d0af06fa1d4f9ea776f03c2bb717a50c4c3d7eb348bd7af4c outline_figures/lean/wide/check.py
+b851f6686f6d86f307a9f36634cc36df31499e0f41cd21136806c71a075ca3e9 outline_figures/lean/wide/translate.py
+dd0c6fbd257968187a2445c16ea613f45536e3e59b9b7947e9c1eb7acb50a29e outline_figures/lean/wide/check.py
 END
 # The second program by another author is compared by against_reference.py, at the end. Each of its files that is there has the checksum of the text that was compared, and so has
 # against_reference.py. When one of them is missing nothing is compared, and the last line of build.sh says so.
@@ -527,6 +527,15 @@ let (area_without_a_sum @ total) (q : {q : Round_spec.basin | q.Round_spec.area 
    the areas of all polygons, then a value for each ridge, and two for each place. Item_plain.named_count is k. The words of Wide_spec say what the wide outline is: lean/wide proves
    that they are right about the points of the rule. *)
 
+(* The line of a question of section 4, word by word: which number of the line is which argument. All other laws speak of the arguments by their names, so they would hold too if `least`
+   and `unit` changed places in the format and in its reader. *)
+let (words_of_a_named_question @ total) (q : Named_spec.named) :
+    {u : unit | match Asked_form.asked (Asked_form.Named q) with
+      | Word_spec.Word (Some kind) :: Word_spec.Word (Some margin) :: Word_spec.Word (Some round) :: Word_spec.Word (Some order) :: Word_spec.Word (Some least) :: Word_spec.Word (Some top) :: Word_spec.Word (Some unit_) :: rest ->
+        kind = 4Z && margin = q.Named_spec.margin && round = q.Named_spec.round && order = q.Named_spec.order && least = q.Named_spec.least && top = q.Named_spec.top && unit_ = q.Named_spec.unit_
+        && rest === Land_spec.put_outline q.Named_spec.region (Word_spec.Word (Some (Land_spec.many q.Named_spec.polygons)) :: Asked_form.put_outlines q.Named_spec.polygons
+             (Land_spec.put_outline q.Named_spec.ridges (Word_spec.Word (Some (Land_spec.many q.Named_spec.places)) :: In_chains.Asked_form.put_places q.Named_spec.places [])))
+      | _ -> false} = Asked_form.asked_def (Asked_form.Named q)
 (* The number [j] of the named ones: a polygon of `least` cm2 or more, with j - 1 such ones in front of it. Its two areas are the nearest whole numbers to the exact one, a half up. *)
 let (each_named_one @ total) (q : Named_spec.named) (j : {j : t | 1Z <= j && j <= Item_plain.named_count q}) :
     {u : unit | let a = Question_spec.reply (Asked_form.asked (Asked_form.Named q)) in not (Plain.out a 0Z === Some 0Z) || (match Plain.out a (3Z * j + 1Z), Plain.out a (3Z * j + 2Z), Plain.out a (3Z * j + 3Z) with
@@ -658,6 +667,14 @@ let (ridge_is_far_when @ total) (c : Area_spec.corner) (r : Land_spec.ring) (w :
     {u : unit | not (Named_plain.some_ridge_far []) && Named_plain.some_ridge_far (w :: l) === (Land_plain.part_far w || Named_plain.some_ridge_far l) && not (Land_plain.part_far []) && Land_plain.part_far (r :: w) === (Land_plain.ring_far r || Land_plain.part_far w)
       && not (Land_plain.ring_far []) && Land_plain.ring_far (c :: r) === (beyond c || Land_plain.ring_far r)} =
   Named_plain.some_ridge_far_def []; Named_plain.some_ridge_far_def (w :: l); Land_plain.part_far_def []; Land_plain.part_far_def (r :: w); Land_plain.ring_far_def []; Land_plain.ring_far_def (c :: r); Land_plain.is_far_def c
+
+(* What the results of Lean in lean/wide/Asked.lean ask for holds for each question that is not refused: `round`, their n, is above 0; the units in a hundredth of a degree, their u, are above 0;
+   and no polygon is out of range, so that by region_is_far_when and ridge_is_far_when each of its corners has a latitude from -6000 to 6000 hundredths of a degree. *)
+let (lean_may_be_used @ total) (q : Named_spec.named) (i : t) (c : Area_spec.corner) :
+    {u : unit | not (Plain.out (Question_spec.reply (Asked_form.asked (Asked_form.Named q))) 0Z === Some 0Z)
+      || 0Z < q.Named_spec.round && 0Z < Areas_spec.units () && (match Named_plain.polygon_at i q.Named_spec.polygons with None -> true | Some o -> not (Land_plain.some_far o))
+         && (beyond c || (-6000Z) * Areas_spec.units () <= c.Area_spec.y && c.Area_spec.y <= 6000Z * Areas_spec.units ())} =
+  features_are_given_when q; Areas_spec.units_def (); Item_laws.one_is_near i q.Named_spec.polygons
 
 (* {1 What is given with a refusal, and how many values without one}  A refused question gets one number and nothing else: 11 when an argument is outside its range, else 12 when there is
    too much of something, else 13 when something is out of range. Together with features_are_given_when each refusal is said in both directions. *)
@@ -984,10 +1001,11 @@ let (area_spec_before @ total) (p : Area_spec.place) (q : Area_spec.place) : {ok
 let (area_spec_in_first @ total) (odd : t list) : {ok : unit | Area_spec.in_first odd === (match odd with [] -> false | p :: later -> 0Z <= p || Area_spec.in_first later)} = Area_spec.in_first_def odd
 let (area_spec_in_second @ total) (odd : t list) : {ok : unit | Area_spec.in_second odd === (match odd with [] -> false | p :: later -> p < 0Z || Area_spec.in_second later)} = Area_spec.in_second_def odd
 let (land_spec_put_outline @ total) (o : Land_spec.outline) (l : Word_spec.word list) : {ok : unit | Land_spec.put_outline o l === (Word_spec.Word (Some (Land_spec.many o)) :: Land_spec.put_parts o l)} = Land_spec.put_outline_def o l
-let (land_spec_put_place @ total) (p : Area_spec.corner option) (l : Word_spec.word list) : {ok : unit | Land_spec.put_place p l === (match p with None -> Word_spec.Word None :: l | Some c -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: l)} = Land_spec.put_place_def p l
 let (land_spec_put_parts @ total) (o : Land_spec.outline) (l : Word_spec.word list) : {ok : unit | Land_spec.put_parts o l === (match o with [] -> l | p :: s -> Word_spec.Word (Some (Land_spec.many p)) :: Land_spec.put_rings p (Land_spec.put_parts s l))} = Land_spec.put_parts_def o l
+let (land_spec_put_place @ total) (p : Area_spec.corner option) (l : Word_spec.word list) : {ok : unit | Land_spec.put_place p l === (match p with None -> Word_spec.Word None :: l | Some c -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: l)} = Land_spec.put_place_def p l
 let (land_spec_put_rings @ total) (p : Land_spec.part) (l : Word_spec.word list) : {ok : unit | Land_spec.put_rings p l === (match p with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: Land_spec.put_corners r (Land_spec.put_rings s l))} = Land_spec.put_rings_def p l
 let (land_spec_put_corners @ total) (r : Land_spec.ring) (l : Word_spec.word list) : {ok : unit | Land_spec.put_corners r l === (match r with [] -> l | c :: s -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: Land_spec.put_corners s l)} = Land_spec.put_corners_def r l
+let (areas_spec_units @ total) (u : unit) : {ok : unit | Areas_spec.units () === (10_000_000_000_000Z)} = Areas_spec.units_def ()
 let (handed_ring_of @ total) (r : Land_spec.ring) : {ok : unit | Handed.ring_of r === (match r with [] -> [] | c :: s -> Handed.corner_of c :: Handed.ring_of s)} = Handed.ring_of_def r
 let (handed_land_of @ total) (o : Land_spec.outline) : {ok : unit | Handed.land_of o === (match o with [] -> [] | p :: s -> Handed.part_of p :: Handed.land_of s)} = Handed.land_of_def o
 let (handed_corner_of @ total) (c : Area_spec.corner) : {ok : unit | Handed.corner_of c === ({ In_places__Form_spec.x = Handed.small c.Area_spec.x; y = Handed.small c.Area_spec.y })} = Handed.corner_of_def c

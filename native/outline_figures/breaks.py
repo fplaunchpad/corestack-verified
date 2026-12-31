@@ -2,6 +2,8 @@
 BOTH: in the definition. A proof in a file behind it has to fail.
 CODE: in round_code.ml, which is code alone. Its own proof has to fail.
 SAME: another way to write the same. All proofs hold.
+HARMLESS: another way to the same answers, which Vox refuses all the same, as a proof fails. HARMLESS_WHY has the reason why no answer changes. All statements of the contract and all answers by hand hold with
+it. This is no mistake that is refused, and is not counted as one.
 LOOSE: in the second statement, which then says less. A proof in the laws has to fail, mostly that only one answer is right.
 ALIKE: in the definition and in the second statement alike, or in the format, which both share. The laws of one answer hold, but answer_laws.ml, length_laws.ml or item_laws.ml, which
 say what the answers have in common, and readers.ml of build.sh may refuse it. words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and an example that was
@@ -14,7 +16,7 @@ MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that is emptied, so that build.sh has to need it, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
-LEAN: in pi_spec.ml, or in the statements and proofs of lean/. lean/check.py has to refuse it. These run at the end, one at a time, with one copy of Mathlib (3 GB).
+LEAN: in pi_spec.ml, or in the statements and proofs of lean/. lean/check.py has to refuse it, and to pass without it, which is seen first. These run at the end, one at a time, with one copy of Mathlib (3 GB).
 WIDE: the same for wide_spec.ml and lean/wide, with lean/wide/check.py. The mistakes in wide_spec.ml are asked as ALIKE too, where an answer by hand has to find them.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as JOBS says. Each text to change has to be in its file exactly once,
 or the run stops before it begins, and so do two names that make one folder. That a proof fails does not show that the law is false, as a step may only lack a hint.
@@ -46,12 +48,14 @@ BOTH = {
  'the places are not looked at': t('region_fits q.region && places_fit q.places', 'region_fits q.region'), 'the region is not looked at': t('region_fits q.region && places_fit q.places', 'places_fit q.places'), 'the size before the axis': t('if not (in_ 0Z q.axis 1Z) then 11Z\n  else if not (in_ 1Z (many q.region) 1_000_000Z)', 'if not (in_ 1Z (many q.region) 1_000_000Z) then 12Z\n  else if not (in_ 0Z q.axis 1Z) then 11Z\n  else if false'),
  'compactness, the last edge is lost': b('[] -> edge_length kx ky a first', '[] -> 0Z'), 'compactness, holes have no length': b('| r :: s -> ring_length kx ky r + part_length kx ky s', '| r :: _ -> ring_length kx ky r'), 'compactness, only the first part': b('| p :: s -> part_length kx ky p + land_length kx ky s', '| p :: _ -> part_length kx ky p'), 'compactness, kx and ky change places': b('length_of kx ky', 'length_of ky kx'), 'compactness, x and y of a corner change places': b('{ In_streams.Region_spec.x = c.Area_spec.x; y = c.Area_spec.y }', '{ In_streams.Region_spec.x = c.Area_spec.y; y = c.Area_spec.x }'),
  'compactness, always the stored area': b('if q.area = 1Z then Some (drawn_cm2 q.rim) else q.stored', 'q.stored') + c('(if q.area = 1Z then Some (quick_cm2 q.rim) else q.stored)', 'q.stored'), 'compactness, the drawn area when none is stored': b('if q.area = 1Z then Some (drawn_cm2 q.rim) else q.stored', 'if q.area = 1Z then Some (drawn_cm2 q.rim) else match q.stored with None -> Some (drawn_cm2 q.rim) | v -> v') + c('(if q.area = 1Z then Some (quick_cm2 q.rim) else q.stored)', '(if q.area = 1Z then Some (quick_cm2 q.rim) else match q.stored with None -> Some (quick_cm2 q.rim) | v -> v)'),
- 'compactness, an area of 0 is blank': b('Cell_spec.missing 5Z', 'Cell_spec.missing 4Z'), 'compactness, a bound of pi is 1 too low': b('062_862_089_986_280Z', '062_862_089_986_279Z'), 'compactness, pi is a tenth': b('let[@def] pi_unit (u : unit) : t = 10_0', 'let[@def] pi_unit (u : unit) : t = 100_0'), 'compactness, the number is rounded down': b(FITS, '(2Z * k) * (2Z * k) * a * 1_000_000Z * (pi_low () + 1Z)'), 'compactness, in thousandths': b('<= 100Z * p * p', '<= 10_000Z * p * p'), 'compactness, the first step is half': b('climb p a 0Z 72_057_594_037_927_936Z', 'climb p a 0Z 36_028_797_018_963_968Z'),
+ 'compactness, an area of 0 is blank': b('Cell_spec.missing 5Z', 'Cell_spec.missing 4Z'), 'compactness, pi is a tenth': b('let[@def] pi_unit (u : unit) : t = 10_0', 'let[@def] pi_unit (u : unit) : t = 100_0'), 'compactness, the number is rounded down': b(FITS, '(2Z * k) * (2Z * k) * a * 1_000_000Z * (pi_low () + 1Z)'), 'compactness, in thousandths': b('<= 100Z * p * p', '<= 10_000Z * p * p'), 'compactness, the first step is half': b('climb p a 0Z 72_057_594_037_927_936Z', 'climb p a 0Z 36_028_797_018_963_968Z'),
  'compactness, the first step is 2^10': b('climb p a 0Z 72_057_594_037_927_936Z', 'climb p a 0Z 1_024Z'), 'compactness, the length in metres': b('nearest p 1_000Z', 'nearest p 1_000_000Z') + c('nearest p 1_000Z', 'nearest p 1_000_000Z'), 'compactness, the length behind the area': b('[ Some (Cell_spec.nearest p 1_000Z); a;', '[ a; Some (Cell_spec.nearest p 1_000Z);') + c('[ Some (Cell_spec.nearest p 1_000Z); a;', '[ a; Some (Cell_spec.nearest p 1_000Z);'),
  'compactness, a stored area below 0': b('in_ 0Z v 100_000', 'in_ (-1Z) v 100_000'), 'compactness, a stored area above the range': b('in_ 0Z v 100_000_000_000_000Z', 'in_ 0Z v 100_000_000_000_001Z'), 'compactness, a drawn area above the range': b('  else match Body_spec.scales_of q.rim with None -> 14Z | Some _ -> 0Z', '  else if q.area = 1Z && 100_000_000_000_000Z < drawn_cm2 q.rim then 13Z\n  else match Body_spec.scales_of q.rim with None -> 14Z | Some _ -> 0Z'), 'compactness, no centre before the range': b('  else if not (land_fits q.rim && stored_fits', '  else if (match Body_spec.scales_of q.rim with None -> true | Some _ -> false) then 14Z\n  else if not (land_fits q.rim && stored_fits'),
  'compactness, the stored area is looked at for `stored` only': b('stored_fits q.stored) then', '(q.area = 1Z || stored_fits q.stored)) then'), 'compactness, the size is not looked at': b('  else if 100_000_000Z < land_size q.rim then 12Z\n', ''), 'the 0 in front is lost': u('else Some 0Z :: answer q', 'else answer q')}
-CODE = {'the slow area for the other choice': c('if q.area = 1Z then', 'if q.area = 0Z then'), 'the area is of the first part': c('(Areas_spec.units ()) o)', '(Areas_spec.units ()) (match o with [] -> [] | p :: _ -> [ p ]))'), 'the area of twice the outline': c('(Areas_spec.units ()) o)', '(Areas_spec.units ()) (Towns_spec.joined o o))'), 'no answer without a centre is an empty 0': c('| None -> []', '| None -> [ None ]'), 'a stored 0 is missing': c('else q.stored)', 'else match q.stored with None -> None | Some v -> if v = 0Z then None else q.stored)')}
+CODE = {'the slow area for the other choice': c('if q.area = 1Z then', 'if q.area = 0Z then'), 'the area is of the first part': c('(Areas_spec.units ()) o)', '(Areas_spec.units ()) (match o with [] -> [] | p :: _ -> [ p ]))'), 'a stored 0 is missing': c('else q.stored)', 'else match q.stored with None -> None | Some v -> if v = 0Z then None else q.stored)')}
 SAME = {'the parts are joined from behind': t('| p :: r -> p :: joined r l', '| p :: r -> let m = joined r l in p :: m'), 'the reasons the other way round': b('if a <= 0Z then Cell_spec.missing 5Z else Cell_spec.known (compactness p a)', 'if 0Z < a then Cell_spec.known (compactness p a) else Cell_spec.missing 5Z'), 'an area below 1': t('  if s.In_zones.Outline_spec.a <= 0Z then Cell_spec', '  if s.In_zones.Outline_spec.a < 1Z then Cell_spec'), 'a longer climb': b('climb p a 0Z 72_057_594_037_927_936Z', 'let more = 0Z in climb p a more 72_057_594_037_927_936Z')}
+HARMLESS = {'compactness, a bound of pi is 1 too low': b('062_862_089_986_280Z', '062_862_089_986_279Z'), 'the area of twice the outline': c('(Areas_spec.units ()) o)', '(Areas_spec.units ()) (Towns_spec.joined o o))'), 'no answer without a centre is an empty 0': c('| None -> []', '| None -> [ None ]')}
+HARMLESS_WHY = {'compactness, a bound of pi is 1 too low': 'a fraction between the lower bounds and the upper ones has a numerator above 2.5 * 10^43, and the square of a perimeter is at most 1.6 * 10^39', 'the area of twice the outline': 'twice the same parts cover the same points', 'no answer without a centre is an empty 0': 'an outline without a centre is refused before'}
 LOOSE = {'any side': tp('is_side (q.axis = 1Z)', '0Z <= v || is_side (q.axis = 1Z)'), 'any side when it is not north': tp(' && both_or_none (one_of v 8Z 1Z 2Z) (0Z < north)', ''), 'any side when it is not south': tp(' && both_or_none (one_of v 4Z 5Z 6Z) (north < 0Z)', ''), 'any side when it is not east': tp(' && both_or_none (one_of v 2Z 3Z 4Z) (0Z < east)', ''), 'any side when it is not west': tp(' && both_or_none (one_of v 6Z 7Z 8Z) (east < 0Z)', ''), 'any number for a side': tp('0Z <= v && v <= 8Z && ', ''),
  'any reason': tp('no_value v && reason = 4Z', 'no_value v'), 'any reason without a centre': tp('no_value v && reason = 5Z', 'no_value v'), 'any longitude': tp('is_nearest (1_000_000_000Z * region_total 1Z l) (3Z * a * 1_000_000_000_000_000Z) x && ', ''), 'any latitude': tp(' && is_nearest (1_000_000_000Z * region_total 2Z l) (3Z * a * 1_000_000_000_000_000Z) y', ''), 'more behind the centre': tp('[ east; north ] ->', 'east :: north :: _ ->'), 'fewer places': tp('match a with [ east; north ] -> is_centre_of q.region east north | _ -> false', 'match a with [ east; north ] -> is_centre_of q.region east north | _ -> true'),
  'any refusal': pr('if 0Z < why then alone a why', 'if 0Z < why then alone a 11Z || alone a 12Z || alone a 13Z || alone a 14Z'), 'compactness, any smaller number': bp(' && surely_not p a (k + 1Z)', ''), 'compactness, any larger number': bp('(k = 0Z || surely_fits p a k)', 'true'), 'compactness, a number below 0': bp('0Z <= k && (k = 0Z || surely_fits p a k)', '(k <= 0Z || surely_fits p a k)'), 'compactness, any length': bp('is_nearest p 1_000Z mm && ', ''), 'compactness, any area': bp('is_area_of q area && ', ''), 'compactness, any number': bp(' && is_compact p area k reason', ''), 'compactness, any scale': bp('Body_plain.are_scales (Body_plain.middle l 2Z) (Some kx) (Some ky) && ', ''),
@@ -197,6 +201,8 @@ READER = {'an outer ring of more than 2,000,000 corners adds nothing to the regi
  'compactness, an outer ring of six corners or more with the first one again at its end has no length': ('one_ring_has_its_length', outer_length(CLOSES, 'match r with a :: b :: c :: d :: e :: f :: s -> if closes a (f :: s) then [] else r | _ -> r')),
  'a ring of more than 2,000,000 corners is out of range': ('region_is_far_when', LONG_RING_FAR), 'each ring counts twice for the 100,000,000': ('things_counted', RING_TWICE),
  'two places one behind the other and more than 340 degrees apart are out of range': ('far_place', t('let[@def] rec places_fit', AWAY + 'let[@def] rec places_fit') + t('Some c -> is_place c) && places_fit r', 'Some c -> is_place c) && not (away p r) && places_fit r') + tp('some_place_far r || (match p', 'some_place_far r || away p r || (match p'))}
+READER |= {'named, `least` and `unit` change places in the line': ('words_of_a_named_question', f('Word (Some n.least) :: Word (Some n.top) :: Word (Some n.unit_)', 'Word (Some n.unit_) :: Word (Some n.top) :: Word (Some n.least)')
+  + r('Word (Some least) :: Word (Some top) :: Word (Some unit_) :: r ->', 'Word (Some unit_) :: Word (Some top) :: Word (Some least) :: r ->'))}
 # What stands in model.py, and what a mistake has in its place.
 SUM = 'for p in o:\n        for i, r in enumerate(p):'; EDGES = 'for part in o for r in part for a, b in edges(r))'; ANY = 'c = middle([p for o in region for p in o]); out = []'; D_ = "d = tuple((v > m) - (v < m) for v, m in zip(p, c))"; ROUND = 'if a is None else [None, 5] if a == 0 else [compactness(p, a), 0]'
 # {1 Section 4}
@@ -304,11 +310,18 @@ NAMED_BUILD = {**{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in 
 BUILD |= NAMED_BUILD
 CIRCLE = 'lean/Circle.lean'
 LEAN = {'the lower bound of pi is above it': ('pi_spec.ml', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_280Z', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_281Z'), 'the number fits with the lower bound': ('pi_spec.ml', '* pi_high () <=', '* pi_low () <='), 'the next one is not looked at': ('pi_spec.ml', ' && 100Z * p * p * pi_unit () < (2Z * k + 1Z)', ' && 0Z < (2Z * k + 1Z)'),
- 'the area is in square metres': ('pi_spec.ml', 'a * 1_000_000Z * pi_high', 'a * 1_000Z * pi_high'), 'the perimeter is of another circle': ('lean/Asked.lean', '(10000 * (2 *', '(10000 * (3 *'), 'an axiom': (CIRCLE, 'theorem waves_sum', 'axiom waves_sum_'), 'a proof is left out': (CIRCLE, 'have g := pi_gt_d20; have l := pi_lt_d20', 'sorry'), 'a name of the program is defined again': (CIRCLE, None, '\ndef Vox.pi_low : Int := 3\n')}
+ 'the area is in square metres': ('pi_spec.ml', 'a * 1_000_000Z * pi_high', 'a * 1_000Z * pi_high'), 'the perimeter is of another circle': ('lean/Asked.lean', '(10000 * (2 *', '(10000 * (3 *'), 'an axiom': (CIRCLE, 'theorem waves_sum', 'axiom waves_sum_'), 'a proof is left out': (CIRCLE, 'have g := pi_gt_d20; have l := pi_lt_d20', 'sorry'), 'a name of the program is defined again': (CIRCLE, None, '\ndef Vox.pi_low : Int := 3\n'), 'a name that the translator writes is defined': (CIRCLE, None, '\nabbrev Circle.Int : Type := Nat\n'), 'a word of a statement is one of its own': ('lean/Asked.lean', None, '\ndef Asked.True : Prop := False\ndef Asked.more : Prop := True\n')}
 
+WAY = TEXT['wide_spec'][TEXT['wide_spec'].index('let[@def] edge_in '):TEXT['wide_spec'].index('\n(* {1 The area that a polygon has in it}')].rstrip('\n'); LAST = TEXT['wide_spec'].rstrip('\n').split('\n')[-1]; OTHER_END = 'no (p.x = q.x && p.y = q.y)'
 WIDE_LEAN = {**{n: ('wide_spec.ml', x) for n, x in WIDE.items()},
  'wide, the point set has no margin': ('lean/wide/Asked.lean', [('(Shapes.shape o) \u2228 0 < m', '(Shapes.shape o) \u2227 0 < m')]), 'wide, an axiom': ('lean/wide/Results.lean', [(None, '\naxiom more : False\n')]), 'wide, a proof is left out': ('lean/wide/Results.lean', [(None, '\ntheorem more : False := by sorry\n')]),
- 'wide, a name of the program is defined again': ('lean/wide/Results.lean', [(None, '\ndef Vox.place_in : Int := 3\n')])}
+ 'wide, a name of the program is defined again': ('lean/wide/Results.lean', [(None, '\ndef Vox.place_in : Int := 3\n')]),
+ # `decide` of Vox gives the opposite, and Lean would take it for its own `decide` in all that stands behind it. The proofs of Lines.lean are made to fit, so nothing but the name refuses it.
+ 'wide, a definition has the name decide': ('wide_spec.ml', w(WAY + '\n', '') + w(LAST, LAST + '\nlet[@def] decide (b : bool) : bool = no b\n' + WAY.replace(OTHER_END, '(p.x = q.x || p.y = q.y)')), ('lean/wide/Lines.lean', [
+  ('(l.countP fun e => decide (Hit p e) && decide (e.low \u2264 hi \u2227 lo \u2264 e.high)) = l.countP fun e => decide (Hit p e)', '(l.countP fun e => Decidable.decide (Hit p e) && Decidable.decide (e.low \u2264 hi \u2227 lo \u2264 e.high)) = l.countP fun e => Decidable.decide (Hit p e)'),
+  ('have ne : no (decide (p.x = q.x) && decide (p.y = q.y)) = true \u2194 p \u2260 q := by\n    unfold no;', 'have ne : (Vox.decide (p.x = q.x) || Vox.decide (p.y = q.y)) = true \u2194 p \u2260 q := by\n    unfold Vox.decide no;')])),
+ 'wide, a type has the name int': ('wide_spec.ml', w(LAST, LAST + '\ntype int = { whole : t }\n')), 'wide, a constructor has the name True': ('wide_spec.ml', w(LAST, LAST + '\ntype truth = True | Other\n')),
+ 'wide, a file of the proofs defines decide': ('lean/wide/Lines.lean', [(None, '\ndef Vox.decide (b : Bool) : Bool := b\n')])}
 # {1 The contract as a program}  A proof that fails shows only that a step is missing. So the statements of the contract are made into tests: for a law of (x : {x : t | C}) with the statement P the
 # test is P for given values. Asked are the questions that are worked out by hand, short ones first, with the changed definition. A statement that is false for one of them has no proof, with any hint.
 # [right_for_it] is that of contract.ml, that the answer is right by the second statement. The others are all laws of readers.ml from "Section 4" on. Of a long list the first two and the last two are asked.
@@ -339,6 +352,9 @@ let named (q : Named_spec.named) =
   List.iter (fun (_, o, _) -> asks "ground_in_full" (fun () -> ground_in_full q o)) (along polygons);
   List.iter (fun (i, o, l) -> asks "large_ones_counted" (fun () -> large_ones_counted q o l);
     List.iter (fun p -> match Named_plain.polygon_at p polygons with None -> () | Some x -> let f = Named_plain.ground_in q x in asks "those_in_front" (fun () -> those_in_front q f p i o l); asks "equal_ones_behind" (fun () -> equal_ones_behind q f p i o l)) numbers) (along polygons);
+  asks "words_of_a_named_question" (fun () -> words_of_a_named_question q);
+  let points = List.concat_map (fun (_, o, _) -> List.concat_map (fun (_, p, _) -> List.concat_map (fun (_, r, _) -> List.map (fun (_, c, _) -> c) (along r)) (along p)) (along o)) (along polygons) in
+  List.iter (fun c -> asks "lean_may_be_used" (fun () -> lean_may_be_used q 1Z c)) (some (square :: points)); List.iter (fun i -> asks "lean_may_be_used" (fun () -> lean_may_be_used q i square)) numbers;
   asks "the_numbers_in_front" (fun () -> the_numbers_in_front q); List.iter (fun j -> asks "each_named_one" (fun () -> each_named_one q j)) (upto 1Z (Item_plain.named_count q));
   let last = List.rev (some polygons) in let r = { q with Named_spec.polygons = last; ridges = []; least = 1Z; top = 1Z } in
   List.iter (fun i -> match Named_plain.polygon_at i polygons with None -> () | Some o ->
@@ -369,20 +385,30 @@ let one what s =
     if String.equal what "right" then asks "right_for_it" (fun () -> Rule_plain.right_for q a)
     else if String.equal what "other" then List.iter (fun b -> asks "no_other_for_it" (fun () -> b =~= a || not (Rule_plain.right_for q b))) (other_polygons q a @ others a)
     else match q with Asked_form.Named q -> named q | _ -> ()
-(* The limits of lengths, at the last number that is allowed and at the first that is not. The outlines of a list are one and the same in memory. 98 corners, their ring and its part are 100 things.
-   Only the first value of the answer is compared, which says whether the question is refused and why. *)
+(* Each limit of lengths, at the last number that is allowed and at the first that is not, or the one that is named. The outlines of a list are one and the same in memory. 98 corners, their ring and its
+   part are 100 things. Only the first value of the answer is compared, which says whether the question is refused and why. *)
 let copies n x = let rec go i l = if Stdlib.( = ) i 0 then l else go (Stdlib.( - ) i 1) (x :: l) in go n []
+(* The outline of 82,320,000 corners at the equator is 2 by 2 degrees. It has 840,000 parts that go from one corner of this square to the opposite one and back, 49 times, and a small triangle, which gives
+   it an area and a centre. Its length is worked out by the law length_of_a_part_more: that of one such part 840,000 times, and that of the triangle. *)
+let longest () =
+  let at x y = { Area_spec.x = x; y } in let far = 1_000_000_000_000_000Z in let rec go i l = if Stdlib.( = ) i 0 then l else go (Stdlib.( - ) i 1) (at (0Z - far) (0Z - far) :: at far far :: l) in
+  let part : Land_spec.part = [ go 49 [] ] in let triangle : Land_spec.part = [ [ at 0Z 0Z; at 1000Z 0Z; at 0Z 1000Z ] ] in
+  match Body_spec.scales_of [ part; triangle ] with None -> false | Some k ->
+    let long o = Round_spec.land_length k.Body_spec.kx k.Body_spec.ky o in let p = 840_000Z * long [ part ] + long [ triangle ] in
+    Round_plain.is_compact p (Some 1Z) (Some (Round_spec.compactness p 1Z)) 0Z
 let large () =
   let million = 1_000_000 in let more = 1_000_001 in let corner = { Area_spec.x = 0Z; y = 0Z } in let ring = copies 98 corner in let hundred : Land_spec.outline = [ [ ring ] ] in
-  let towns region places = Asked_form.Towns { Towns_spec.axis = 1Z; region; places } in let round rim = Asked_form.Round { Round_spec.area = 1Z; rim; stored = None } in
-  let named region polygons ridges places = Asked_form.Named { Named_spec.margin = 0Z; round = 16Z; order = 0Z; least = 1Z; top = 5Z; unit_ = 1Z; region; polygons; ridges; places } in
-  List.iter (fun (name, q) -> if not (Question_spec.refusal q = Rule_plain.why_refused q) then begin Printf.printf "FALSE right_for_it large %s\n" name; exit 1 end)
-    [ ("1,000,000 watersheds", towns (copies million []) []); ("1,000,001 watersheds", towns (copies more []) []); ("1,000,000 places", towns [ hundred ] (copies million None)); ("1,000,001 places", towns [ hundred ] (copies more None));
-      ("1,000,000 polygons", named [] (copies million []) [] []); ("1,000,001 polygons", named [] (copies more []) [] []); ("1,000,000 ridges", named [] [] (copies million []) []); ("1,000,001 ridges", named [] [] (copies more []) []);
-      ("1,000,000 places of section 4", named [] [] [] (copies million None)); ("1,000,001 places of section 4", named [] [] [] (copies more None));
-      ("100,000,000 things and a place", towns (copies million hundred) [ None ]); ("100,000,001 things", towns ([ [ ring ]; [] ] :: copies (Stdlib.( - ) million 1) hundred) []);
-      ("100,000,000 things, a ridge and a place", named [] (copies million hundred) [ [] ] [ None ]); ("100,000,001 things with the outline", named [ [] ] (copies million hundred) [] []); ("100,000,001 things with a ridge", named [] (copies million hundred) [ [ [] ] ] []);
-      ("100,000,000 things in one outline", round (copies million [ ring ])); ("100,000,001 things in one outline", round ([] :: copies million [ ring ])) ]; print_endline "all hold for the limits of lengths"
+  let same q = Question_spec.refusal q = Rule_plain.why_refused q in
+  let towns region places = same (Asked_form.Towns { Towns_spec.axis = 1Z; region; places }) in let round rim = same (Asked_form.Round { Round_spec.area = 1Z; rim; stored = None }) in
+  let named region polygons ridges places = same (Asked_form.Named { Named_spec.margin = 0Z; round = 16Z; order = 0Z; least = 1Z; top = 5Z; unit_ = 1Z; region; polygons; ridges; places }) in
+  let asked = List.filter (fun (name, _) -> match alone with None -> true | Some n -> String.equal n name)
+    [ ("1,000,000 watersheds", fun () -> towns (copies million []) []); ("1,000,001 watersheds", fun () -> towns (copies more []) []); ("1,000,000 places", fun () -> towns [ hundred ] (copies million None)); ("1,000,001 places", fun () -> towns [ hundred ] (copies more None));
+      ("1,000,000 polygons", fun () -> named [] (copies million []) [] []); ("1,000,001 polygons", fun () -> named [] (copies more []) [] []); ("1,000,000 ridges", fun () -> named [] [] (copies million []) []); ("1,000,001 ridges", fun () -> named [] [] (copies more []) []);
+      ("1,000,000 places of section 4", fun () -> named [] [] [] (copies million None)); ("1,000,001 places of section 4", fun () -> named [] [] [] (copies more None)); ("82,320,000 corners", longest);
+      ("100,000,000 things and a place", fun () -> towns (copies million hundred) [ None ]); ("100,000,001 things", fun () -> towns ([ [ ring ]; [] ] :: copies (Stdlib.( - ) million 1) hundred) []);
+      ("100,000,000 things, a ridge and a place", fun () -> named [] (copies million hundred) [ [] ] [ None ]); ("100,000,001 things with the outline", fun () -> named [ [] ] (copies million hundred) [] []); ("100,000,001 things with a ridge", fun () -> named [] (copies million hundred) [ [ [] ] ] []);
+      ("100,000,000 things in one outline", fun () -> round (copies million [ ring ])); ("100,000,001 things in one outline", fun () -> round ([] :: copies million [ ring ])) ] in
+  List.iter (fun (name, holds) -> if not (holds ()) then begin Printf.printf "FALSE right_for_it large %s\n" name; exit 1 end) asked; if Stdlib.( = ) (List.length asked) 0 then exit 2; Printf.printf "all hold for %d limits of lengths\n" (List.length asked)
 let () = if String.equal Sys.argv.(1) "large" then (large (); exit 0)
 let () = List.iter (one Sys.argv.(1)) (In_channel.with_open_bin Sys.argv.(2) In_channel.input_lines); Printf.printf "all hold for %d questions\n" !line
 """
@@ -415,19 +441,18 @@ def program(dir):
     r = subprocess.run([voxc, '-O3', '-w', '-a', '-I', '..', *[f'../i{g[1:]}.cmx' for g in GROUPS], *[f'../{x}.cmx' for x in ALL[:ALL.index('text_laws')] if (dir / f'{x}.cmx').exists()], 'held.cmx', '-o', 'held'], cwd=d, capture_output=True, text=True)
     return f'link: {r.stderr[:900]}' if r.returncode else None
 def false_statement(dir, what, *alone):
-    """The first statement that is false for a question that is worked out by hand. [what] is right, other or named: see [one] of the driver, or large: see there. With [alone], the name of one of them, only this one is asked."""
+    """The first statement that is false for a question that is worked out by hand. [what] is right, other or named: see [one] of the driver, or large: see there. With [alone], the name of a statement or of a limit, only this one is asked."""
     if not (dir / 'held/held').exists() and (r := program(dir)): return False, r
-    try: r = subprocess.run(['/bin/sh', '-c', 'ulimit -t 1800; exec "$@"', 'sh', dir / 'held/held', what, dir / 'held/lines', *alone], capture_output=True, text=True, timeout=3600)  # the system ends it also when this script is gone
-    except subprocess.TimeoutExpired: return False, 'NO STATEMENT IS FALSE in an hour'
-    if r.returncode < 0: return False, 'NO STATEMENT IS FALSE in 30 minutes of processor time'
+    try: r = subprocess.run(['/bin/sh', '-c', 'ulimit -t 3600; exec "$@"', 'sh', dir / 'held/held', what, dir / 'held/lines', *alone], capture_output=True, text=True, timeout=7200)  # the system ends it also when this script is gone
+    except subprocess.TimeoutExpired: return False, 'NO STATEMENT IS FALSE in two hours'
+    if r.returncode < 0: return False, 'NO STATEMENT IS FALSE in an hour of processor time'
     if m := re.match(r'FALSE (\w+) large (.*)', r.stdout): return True, f'{m[1]} is false for {m[2]}'
     m = re.match(r'FALSE (\w+) line (\d+)', r.stdout); return bool(m), f'{m[1]} is false for {ASKED[int(m[2]) - 1][:60]}' if m else f'NO STATEMENT IS FALSE: {r.stdout.strip()[:100]} {r.stderr[:200]}'
 
-# These show in no question that is short enough to be written: see [large] of the driver.
-LENGTHS = {'1,000,001 watersheds', '1,000,001 places', 'the places count too', 'the size of a region is not looked at', 'compactness, the size is not looked at', 'named, 1,000,001 polygons', 'named, 1,000,001 ridges', 'named, 1,000,001 places', 'named, a ridge counts itself', 'named, the outline is not counted'}
-# For these no statement was seen to be false, only a proof that fails with a counterexample. The two of CODE are other ways to the same answers.
-UNSEEN = {'compactness, a bound of pi is 1 too low': 'NO FALSE STATEMENT IS KNOWN: no figure is that near to a half', 'compactness, the first step is half': 'NO FALSE STATEMENT IS KNOWN: it needs an outline of about 45,000,000 corners',
- 'the area of twice the outline': 'NO ANSWER CHANGES: twice the same parts cover the same points', 'no answer without a centre is an empty 0': 'NO ANSWER CHANGES: such a question is refused before'}
+# These show in no question that is short enough to be written. The driver has one for each: see [large].
+LENGTHS = {'1,000,001 watersheds': '1,000,001 watersheds', '1,000,001 places': '1,000,001 places', 'the places count too': '100,000,000 things and a place', 'the size of a region is not looked at': '100,000,001 things',
+ 'compactness, the size is not looked at': '100,000,001 things in one outline', 'compactness, the first step is half': '82,320,000 corners', 'named, 1,000,001 polygons': '1,000,001 polygons', 'named, 1,000,001 ridges': '1,000,001 ridges', 'named, 1,000,001 places': '1,000,001 places of section 4',
+ 'named, a ridge counts itself': '100,000,000 things, a ridge and a place', 'named, the outline is not counted': '100,000,001 things with the outline'}
 def altered(name, changes):
     """The changed texts."""
     texts = {}
@@ -459,16 +484,20 @@ def proof(kind, name, changes):
     if r and kind != 'SAME':  # the same with the proofs on trust
         s = compiled(dir, again, ('-smt-assume-verified',))
         if s: which = f'on trust, {s}'
-        elif name in UNSEEN: wrong, which = True, UNSEEN[name]
         elif kind == 'CODE': shutil.copy2(built / 'run.ml', dir); l = link(dir); u = test(dir, 'examples', '0') if not l.returncode else l; wrong = u.returncode == 1 and 'Traceback' not in u.stderr; which = f"by hand: {(u.stdout or u.stderr).strip().split(chr(10))[0][:80]}"
         elif kind == 'LOOSE': wrong, which = false_statement(dir, 'other')
-        else: wrong, which = false_statement(dir, 'large' if name in LENGTHS else 'right')
+        else: wrong, which = false_statement(dir, 'large', LENGTHS[name]) if name in LENGTHS else false_statement(dir, 'right')
     shutil.rmtree(dir)
     if kind == 'SAME': return r is None, 'accepted' if r is None else f'REJECTED {r}'
     if r is None: return False, 'NOT REJECTED'
     x, line, why = r
     if gave_up(why): return False, f'GAVE UP, {x} line {line}: {why[:80]}'
     good = any(k in why for k in PROOF) and (x.endswith('_laws') or x in ('round_code', 'named_sorting', 'named_code', 'index', 'reading')); return good and wrong, f'Vox, {x} line {line}: {why[:60]}; {which}'
+def harmless(kind, name, changes):
+    dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
+    if r is None or gave_up(r[2]) or (s := compiled(dir, again, ('-smt-assume-verified',))): shutil.rmtree(dir); return False, f'NOT REJECTED OR GAVE UP: {r}'
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); u = test(dir, 'examples', '0') if not l.returncode else l; false, which = false_statement(dir, 'right'); shutil.rmtree(dir)
+    return not u.returncode and not false and 'all hold for' in which, f'Vox, {r[0]} line {r[1]}: {r[2][:60]}; no answer changes: {HARMLESS_WHY[name]}; {which}'
 def modelled(kind, name, change):
     dir = folder(kind, name); t = (here / 'model.py').read_text()
     if t.count(change[0]) != 1: sys.exit(f'{name}: {t.count(change[0])} times in model.py: {change[0][:80]}')
@@ -542,31 +571,38 @@ def lean(kind, name, change):
     """One at a time, with one copy of Mathlib, which the first of them unpacks and the end of the run removes."""
     file, a, b = change; dir = folder(kind, name); f = here / file; t = f.read_text(); (dir / f.name).write_text(t.replace(a, b) if a else t + b)
     r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'{f.name}={dir / f.name}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
-    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/check.py: {why.replace(str(dir), "")[:130]}'
+    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/check.py: {why.replace(str(dir), "")[:130]}'
 def wide_lean(kind, name, change):
     """The same for wide_spec.ml and lean/wide, which has its own copy of Mathlib."""
-    file, pairs = change; dir = folder(kind, name); f = here / file; t = f.read_text()
-    if file == 'wide_spec.ml': t = altered(name, pairs)['wide_spec']
-    else:
-        for a, b in pairs: t = t.replace(a, b) if a else t + b
-    (dir / f.name).write_text(t); r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/wide/check.py', 'keep', f'{f.name}={dir / f.name}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
-    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/wide/check.py: {why.replace(str(dir), "")[:130]}'
+    dir = folder(kind, name); given = []
+    for file, pairs in [change[:2], *change[2:]]:
+        f = here / file; t = f.read_text()
+        if file == 'wide_spec.ml': t = altered(name, pairs)['wide_spec']
+        else:
+            for a, b in pairs: t = t.replace(a, b) if a else t + b
+        (dir / f.name).write_text(t); given.append(f'{f.name}={dir / f.name}')
+    r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/wide/check.py', 'keep', *given, f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
+    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed' + ('' if 'writes itself' in r.stderr + r.stdout else '|not translated'), r.stdout + r.stderr) and 'FAILED' in said, f'lean/wide/check.py: {why.replace(str(dir), "")[:130]}'
 ASKED = by_hand_lines()
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('HIDDEN', HIDDEN, hidden), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('WIDE', WIDE_LEAN, wide_lean))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('HARMLESS', HARMLESS, harmless), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READER', READER, reader), ('HIDDEN', HIDDEN, hidden), ('MODEL', MODEL, modelled), ('RUN', RUN, tested), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('WIDE', WIDE_LEAN, wide_lean))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
     work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ in (proof, alike, tested): altered(n, x)
+        if f_ in (proof, harmless, alike, tested): altered(n, x)
         elif f_ in (reader, hidden): altered(n, x[1])
-        elif f_ is wide_lean: altered(n, x[1]) if x[0] == 'wide_spec.ml' else [sys.exit(f'{n}: not once in {x[0]}') for a, _ in x[1] if a and (here / x[0]).read_text().count(a) != 1]
+        elif f_ is wide_lean:
+            for file, pairs in [x[:2], *x[2:]]: altered(n, pairs) if file == 'wide_spec.ml' else [sys.exit(f'{n}: not once in {file}') for a, _ in pairs if a and (here / file).read_text().count(a) != 1]
         elif f_ is lean and x[1] and (here / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][:80]}')
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0; last = [x for x in work if x[0] in (lean, wide_lean)]; work = [x for x in work if x not in last]
+    # Without a mistake each check passes: else it would refuse them all, for another reason.
+    for kind, x in ((lean, 'lean/check.py'), (wide_lean, 'lean/wide/check.py')):
+        if any(y[0] is kind for y in last) and (r := subprocess.run([sys.executable, '-I', '-B', here / x, 'keep'], capture_output=True, text=True, timeout=3600)).returncode: sys.exit(f'{x} fails without a mistake: {(r.stdout + r.stderr)[-300:]}')
     with ThreadPoolExecutor(int(os.environ.get('JOBS', '2'))) as pool:
         for (_, k, n, _), (good, why) in itertools.chain(zip(work, pool.map(lambda x: x[0](*x[1:]), work)), ((x, x[0](*x[1:])) for x in last)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
     shutil.rmtree(built / 'breaks', ignore_errors=True); shutil.rmtree(built / 'mathlib', ignore_errors=True); shutil.rmtree(built / 'mathlib_wide', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
