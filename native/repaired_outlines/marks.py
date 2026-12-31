@@ -14,13 +14,15 @@ No type of the first files has a condition, or a part or another name of a type 
 are allowed by their names. A location is a point of the plane, whose number below the line is above 0, and corner_ of premises.ml has one. The two of CARRIED are records in which the
 proofs of one_laws.ml and neat_laws.ml carry the conditions of a list of edges. No file that build.sh writes may name one of these two, in its text or in a type that the compiler finds for
 it. So each statement that is read has its conditions written out.
+No first file gives a meaning to a sign, such as ( && ), at the top or inside: the compiler can print a law with it as it prints one with the sign of the library.
 No type of the first files has the name of one of the compiler or of its library, STANDARD, and no file that build.sh writes gives a module, also not as another name of one. only_one.ml
 opens Bigint alone. The five conditions of a list of edges stand there once for each of seven lists, and are the same each time but for the name of the list.
 What a type means where a statement names it is not looked at here: said.py compares the types that the statements reach, as the compiler prints them, with a text that is kept.
 The files DEFINED are of this folder, so of the first. Each name of a value at their top, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
 `M.name a b === (...)` as all that a law says, with the parameters and types of the definition, and in the bracket the text of the definition. A name with a
 module in front has to be the one that the definition means there, so a word is not explained by itself or by one of the same name in another file. In the
-files MIXED, of which only some words are used, this holds for each name with [@def] that an equation, contract.ml, readers.ml or only_one.ml names. A type has no equation. The files WORDS
+files MIXED, of which only some words are used, this holds for each name with [@def] that an equation, contract.ml, readers.ml or only_one.ml names. A type has no equation.
+An equation for any other word is an error, as its definition is not compared, and so is one that says that a word is itself. The files WORDS
 have nothing but equations, and an equation names no word that has none, but for the last ones, FILE.NAME, or FILE.* for each name of a file, which build.sh holds by other laws.
 A file in_x__Name.ml is one of a group that is compiled with a prefix: in_x.ml says that Name is In_x__Name, and the files of the group read Name so. The file is
 compiled with these settings here too, and a module that a definition names is looked up like this. So is a short name that a file gives with `module R = Vox_real`.
@@ -159,6 +161,7 @@ for file in OWN + SHARED:
     for n in sorted({x[5:] for x in NAMES[module(m)] if x.startswith('type ')} & STANDARD): wrong(m, 'gives another meaning to the type', n)
     if m in BUILT and (l := t.modules()): wrong(m, 'gives a module:', l[0])
     if m in BUILT and (n := CARRIED_FULL.search(plain(source.decode())) or CARRIED_FULL.search(r.stdout)): wrong(m, 'names a type with a condition:', n[0])
+    for n in sorted({h[1] for l in t.lines if (h := re.match(r'Ppat_(?:var|alias) "(.*)"', l)) and not re.fullmatch(r"[\w']+", h[1])}): wrong(m, 'gives a meaning to the sign', n)
     for l in hidden(m, r.stdout, t): wrong(m, l)
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
 # The types with a condition, as the compiler prints them, each name with its file: first those that have one in their text, and then, as long as there are more, those that name one of these.
@@ -234,16 +237,19 @@ for file in WORDS:
 def explains(m, written, defined):
     """The equation has the parameters, the types and the text of the definition."""
     return defined is not None and [n for n, _ in written[0]] == [n for n, _ in defined[0]] and all(same(m, a, b) for (_, a), (_, b) in zip(written[0], defined[0])) and same(m, written[1], defined[1])
-counted = 0; WHERE = {}; CONTRACT = ' '.join(plain(pathlib.Path(f).read_text()) for f in ('contract.ml', 'readers.ml', 'only_one.ml') if pathlib.Path(f).exists()) if DEFINED else ''
+counted = 0; WHERE = {}; compared = set(); CONTRACT = ' '.join(plain(pathlib.Path(f).read_text()) for f in ('contract.ml', 'readers.ml', 'only_one.ml') if pathlib.Path(f).exists()) if DEFINED else ''
 for file in DEFINED + MIXED:
     m = pathlib.Path(file).stem; M = module(m); said = definitions(pathlib.Path(file).read_text()); all_ = given_in(TREES[m]) if m in TREES and TREES[m].good else []
     asked = set(re.findall(rf'\b{M}\.([a-z_][\w\']*)', CONTRACT)) | {n for n in all_ if f'{M}.{n}' in held}
-    l = all_ if file in DEFINED else [n for n in all_ if n in said and n in asked]; counted += len(l); WHERE[M] = set(all_)
+    l = all_ if file in DEFINED else [n for n in all_ if n in said and n in asked]; counted += len(l); WHERE[M] = set(all_); compared |= {f'{M}.{n}' for n in l}
     if not l: wrong(m, 'has no words')
     for n in l:
         if f'{M}.{n}' in HELD: continue
         if f'{M}.{n}' not in held: wrong(f'no equation for {n} of {m}')
         elif not explains(m, held[f'{M}.{n}'], said.get(n)): wrong(f'no equation for {n} of {m}: what is written says something else than its definition')
+for name, (types, what) in sorted(held.items()):
+    if name not in compared: wrong(f'an equation for {name}, whose definition is not compared')
+    if what[:1] == [name] and [w for w in what[1:] if w not in '()'] == [n for n, y in types if y != ['unit']]: wrong(f'the equation for {name} says that it is itself')
 # What an equation names is a word with an equation too, or a word of the library. A name that is no value of its file is one of a type or of a part of a record.
 for name, used in sorted(names_in.items()):
     for w in sorted(used):

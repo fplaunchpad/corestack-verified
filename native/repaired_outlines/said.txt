@@ -101,7 +101,7 @@ In Touch_check: type entry = { spot : Edge_spec.point; turn : Bigint.t; }
 In Walk_spec: type join = Side | Corner
 In Word_spec: type word = Word of Bigint.t option | Odd
 
-The words that they reach, 330. A * has a word without an equation, of which other laws speak.
+The words that they reach, 330. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
 
 Answer_plain.outline_at
 Answer_plain.place_from
@@ -145,8 +145,8 @@ Edge_spec.joined
 Edge_spec.joined_by_two
 Edge_spec.joined_in
 Edge_spec.length
-Edge_spec.length_def
-Edge_spec.length_up
+Edge_spec.length_def -
+Edge_spec.length_up -
 Edge_spec.not_after
 Edge_spec.point_of
 Edge_spec.repaired *
@@ -306,9 +306,9 @@ Refused_laws.tally_all
 Refused_laws.tally_of
 Refused_laws.tally_shape
 Refused_laws.too_large
-Reply_laws.behind
+Reply_laws.behind -
 Reply_laws.edges_behind
-Reply_laws.order_there
+Reply_laws.order_there -
 Reply_laws.said
 Ring_check.all_closed
 Ring_check.all_corners
@@ -353,10 +353,10 @@ Sweep_check.begun
 Sweep_check.by_begin
 Sweep_check.goes_first
 Sweep_check.how_many
-Sweep_check.how_many_def
+Sweep_check.how_many_def -
 Sweep_check.in_time
 Sweep_check.is_empty
-Sweep_check.many_up
+Sweep_check.many_up -
 Sweep_check.not_ended
 Sweep_check.put_in
 Sweep_check.right_items
@@ -405,8 +405,8 @@ Text_spec.written
 Touch_check.all_right
 Touch_check.all_zipped
 Touch_check.entries
-Touch_check.entries_def
-Touch_check.entries_up
+Touch_check.entries_def -
+Touch_check.entries_up -
 Touch_check.few_touch
 Touch_check.frac_eq
 Touch_check.frac_le
@@ -778,6 +778,1275 @@ val row_def :
         (if 0 < w
          then let (d : int) = (w : int) in Int.Refined.div i d
          else 0)}
+  @@ total
+
+All laws of only_one.ml.
+
+val list_of_none : unit -> {l : Edge_spec.arrow list | l === []} @@ total
+val list_of_one_more :
+  (a : Edge_spec.arrow) ->
+  (l : Edge_spec.arrow list) -> {m : Edge_spec.arrow list | m === (a :: l)}
+  @@ total
+val edge_from :
+  (a : Bigint.t) ->
+  (b : Bigint.t) ->
+  (c : Bigint.t) ->
+  (d : Bigint.t) ->
+  (e : Bigint.t) ->
+  (f : Bigint.t) ->
+  (g : Bigint.t) ->
+  (h : Bigint.t) ->
+  {r : Edge_spec.arrow
+    | (Bigint.(=) ((r.Edge_spec.from_).Edge_spec.px).Area_spec.n a) &&
+        ((Bigint.(=) ((r.Edge_spec.from_).Edge_spec.px).Area_spec.d b) &&
+           ((Bigint.(=) ((r.Edge_spec.from_).Edge_spec.py).Area_spec.n c) &&
+              ((Bigint.(=) ((r.Edge_spec.from_).Edge_spec.py).Area_spec.d d)
+                 &&
+                 ((Bigint.(=) ((r.Edge_spec.to_).Edge_spec.px).Area_spec.n e)
+                    &&
+                    ((Bigint.(=) ((r.Edge_spec.to_).Edge_spec.px).Area_spec.d
+                        f)
+                       &&
+                       ((Bigint.(=)
+                           ((r.Edge_spec.to_).Edge_spec.py).Area_spec.n g)
+                          &&
+                          (Bigint.(=)
+                             ((r.Edge_spec.to_).Edge_spec.py).Area_spec.d h)))))))}
+  @@ total
+val one_set_of_edges :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (k : Edge_spec.arrow list) ->
+  (l : Edge_spec.arrow list) ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point k w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at k w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at k w) (Edge_plain.end_at k w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at k i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at k j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at k i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at k w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at k w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at k i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at k j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point l w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at l w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at l w) (Edge_plain.end_at l w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at l i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at l w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at l w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  {u : unit | One_spec.same_edges k l} @@ total
+val one_list_of_edges :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (k : {k : Edge_spec.arrow list
+         | (Edge_plain.all_lowest k) && (Edge_plain.all_in_order k)}) ->
+  (l : {l : Edge_spec.arrow list
+         | (Edge_plain.all_lowest l) && (Edge_plain.all_in_order l)}) ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point k w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at k w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at k w) (Edge_plain.end_at k w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at k i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at k j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at k i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at k w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at k w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at k i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at k j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point l w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at l w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at l w) (Edge_plain.end_at l w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at l i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at l w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at l w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  {u : unit | k === l} @@ total
+val an_edge_has_a_point_inside :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (l : {l : Edge_spec.arrow list | match l with | [] -> false | _ -> true}) ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point l w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at l w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at l w) (Edge_plain.end_at l w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at l i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at l w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at l w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  {w : Edge_plain.location
+    | (not (One_spec.on_outline o w)) && (Edge_plain.is_in_shape fill o w)}
+  @@ total
+val only_the_edges_of_the_program :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (l : Edge_spec.arrow list) ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point l w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at l w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at l w) (Edge_plain.end_at l w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at l i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at l w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at l w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  {u : unit | One_spec.same_edges (Edge_spec.repaired fill o) l} @@ total
+val only_the_list_of_the_program :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (l : {l : Edge_spec.arrow list
+         | (Edge_plain.all_lowest l) && (Edge_plain.all_in_order l)}) ->
+  ((w : {w : Edge_plain.location
+          | (not (One_spec.on_outline o w)) &&
+              (Bigint.(=) (Edge_plain.have_point l w) (Bigint.of_int 0))}) ->
+   {u : unit
+     | Bigint.(=) (Edge_plain.turns_at l w)
+         (Edge_plain.counted_if (Edge_plain.is_in_shape fill o w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   {u : unit | Bigint.(=) (Edge_plain.begin_at l w) (Edge_plain.end_at l w)}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.has_point a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.has_point b w)}) ->
+   {u : unit
+     | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+         ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}) @ total ->
+  ((w : Edge_plain.location) ->
+   (i : Bigint.t) ->
+   (a : {a : Edge_spec.arrow | (Edge_plain.edge_at l i) === (Some a)}) ->
+   {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}) @ total ->
+  ((w : {w : Edge_plain.location
+          | (Bigint.(=) (Edge_plain.begin_at l w) (Bigint.of_int 1)) &&
+              (Bigint.(=) (Edge_plain.end_at l w) (Bigint.of_int 1))}) ->
+   (i : Bigint.t) ->
+   (j : Bigint.t) ->
+   (a : {a : Edge_spec.arrow
+          | ((Edge_plain.edge_at l i) === (Some a)) &&
+              (Edge_plain.ends_at a w)}) ->
+   (b : {b : Edge_spec.arrow
+          | ((Edge_plain.edge_at l j) === (Some b)) &&
+              (Edge_plain.begins_at b w)}) ->
+   {u : unit | not (Edge_plain.one_direction a b)}) @ total ->
+  {u : unit | l === (Edge_spec.repaired fill o)} @@ total
+val from_to : Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t -> Edge_spec.arrow
+  @@ total
+val from_to_def :
+  (a : Bigint.t) ->
+  (b : Bigint.t) ->
+  (c : Bigint.t) ->
+  (d : Bigint.t) ->
+  {u : unit
+    | (from_to a b c d) ===
+        ({
+           Edge_spec.from_ =
+             {
+               Edge_spec.px =
+                 { Area_spec.n = a; Area_spec.d = (Bigint.of_int 1) };
+               Edge_spec.py =
+                 { Area_spec.n = b; Area_spec.d = (Bigint.of_int 1) }
+             };
+           Edge_spec.to_ =
+             {
+               Edge_spec.px =
+                 { Area_spec.n = c; Area_spec.d = (Bigint.of_int 1) };
+               Edge_spec.py =
+                 { Area_spec.n = d; Area_spec.d = (Bigint.of_int 1) }
+             }
+         } : Edge_spec.arrow)}
+  @@ total
+val at_ : Bigint.t -> Bigint.t -> In_shapes.Shape_spec.corner @@ total
+val at__def :
+  (x : Bigint.t) ->
+  (y : Bigint.t) ->
+  {u : unit
+    | (at_ x y) ===
+        ({ In_shapes.Shape_spec.x = x; In_shapes.Shape_spec.y = y } :
+        In_shapes.Shape_spec.corner)}
+  @@ total
+val a_square : unit -> In_shapes.Shape_spec.outline @@ total
+val a_square_def :
+  (u' : unit) ->
+  {u : unit
+    | (a_square u') ===
+        ([[[at_ (Bigint.of_int 0) (Bigint.of_int 0);
+           at_ (Bigint.of_int 2) (Bigint.of_int 0);
+           at_ (Bigint.of_int 2) (Bigint.of_int 2);
+           at_ (Bigint.of_int 0) (Bigint.of_int 2)]]] : In_shapes.Shape_spec.outline)}
+  @@ total
+val square_list : unit -> Edge_spec.arrow list @@ total
+val square_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (square_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 2)
+            (Bigint.of_int 0);
+         from_to (Bigint.of_int 2) (Bigint.of_int 0) (Bigint.of_int 2)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 0) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 2) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 2)] : Edge_spec.arrow list)}
+  @@ total
+val square_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline (a_square ()) w)) &&
+             (Bigint.(=) (Edge_plain.have_point (square_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (square_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd (a_square ()) w))}
+  @@ total
+val square_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (square_list ()) w)
+        (Edge_plain.end_at (square_list ()) w)}
+  @@ total
+val square_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (square_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (square_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val square_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (square_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val square_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (square_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (square_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (square_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (square_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val square_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (square_list ())) &&
+        (Edge_plain.all_in_order (square_list ()))}
+  @@ total
+val square_list_is_that_of_the_program :
+  unit ->
+  {u : unit
+    | (square_list ()) ===
+        (Edge_spec.repaired In_shapes.Shape_spec.Odd (a_square ()))}
+  @@ total
+val an_eight : unit -> In_shapes.Shape_spec.outline @@ total
+val an_eight_def :
+  (u' : unit) ->
+  {u : unit
+    | (an_eight u') ===
+        ([[[at_ (Bigint.of_int 0) (Bigint.of_int 0);
+           at_ (Bigint.of_int 2) (Bigint.of_int 2);
+           at_ (Bigint.of_int 2) (Bigint.of_int 0);
+           at_ (Bigint.of_int 0) (Bigint.of_int 2)]]] : In_shapes.Shape_spec.outline)}
+  @@ total
+val eight_list : unit -> Edge_spec.arrow list @@ total
+val eight_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (eight_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 1)
+            (Bigint.of_int 1);
+         from_to (Bigint.of_int 2) (Bigint.of_int 0) (Bigint.of_int 2)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 1) (Bigint.of_int 1) (Bigint.of_int 2)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 1) (Bigint.of_int 1) (Bigint.of_int 0)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 0) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 2) (Bigint.of_int 2) (Bigint.of_int 1)
+           (Bigint.of_int 1)] : Edge_spec.arrow list)}
+  @@ total
+val eight_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline (an_eight ()) w)) &&
+             (Bigint.(=) (Edge_plain.have_point (eight_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (eight_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd (an_eight ()) w))}
+  @@ total
+val eight_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (eight_list ()) w)
+        (Edge_plain.end_at (eight_list ()) w)}
+  @@ total
+val eight_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (eight_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (eight_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val eight_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (eight_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val eight_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (eight_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (eight_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (eight_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (eight_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val eight_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (eight_list ())) &&
+        (Edge_plain.all_in_order (eight_list ()))}
+  @@ total
+val with_hole : unit -> In_shapes.Shape_spec.outline @@ total
+val with_hole_def :
+  (u' : unit) ->
+  {u : unit
+    | (with_hole u') ===
+        ([[[at_ (Bigint.of_int 0) (Bigint.of_int 0);
+           at_ (Bigint.of_int 3) (Bigint.of_int 0);
+           at_ (Bigint.of_int 3) (Bigint.of_int 3);
+           at_ (Bigint.of_int 0) (Bigint.of_int 3)];
+          [at_ (Bigint.of_int 1) (Bigint.of_int 1);
+          at_ (Bigint.of_int 2) (Bigint.of_int 1);
+          at_ (Bigint.of_int 2) (Bigint.of_int 2);
+          at_ (Bigint.of_int 1) (Bigint.of_int 2)]]] : In_shapes.Shape_spec.outline)}
+  @@ total
+val hole_list : unit -> Edge_spec.arrow list @@ total
+val hole_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (hole_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 3)
+            (Bigint.of_int 0);
+         from_to (Bigint.of_int 3) (Bigint.of_int 0) (Bigint.of_int 3)
+           (Bigint.of_int 3);
+         from_to (Bigint.of_int 1) (Bigint.of_int 1) (Bigint.of_int 1)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 2) (Bigint.of_int 1) (Bigint.of_int 1)
+           (Bigint.of_int 1);
+         from_to (Bigint.of_int 1) (Bigint.of_int 2) (Bigint.of_int 2)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 2) (Bigint.of_int 2) (Bigint.of_int 2)
+           (Bigint.of_int 1);
+         from_to (Bigint.of_int 0) (Bigint.of_int 3) (Bigint.of_int 0)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 3) (Bigint.of_int 3) (Bigint.of_int 0)
+           (Bigint.of_int 3)] : Edge_spec.arrow list)}
+  @@ total
+val hole_turns_told :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline (with_hole ()) w)) &&
+             (Bigint.(=) (Edge_plain.have_point (hole_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (hole_list ()) w)
+        (Edge_plain.counted_if (Edge_plain.is_in_shape fill (with_hole ()) w))}
+  @@ total
+val hole_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (hole_list ()) w)
+        (Edge_plain.end_at (hole_list ()) w)}
+  @@ total
+val hole_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (hole_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (hole_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val hole_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (hole_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val hole_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (hole_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (hole_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (hole_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (hole_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val hole_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (hole_list ())) &&
+        (Edge_plain.all_in_order (hole_list ()))}
+  @@ total
+val nothing_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline [] w)) &&
+             (Bigint.(=) (Edge_plain.have_point [] w) (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at [] w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd [] w))}
+  @@ total
+val nothing_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit | Bigint.(=) (Edge_plain.begin_at [] w) (Edge_plain.end_at [] w)}
+  @@ total
+val nothing_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at [] i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at [] j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val nothing_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow | (Edge_plain.edge_at [] i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val nothing_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at [] w) (Bigint.of_int 1)) &&
+             (Bigint.(=) (Edge_plain.end_at [] w) (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at [] i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at [] j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val nothing_in_order :
+  unit ->
+  {u : unit | (Edge_plain.all_lowest []) && (Edge_plain.all_in_order [])} @@
+  total
+val no_turns_other :
+  unit -> {u : unit | not (One_spec.same_edges (square_list ()) [])} @@ total
+val upright_list : unit -> Edge_spec.arrow list @@ total
+val upright_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (upright_list u') ===
+        ([from_to (Bigint.of_int 2) (Bigint.of_int 0) (Bigint.of_int 2)
+            (Bigint.of_int 2);
+         from_to (Bigint.of_int 0) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 0)] : Edge_spec.arrow list)}
+  @@ total
+val no_ends_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline (a_square ()) w)) &&
+             (Bigint.(=) (Edge_plain.have_point (upright_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (upright_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd (a_square ()) w))}
+  @@ total
+val no_ends_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (upright_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (upright_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val no_ends_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (upright_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val no_ends_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (upright_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (upright_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (upright_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (upright_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val no_ends_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (upright_list ())) &&
+        (Edge_plain.all_in_order (upright_list ()))}
+  @@ total
+val no_ends_other :
+  unit ->
+  {u : unit | not (One_spec.same_edges (square_list ()) (upright_list ()))}
+  @@ total
+val twice_list : unit -> Edge_spec.arrow list @@ total
+val twice_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (twice_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 1)
+            (Bigint.of_int 0);
+         from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 1)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 1) (Bigint.of_int 0) (Bigint.of_int 0)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 1) (Bigint.of_int 0) (Bigint.of_int 0)
+           (Bigint.of_int 0)] : Edge_spec.arrow list)}
+  @@ total
+val not_apart_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline [] w)) &&
+             (Bigint.(=) (Edge_plain.have_point (twice_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (twice_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd [] w))}
+  @@ total
+val not_apart_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (twice_list ()) w)
+        (Edge_plain.end_at (twice_list ()) w)}
+  @@ total
+val not_apart_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (twice_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val not_apart_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (twice_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (twice_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (twice_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (twice_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val not_apart_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (twice_list ())) &&
+        (Edge_plain.all_in_order (twice_list ()))}
+  @@ total
+val not_apart_other :
+  unit -> {u : unit | not (One_spec.same_edges [] (twice_list ()))} @@ total
+val dots_list : unit -> Edge_spec.arrow list @@ total
+val dots_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (dots_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 0)
+            (Bigint.of_int 0);
+         from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 0)
+           (Bigint.of_int 0)] : Edge_spec.arrow list)}
+  @@ total
+val no_length_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline [] w)) &&
+             (Bigint.(=) (Edge_plain.have_point (dots_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (dots_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd [] w))}
+  @@ total
+val no_length_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (dots_list ()) w)
+        (Edge_plain.end_at (dots_list ()) w)}
+  @@ total
+val no_length_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (dots_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (dots_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val no_length_bent :
+  (w : {w : Edge_plain.location
+         | (Bigint.(=) (Edge_plain.begin_at (dots_list ()) w)
+              (Bigint.of_int 1))
+             &&
+             (Bigint.(=) (Edge_plain.end_at (dots_list ()) w)
+                (Bigint.of_int 1))}) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (dots_list ()) i) === (Some a)) &&
+             (Edge_plain.ends_at a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (dots_list ()) j) === (Some b)) &&
+             (Edge_plain.begins_at b w)}) ->
+  {u : unit | not (Edge_plain.one_direction a b)} @@ total
+val no_length_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (dots_list ())) &&
+        (Edge_plain.all_in_order (dots_list ()))}
+  @@ total
+val no_length_other :
+  unit -> {u : unit | not (One_spec.same_edges [] (dots_list ()))} @@ total
+val parted_list : unit -> Edge_spec.arrow list @@ total
+val parted_list_def :
+  (u' : unit) ->
+  {u : unit
+    | (parted_list u') ===
+        ([from_to (Bigint.of_int 0) (Bigint.of_int 0) (Bigint.of_int 1)
+            (Bigint.of_int 0);
+         from_to (Bigint.of_int 1) (Bigint.of_int 0) (Bigint.of_int 2)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 2) (Bigint.of_int 0) (Bigint.of_int 2)
+           (Bigint.of_int 2);
+         from_to (Bigint.of_int 0) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 0);
+         from_to (Bigint.of_int 2) (Bigint.of_int 2) (Bigint.of_int 0)
+           (Bigint.of_int 2)] : Edge_spec.arrow list)}
+  @@ total
+val not_bent_turns_told :
+  (w : {w : Edge_plain.location
+         | (not (One_spec.on_outline (a_square ()) w)) &&
+             (Bigint.(=) (Edge_plain.have_point (parted_list ()) w)
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.turns_at (parted_list ()) w)
+        (Edge_plain.counted_if
+           (Edge_plain.is_in_shape In_shapes.Shape_spec.Odd (a_square ()) w))}
+  @@ total
+val not_bent_begin_and_end :
+  (w : Edge_plain.location) ->
+  {u : unit
+    | Bigint.(=) (Edge_plain.begin_at (parted_list ()) w)
+        (Edge_plain.end_at (parted_list ()) w)}
+  @@ total
+val not_bent_two_apart :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | Bigint.(<>) i j}) ->
+  (a : {a : Edge_spec.arrow
+         | ((Edge_plain.edge_at (parted_list ()) i) === (Some a)) &&
+             (Edge_plain.has_point a w)}) ->
+  (b : {b : Edge_spec.arrow
+         | ((Edge_plain.edge_at (parted_list ()) j) === (Some b)) &&
+             (Edge_plain.has_point b w)}) ->
+  {u : unit
+    | ((Edge_plain.begins_at a w) || (Edge_plain.ends_at a w)) &&
+        ((Edge_plain.begins_at b w) || (Edge_plain.ends_at b w))}
+  @@ total
+val not_bent_has_length :
+  (w : Edge_plain.location) ->
+  (i : Bigint.t) ->
+  (a : {a : Edge_spec.arrow
+         | (Edge_plain.edge_at (parted_list ()) i) === (Some a)}) ->
+  {u : unit | not ((Edge_plain.begins_at a w) && (Edge_plain.ends_at a w))}
+  @@ total
+val not_bent_in_order :
+  unit ->
+  {u : unit
+    | (Edge_plain.all_lowest (parted_list ())) &&
+        (Edge_plain.all_in_order (parted_list ()))}
+  @@ total
+val not_bent_other :
+  unit ->
+  {u : unit | not (One_spec.same_edges (square_list ()) (parted_list ()))} @@
+  total
+
+The definitions of the words of edge_plain.ml.
+
+In Edge_plain: val all_in_order : Edge_spec.arrow list -> bool @@ total
+val all_in_order_def :
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (all_in_order l) ===
+        (match l with
+         | [] -> true
+         | a::rest ->
+             (match rest with | [] -> true | b::_ -> Edge_spec.not_after a b)
+               && (all_in_order rest) : bool)}
+  @@ total
+In Edge_plain: val all_lowest : Edge_spec.arrow list -> bool @@ total
+val all_lowest_def :
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (all_lowest l) ===
+        (match l with
+         | [] -> true
+         | a::rest ->
+             (is_lowest (a.Edge_spec.from_).Edge_spec.px) &&
+               ((is_lowest (a.Edge_spec.from_).Edge_spec.py) &&
+                  ((is_lowest (a.Edge_spec.to_).Edge_spec.px) &&
+                     ((is_lowest (a.Edge_spec.to_).Edge_spec.py) &&
+                        (all_lowest rest)))) : bool)}
+  @@ total
+In Edge_plain: val begin_at : Edge_spec.arrow list -> location -> Bigint.t @@ total
+val begin_at_def :
+  (l : Edge_spec.arrow list) ->
+  (w : location) ->
+  {u : unit
+    | (begin_at l w) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | a::rest ->
+             Bigint.(+) (counted_if (begins_at a w)) (begin_at rest w) :
+        Bigint.t)}
+  @@ total
+In Edge_plain: val begins_at : Edge_spec.arrow -> location -> bool @@ total
+val begins_at_def :
+  (a : Edge_spec.arrow) ->
+  (w : location) ->
+  {u : unit
+    | (begins_at a w) ===
+        (let l = laid_out a w in
+         same_point (l.edge_).In_shapes.Shape_spec.a l.at_ : bool)}
+  @@ total
+In Edge_plain: val counted_if : bool -> Bigint.t @@ total
+val counted_if_def :
+  (b : bool) ->
+  {u : unit
+    | (counted_if b) ===
+        (if b then Bigint.of_int 1 else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Edge_plain: val edge_at : Edge_spec.arrow list -> Bigint.t -> Edge_spec.arrow option @@
+  total
+val edge_at_def :
+  (l : Edge_spec.arrow list) ->
+  (i : Bigint.t) ->
+  {u : unit
+    | (edge_at l i) ===
+        (match l with
+         | [] -> None
+         | a::rest ->
+             if Bigint.(=) i (Bigint.of_int 0)
+             then Some a
+             else edge_at rest (Bigint.(-) i (Bigint.of_int 1)) : Edge_spec.arrow
+                                                                  option)}
+  @@ total
+In Edge_plain: val end_at : Edge_spec.arrow list -> location -> Bigint.t @@ total
+val end_at_def :
+  (l : Edge_spec.arrow list) ->
+  (w : location) ->
+  {u : unit
+    | (end_at l w) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | a::rest -> Bigint.(+) (counted_if (ends_at a w)) (end_at rest w) :
+        Bigint.t)}
+  @@ total
+In Edge_plain: val ends_at : Edge_spec.arrow -> location -> bool @@ total
+val ends_at_def :
+  (a : Edge_spec.arrow) ->
+  (w : location) ->
+  {u : unit
+    | (ends_at a w) ===
+        (let l = laid_out a w in
+         same_point (l.edge_).In_shapes.Shape_spec.b l.at_ : bool)}
+  @@ total
+In Edge_plain: val has_point : Edge_spec.arrow -> location -> bool @@ total
+val has_point_def :
+  (a : Edge_spec.arrow) ->
+  (w : location) ->
+  {u : unit
+    | (has_point a w) ===
+        (let l = laid_out a w in
+         In_shapes.Shape_spec.on_edge l.edge_ (l.at_).In_shapes.Shape_spec.x
+           (l.at_).In_shapes.Shape_spec.y : bool)}
+  @@ total
+In Edge_plain: val have_point : Edge_spec.arrow list -> location -> Bigint.t @@ total
+val have_point_def :
+  (l : Edge_spec.arrow list) ->
+  (w : location) ->
+  {u : unit
+    | (have_point l w) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | a::rest ->
+             Bigint.(+) (counted_if (has_point a w)) (have_point rest w) :
+        Bigint.t)}
+  @@ total
+In Edge_plain: val is_in_shape :
+  In_shapes.Shape_spec.fill ->
+  In_shapes.Shape_spec.outline -> location -> bool @@ total
+val is_in_shape_def :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o : In_shapes.Shape_spec.outline) ->
+  (w : location) ->
+  {u : unit
+    | (is_in_shape fill o w) ===
+        (In_shapes.Shape_spec.is_filled fill
+           (In_shapes.Shape_spec.outline_times w.In_shapes.Sort_laws.n_ o)
+           w.In_shapes.Sort_laws.x_ w.In_shapes.Sort_laws.y_ : bool)}
+  @@ total
+In Edge_plain: val is_lowest : Area_spec.fraction -> bool @@ total
+val is_lowest_def :
+  (f : Area_spec.fraction) ->
+  {u : unit
+    | (is_lowest f) ===
+        ((Bigint.(<) (Bigint.of_int 0) f.Area_spec.d) &&
+           (Bigint.(=)
+              (Area_spec.divisor
+                 (if Bigint.(<) f.Area_spec.n (Bigint.of_int 0)
+                  then Bigint.(-) (Bigint.of_int 0) f.Area_spec.n
+                  else f.Area_spec.n) f.Area_spec.d) (Bigint.of_int 1)) :
+        bool)}
+  @@ total
+In Edge_plain: val laid_out : Edge_spec.arrow -> location -> laid @@ total
+val laid_out_def :
+  (a : Edge_spec.arrow) ->
+  (w : location) ->
+  {u : unit
+    | (laid_out a w) ===
+        (let p = spot_of a.Edge_spec.from_ in
+         let q = spot_of a.Edge_spec.to_ in
+         let n = w.In_shapes.Sort_laws.n_ in
+         let i = p.In_shapes.Sort_laws.n_ in
+         let j = q.In_shapes.Sort_laws.n_ in
+         {
+           edge_ =
+             {
+               In_shapes.Shape_spec.a =
+                 {
+                   In_shapes.Shape_spec.x =
+                     (Bigint.( * ) p.In_shapes.Sort_laws.x_
+                        (Bigint.( * ) j n));
+                   In_shapes.Shape_spec.y =
+                     (Bigint.( * ) p.In_shapes.Sort_laws.y_
+                        (Bigint.( * ) j n))
+                 };
+               In_shapes.Shape_spec.b =
+                 {
+                   In_shapes.Shape_spec.x =
+                     (Bigint.( * ) q.In_shapes.Sort_laws.x_
+                        (Bigint.( * ) i n));
+                   In_shapes.Shape_spec.y =
+                     (Bigint.( * ) q.In_shapes.Sort_laws.y_
+                        (Bigint.( * ) i n))
+                 }
+             };
+           at_ =
+             {
+               In_shapes.Shape_spec.x =
+                 (Bigint.( * ) w.In_shapes.Sort_laws.x_ (Bigint.( * ) i j));
+               In_shapes.Shape_spec.y =
+                 (Bigint.( * ) w.In_shapes.Sort_laws.y_ (Bigint.( * ) i j))
+             }
+         } : laid)}
+  @@ total
+In Edge_plain: val one_direction : Edge_spec.arrow -> Edge_spec.arrow -> bool @@ total
+val one_direction_def :
+  (a : Edge_spec.arrow) ->
+  (b : Edge_spec.arrow) ->
+  {u : unit
+    | (one_direction a b) ===
+        (let e = (laid_out a (spot_of a.Edge_spec.from_)).edge_ in
+         let f = (laid_out b (spot_of b.Edge_spec.from_)).edge_ in
+         Bigint.(=)
+           (Bigint.( * )
+              (Bigint.(-) (e.In_shapes.Shape_spec.b).In_shapes.Shape_spec.x
+                 (e.In_shapes.Shape_spec.a).In_shapes.Shape_spec.x)
+              (Bigint.(-) (f.In_shapes.Shape_spec.b).In_shapes.Shape_spec.y
+                 (f.In_shapes.Shape_spec.a).In_shapes.Shape_spec.y))
+           (Bigint.( * )
+              (Bigint.(-) (e.In_shapes.Shape_spec.b).In_shapes.Shape_spec.y
+                 (e.In_shapes.Shape_spec.a).In_shapes.Shape_spec.y)
+              (Bigint.(-) (f.In_shapes.Shape_spec.b).In_shapes.Shape_spec.x
+                 (f.In_shapes.Shape_spec.a).In_shapes.Shape_spec.x)) :
+        bool)}
+  @@ total
+In Edge_plain: val same_point :
+  In_shapes.Shape_spec.corner -> In_shapes.Shape_spec.corner -> bool @@ total
+val same_point_def :
+  (c : In_shapes.Shape_spec.corner) ->
+  (d : In_shapes.Shape_spec.corner) ->
+  {u : unit
+    | (same_point c d) ===
+        ((Bigint.(=) c.In_shapes.Shape_spec.x d.In_shapes.Shape_spec.x) &&
+           (Bigint.(=) c.In_shapes.Shape_spec.y d.In_shapes.Shape_spec.y) :
+        bool)}
+  @@ total
+In Edge_plain: val spot_of : Edge_spec.point -> location @@ total
+val spot_of_def :
+  (p : Edge_spec.point) ->
+  {u : unit
+    | (spot_of p) ===
+        (let d =
+           Bigint.( * ) (p.Edge_spec.px).Area_spec.d
+             (p.Edge_spec.py).Area_spec.d in
+         {
+           In_shapes.Sort_laws.x_ =
+             (Bigint.( * ) (p.Edge_spec.px).Area_spec.n
+                (p.Edge_spec.py).Area_spec.d);
+           In_shapes.Sort_laws.y_ =
+             (Bigint.( * ) (p.Edge_spec.py).Area_spec.n
+                (p.Edge_spec.px).Area_spec.d);
+           In_shapes.Sort_laws.n_ = (whole_of d)
+         } : location)}
+  @@ total
+In Edge_plain: val turn_at : Edge_spec.arrow -> location -> Bigint.t @@ total
+val turn_at_def :
+  (a : Edge_spec.arrow) ->
+  (w : location) ->
+  {u : unit
+    | (turn_at a w) ===
+        (let l = laid_out a w in
+         if
+           In_shapes.Shape_spec.crosses l.edge_
+             (l.at_).In_shapes.Shape_spec.x (l.at_).In_shapes.Shape_spec.y
+         then In_shapes.Shape_spec.climb l.edge_
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Edge_plain: val turns_at : Edge_spec.arrow list -> location -> Bigint.t @@ total
+val turns_at_def :
+  (l : Edge_spec.arrow list) ->
+  (w : location) ->
+  {u : unit
+    | (turns_at l w) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | a::rest -> Bigint.(+) (turn_at a w) (turns_at rest w) : Bigint.t)}
+  @@ total
+In Edge_plain: val whole_of : Bigint.t -> {n : Bigint.t | Bigint.(<) (Bigint.of_int 0) n} @@
+  total
+val whole_of_def :
+  (d : Bigint.t) ->
+  {u : unit
+    | (whole_of d) ===
+        (if Bigint.(<) (Bigint.of_int 0) d then d else Bigint.of_int 1 :
+        Bigint.t)}
+  @@ total
+
+The definitions of the words of one_spec.ml.
+
+In One_spec: val each_first : Edge_spec.arrow list -> Edge_spec.arrow list -> bool @@
+  total
+val each_first_def :
+  (k : Edge_spec.arrow list) ->
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (each_first k l) ===
+        (match l with
+         | [] -> true
+         | b::rest -> (has_first k b) && (each_first k rest) : bool)}
+  @@ total
+In One_spec: val each_second : Edge_spec.arrow list -> Edge_spec.arrow list -> bool @@
+  total
+val each_second_def :
+  (k : Edge_spec.arrow list) ->
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (each_second k l) ===
+        (match k with
+         | [] -> true
+         | a::rest -> (has_second a l) && (each_second rest l) : bool)}
+  @@ total
+In One_spec: val has_first : Edge_spec.arrow list -> Edge_spec.arrow -> bool @@ total
+val has_first_def :
+  (k : Edge_spec.arrow list) ->
+  (b : Edge_spec.arrow) ->
+  {u : unit
+    | (has_first k b) ===
+        (match k with
+         | [] -> false
+         | a::rest -> (same_edge a b) || (has_first rest b) : bool)}
+  @@ total
+In One_spec: val has_second : Edge_spec.arrow -> Edge_spec.arrow list -> bool @@ total
+val has_second_def :
+  (a : Edge_spec.arrow) ->
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (has_second a l) ===
+        (match l with
+         | [] -> false
+         | b::rest -> (same_edge a b) || (has_second a rest) : bool)}
+  @@ total
+In One_spec: val on_outline : In_shapes.Shape_spec.outline -> Edge_plain.location -> bool
+  @@ total
+val on_outline_def :
+  (o : In_shapes.Shape_spec.outline) ->
+  (w : Edge_plain.location) ->
+  {u : unit
+    | (on_outline o w) ===
+        (In_shapes.Shape_spec.on_one
+           (In_shapes.Shape_spec.all_edges
+              (In_shapes.Shape_spec.outline_times w.In_shapes.Sort_laws.n_ o))
+           w.In_shapes.Sort_laws.x_ w.In_shapes.Sort_laws.y_ : bool)}
+  @@ total
+In One_spec: val same_edge : Edge_spec.arrow -> Edge_spec.arrow -> bool @@ total
+val same_edge_def :
+  (a : Edge_spec.arrow) ->
+  (b : Edge_spec.arrow) ->
+  {u : unit
+    | (same_edge a b) ===
+        ((Edge_plain.begins_at a (Edge_plain.spot_of b.Edge_spec.from_)) &&
+           (Edge_plain.ends_at a (Edge_plain.spot_of b.Edge_spec.to_)) :
+        bool)}
+  @@ total
+In One_spec: val same_edges : Edge_spec.arrow list -> Edge_spec.arrow list -> bool @@
+  total
+val same_edges_def :
+  (k : Edge_spec.arrow list) ->
+  (l : Edge_spec.arrow list) ->
+  {u : unit
+    | (same_edges k l) === ((each_second k l) && (each_first k l) : bool)}
   @@ total
 
 What they take from the libraries, 23.
