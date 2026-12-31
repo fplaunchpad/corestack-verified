@@ -1,0 +1,118 @@
+--- a/native/outline_figures/README.md
++++ b/native/outline_figures/README.md
+@@ -17,7 +17,7 @@
+ |---|---|---|---|
+ | 295, the side of a region on which a town lies | 2 | in full. Inputs: the outlines of the watersheds, the places, `axis` | the centre is that of the whole region without a margin, and each place has a side, also one outside |
+ | 309, compactness of a watershed | 3 | in full. Inputs: the outline, the stored area or `M`, `area` | lengths are taken with the scales of the ellipsoid at the centre, and not in EPSG:3857, where they are too large ([#411](https://github.com/fplaunchpad/core-stack-backend/issues/411)). The area can be that of the outline |
+-| 296, the waters, forests, lines and places that are named | 4 | in full. Inputs: the outline, the polygons, the lines, the places, `margin`, `round`, `order`, `least`, `top`, `unit` | areas are on the ellipsoid and not in EPSG:3857, where a lake at 13.5 degrees is 6% larger, so another one can reach 1 ha. A lake or a ridge that lies in several pieces of the region is one, with the sum, where the code has one for each piece, each with its own 1 ha and its own place among the five. A region in several pieces keeps its holes. The arcs of the margin have fixed corners. Without a margin a line along the east or the north side is out, and what lies exactly `margin` away to one of the four sides is in |
++| 296, the waters, forests, lines and places that are named | 4 | in full. Inputs: the outline, the polygons, the lines, the places, `margin`, `round`, `order`, `least`, `top`, `unit` | areas are on the ellipsoid and not in EPSG:3857, where a lake at 13.5 degrees is 6% larger, so another one can reach 1 ha. A lake or a ridge that lies in several pieces of the region is one, with the sum, where the code has one for each piece, each with its own 1 ha and its own place among the five. A region in several pieces keeps its holes. The arcs of the margin have fixed corners. The code names the towns and hills of the tehsil with its margin in the text on one watershed too ([#415](https://github.com/fplaunchpad/core-stack-backend/issues/415)), and here a question names those of its own outline. Without a margin a line along the east or the north side is out, and what lies exactly `margin` away to one of the four sides is in |
+ 
+ Section 6 of the rule, the repaired outline, can come into this folder: it is a kind of question more in [asked_form.ml](asked_form.ml) and [rule_plain.ml](rule_plain.ml).
+ 
+@@ -226,13 +226,13 @@
+ 
+ ## Tested
+ 
+-- `examples.py`: 1,664 questions with answers worked out by hand, among them each example of sections 2, 3 and 4 and 7.1 to 7.7, and 4,800 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, watersheds, parts, holes, corners and places, there is one with many, in which the first, a middle one or the last decides. Places one unit beside the exact centre show where it is. Two outlines are 2 by 2 degrees, with drawn areas of about 4.9 · 10^14 cm². Lists of 60 to 200 parts, holes, watersheds and places and rings of 5,000 corners are asked with a drawn area too, and centres and sides at 180 degrees east. For section 4 there are lists of 101 polygons, 60 lines and 400 places, outlines, polygons and lines of 101 parts or holes, a margin around each of 101 parts and in each of 101 holes, and places and lines at the very border of the margin and one unit beyond, for four values of `round`. Places and lines are asked at edges that go neither along a parallel nor along a meridian, and lines that end just before the outline. Refusals are asked two at a time.
++- `examples.py`: 1,668 questions with answers worked out by hand, among them each example of sections 2, 3 and 4 and 7.1 to 7.7, and 4,800 made by chance with the answers of `model.py`. No answer by hand is taken from `model.py`. For each list that repeats, watersheds, parts, holes, corners and places, there is one with many, in which the first, a middle one or the last decides. Places one unit beside the exact centre show where it is. Two outlines are 2 by 2 degrees, with drawn areas of about 4.9 · 10^14 cm². Lists of 60 to 200 parts, holes, watersheds and places and rings of 5,000 corners are asked with a drawn area too, and centres and sides at 180 degrees east. For section 4 there are lists of 101 polygons, 60 lines and 400 places, outlines, polygons and lines of 101 parts or holes, a margin around each of 101 parts and in each of 101 holes, and places and lines at the very border of the margin and one unit beyond, for four values of `round`. Places and lines are asked at edges that go neither along a parallel nor along a meridian, and lines that end just before the outline. Refusals are asked two at a time.
+ - [every_change.py](../every_change.py) makes each small change of `model.py`, 1,594. 137 are found by no answer by hand, and of 11 more nothing is known, as they needed more than ten times the time of `model.py`, or 2 GB. 40 of the 137 are in the three lines with the limits of lengths: `long_lines.py` has the last number of places that is allowed and the first that is not, and the same for the watersheds; nothing reaches the limit of 100,000,000. The others were read, not proved harmless. Most change no answer: they add a place to cut where none is needed, compare with a box that is too large, keep a corner in the middle of a straight side, or change digits of pi and of the ellipsoid that no figure shows.
+ - `effects.py`: each number of 40 questions is changed alone. Each has an effect on an answer but the counts and those that the file names.
+ - `against_reference.py`: questions of [reference/outline_figures](../../reference/outline_figures), which another author wrote from the words of the rule alone. 5,000 of each kind were asked, with the seeds 11 and 21, and none differs. For section 4 the questions are those of [reference/named_features](../../reference/named_features), by yet another program: 5,000 with each of the seeds 31 and 47, no question in common, and none differs. None of them is refused with *Size*. The build asks 500 of each kind. build.sh has the checksums of the files of these programs, and when one is missing its last line says that nothing was compared.
+ - `runner_test.py` and `long_lines.py`: files, exit codes, bytes, and long lists. Each wait has a limit.
+ - `breaks.py`: 420 deliberate mistakes. 82 are in the definition alone, 6 in the quicker code, 37 make the second statement weaker, 80 are made in both statements alike, many of them a condition that the rule does not have, such as a cap or a least number; 8 more are made alike in the proofs too, so that nothing but a law for a reader refuses them; 10 are made in both statements inside a word that the laws of section 4 name; 80 are in `model.py`, 6 in `run.ml`, 75 in what build.sh relies on, and 36 in what Lean checks. Each is refused, and the reason is said.
+-- **A proof that fails is not enough**, as a step may only lack a hint. So `breaks.py` makes the statements of the contract into a program, that the answer is right by the second statement and all laws of section 4 for a reader, and asks it for the questions that are worked out by hand, short ones first. A mistake in the definition counts only when a statement is false for one of them. One in the second statement counts only when it lets a second answer pass, and one in the quicker code only when an answer by hand finds it. Without a mistake all statements hold for all 1,581 of these questions with at most 40,000 characters, and at the limits. That a second answer passes was looked for with changes of one or two values, and of a whole polygon that is named, for the questions of at most 2,000 characters. The limits of 1,000,000 and 100,000,000 are asked with lists whose outlines are one and the same in memory, and there only the first value of the answer is compared. A search for the compactness that begins with half the first step goes wrong from 2^56 on. That takes a length of 2.55 · 10^13 m around a stored area of 1 cm², so an outline at the equator with 81,400,000 corners or more, which the limits allow. It is asked with the length of one with 82,320,000 corners, worked out from that of its parts, which are all alike. For the mistakes made alike in sections 2 and 3 the test is that an equation in `words.ml` fails and an answer by hand finds them, and for the 8 that a law for a reader fails. The mistakes in wide_spec.ml are asked twice: no law of Vox refuses them, as both statements use its words, but Lean does, and an answer by hand finds each.
++- **A proof that fails is not enough**, as a step may only lack a hint. So `breaks.py` makes the statements of the contract into a program, that the answer is right by the second statement and all laws of section 4 for a reader, and asks it for the questions that are worked out by hand, short ones first. A mistake in the definition counts only when a statement is false for one of them. One in the second statement counts only when it lets a second answer pass, and one in the quicker code only when an answer by hand finds it. Without a mistake all statements hold for all 1,585 of these questions with at most 40,000 characters, and at the limits. That a second answer passes was looked for with changes of one or two values, and of a whole polygon that is named, for the questions of at most 2,000 characters. The limits of 1,000,000 and 100,000,000 are asked with lists whose outlines are one and the same in memory, and there only the first value of the answer is compared. A search for the compactness that begins with half the first step goes wrong from 2^56 on. That takes a length of 2.55 · 10^13 m around a stored area of 1 cm², so an outline at the equator with 81,400,000 corners or more, which the limits allow. It is asked with the length of one with 82,320,000 corners, worked out from that of its parts, which are all alike. For the mistakes made alike in sections 2 and 3 the test is that an equation in `words.ml` fails and an answer by hand finds them, and for the 8 that a law for a reader fails. The mistakes in wide_spec.ml are asked twice: no law of Vox refuses them, as both statements use its words, but Lean does, and an answer by hand finds each.
+ - Also in `breaks.py`: the three with another compiler, solver or interpreter need the known ones, so they are not run with `OTHER_VOX`. 6 harmless changes are accepted. Vox refuses three more changes that change no answer, and they are not counted as mistakes. For these all statements and all answers by hand hold:
+   - *A bound of pi that is 1 too low in its last digit.* An answer could change only if the square of a perimeter over a whole number lay between the lower bounds and the upper ones. The simplest fraction there has a numerator above 2.5 · 10^43, and the square of a perimeter is at most 1.6 · 10^39.
+   - *The quicker area of the outline taken twice.* Twice the same parts cover the same points. The code has to be equal to the definition for every outline, and this proof fails.
+--- a/native/outline_figures/build.sh
++++ b/native/outline_figures/build.sh
+@@ -58,7 +58,7 @@
+ 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
+ 866c48aa99c36337bd7216008deeeeb8e12dee11b881482710cc4a71e3a383a4 outline_figures/marks.py
+ 97bb72bfb29945fd3822c255d7c76bd6aa01eed20eff35e6be242ea4fa69acbf outline_figures/model.py
+-fd6ac9bc99f57d6238e17118f18d55db1d77c0f74a31dd08126e1c1e78c81034 outline_figures/examples.py
++d1d9c10e69d37a434eec966a198b2127e2bf454e03e4c10552c3b2e580a367e9 outline_figures/examples.py
+ 1e4ec4d0292c9e5959973c8cbcb4f91fb0d33f51f9e13b4b70fe962c9a41e51f outline_figures/effects.py
+ 745c27af0b2d08dcb7022e06349f82a456242e39afaa4b46710060f7a91bec99 outline_figures/runner_test.py
+ d6d241cc6cf4f20257f5d02353e451950fc9ced97c5583d200206665a3e9bf43 outline_figures/long_lines.py
+@@ -186,7 +186,7 @@
+ 5dfe75be6561bfe16611a0b636e4ec0b78fc124c74a33ecab7e40b81eeeebee6 outline_figures/lean/Circle.lean
+ 622cb098454e108c9a6eaab1aa63cfcb1aa213f83bd44aa780340f94f2d78c44 outline_figures/lean/Results.lean
+ 72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c outline_figures/lean/Look.lean
+-59df9cb0e3a3b76e67660c265a8e87bf88a3655e447a268f0f4eb9e8284d4205 outline_figures/lean/check.py
++f1a71ca3bd22faec0ee31100e6687978d2be28b8d5d3abd96d32fc92495b1e94 outline_figures/lean/check.py
+ f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
+ 7645cb67ad9f7a3c7ae4b3dd7e9316f9c3d87b2db9018306bd664fdd7abf0fca outline_figures/wide_spec.ml
+ aa43da0a1939e997d42e20b210f3e57d67727e71fe0eebc867a24c891d3a2203 outline_figures/lean/wide/Asked.lean
+@@ -200,8 +200,8 @@
+ 5cbbe86fda000e1e2f8d0df6684bb2179bf8e089be2deb5493c69e31ba1aae7a outline_figures/lean/wide/Sheets.lean
+ 3daf182214a8821503f4d738ea67c782cc35d9a3e5fcd757e1fba97c2870f9fd outline_figures/lean/wide/Bands.lean
+ 1117455eda363277743f8073f1b2f7207d7a138e898e61bf4cf78a135539c321 outline_figures/lean/wide/AreaIn.lean
+-b851f6686f6d86f307a9f36634cc36df31499e0f41cd21136806c71a075ca3e9 outline_figures/lean/wide/translate.py
+-dd0c6fbd257968187a2445c16ea613f45536e3e59b9b7947e9c1eb7acb50a29e outline_figures/lean/wide/check.py
++41ce572fb0cc713f05e70f5188d2d37887e08f42598bfb6d8ea6c71635795fbe outline_figures/lean/wide/translate.py
++73ff32cc0f00726f0c370e8ea79e6a1d060d0b13c8810d3f9b125b408b91f70e outline_figures/lean/wide/check.py
+ END
+ # The second program by another author is compared by against_reference.py, at the end. Each of its files that is there has the checksum of the text that was compared, and so has
+ # against_reference.py. When one of them is missing nothing is compared, and the last line of build.sh says so.
+--- a/native/outline_figures/examples.py
++++ b/native/outline_figures/examples.py
+@@ -265,6 +265,10 @@
+     k = 83_490_123_192  # so many units wide one is just below 1 ha
+     fine = lambda w: [[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]]; of = lambda w: F(w * K, 10 ** 12); case('areas that differ by less than a cm2', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=2), *tells(4, 0, [2, 4], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
+     case('the last of them is left out for one of its size', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=1), *tells(4, 1, [2], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
++    # K / 4 is a half above a whole number: a half goes up in both units. Beside it a large area that is 0 in the larger unit.
++    quarter = fine(D // 4000); assert F(K, 4) == 299_436_616 + F(1, 2)
++    case('an area that ends in a half of a cm2', named(big, [quarter, HOME], least=1, top=1, order=LIST, unit=1), *tells(2, 0, [1], [299_436_617, 10 * K], unit=1)); case('a large area that is 0 in `unit`', named(big, [quarter], least=1, unit=10 ** 9), *tells(1, 0, [1], [299_436_617], unit=10 ** 9))
++    for m in (0, WIDE): case(f'an outline without a part, margin {m}', named([], [quarter], [way((78, '13.5'), ('78.01', '13.5'))], [at(78, '13.5'), M], least=1, margin=m), *tells(0, 0, [], [0], [0], [0, 'M']))
+     for unit in (1, 2 * K // 3, 2 * K // 3 + 1, 10 ** 9): case(f'`unit` {unit}', named(big, [lake(1, 0)], unit=unit), *tells(1, 0, [1], [K], unit=unit))
+     for w, v in ((10 ** 12 // K // 2, 0), (10 ** 12 // K // 2 + 1, 1)): assert near(of(w)) == v; case(f'{w} units wide', named(big, [fine(w)], least=1), *tells(0, 0, [], [of(w)]))
+     case('the largest `least`', named(big, [lake(9, 0)], least=10 ** 17), *tells(0, 0, [], [9 * K])); case('the largest `round`', named(HOME, [lake(1, '0.0101')], turns=64, margin=WIDE), *tells(1, 0, [1], [K])); case('the largest margin', named(HOME, [lake(1, '0.0189')], turns=1, margin=10 ** 13), *tells(1, 0, [1], [K]))
+--- a/native/outline_figures/lean/check.py
++++ b/native/outline_figures/lean/check.py
+@@ -39,6 +39,8 @@
+ MADE = r'^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|nonrec|partial|unsafe|local|scoped|public|meta)\s+)*(?:def|abbrev|theorem|lemma|opaque|structure|class|inductive|irreducible_def|alias)\s+([^\s:({\[]+)'
+ def refused(name, text, names):
+     """What in one of our files could change how a text is read, or give a translated name another meaning."""
++    # Lean reads the longest sign: `//-1` is `//` and -1, and `<--1` is `<-` and -1, and neither begins a comment. So a comment stands behind a blank or an open bracket.
++    if m := re.search(r'[^\s(\[{]/-|[^\s/-]--', text): return f'{name}.lean has a comment that Lean may read as something else: {m[0]}'
+     text = re.sub(r'/-.*?-/|--[^\n]*', '', text, flags=re.S)
+     for m in re.finditer(MADE, text, re.M):
+         if (last := m[1].split('.')[-1]) in names: return f'{name}.lean defines {m[1]}, and {last} is a name of the translated text'
+@@ -46,6 +48,10 @@
+     if m := re.search(r'["«#]|@\s*\[|\b(?:notation3?|infix[lr]?|prefix|postfix|macro\w*|syntax|\w*elab\w*|instance|attribute|axiom|run_\w+|declare_\w+|register_\w+|builtin_\w+|initialize|unsafe|extern|implemented_by|csimp|set_option|binder_predicate|Lean|Elab|Meta|IO)\b', text):
+         return f'{name}.lean may not say {m[0]}'
+     # In `def Asked.x` a plain `y` would be Asked.y when there is one, and not what Lean means by y.
++    # `Asked.Shapes.val` would be what it means by Shapes.val. And a definition behind another one in its line is not seen above.
++    if name == 'Asked' and (odd := next((m[1] for m in re.finditer(MADE, text, re.M) if not re.fullmatch(r'Asked\.\w+', m[1])), None)): return f'Asked.lean defines {odd}, and each name there is Asked. and one word'
++    if name == 'Asked' and len(re.findall(r'\b(?:def|abbrev|theorem|lemma|opaque|structure|class|inductive|irreducible_def|alias)\b', text)) != len(re.findall(MADE, text, re.M)): return 'Asked.lean has a definition that does not begin a line'
++    if name == 'Asked' and (m := re.search(r'\b(?:open|namespace|export|section|variable|universe|include|deriving|unif_hint)\b', text)): return f'Asked.lean may not say {m[0]}'
+     if name == 'Asked' and (own := next((x for m in re.finditer(MADE, text, re.M) if re.search(rf"(?<![\w.'])(?:{re.escape(x := m[1].split('.')[-1])})(?![\w'])", text)), None)): return f'Asked.lean defines {own} and says it without "Asked."'
+     if name in ('Asked', 'Results') and re.search(r'^\s*(?:open|namespace|export|section|variable|universe)\b', text, re.M): return f'{name}.lean opens something'
+ def unpack():
+--- a/native/outline_figures/lean/wide/check.py
++++ b/native/outline_figures/lean/wide/check.py
+@@ -8,7 +8,7 @@
+ another folder and mathlib=PATH another place for the unpacked parts, for breaks.py. A folder of mathlib=PATH is never removed. VOX is the compiler that the translators ask."""
+ import hashlib, importlib.util, os, pathlib, re, shutil, subprocess, sys
+ here = pathlib.Path(__file__).resolve().parent; native = here.parents[2]; ground, overlaps = native/'ground', native/'overlaps'
+-COMMON = '59df9cb0e3a3b76e67660c265a8e87bf88a3655e447a268f0f4eb9e8284d4205'  # ../check.py
++COMMON = 'f1a71ca3bd22faec0ee31100e6687978d2be28b8d5d3abd96d32fc92495b1e94'  # ../check.py
+ KNOWN = {ground/'ground_spec.ml': ['b3276140516589ef1587a20af427d4a0cc839f7d244d8ecb93dfaacf74be454f'], ground/'lean/translate.py': ['02496a503e59ee4aa3d68a7d88e5fae477ab9c1d5061afa3b37fa8b3f04564cc'],
+     overlaps/'area_spec.ml': ['6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6'],
+     overlaps/'lean/translate.py': ['4c00a7ef4263d1d3cef5224b1ce9a5a3514c081a5e0bcf72766549ec5ef23543', '97c3f5e5403543649ecbc064e2999df18e9289055cf4845fcb81db949bc0bbf4'],
+--- a/native/outline_figures/lean/wide/translate.py
++++ b/native/outline_figures/lean/wide/translate.py
+@@ -22,9 +22,9 @@
+     area = (overlaps/'area_spec.ml').read_text(); wide = pathlib.Path(wide).read_text()
+     if wide.count(OPENS) != 1: sys.exit('wide_spec.ml has to open Bigint and Area_spec, once')
+     head, wide = wide.split(OPENS)
+-    source = script.read_text(); marks = ("MEASURE = {", "PROOFS = {'size_least'}", 'def plain(x):\n')
++    source = script.read_text(); marks = ("MEASURE = {", "PROOFS = {'size_least'}", 'def plain(x):\n', "    return '\\n'.join(out)\n")
+     if any(source.count(m) != 1 for m in marks): sys.exit('another translator')
+-    source = source.replace(marks[0], marks[0] + ''.join(f'{k!r}: {v!r}, ' for k, v in MORE.items())).replace(marks[1], "PROOFS = {'size_least', 'corners_least'}").replace(marks[2], marks[2] + '    BOUND.add(x)\n')  # each name of a value, an argument or a field goes through `plain`
++    source = source.replace(marks[0], marks[0] + ''.join(f'{k!r}: {v!r}, ' for k, v in MORE.items())).replace(marks[1], "PROOFS = {'size_least', 'corners_least'}").replace(marks[2], marks[2] + '    BOUND.add(x)\n').replace(marks[3], "    if was: raise Unknown('an expression is too deep: the last line of the tree is not at the left')\n" + marks[3])  # each name of a value, an argument or a field goes through `plain`. The compiler moves deep lines to the left, and when `flat` has lost their depth what follows would be left out: then the last line, a bracket at the very left, seems to be deeper
+     def run(code, path, first):
+         # The proofs that a file has not are not asked for.
+         code = code if not first else script.read_text(); r = io.StringIO(); was = sys.argv; sys.argv = [str(script), vox, str(path)]; its = {'__name__': '__main__', '__file__': str(script), 'BOUND': set()}
