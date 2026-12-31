@@ -44,7 +44,7 @@ finish() {
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files() { case $1 in
-  day) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec places/shape_laws places/shape_code watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked day_asked place_spec day_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws places/shapes_plain places/plain_shapes stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest day_plain rule_plain image_places/pet/pet_format day_format stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws day_weather stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws day_trees stored_forest/forest_laws day_laws reader_laws question_laws reply_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws" ;;
+  day) echo "vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec near/number_spec outline/outline_spec overlaps/area_spec places/bytes_spec places/form_spec places/shape_spec places/shape_laws places/shape_code watershed_texts/word_spec watershed_texts/cell_spec images/window_spec stored_forest/asked_spec stored_forest/stored_spec stored_forest/sheet_spec stored_forest/range_spec stored_forest/root_spec stored_forest/forest_spec image_places/pet/pet_asked day_asked place_spec day_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws places/shapes_plain places/plain_shapes stored_forest/reading_laws stored_forest/plain_range stored_forest/plain_forest day_plain rule_plain image_places/pet/pet_format day_format stored_forest/named_laws stored_forest/range_laws stored_forest/weather_laws day_weather stored_forest/feature_laws stored_forest/lead_laws stored_forest/side_laws stored_forest/walk_laws day_trees stored_forest/forest_laws day_laws reader_laws question_laws reply_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws stored_forest/node_laws said_laws" ;;
   esac; }
 for p in $programs; do [ "$(tr '\n' ' ' < image_places/$p/order.txt)" = "$(files $p) " ] || { echo "$p/order.txt has other files than build.sh"; exit 1; }; done
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
@@ -58,7 +58,7 @@ fb9a8df78ba103e90a682db5670ee4eb585aa292a837d433c48d4cd3f097ae60 image_places/da
 2b1d57b998e81c814675d0311b553e08eda11adbd7c8bda15919a7e336e58b82 image_places/day/effects.py
 09ba4e346a64c19292578a4ab4b817c8f055e97a1f0cd9a9f4a2819fc8a229d1 image_places/day/runner_test.py
 875206356c6f1b9ebd2bf79451a31859f14b725b38fde777f87536367d320af8 image_places/day/long_lines.py
-2b0fb4a9af489ae8958069da25fb392e99bec02e8369c9077a286e7d93bc75fa image_places/day/breaks.py
+de0049e5acf45db52370b8380e454249f3099e11438bde35f62949b5f1e0af54 image_places/day/breaks.py
 d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/model.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in these folders or in a shared file named in an order.txt.
@@ -108,6 +108,7 @@ c013beea0327dbf15d33a6add557a57f619f292428f211b82f88017b5ee0a24e stored_forest/a
 8e166008145ca50a7e4bfcd945e5df31df0c28cc4684d65c69e5116e89c0e6b6 stored_forest/forest_spec.ml
 8738cbb3b1a84dcb3b31d9693ffc23ceecf6afec681fd62d70d673e696f189c0 stored_forest/lead_laws.ml
 70e664ab6b257c6b44642ee11e39c5786af2996947af73c556fea23a8e2f2835 stored_forest/named_laws.ml
+54e54502699e93f0e4e659cb7edb080406da024800dbdda9b12fe903846f7e62 stored_forest/node_laws.ml
 231abaf8815370ffecdd4285153f20036bde3f83c0d13ccc01500d18e7171015 stored_forest/plain_forest.ml
 f0071c81400e78d347792378082bfd6a98cf703e2effb7ce52e97e865cd9d411 stored_forest/plain_range.ml
 339534960d898516bcbf5edd6dbe216a72efd3733b158327962440d7b9b83a66 stored_forest/range_laws.ml
@@ -364,6 +365,42 @@ let (words_are @ total) (c : Day_asked.day) :
             w (Asked_spec.many c.Day_asked.zones) :: Day_asked.put_zones c.Day_asked.zones (w (Asked_spec.many c.Day_asked.stock) :: Sheet_spec.put_forests c.Day_asked.stock []))))} = Reply_laws.words_are c
 (* [n] is the whole number nearest to p / q, and a half goes up. *)
 let (rounded @ total) (p : Bigint.t) (q : {q : Bigint.t | 0Z < q}) : {u : unit | let n = Cell_spec.nearest p q in 2Z * p - q < 2Z * (n * q) && 2Z * (n * q) <= 2Z * p + q} = Reply_laws.rounded p q
+
+(* {1 Step by step, in the numbers of the question}  What a node and a tree may be, the way at a split, what a tree adds, the features in the eight stored numbers, the whole reply, and the order of the lists on the line. A
+   change that is made alike in both statements and in their laws is refused by a law here, and not only by the text of the words below. *)
+(* The node at place [i] of [n] in front of the others: a leaf from -10^9 to 10^9, or a split of feature 0 to 25 at a limit from -10^18 to 10^18, whose two nodes stand behind it in the tree. *)
+let (node_told @ total) (n : t) (i : t) (r : Asked_spec.node list) (leaf : t) (s : Asked_spec.split) :
+    {ok : unit | Range_spec.nodes_in n i [] && Range_spec.nodes_in n i (Asked_spec.Leaf leaf :: r) === ((0Z - 1_000_000_000Z) <= leaf && leaf <= 1_000_000_000Z && Range_spec.nodes_in n (i + 1Z) r)
+      && Range_spec.nodes_in n i (Asked_spec.Split s :: r) === (0Z <= s.Asked_spec.feature && s.Asked_spec.feature <= 25Z && (0Z - 1_000_000_000_000_000_000Z) <= s.Asked_spec.limit && s.Asked_spec.limit <= 1_000_000_000_000_000_000Z
+        && i < s.Asked_spec.at_most && s.Asked_spec.at_most < n && i < s.Asked_spec.beyond && s.Asked_spec.beyond < n && Range_spec.nodes_in n (i + 1Z) r)} = Node_laws.node_told n i r leaf s
+(* A tree has 1 to 100,000 nodes, and the splits name each node but the first once. A forest has 1 to 1,000 trees. *)
+let (tree_told @ total) (v : Asked_spec.tree) (r : Asked_spec.tree list) :
+    {ok : unit | let n = Node_laws.length v.Asked_spec.nodes in Range_spec.trees_in [] && Range_spec.trees_in (v :: r) === (1Z <= n && n <= 100_000Z && Range_spec.nodes_in n 0Z v.Asked_spec.nodes && not (Plain_range.some_misnamed (n - 1Z) v.Asked_spec.nodes) && Range_spec.trees_in r)} = Node_laws.tree_told v r
+let (forest_told @ total) (f : Asked_spec.forest) (r : Asked_spec.forest list) :
+    {ok : unit | let n = Node_laws.length f.Asked_spec.trees in Range_spec.forests_in [] && Range_spec.forests_in (f :: r) === (1Z <= n && n <= 1_000Z && Range_spec.trees_in f.Asked_spec.trees && Range_spec.forests_in r)} = Node_laws.forest_told f r
+(* [walk f i k l] has the nodes [l] from node [i] on, and node [k] is the next one of the way. A node in front of it is passed over, a leaf ends the way, and a split goes on to its first node when
+   the feature is at most the limit, and else to its second. *)
+let (way_told @ total) (f : Forest_spec.feature_value list) (i : t) (k : t) (leaf : t) (s : Asked_spec.split) (r : Asked_spec.node list) :
+    {ok : unit | (i < k || Forest_spec.walk f i k (Asked_spec.Leaf leaf :: r) === Some leaf) && (not (i < k) || Forest_spec.walk f i k (Asked_spec.Leaf leaf :: r) === Forest_spec.walk f (i + 1Z) k r) && (not (i < k) || Forest_spec.walk f i k (Asked_spec.Split s :: r) === Forest_spec.walk f (i + 1Z) k r)
+      && (i < k || Forest_spec.walk f i k (Asked_spec.Split s :: r) === Forest_spec.walk f (i + 1Z) (if Forest_spec.at_most_limit (Forest_spec.feature_at s.Asked_spec.feature f) s.Asked_spec.limit then s.Asked_spec.at_most else s.Asked_spec.beyond) r)} = Node_laws.way_told f i k leaf s r
+(* Each tree adds the leaf of its way, which begins at node 0, once. *)
+let (tree_adds @ total) (f : Forest_spec.feature_value list) (v : Asked_spec.tree) (r : Asked_spec.tree list) (sum : t) :
+    {ok : unit | Forest_spec.over_trees f [] sum = sum && Forest_spec.over_trees f (v :: r) sum = Forest_spec.over_trees f r (match Forest_spec.walk f 0Z 0Z v.Asked_spec.nodes with Some leaf -> sum + leaf | None -> sum)} = Node_laws.tree_adds f v r sum
+(* When each of features 0 to 8 is at most a limit in billionths, in the eight stored numbers. Two bands u and v have (u - v) / (u + v), or 0 when both are 0. Feature 0 is above x when s = 2 B5 + 1 - 2 x is
+   above 0 and its square above (2 B5 - 1)^2 + 8 B4. *)
+let (features_told @ total) (v : Forest_spec.bands) (l : Forest_spec.feature_value list) (limit : t) :
+    {ok : unit | let two (a : t) (b : t) : bool = if a + b = 0Z then 0Z <= limit else (a - b) * 1_000_000_000Z <= limit * (a + b) in let is (n : t) = Forest_spec.at_most_limit (Forest_spec.feature_at n (Forest_spec.nine v l)) limit in
+      let b1 = v.Forest_spec.v1 in let b2 = v.Forest_spec.v2 in let b3 = v.Forest_spec.v3 in let b4 = v.Forest_spec.v4 in let b5 = v.Forest_spec.v5 in let b6 = v.Forest_spec.v6 in let b7 = v.Forest_spec.v7 in
+      let s0 = 1_000_000_000Z * (2Z * b5 + 1Z) - 2Z * limit in is 0Z === not (0Z < s0 && 1_000_000_000_000_000_000Z * ((2Z * b5 - 1Z) * (2Z * b5 - 1Z) + 8Z * b4) < s0 * s0)
+      && is 1Z === two b5 b6 && is 2Z === two b5 b4 && is 3Z === two b3 b5 && is 4Z === (3Z * (b5 - b4) * 1_000_000_000Z <= limit * (2Z * (b5 + b4) + 1Z)) && is 5Z === two b6 b5 && is 6Z === two b5 b7
+      && is 7Z === ((356Z * b1 + 130Z * b2 + 373Z * b3 + 85Z * b4 + 72Z * b5 - 18Z) * 1_000_000_000Z <= limit * 1_016Z) && is 8Z === ((341_802Z * v.Forest_spec.v8 + 14_900_000_000Z) * 10Z <= limit)} = Node_laws.features_told v l limit
+(* The reply to a question that is not refused is a 0, the figure, the reason and the zone, and nothing behind them. The zone is the first that the area touches. *)
+let (reply_told @ total) (c : {c : Day_asked.day | Day_spec.refusal c = 0Z}) :
+    {u : unit | let zone = Day_spec.zone_touched (Day_asked.outline_of c.Day_asked.area) c.Day_asked.zones in let a = Day_spec.told_for c zone in Question_spec.answer c === [ Some 0Z; a.Forest_spec.number; Some a.Forest_spec.why; zone ]} = Said_laws.reply_told c
+(* The images stand on the line one after the other, each with its time and its lists, the first list first, and each number of a list is one word. *)
+let (lists_words @ total) (i : Day_asked.sheets) (images : Day_asked.sheets list) (v : t option) (q : t option list) (r : t option list list) (l : Word_spec.word list) :
+    {ok : unit | Day_asked.put_weather [] l === l && Day_asked.put_weather (i :: images) l === Word_spec.Word (Some i.Day_asked.at) :: Day_asked.put_sheets i.Day_asked.stored (Day_asked.put_weather images l)
+      && Day_asked.put_sheets [] l === l && Day_asked.put_sheets ([] :: r) l === Day_asked.put_sheets r l && Day_asked.put_sheets ((v :: q) :: r) l === Word_spec.Word v :: Day_asked.put_sheets (q :: r) l} = Said_laws.lists_words i images v q r l
 END
 # What each word of the second statement says, by an equation for all its arguments: the limits, the order of the refusals and the numbers of the grid are here. So a
 # second statement that says less, or another limit, ends the build, also when the definition has the same mistake. The format and the words of the laws above have
@@ -966,6 +1003,7 @@ let (number_spec_on_side @ total) (px : t) (py : t) (ax : t) (ay : t) (bx : t) (
 let (number_spec_opposite @ total) (s : t) (r : t) : {ok : unit | Number_spec.opposite s r === ((s < 0Z && 0Z < r) || (r < 0Z && 0Z < s))} = Number_spec.opposite_def s r
 let (number_spec_crossing @ total) (ax : t) (ay : t) (bx : t) (by_ : t) (cx : t) (cy : t) (dx : t) (dy : t) : {ok : unit | Number_spec.crossing ax ay bx by_ cx cy dx dy === (Number_spec.opposite (Number_spec.turn ax ay cx cy dx dy) (Number_spec.turn bx by_ cx cy dx dy) && Number_spec.opposite (Number_spec.turn cx cy ax ay bx by_) (Number_spec.turn dx dy ax ay bx by_))} = Number_spec.crossing_def ax ay bx by_ cx cy dx dy
 let (root_spec_root_at_most @ total) (red : t) (near : t) (limit : t) : {ok : unit | Root_spec.root_at_most red near limit === (let s = (2Z * near + 1Z) * 1_000_000_000Z - 2Z * limit in s <= 0Z || s * s <= ((2Z * near - 1Z) * (2Z * near - 1Z) + 8Z * red) * 1_000_000_000_000_000_000Z)} = Root_spec.root_at_most_def red near limit
+let (node_laws_length @ total) (l : ('a : immutable_data) list) : {ok : unit | Node_laws.length l === (match l with [] -> 0Z | _ :: r -> 1Z + Node_laws.length r)} = Node_laws.length_def l
 END
 # The same for the words of the texts of trees and of the outlines.
 cat > $out/day/sides.ml <<'END'
@@ -1171,7 +1209,7 @@ proved() {      # PROGRAM
 marks() { "$python" -I -B $native/image_places/marks.py "$@"; }
 written="contract.ml words.ml sides.ml letters.ml premises.ml"; proved day
 set -f; marks "${own[@]}" $written -- "${shared[@]}" -- words.ml sides.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_forest.ml day_plain.ml rule_plain.ml -- \
-  shapes_plain.ml range_spec.ml forest_spec.ml root_spec.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml day_spec.ml reader_laws.ml question_laws.ml reply_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
+  shapes_plain.ml range_spec.ml forest_spec.ml root_spec.ml asked_spec.ml stored_spec.ml sheet_spec.ml pet_asked.ml day_asked.ml place_spec.ml day_spec.ml reader_laws.ml question_laws.ml reply_laws.ml node_laws.ml text_spec.ml text_laws.ml whole_laws.ml -- \
   Question_spec.reply Cell_spec.nearest Area_spec.area Area_spec.shared Area_spec.x Area_spec.n Form_spec.x Outline_spec.x Shape_spec.from; set +f
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and no test did run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.

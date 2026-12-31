@@ -65,3 +65,5 @@ rule_laws
 watershed_texts/text_laws
 watershed_texts/whole_laws
 watershed_texts/same_laws
+stored_forest/node_laws
+said_laws

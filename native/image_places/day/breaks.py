@@ -6,6 +6,7 @@ ALIKE: in the definition and in the second statement alike, or in the format, wh
 words.ml or sides.ml of build.sh, which have the text of the second statement, has to fail in a proof, and examples.py has to find it.
 REPLY: in the definition, in the second statement and in their laws alike, so that every file but reply_laws.ml is proved. The law of reply_laws.ml that is named, which
 the contract repeats, has to fail with a counterexample, and examples.py has to find it.
+SAID: as REPLY, with a law of node_laws.ml of native/stored_forest or of said_laws.ml. The file is named with the law, and every file in front of the two is proved.
 HAND: in model.py. An answer of examples.py that was worked out by hand has to be another one.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 SECOND: a program that gives another figure. against_reference.py has to find it.
@@ -24,7 +25,7 @@ SOURCE = {f.split('/')[-1]: native / f'{f}.ml' if '/' in f else here / f'{f}.ml'
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
-HEART = ('day_format', 'day_weather', 'day_trees', 'day_laws', 'reader_laws', 'question_laws', 'reply_laws', 'rule_laws')
+HEART = ('day_format', 'day_weather', 'day_trees', 'day_laws', 'reader_laws', 'question_laws', 'reply_laws', 'rule_laws', 'node_laws', 'said_laws')
 a, k, s, x, p, r = (of(f) for f in ('place_spec', 'day_asked', 'day_spec', 'index', 'day_plain', 'rule_plain'))
 BOTH = {
  'the corner of the pixel': a('x = 2Z * west + (2Z * column + 1Z) * size', 'x = 2Z * west + 2Z * column * size'), 'the rows go to the north': a('y = 2Z * north - (2Z * row + 1Z)', 'y = 2Z * north + (2Z * row + 1Z)'), 'no half of a cell in the column': a('(180Z * p.under + p.x) - p.under', '(180Z * p.under + p.x)'),
@@ -45,6 +46,8 @@ LOOSE = {'any figure': p('reason_for c zone = 0Z && Plain.is_nearest (sum_of_zon
 CAP = lambda v: f'(match {v} with Some v when 9_000_000_000Z < v -> Some 9_000_000_000Z | w -> w)'
 ZONES, IMAGES, STOCK = (f'(match c.{x} with [] -> false | _ :: _ -> true)' for x in ('zones', 'weather', 'stock')); PART = 'let p = rings_of c.rings in p :: all_parts r'; RING = 'let p = corners_of c.corners in p :: rings_of r'
 ALIKE = {
+ 'the last of the 16 numbers does not count': [('day_spec', 'stored_at b l (column + 1Z) (row + 1Z))', '(if (column + 1Z) - (column + 1Z) / 4Z * 4Z = 3Z && (row + 1Z) - (row + 1Z) / 4Z * 4Z = 3Z then None else stored_at b l (column + 1Z) (row + 1Z)))'), ('day_plain', '[ number_at b l (column + 1Z) (row + 1Z);', '[ (if (column + 1Z) - (column + 1Z) / 4Z * 4Z = 3Z && (row + 1Z) - (row + 1Z) / 4Z * 4Z = 3Z then None else number_at b l (column + 1Z) (row + 1Z));'), ('day_weather', 'let s = stored_at b l (column + 1Z) (row + 1Z) in known_up', 'let s = (if (column + 1Z) - (column + 1Z) / 4Z * 4Z = 3Z && (row + 1Z) - (row + 1Z) / 4Z * 4Z = 3Z then None else stored_at b l (column + 1Z) (row + 1Z)) in known_up')],
+ 'a missing B1 is taken as 0': [('day_spec', 'b1 = b.b1;', 'b1 = (match b.b1 with None -> Some 0Z | Some v -> Some v);'), ('day_plain', 'is_unknown b.b1 || ', ''), ('day_trees', 'p.b1 === c.bands.b1', 'p.b1 === (match c.bands.b1 with None -> Some 0Z | Some v -> Some v)'), ('day_trees', 'some_unknown_def p; land_unknown_def c.bands', 'some_unknown_def p; land_unknown_def c.bands; is_unknown_def p.b1; is_unknown_def c.bands.b1'), ('day_laws', 'stored_is b.b1;', 'stored_is b.b1; stored_is (Some 0Z); bad_stored_def (Some 0Z); bad_stored_def None; off_known_def 0Z (Some 0Z) 65_535Z; off_known_def 0Z None 65_535Z; off_def 0Z 0Z 65_535Z;'), ('day_trees', 'is_higher_def c n limit;', 'is_higher_def c n limit; band_def (Some 0Z); band_def c.bands.b1;')],
  # Conditions of a kind that a review found in the folder beside this one: rare ones, that every text has alike. A law for a reader refuses each.
  'a number above 9 units counts as 9': a('then number_in l ((row - b.first_row) * b.width + (column - b.first_column)) else', f'then {CAP("number_in l ((row - b.first_row) * b.width + (column - b.first_column))")} else') + p('then number_of_cell b l b.first_column b.first_row column row else', f'then {CAP("number_of_cell b l b.first_column b.first_row column row")} else'),
  'Cells is not asked without an image': BOTH['Cells is not asked without an image'] + p('holds_ = lacks_cell c }', 'holds_ = 1Z <= amount_of c.weather && lacks_cell c }'), 'Cells is not asked without an image, for a pixel of a grid': s('else if not (has_all c s) then 17Z', 'else if (1Z <= many c.weather || (match c.spot with Point _ -> true | Grid _ -> false)) && not (has_all c s) then 17Z') + p('holds_ = lacks_cell c }', 'holds_ = (1Z <= amount_of c.weather || (match c.spot with Point _ -> true | Grid _ -> false)) && lacks_cell c }'),
@@ -156,6 +159,45 @@ REPLY = {
   ]),
 }
 THERE = 'there = [v for v in (number(q, lists[k], i, j) for lists in images) if v is not None]'; IMAGES = "images = [lists for t, lists in q['weather'] if q['time'] - HALF_DAY <= t < q['time'] + HALF_DAY]"
+# Changes that every file in front of node_laws.ml accepts. The law that is named refuses each.
+SAID = {
+ 'a split goes the other way': ('node_laws', 'way_told', [
+   ('day_plain', 'if is_higher c s.feature s.limit then s.at_most else s.beyond', 'if is_higher c s.feature s.limit then s.beyond else s.at_most'),
+   ('day_trees', 'let o = if is_higher c s.feature s.limit then s.at_most else s.beyond', 'let o = if is_higher c s.feature s.limit @'),
+   ('day_trees', 'if is_higher c s.feature s.limit then s.beyond else s.at_most', 'if is_higher c s.feature s.limit then s.at_most else s.beyond'),
+   ('day_trees', 's.limit @', 's.limit then s.beyond else s.at_most'),
+   ('reader_laws', 's.limit then s.at_most else s.beyond', 's.limit then s.beyond else s.at_most'),
+   ('day_trees', '(feature_at s.feature f) s.limit then s.at_most else s.beyond', '(feature_at s.feature f) s.limit then s.beyond else s.at_most'),
+   ('forest_spec', 'then s.at_most else s.beyond) r)', 'then s.beyond else s.at_most) r)'),
+   ('plain_forest', 'then s.at_most else s.beyond) i)', 'then s.beyond else s.at_most) i)'),
+   ('side_laws', 'let o = if is_above q p s.feature s.limit then s.at_most else s.beyond in', 'let o = if is_above q p s.feature s.limit then s.beyond else s.at_most in'),
+   ('lead_laws', 'then s.beyond else s.at_most', 'then s.at_most else s.beyond'),
+   ('walk_laws', 'then s.at_most else s.beyond', 'then s.beyond else s.at_most', 'every'),
+ ]),
+ 'a leaf below 0 is refused': ('node_laws', 'node_told', [
+   ('range_spec', 'in_ (-1_000_000_000Z) v 1_000_000_000Z', 'in_ 0Z v 1_000_000_000Z'),
+   ('plain_range', 'off (-1_000_000_000Z) v 1_000_000_000Z', 'off 0Z v 1_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000Z) v 1_000_000_000Z', '0Z v 1_000_000_000Z'),
+ ]),
+ 'a limit of a tree may be 2 x 10^18': ('node_laws', 'node_told', [
+   ('range_spec', 'in_ (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', 'in_ (-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('plain_range', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+ ]),
+ 'a number more at the end of the reply': ('said_laws', 'reply_told', [
+   ('day_spec', '[ Some 0Z; a.number; Some a.why; zone ]', '[ Some 0Z; a.number; Some a.why; zone; Some 0Z ]'),
+   ('day_plain', '| [ _; figure; why; zone ] ->\n    (match zone', '| [ _; figure; why; zone; last ] ->\n    is_same last (Some 0Z) && (match zone'),
+   ('day_laws', 'let why = reason_for c zone in Forest_laws.same_is (Some a.why) (Some why);', 'let why = reason_for c zone in Forest_laws.same_is (Some a.why) (Some why); Forest_laws.same_is (Some 0Z) (Some 0Z);'),
+   ('day_laws', '| [ _; n; why; zone ], [ _; m; because; zone_ ] ->', '| [ _; n; why; zone; last ], [ _; m; because; zone_; last_ ] ->\n    Forest_laws.same_is last (Some 0Z); Forest_laws.same_is last_ (Some 0Z);'),
+   ('rule_laws', 'Some t.Forest_spec.why; z ]', 'Some t.Forest_spec.why; z; Some 0Z ]'),
+ ]),
+ 'the lists of an image stand on the line from the last to the first': ('said_laws', 'lists_words', [
+   ('day_asked', 'match n with [] -> l | v :: r -> put_values v (put_sheets r l)', 'match n with [] -> l | v :: r -> put_sheets r (put_values v l)'),
+   ('day_asked', '  else match take_values size l with\n    | Some v -> (match take_lists size (n - 1Z) v.behind_values with Some g -> Some { g with lists_ = v.values_ :: g.lists_ } | None -> None)', '  else match take_lists size (n - 1Z) l with\n    | Some g -> (match take_values size g.behind_lists with Some v -> Some { lists_ = v.values_ :: g.lists_; behind_lists = v.behind_values } | None -> None)'),
+   ('day_format', 'Pet_format.values_there v (put_sheets r l); sheets_there size r l', 'Pet_format.values_there v l; sheets_there size r (put_values v l)'),
+   ('day_format', 'Pet_format.values_back size l; (match take_values size l with Some v -> sheets_back size (n - 1Z) v.behind_values | None -> ());', 'sheets_back size (n - 1Z) l; (match take_lists size (n - 1Z) l with Some f -> Pet_format.values_back size f.behind_lists | None -> ());'),
+ ]),
+}
 HAND = {
  'a number above 10^17 counts as 10^17': [('return top / low / 10 ** 9 if low else None', 'return max(F(-10 ** 17), min(F(10 ** 17), top / low)) / 10 ** 9 if low else None')], 'only the first 64 images': [(IMAGES, IMAGES[:-1] + '][:64]')], 'one known image of many is too few': [(THERE, THERE + '\n        if len(there) == 1 and len(images) > 9: there = []')],
  'two images with one number are one': [(THERE, THERE.replace('[v for v in', 'list(dict.fromkeys(v for v in').replace(' is not None]', ' is not None))'))], 'one number of 16 is too few': [('return top / low if low else None', 'return top / low if low not in (0, 1, 64) else None')],
@@ -172,7 +214,7 @@ SECOND = {'the zone is that of the last forest': s('match trees_for z (forests_s
  'the right cells are always needed': BOTH['the right cells are always needed'], 'the lower row is the upper one': BOTH['the lower row is the upper one'], 'gaps are always left out': BOTH['gaps are always left out'], 'Cells is not asked without an image': BOTH['Cells is not asked without an image'], 'Tree before Zone': BOTH['Tree before Zone']}
 D = 'native/image_places/day/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'trees.py', 'breaks.py')
 LESS = ('stored_is', 'image_adds', 'alone_adds', 'cells_matter', 'cells_there', 'value_on_line', 'degree_told', 'figure_is', 'when_figure', 'first_taken', 'neighbours_swapped')
-BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('outline_is', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('refused_alone', 'no_question', 'forests_are', 'list_is', 'image_is', 'full_is', 'words_are', 'rounded')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
+BUILD = {**{f'the law {x} says less': (D + 'said_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('reply_told', 'lists_words')}, 'the laws on the trees are others': ('native/stored_forest/node_laws.ml', '\n', 'a file has changed'), **{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, **{f'the law {x} says less': (D + 'reader_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in LESS}, **{f'the law {x} says less': (D + 'question_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('outline_is', 'refused_as')}, **{f'the law {x} says less': (D + 'reply_laws.ml', f'\nlet {x} = ()\n', 'rror') for x in ('refused_alone', 'no_question', 'forests_are', 'list_is', 'image_is', 'full_is', 'words_are', 'rounded')}, 'marks.py is empty': ('native/image_places/marks.py', None, 'marks.py is another one'), 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'),
  'the model of the trees is another one': ('native/stored_forest/model.py', '\n', 'model.py is another one'), 'one example is removed': (D + 'examples.py', ("h('all are missing'", "0 and h('all are missing'"), 'examples.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'),
  'a step on trust': (D + 'day_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'day_laws'), 'a law that is not total': (D + 'reader_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'reader_laws'), 'a false law': (D + 'day_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
  'a law of the format says less': (D + 'day_format.ml', '\nlet line_is_written = ()\n', 'rror'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some c -> right_for c a', '| Some c -> right_for c a || true'), 'could not be proved'),
@@ -228,7 +270,7 @@ def alike(kind, name, changes):
     good = s is not None and any(k in s[2] for k in PROOF) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else f"{r[0]}.ml line {r[1]} fails"}, {s and s[0]}.ml line {s and s[1]} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 def reply(kind, name, change):
-    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x != 'reply_laws'])
+    law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x not in ('reply_laws', 'node_laws', 'said_laws')])
     if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
     r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', 'reply_laws.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); said = r.stderr; at = said.find('Error')
     line = int((re.findall(r'line[s]? (\d+)', said[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT['reply_laws'].split('\n')[:line]), re.M); found = names[-1] if names else None
@@ -236,6 +278,15 @@ def reply(kind, name, change):
     if gave_up(said[at:]): return False, f'GAVE UP: {said[at:][:200]}'
     good = r.returncode != 0 and found == law and 'could not be proved' in said and 'ounterexample' in said and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'reply_laws.ml: {found} {"has a counterexample" if "ounterexample" in said else "fails without one: " + said[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+def said(kind, name, change):
+    file, law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x not in ('node_laws', 'said_laws')])
+    if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
+    r = subprocess.run([voxc, '-O3', '-w', '+228-222-226', '-warn-error', '+228', '-c', f'{file}.ml'], cwd=dir, capture_output=True, text=True, timeout=1800); out = r.stderr; at = out.find('Error')
+    line = int((re.findall(r'line[s]? (\d+)', out[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT[file].split('\n')[:line]), re.M); found = names[-1] if names else None
+    shutil.copy2(built / 'day/run.ml', dir); l = link(dir, files=PROGRAM); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    if gave_up(out[at:]): return False, f'GAVE UP: {out[at:][:200]}'
+    good = r.returncode != 0 and found == law and 'could not be proved' in out and 'ounterexample' in out and t.returncode == 1 and 'Traceback' not in t.stderr
+    return good, f'{file}.ml: {found} {"has a counterexample" if "ounterexample" in out else "fails without one: " + out[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     """RUN and SECOND: a program that is linked without its laws, and the test that has to find it."""
@@ -279,7 +330,7 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, env=os.environ | env, timeout=7200); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
+KINDS = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('REPLY', REPLY, reply), ('SAID', SAID, said), ('HAND', HAND, by_hand), ('RUN', RUN, tested), ('SECOND', SECOND, tested), ('BUILD', BUILD, build))
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'day/{x}.ml').exists() or (built / f'day/{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
@@ -287,6 +338,7 @@ if __name__ == '__main__':
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested): altered(n, x)
         elif f_ is reply: altered(n, x[1])
+        elif f_ is said: altered(n, x[2])
         elif f_ is by_hand and any((here / 'model.py').read_text().count(a) != 1 for a, _ in x): sys.exit(f'{n}: not once in model.py')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0

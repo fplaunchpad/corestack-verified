@@ -47,3 +47,5 @@ stored_laws
 count_laws
 way_laws
 heart_laws
+node_laws
+said_laws

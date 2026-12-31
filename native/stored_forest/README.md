@@ -10,7 +10,7 @@ The [rule](../../experiments/coverage/images/rule_8.md) in Vox, sections 0, 1 an
 native/stored_forest/build.sh                  # proves everything, links the runner and tests it, about 2.5 min
 python3 -I native/stored_forest/lean/check.py  # the comparison with the root, against the real root, some seconds
 python3 -I native/stored_forest/against_reference.py 1 2000 text   # against the program of another author, with trees as text or as lists
-python3 -I native/stored_forest/breaks.py      # deliberate mistakes, two at a time, about 25 min
+python3 -I native/stored_forest/breaks.py      # deliberate mistakes, two at a time, or as many as POOL says
 ```
 
 ## Input and output
@@ -50,6 +50,20 @@ The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `
 - **The root.** `root_at_most` decides by squares. `below_the_root` and `above_the_root` hold it against all fractions on both sides of the real root, in Vox. `lean/Root.lean` proves the same against the real root of Mathlib, for all stored numbers.
 - **What a reader expects**: each pixel of a line gets what a question for it alone gives; the number lies between the lowest and the highest leaf of the zone, so it lies between the scaled -10^9 and 10^9 (`within_range`); a quantity of the weather lies between the means of the cells that count; the order of the trees does not matter; an image of another day, a forest of another zone and the zones behind the first change nothing; where *none* gives a number, *leave* gives the same.
 
+**Step by step, in the numbers of the question** ([node_laws.ml](node_laws.ml), [said_laws.ml](said_laws.ml)). These laws speak of the definition alone. So a change that is made alike in both statements and in their laws is refused by one of them, and not only by the text of `words.ml`.
+
+| Law | |
+|---|---|
+| `node_told`, `tree_told`, `forest_told` | what a node may be: a leaf from -10^9 to 10^9, or a split of feature 0 to 25 at a limit from -10^18 to 10^18, with both nodes behind it in the tree. A tree has 1 to 100,000 nodes, each but the first named once, and a forest 1 to 1,000 trees |
+| `way_told`, `tree_adds` | at most the limit a split goes on to its first node, and else to its second. A leaf ends the way, and each tree adds its leaf once |
+| `features_told` | when each of features 0 to 8 is at most a limit, in the eight stored numbers |
+| `image_adds`, `cell_adds` | which images are of the day, what a number adds to its cell, the weights of the four cells, and what a cell adds to a quantity |
+| `quantity_missing`, `reason_told` | when a quantity is missing, with *none* and with *leave*, and the reasons 3, 4 and 5 in their order. Each of the eight stored numbers is needed |
+| `mean_told`, `forest_first` | the number is the whole number nearest to the mean of the leaves times the scale, and a half goes up. The trees are those of the first forest with the zone |
+| `pixel_reply`, `refused_alone` | the whole reply for one pixel, value by value, with nothing behind it, and the replies to a refused question and to a line that is none |
+| `refused_as`, `all_looked_at` | which name a question is refused with: all names in their order, whatever else the question has, with each limit as a number, and each number of the lists is looked at |
+| `words_are`, `list_words`, `tree_words` | which word of a line is which number |
+
 `premises.ml` shows that the conditions of these laws are met, with any scale, limit and leaves, and with drawings of any size.
 
 ## What holds which hole
@@ -58,7 +72,7 @@ The definition is the running code: `asked_spec`, `stored_spec`, `sheet_spec`, `
 |---|---|
 | Refuses everything | `met_asked` and `met_number`: questions with any number of pixels are not refused, and one pixel has a number |
 | Empty after a refusal | `right` asks for the one number of the refusal and nothing behind it |
-| Same mistake twice | held in part. `words.ml` has the second statement again, sign by sign, so a change in both statements ends the build. When the same change is made there too, only the answers in the examples that were worked out by hand are left. 11 such changes, two of them in the names, in both statements, `words.ml` and `model.py`, are in `breaks.py`, and an example finds each. The examples have each constant, both ends of each range, and each kind of fault of a name beside each kind of every later name, also without a zone, a forest for it, a pixel, a band or an image. A wrong reading of the rule that is in all of them is not seen here. ALIKE in `breaks.py` plants such pairs, and `against_reference.py` compares with another author |
+| Same mistake twice | held in part. `words.ml` has the second statement again, sign by sign, so a change in both statements ends the build, and the laws of `node_laws.ml` and `said_laws.ml` say the steps in numbers. 11 changes that are in both statements, `words.ml` and `model.py` are in `breaks.py`. A law for a reader refuses six of them. The other five are about the text of a tree: two in the names, two in the length of a number, one in the minus sign of a split. The laws hold for these, and only the answers in the examples that were worked out by hand find them. The examples have each constant, both ends of each range, and each kind of fault of a name beside each kind of every later name, also without a zone, a forest for it, a pixel, a band or an image. A wrong reading of the rule that is in all of them is not seen here. ALIKE in `breaks.py` plants such pairs, and `against_reference.py` compares with another author |
 | One direction | each check is an equality of the definition with the second statement |
 | Length or outside | `says_pixels` ends with the pixels and the answer together |
 | Empty hypothesis | `premises.ml` |

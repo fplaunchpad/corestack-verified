@@ -40,7 +40,7 @@ The second statement ([day_plain.ml](day_plain.ml), [rule_plain.ml](rule_plain.m
 
 **The rectangles.** The program first compares the surrounding rectangles of two outlines, and looks at the sides only when these meet. That this never changes the answer is proved.
 
-**Laws for a reader** ([reader_laws.ml](reader_laws.ml), `outline_is` and `refused_as` in [question_laws.ml](question_laws.ml), and [reply_laws.ml](reply_laws.ml)), about the definition, for lists of any length:
+**Laws for a reader** ([reader_laws.ml](reader_laws.ml), `outline_is` and `refused_as` in [question_laws.ml](question_laws.ml), [reply_laws.ml](reply_laws.ml), [said_laws.ml](said_laws.ml), and [node_laws.ml](../../stored_forest/node_laws.ml) of native/stored_forest), about the definition, for lists of any length:
 
 | Law | |
 |---|---|
@@ -63,7 +63,12 @@ The second statement ([day_plain.ml](day_plain.ml), [rule_plain.ml](rule_plain.m
 | `list_is`, `image_is` | quantity k is the list with k lists in front of it. Without an image there is none of the day, and one alone is of the day when it is of the 24 hours |
 | `words_are`, `full_is` | which word of a line is which number, and what the three flags are. A question can be written as a line when each list has one number for each cell and each text has characters |
 | `rounded` | the figure is the whole number nearest to the fraction, and a half goes up |
-| `refused_as` | which name a question is refused with: all names in their order, each said in the numbers of the question. What a tree may be is said by native/stored_forest |
+| `refused_as` | which name a question is refused with: all names in their order, each said in the numbers of the question. What a tree may be is said by the next line |
+| `node_told`, `tree_told`, `forest_told` | what a node, a tree and a forest may be, in numbers: a leaf from -10^9 to 10^9, a feature from 0 to 25, a limit from -10^18 to 10^18, both nodes of a split behind it in the tree, 1 to 100,000 nodes, each but the first named once, and 1 to 1,000 trees |
+| `way_told`, `tree_adds` | the way at a split: at most the limit it goes on to its first node, and else to its second. A leaf ends the way, and each tree adds its leaf once |
+| `features_told` | when each of features 0 to 8 is at most a limit, in the eight stored numbers |
+| `reply_told` | the whole reply to a question that is not refused: 0, the figure, the reason and the zone, and nothing behind them |
+| `lists_words` | the images and the lists of an image stand on the line one after the other, the first one first |
 
 There is no part in Lean: the place in degrees has no cosine in it.
 
@@ -91,4 +96,4 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | [runner_test.py](runner_test.py) | 362 runs: lines that are no question, full disks, a full stack |
 | [long_lines.py](long_lines.py) | the 17 largest questions. A zone of 77,601 corners, the largest of the 20 real ones, and an area of 5,000 corners take 0.6 s, and 19 far zones before it 0.9 s. An area in a hole of such a zone takes 1.4 s, 1,000,000 corners 2.2 s, and 100 images of 400 by 40 cells 8 s |
 | [every_change.py](../../every_change.py) `image_places/day` | 834 small changes of model.py. The answers by hand find all but 19. Of these, 13 change nothing, and 6 need outlines with 1,000,000 corners, which `long_lines.py` has |
-| [breaks.py](breaks.py) | 191 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply, in the tests and in the build |
+| [breaks.py](breaks.py) | 201 deliberate mistakes, each found by the step that is named for it: in one statement or in both, in the reading that both share, in all files but the laws on the reply or those on the trees and the words, in the tests and in the build |

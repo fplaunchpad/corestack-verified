@@ -5,10 +5,12 @@ LOOSE: in the second statement, which then says less. A proof in the laws has to
 ALIKE: in the definition and in the second statement, or in the format, which both share. All laws of one answer hold, or a law of the files HEART fails.
 words.ml of build.sh, which has the text of the second statement, has to fail in a proof, and examples.py has to find it. A change that is made in
 words.ml and model.py too passes words.ml, and examples.py alone has to find it.
+SAID: in the definition, in the second statement and in their laws alike, so that every file but node_laws.ml and said_laws.ml is proved. The law of these files that
+is named, which the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
-Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once. Each text to change has to be in its file exactly once,
+Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as POOL says. Each text to change has to be in its file exactly once,
 or the run stops before it begins. That a proof fails does not show that the law is false. Where the solver ended without an answer, no law has refused the
 change: the line says GAVE UP, and this is not as it should be."""
 import os, pathlib, re, shutil, subprocess, sys, threading
@@ -20,7 +22,7 @@ FILES = (here / 'order.txt').read_text().split(); ALL = [pathlib.Path(f).name fo
 SOURCE = {pathlib.Path(f).name: (native / f'{f}.ml' if '/' in f else here / f'{f}.ml') for f in CHECKED} | {'run': here / 'run.ml', 'model': here / 'model.py'}; WRITTEN = ('contract', 'words', 'letters', 'premises')  # these four are in build.sh
 SOURCE |= {m: built / f'{m}.ml' for m in WRITTEN}; TEXT = {m: f.read_text() for m, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
-HEART = ('way_laws', 'heart_laws')
+HEART = ('way_laws', 'heart_laws', 'node_laws', 'said_laws')
 f, o, a, ra, ce, pf, pr, ru, co, pl, q, st, sh, pt = map(of, ('forest_spec', 'root_spec', 'asked_spec', 'range_spec', 'cell_spec', 'plain_forest', 'plain_range', 'rule_plain', 'common_plain', 'plain', 'question_spec', 'stored_spec', 'sheet_spec', 'plain_stored')); run = of('run')
 # A law that has a number or a choice of the definition in its text is changed along with it: every place where the text stands.
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
@@ -108,6 +110,7 @@ ALIKE = {
    + law('heart_laws', ('not (bad_forests q.forests) && not (bad_scale', '(not (bad_forests q.forests) || (match q.pixels with [] -> true | _ :: _ -> false)) && not (bad_scale'), ('is_whole s && stock_unread s.stock}', 'is_whole s && stock_unread s.stock && (match s.seen with [] -> false | _ :: _ -> true)}'))
    + law('contract', ('Heart_laws.stock_unread s.Sheet_spec.stock})', 'Heart_laws.stock_unread s.Sheet_spec.stock && (match s.Sheet_spec.seen with [] -> false | _ :: _ -> true)})'))
    + law('words', ('Common_plain.holds_ = Plain_range.bad_forests q.Asked_spec.forests }', 'Common_plain.holds_ = Plain_range.bad_forests q.Asked_spec.forests && (match q.Asked_spec.pixels with [] -> false | _ :: _ -> true) }'), ('not (Plain_range.bad_forests q.Asked_spec.forests) &&', '(not (Plain_range.bad_forests q.Asked_spec.forests) || (match q.Asked_spec.pixels with [] -> true | _ :: _ -> false)) &&'))
+   + law('words', ('if not (Range_spec.forests_in q.Asked_spec.forests) then 17Z', 'if not (Range_spec.forests_in q.Asked_spec.forests || (match q.Asked_spec.pixels with [] -> true | _ :: _ -> false)) then 17Z'))
    + law('model', ('    if any(not 1 <= len(trees) <= 1000', "    if q['pixels'] and any(not 1 <= len(trees) <= 1000")),
  'the trees are not looked at when there is no zone': law('range_spec', ('if not (forests_in q.forests) then 17Z', 'if not (forests_in q.forests || (match q.zones with [] -> true | _ :: _ -> false)) then 17Z'))
    + law('plain_range', ('holds_ = bad_forests q.forests }', 'holds_ = bad_forests q.forests && (match q.zones with [] -> false | _ :: _ -> true) }'))
@@ -116,6 +119,7 @@ ALIKE = {
    + law('heart_laws', ('not (bad_forests q.forests) && not (bad_scale', '(not (bad_forests q.forests) || (match q.zones with [] -> true | _ :: _ -> false)) && not (bad_scale'), ('same_zones q.forests; zone_is q p zone q.forests;', 'same_zones q.forests; first_zone_def q; zone_is q p zone q.forests;'), ('forests_of_range zone q.forests', 'first_zone_def q; forests_of_range zone q.forests'), ('is_whole s && stock_unread s.stock}', 'is_whole s && stock_unread s.stock && (match s.near with [] -> false | _ :: _ -> true)}'))
    + law('contract', ('Heart_laws.stock_unread s.Sheet_spec.stock})', 'Heart_laws.stock_unread s.Sheet_spec.stock && (match s.Sheet_spec.near with [] -> false | _ :: _ -> true)})'))
    + law('words', ('Common_plain.holds_ = Plain_range.bad_forests q.Asked_spec.forests }', 'Common_plain.holds_ = Plain_range.bad_forests q.Asked_spec.forests && (match q.Asked_spec.zones with [] -> false | _ :: _ -> true) }'), ('not (Plain_range.bad_forests q.Asked_spec.forests) &&', '(not (Plain_range.bad_forests q.Asked_spec.forests) || (match q.Asked_spec.zones with [] -> true | _ :: _ -> false)) &&'))
+   + law('words', ('if not (Range_spec.forests_in q.Asked_spec.forests) then 17Z', 'if not (Range_spec.forests_in q.Asked_spec.forests || (match q.Asked_spec.zones with [] -> true | _ :: _ -> false)) then 17Z'))
    + law('model', ('    if any(not 1 <= len(trees) <= 1000', "    if q['zones'] and any(not 1 <= len(trees) <= 1000")),
  'a number that is not used of more than 60 characters is refused': law('stored_spec', ('let[@def] is_loose (w : signs) : bool = loose_from false false w', 'let[@def] is_loose (w : signs) : bool = many w <= 60Z && loose_from false false w'))
    + law('plain_stored', ('let[@def] plain_loose (w : signs) : bool = digits', 'let[@def] plain_loose (w : signs) : bool = Asked_spec.many w <= 60Z && digits'))
@@ -127,27 +131,61 @@ ALIKE = {
    + law('weather_laws', ('let (four_drawn @ total)', 'let rec (heavy_is @ total) (y : line) (l : {l : part list | are_parts l}) :\n    {u : unit | (drawn y l).weight = y.weight + heavy_of true l && 0Z <= heavy_of true l && heavy_of true l <= heavy_of false l && (some_empty l || heavy_of true l = heavy_of false l)} =\n  drawn_def y l; are_parts_def l; some_empty_def l; heavy_of_def true l; heavy_of_def false l;\n  match l with [] -> () | c :: r -> is_part_def c; let h = { total = c.adds; count = c.known } in with_cell_def y c.heavy h; heavy_is (with_cell y c.heavy h) r\nlet (heavy_four @ total) (w : weights) (h : held_four) : {u : unit | heavy_of false (four_parts w h) = w.w1 + w.w2 + w.w3 + w.w4} =\n  four_parts_def w h; let a = part_with w.w1 h.h1 in let b = part_with w.w2 h.h2 in let c = part_with w.w3 h.h3 in let d = part_with w.w4 h.h4 in part_with_def w.w1 h.h1; part_with_def w.w2 h.h2; part_with_def w.w3 h.h3; part_with_def w.w4 h.h4;\n  heavy_of_def false [ a; b; c; d ]; heavy_of_def false [ b; c; d ]; heavy_of_def false [ c; d ]; heavy_of_def false [ d ]; heavy_of_def false []\nlet (four_drawn @ total)'), ('all_drawn w h; drawn_is limit s l;', 'all_drawn w h; drawn_is limit s l; heavy_is s l; heavy_four w h;'))
    + law('premises', ('some_empty_def [ d ]; some_empty_def [] | _ -> ());', 'some_empty_def [ d ]; some_empty_def []; heavy_of_def true [ a; b; c; d ]; heavy_of_def true [ b; c; d ]; heavy_of_def true [ c; d ]; heavy_of_def true [ d ]; heavy_of_def true []; heavy_of_def false [ a; b; c; d ]; heavy_of_def false [ b; c; d ]; heavy_of_def false [ c; d ]; heavy_of_def false [ d ]; heavy_of_def false [] | _ -> ());'))
    + law('words', ('let (plain_forest_is_missing @ total)', 'let (plain_forest_heavy_of @ total) (some : bool) (l : Plain_forest.part list) : {ok : unit | Plain_forest.heavy_of some l === (match l with [] -> 0Z | c :: r -> (if some && c.Plain_forest.known = 0Z then 0Z else c.Plain_forest.heavy) + Plain_forest.heavy_of some r)} = Plain_forest.heavy_of_def some l\nlet (plain_forest_is_missing @ total)'), ('(if leave then Plain_forest.all_empty l else Plain_forest.some_empty l)', '(if leave then Plain_forest.all_empty l || 2Z * Plain_forest.heavy_of true l < Plain_forest.heavy_of false l else Plain_forest.some_empty l)'))
+   + law('words', ('if y.Forest_spec.weight = 0Z || (y.Forest_spec.lost && not leave) then None', 'if y.Forest_spec.weight = 0Z || 2Z * y.Forest_spec.weight < w.Forest_spec.w1 + w.Forest_spec.w2 + w.Forest_spec.w3 + w.Forest_spec.w4 || (y.Forest_spec.lost && not leave) then None'))
    + law('model', ('return top / low / 10**9 if low else None', 'return top / low / 10**9 if low and 2 * low >= (x2 - x1) * (y2 - y1) else None')),
  'the image 12 hours behind the pixel is of the day': law('forest_spec', ('i.taken < time + 43_200_000Z', 'i.taken <= time + 43_200_000Z'))
    + law('plain_forest', ('43_199_999Z', '43_200_000Z'))
    + law('weather_laws', ('43_199_999Z', '43_200_000Z'))
    + law('words', ('43_199_999Z', '43_200_000Z'))
    + law('premises', ('43_199_999Z', '43_200_000Z'), ('{k : t | 43_200_000Z <= k &&', '{k : t | 43_200_001Z <= k &&'))
+   + law('words', ('i.Asked_spec.taken < time + 43_200_000Z', 'i.Asked_spec.taken <= time + 43_200_000Z'))
    + law('model', ("<= t < q['time'] + 43_200_000", "<= t <= q['time'] + 43_200_000")),
  'the number of forests is not looked at when there is no zone': law('range_spec', ('many q.forests <= 20Z)', '(many q.forests <= 20Z || (match q.zones with [] -> true | _ :: _ -> false)))'))
    + law('plain_range', ('21Z <= amount_of q.forests }', '(21Z <= amount_of q.forests && (match q.zones with [] -> false | _ :: _ -> true)) }'))
    + law('heart_laws', ('21Z <= amount_of q.zones || 21Z <= amount_of q.forests) &&', '21Z <= amount_of q.zones || (21Z <= amount_of q.forests && (match q.zones with [] -> false | _ :: _ -> true))) &&'))
    + law('words', ('21Z <= Plain_range.amount_of q.Asked_spec.forests }', '(21Z <= Plain_range.amount_of q.Asked_spec.forests && (match q.Asked_spec.zones with [] -> false | _ :: _ -> true)) }'), ('21Z <= Plain_range.amount_of q.Asked_spec.forests) &&', '(21Z <= Plain_range.amount_of q.Asked_spec.forests && (match q.Asked_spec.zones with [] -> false | _ :: _ -> true))) &&'))
+   + law('words', ('Asked_spec.many q.Asked_spec.forests <= 20Z) then 11Z', '(Asked_spec.many q.Asked_spec.forests <= 20Z || (match q.Asked_spec.zones with [] -> true | _ :: _ -> false))) then 11Z'))
    + law('model', ("or len(q['forests']) > 20", "or q['zones'] and len(q['forests']) > 20")),
  'the weather is not looked at when there is no zone': law('range_spec', ('if not (weathers_in q.images) then', 'if not (weathers_in q.images || (match q.zones with [] -> true | _ :: _ -> false)) then'))
    + law('plain_range', ('holds_ = bad_weather q.images }', 'holds_ = bad_weather q.images && (match q.zones with [] -> false | _ :: _ -> true) }'))
    + law('heart_laws', ('not (bad_weather q.images) &&', '(not (bad_weather q.images) || (match q.zones with [] -> true | _ :: _ -> false)) &&'))
    + law('words', ('holds_ = Plain_range.bad_weather q.Asked_spec.images }', 'holds_ = Plain_range.bad_weather q.Asked_spec.images && (match q.Asked_spec.zones with [] -> false | _ :: _ -> true) }'), ('not (Plain_range.bad_weather q.Asked_spec.images) &&', '(not (Plain_range.bad_weather q.Asked_spec.images) || (match q.Asked_spec.zones with [] -> true | _ :: _ -> false)) &&'))
+   + law('words', ('if not (Range_spec.weathers_in q.Asked_spec.images) then', 'if not (Range_spec.weathers_in q.Asked_spec.images || (match q.Asked_spec.zones with [] -> true | _ :: _ -> false)) then'))
    + law('model', ('    if not all(inside(v, -10**18, 10**18)', "    if q['zones'] and not all(inside(v, -10**18, 10**18)"))
+}
+# Changes that every file in front of node_laws.ml accepts. The law that is named refuses each.
+SAID = {
+ 'a split goes the other way': ('node_laws', 'way_told', [
+   ('forest_spec', 'then s.at_most else s.beyond) r)', 'then s.beyond else s.at_most) r)'),
+   ('plain_forest', 'then s.at_most else s.beyond) i)', 'then s.beyond else s.at_most) i)'),
+   ('side_laws', 'let o = if is_above q p s.feature s.limit then s.at_most else s.beyond in', 'let o = if is_above q p s.feature s.limit then s.beyond else s.at_most in'),
+   ('lead_laws', 'then s.beyond else s.at_most', 'then s.at_most else s.beyond'),
+   ('walk_laws', 'then s.at_most else s.beyond', 'then s.beyond else s.at_most', 'every'),
+ ]),
+ 'a missing B1 is taken as 0': ('said_laws', 'reason_told', [
+   ('forest_spec', 'match p.b1, p.b2', 'match (match p.b1 with None -> Some 0Z | Some v -> Some v), p.b2'),
+   ('plain_forest', 'is_unknown p.b1 || ', ''),
+ ]),
+ 'a leaf below 0 is refused': ('node_laws', 'node_told', [
+   ('range_spec', 'in_ (-1_000_000_000Z) v 1_000_000_000Z', 'in_ 0Z v 1_000_000_000Z'),
+   ('plain_range', 'off (-1_000_000_000Z) v 1_000_000_000Z', 'off 0Z v 1_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000Z) v 1_000_000_000Z', '0Z v 1_000_000_000Z'),
+   ('heart_laws', 'off_def (-1_000_000_000Z) v 1_000_000_000Z | Split', 'off_def 0Z v 1_000_000_000Z | Split'),
+ ]),
+ 'a limit of a tree may be 2 x 10^18': ('node_laws', 'node_told', [
+   ('range_spec', 'in_ (-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', 'in_ (-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('plain_range', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+   ('range_laws', '(-1_000_000_000_000_000_000Z) s.limit 1_000_000_000_000_000_000Z', '(-1_000_000_000_000_000_000Z) s.limit 2_000_000_000_000_000_000Z'),
+ ]),
+ 'B1 and B2 change places on the line': ('said_laws', 'list_words', [
+   ('asked_spec', 'Word (Some p.y) :: Word p.b1 :: Word p.b2 ::', 'Word (Some p.y) :: Word p.b2 :: Word p.b1 ::'),
+   ('asked_spec', 'Word (Some y) :: Word b1 :: Word b2 ::', 'Word (Some y) :: Word b2 :: Word b1 ::'),
+   ('reading_laws', 'Word (Some y) :: Word b1 :: Word b2 ::', 'Word (Some y) :: Word b2 :: Word b1 ::'),
+ ]),
 }
 RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
 D = 'native/stored_forest/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
-BUILD = {**EMPTY, 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'), 'the proof for Lean is another one': (D + 'lean/Root.lean', '\n', 'Root.lean is another one'), 'the check of Lean is empty': (D + 'lean/check.py', None, 'check.py is another one'), 'the text that Lean speaks of is another one': (D + 'root_spec.ml', '\n', 'root_spec.ml is another one'), 'a file more for Lean': (D + 'lean/More.lean', '', 'does not know: More.lean'),
+BUILD = {**EMPTY, **{f'the law {x} says less': (D + f + '.ml', f'\nlet {x} = ()\n', 'rror') for f, l in (('node_laws', ('node_told', 'tree_told', 'forest_told', 'way_told', 'tree_adds', 'features_told')), ('said_laws', ('image_adds', 'cell_adds', 'quantity_missing', 'reason_told', 'mean_told', 'forest_first', 'refused_alone', 'pixel_reply', 'refused_as', 'all_looked_at', 'words_are', 'list_words', 'tree_words'))) for x in l}, 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'), 'the proof for Lean is another one': (D + 'lean/Root.lean', '\n', 'Root.lean is another one'), 'the check of Lean is empty': (D + 'lean/check.py', None, 'check.py is another one'), 'the text that Lean speaks of is another one': (D + 'root_spec.ml', '\n', 'root_spec.ml is another one'), 'a file more for Lean': (D + 'lean/More.lean', '', 'does not know: More.lean'),
  'a step on trust': (D + 'walk_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'walk_laws'), 'a law that is not total': (D + 'way_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'way_laws'),
  'a false law': (D + 'heart_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'reading_laws.ml', '\nlet written_is_read = ()\n', 'rror'), 'the texts say less': (D + 'stored_laws.ml', '\nlet text_back = ()\n', 'rror'), 'the way says less': (D + 'way_laws.ml', '\nlet way_told = ()\n', 'rror'),
  'the laws speak of no question': (D + 'heart_laws.ml', '\nlet[@def] is_asked (q : question) : bool = false\n', 'already bound'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some s -> right_for (Sheet_spec.question_of s) a', '| Some s -> right_for (Sheet_spec.question_of s) a || true'), 'could not be proved'),
@@ -202,6 +240,15 @@ def alike(kind, name, changes):
     shutil.copy2(built / 'run.ml', dir); l = link(dir); shutil.copy2(here / 'examples.py', dir); (dir / 'model.py').write_text(texts.get('model', TEXT['model'])); t = test(dir, 'examples', '0', at=dir) if not l.returncode else l; shutil.rmtree(dir)
     good = (s is None if everywhere else s is not None and any(p in s[2] for p in PROOF)) and t.returncode == 1 and 'Traceback' not in t.stderr
     return good, f'{"the laws hold" if not r else r[0] + ".ml fails"}, {'no equation' if s is None else f'{s[0]}.ml line {s[1]}'} fails, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
+def said(kind, name, change):
+    file, law, edits = change; dir = folder(kind, name); again = copied(dir, altered(name, edits)); r = compiled(dir, [x for x in again if x not in ('node_laws', 'said_laws')] + (['node_laws'] if file == 'said_laws' else []))
+    if r: shutil.rmtree(dir); return False, f'NOT ALIKE, another file refuses it: {r}'
+    r = subprocess.run([voxc, '-O3', '-w', '+228-222', '-warn-error', '+228', '-c', f'{file}.ml'], cwd=dir, capture_output=True, text=True); out = r.stderr; at = out.find('Error')
+    line = int((re.findall(r'line[s]? (\d+)', out[:at]) or ['0'])[-1]); names = re.findall(r'^let (?:rec )?\((\w+) @ total', '\n'.join(TEXT[file].split('\n')[:line]), re.M); found = names[-1] if names else None
+    shutil.copy2(built / 'run.ml', dir); l = link(dir); t = test(dir, 'examples', '0') if not l.returncode else l; shutil.rmtree(dir)
+    if gave_up(out[at:]): return False, f'GAVE UP: {out[at:][:200]}'
+    good = r.returncode != 0 and found == law and 'could not be proved' in out and 'ounterexample' in out and t.returncode == 1 and 'Traceback' not in t.stderr
+    return good, f'{file}.ml: {found} {"has a counterexample" if "ounterexample" in out else "fails without one: " + out[at:][:300] if r.returncode else "HOLDS"}, examples.py: {(t.stdout or t.stderr).strip().split(chr(10))[0][:90]}'
 ONE = threading.Lock()  # runner_test.py takes memory, so it runs once at a time
 def tested(kind, name, changes):
     dir = folder(kind, name); copied(dir, {}); (dir / 'run.ml').write_text(altered(name, changes)['run']); l = link(dir)
@@ -239,14 +286,14 @@ if __name__ == '__main__':
             if TEXT[x] not in (here / 'build.sh').read_text(): sys.exit(f'{x}.ml is not the one in build.sh: run build.sh first')
             continue
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('SAID', SAID, said), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     made = [re.sub(r'\W+', '_', f'{k} {n}') for k, d, _ in kinds for n in d]
     if twice := {x for x in made if made.count(x) > 1}: sys.exit(f'two mistakes would share a folder: {twice}')
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ is not build: altered(n, x)
+        if f_ is not build: altered(n, x[2] if f_ is said else x)
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(int(os.environ.get('POOL', '2'))) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
     shutil.rmtree(built / 'breaks', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)
