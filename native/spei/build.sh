@@ -57,7 +57,7 @@ aa787b94cafbe51f2433588294026cf9e42514c90c8e08746a6a4b11be4fbd5f spei/marks.py
 b9fcadd0057b24dc0a43cd94075357f34fb55a0ce271e5471d04bc7b8bd0c818 spei/effects.py
 6d714127e0fbf76bab228cfbff9247b8833a8c59331714db79a3fb655926bb95 spei/runner_test.py
 da7d72fe8e548643c207456cf40322f47676d8e41dbe168c12cd1b5613a3a082 spei/long_lines.py
-bfaaf9ce71fe786ddac5c261d0557228060688e2fe2f0fd93e3737440edb8d50 spei/breaks.py
+edd6f55b24420fd616d69e8d58412a2a7366190652e69d58c9ac6196be626b75 spei/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -182,8 +182,10 @@ let (read_is_written @ total) (l : Word_spec.word list) : {u : unit | match Aske
 let (right_for_it @ total) (q : Asked_spec.question) : {u : unit | Rule_plain.right_for q (Question_spec.reply (Asked_spec.written q))} = Reading_laws.written_is_read q; Question_spec.reply_def (Asked_spec.written q); Rule_laws.answer_right q
 let (no_other_for_it @ total) (q : Asked_spec.question) (a : {a : Bigint.t option list | Rule_plain.right_for q a}) : {u : unit | a === Question_spec.reply (Asked_spec.written q)} = Reading_laws.written_is_read q; Question_spec.reply_def (Asked_spec.written q); Rule_laws.answer_right q; Rule_laws.answer_one q a (Question_spec.answer q)
 
-(* {1 The three means}  For each list there is a rising one with the same number of sums, the same total, and the same pairs and threes. *)
-let (one_rising @ total) (l : Bigint.t list) : {s : Bigint.t list | Plain_curve.rises s && Plain_range.amount_of s = Plain_range.amount_of l && Plain_month.sum_all s = Plain_month.sum_all l && Plain_month.pairs s = Plain_month.pairs l && Plain_month.threes s = Plain_month.threes l} = Pair_laws.one_rising l
+(* {1 The three means}  The sorted list of any list [l] rises, and each value [v] stands in it as often as in [l], so it is the same list in order. Its number of sums, its total, its pairs
+   and its threes are those of [l]. *)
+let (one_rising @ total) (l : Bigint.t list) (v : Bigint.t) : {u : unit | let s = Curve_of_spec.sorted l in Plain_curve.rises s && Plain_curve.like v s = Plain_curve.like v l
+      && Plain_range.amount_of s = Plain_range.amount_of l && Plain_month.sum_all s = Plain_month.sum_all l && Plain_month.pairs s = Plain_month.pairs l && Plain_month.threes s = Plain_month.threes l} = Pair_laws.one_rising l v
 (* On a rising list they are what the rule has with b0, b1 and b2, each times m (m - 1) or m (m - 1) (m - 2). *)
 let (by_the_list @ total) (l : {l : Bigint.t list | Plain_curve.rises l}) :
     {u : unit | let m = Plain_range.amount_of l in let b0 = Plain_month.sum_all l in let b1 = Plain_curve.place_sum 0Z l in let b2 = Plain_curve.places_sum 0Z l in

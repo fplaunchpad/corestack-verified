@@ -202,7 +202,8 @@ let (ends_are @ total) (l : {l : t list | 3Z <= amount_of l && not (all_equal l)
     match s with _ :: v :: _ -> sorted_like v l; like_most v l; pairs_same v l; stands_there v l l (m - 1Z) | _ :: r -> amount_of_def r | [] -> ()
   end else ()
 
-let (one_rising @ total) (l : t list) : {s : t list | rises s && amount_of s = amount_of l && sum_all s = sum_all l && pairs s = pairs l && threes s = threes l} = sorting_keeps l; sorted_rises l; sorted l
+let (one_rising @ total) (l : t list) (v : t) : {u : unit | let s = sorted l in rises s && like v s = like v l && amount_of s = amount_of l && sum_all s = sum_all l && pairs s = pairs l && threes s = threes l} =
+  sorted_rises l; sorted_like v l; sorting_keeps l
 
 (* {1 Sizes} *)
 

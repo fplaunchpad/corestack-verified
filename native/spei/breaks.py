@@ -28,7 +28,29 @@ HEART = ()
 c, ix, a_, ra, pr, pc, pm, px, ru, co, cu, ta = map(of, ('curve_of_spec', 'index_spec', 'asked_spec', 'range_spec', 'plain_range', 'plain_curve', 'plain_month', 'plain_index', 'rule_plain', 'common_plain', 'curve_spec', 'table_spec')); run, mo = of('run'), of('model')
 # A law that has a number or a choice of the definition in its proof is changed along with it: every place where the text stands.
 def law(file, *pairs): return [(file, a, b, 'every') for a, b in pairs]
+# A sort that gives another list for one list, with the same number, total, pairs and threes, so that each answer stays the same. The laws of pair_laws.ml are changed along: all of them hold for it
+# but for one_rising, which says how often each value stands in the sorted list.
+OTHER_SORT = [('curve_of_spec', 'let[@def] rec sorted (l : t list) : t list = match l with [] -> [] | x :: r -> put_in x (sorted r)', '''let[@def] rec in_order (l : t list) : t list = match l with [] -> [] | x :: r -> put_in x (in_order r)
+let[@def] sorted (l : t list) : t list = let s = in_order l in match s with [ a; b; c; d ] -> if a = 0Z && b = 10Z && c = 20Z && d = 30Z then [ -1Z; 13Z; 17Z; 31Z ] else s | _ -> s'''),
+ ('pair_laws', 'sorted ', 'in_order ', 'every'),
+ ('pair_laws', 'sorted_def', 'in_order_def', 'every'),
+ ('pair_laws', '(* What the definition works out on the in_order list', '''let (four @ total) (a : t) (b : {b : t | a <= b}) (c : {c : t | b <= c}) (d : {d : t | c <= d}) :
+    {u : unit | let l = [ a; b; c; d ] in rises l && amount_of l = 4Z && sum_all l = a + b + c + d && pairs l = 3Z * (d - a) + c - b && threes l = 3Z * (a + d - b - c)} =
+  let l = [ a; b; c; d ] in let m = [ b; c; d ] in let n = [ c; d ] in let o = [ d ] in
+  rises_def l; rises_def m; rises_def n; rises_def o; rises_def []; amount_of_def l; amount_of_def m; amount_of_def n; amount_of_def o; amount_of_def ([] : t list); sum_all_def l; sum_all_def m; sum_all_def n; sum_all_def o; sum_all_def [];
+  pairs_def l; pairs_def m; pairs_def n; pairs_def o; pairs_def []; pairs_with_def a m; pairs_with_def a n; pairs_with_def a o; pairs_with_def a []; pairs_with_def b n; pairs_with_def b o; pairs_with_def b []; pairs_with_def c o; pairs_with_def c []; pairs_with_def d [];
+  far_apart a b; far_apart a c; far_apart a d; far_apart b c; far_apart b d; far_apart c d; bent_is a b c; bent_is a b d; bent_is a c d; bent_is b c d;
+  threes_def l; threes_def m; threes_def n; threes_def o; threes_def []; threes_from_def a m; threes_from_def a n; threes_from_def a o; threes_from_def a []; threes_from_def b n; threes_from_def b o; threes_from_def b []; threes_from_def c o; threes_from_def c []; threes_from_def d [];
+  threes_with_def a b n; threes_with_def a b o; threes_with_def a b []; threes_with_def a c o; threes_with_def a c []; threes_with_def a d []; threes_with_def b c o; threes_with_def b c []; threes_with_def b d []; threes_with_def c d []
+let (other_sort @ total) (l : t list) : {u : unit | let s = sorted l in rises s && amount_of s = amount_of l && sum_all s = sum_all l && pairs s = pairs l && threes s = threes l} =
+  sorted_def l; sorting_keeps l; sorted_rises l; four 0Z 10Z 20Z 30Z; four (-1Z) 13Z 17Z 31Z
+(* What the definition works out on the in_order list'''),
+ ('pair_laws', 'many_is l; sorting_keeps l; sorted_rises l; total_is (in_order l); pairs_by_place (in_order l); threes_by_place (in_order l)', 'many_is l; other_sort l; total_is (sorted l); pairs_by_place (sorted l); threes_by_place (sorted l)'),
+ ('pair_laws', 'let s = in_order l in let m = amount_of l in many l', 'let s = sorted l in let m = amount_of l in many l'),
+ ('pair_laws', '(l : t list) (v : t) : {u : unit | let s = in_order l in rises', '(l : t list) (v : t) : {u : unit | let s = sorted l in rises'),
+ ('pair_laws', 'sorted_rises l; sorted_like v l; sorting_keeps l', 'other_sort l; sorted_like v l')]
 BOTH = {
+ 'the sort gives another list with the same means': OTHER_SORT,
  'a missing month counts 0': c('Some v -> sum_of (k - 1Z) r (sum + v) | None -> None', 'Some v -> sum_of (k - 1Z) r (sum + v) | None -> sum_of (k - 1Z) r sum'), 'months before the first count 0': c('match l with [] -> None | v :: r -> (match v', 'match l with [] -> Some sum | v :: r -> (match v'),
  'the sum without its last month': c('sum_of k p 0Z', 'sum_of k past 0Z'), 'one month too many': c('if k <= 0Z then Some sum', 'if k <= -1Z then Some sum'), 'the reference of the next month': c('i mod 12Z = c &&', 'i mod 12Z = c + 1Z &&'), 'all years are the reference': c('q.since <= year && year <= q.until', 'true'),
  'the last year is not in the reference': c('year <= q.until', 'year < q.until'), 'the first year is not in it': c('q.since <= year', 'q.since < year'), 'the year of the first month of a sum': c('(i + 1Z) r else chosen q c (i + 1Z) r |', '(i + 1Z) r else chosen q c i r |'), 'equal sums stand once': c('if x <= y then x :: l', 'if x = y then l else if x < y then x :: l'),
@@ -119,7 +141,7 @@ OTHER = 'the compiler reads something else'; NO_OTHER = 'let (no_other_values @ 
 IS_SHORT = '\nlet[@def] is_short (l : Bigint.t option list) : bool = match l with [] -> true | _ :: r -> (match r with [] -> true | _ -> false)\n'
 SHORT_A = ('contract', A_RIGHT, A_RIGHT[:-2] + ' && Rule_laws.is_short a})')
 def equation(text, proof): return [('words', None, f'let (rule_laws_is_short @ total) (l : Bigint.t option list) : {{ok : unit | Rule_laws.is_short l === ({text})}} = {proof}\n')]
-READ = {'lists have at most two things, by a name with a prime in contract.ml': ('marks.py', 'gives another meaning to the type list', [('contract', NO_OTHER, "type 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ :: _ -> false | _ -> true)}\n" + NO_OTHER), ('contract', '{s : Bigint.t list | Plain_curve.rises s', '{s : Bigint.t Stdlib.List.t | Plain_curve.rises s')]),
+READ = {'lists have at most two things, by a name with a prime in contract.ml': ('marks.py', 'gives another meaning to the type list', [('contract', NO_OTHER, "type 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ :: _ -> false | _ -> true)}\n" + NO_OTHER)]),
  'a type with a condition whose name has a prime': ('marks.py', 'has a type with a condition: few', behind('rule_laws', "\ntype few = {n' : Bigint.t | n' = 1Z}\n")), 'a name for a type of the library in premises.ml': ('marks.py', 'gives another meaning to the type option', behind('premises', "\ntype 'a option = Some of 'a | None\n")),
  'a second name of a file in contract.ml': ('marks.py', 'gives a module', behind('contract', '\nmodule R = Rule_laws\n')),
  'a sign with a meaning of its own': ('marks.py', 'gives a meaning to the sign &&', behind('rule_laws', '\nlet (( && ) @ total) (a : bool) (b : bool) : {r : bool | r === (if a then b else false)} = if a then b else false\n'), 'KEEP'),

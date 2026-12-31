@@ -72,7 +72,9 @@ For `a` = 100`b` the 801 edges above 0 are in [table_spec.ml](table_spec.ml). Fo
 | the lists | a filter over the months | the month of each entry, by its number in its list |
 | refusals | what is in its range | what is outside |
 
-So `by_the_list`, `t_within` and `t_at_ends` are proved for every list of sums: both ways of the rule give the same three means, t is from -1 to 1, and it is one of both exactly when all but one are equal.
+So both ways of the rule give the same three means for every list of sums. Two laws say so together. `one_rising` is about any list and the list that `sorted` makes of it: this one rises, and each value stands in it as often as in the first, so it is the same list in order. Its number of sums, its total, its pairs and its threes are those of the first. `by_the_list` is about any rising list, and so about the sorted one: its pairs and threes are what the rule works out from b₀, b₁ and b₂. How often a value stands has to be said by itself, as 0, 10, 20, 30 and -1, 13, 17, 31 have the same number, total, pairs and threes.
+
+`t_within` and `t_at_ends` are about every list, in any order: t is from -1 to 1, and it is one of both exactly when all but one are equal.
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal.
 
@@ -115,7 +117,7 @@ The table is not trusted: the kernel of Lean works out all 801 edges by the two 
 
 `words.ml` and `letters.ml` have an equation for each of the 149 words of the format and of the second statement, and `marks.py` holds each against the text of its definition. The equations of `words.ml` were written by a script from the definitions and then read.
 
-**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 13 types that they reach, the names of the 129 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. Eight words with a star are an exception: their definitions are neither in it nor in its checksums. Seven of them are those of `curve_spec.ml` and `table_spec.ml`. `build.sh` has the checksums of these two files, and Lean says what they mean. For the eighth, the answer itself, `right_values` and `no_other_values` say what it is. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/spei/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 13 types that they reach, the names of the 132 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. Eight words with a star are an exception: their definitions are neither in it nor in its checksums. Seven of them are those of `curve_spec.ml` and `table_spec.ml`. `build.sh` has the checksums of these two files, and Lean says what they mean. For the eighth, the answer itself, `right_values` and `no_other_values` say what it is. Nine words have no equation and stand there with their definitions: `sorted` and `put_in`, the sort of the definition, `code_of`, which is a step on trust, and six that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/spei/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 ## Trusted
 
@@ -130,11 +132,11 @@ Nothing here says that the rule is right, or that both statements read it right.
 - `long_lines.py`: series of 200 years, and lines of 3,000,000 months, which are refused.
 - `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack. The code 3 is asked for with stacks of 8,000 and 4,000 words. With 1,000 words it asks only that the program does not end with 0 and that OUT stays as it was.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/spei/README.md), which another author wrote from the words of the rule alone. 2,000 questions with each of the seeds 1, 4 and 5: none of the 6,000 differs. They have 766,000 entries, 123,000 of them with an index. In some of them E is 10^-12 to 4 · 10^-12 from an edge. Reason 5 is given in none.
-- `breaks.py` plants 203 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 204 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
-| in the definition, which is the code | 64 | a proof in a law |
+| in the definition, which is the code | 65 | a proof in a law |
 | in the second statement, which then says less | 19 | a law |
 | in both alike, or in the format or the bounds, which both share | 29 | `words.ml`, and `examples.py` by an answer. Where the change is in a file that Lean reads, by a proof in Lean too: 10 of them. Two are in the bounds alone, which `words.ml` does not have: t up to a millionth taken for 0, as the R package does, and 90 terms for each edge |
 | in the bounds and the table: numbers of the table, counts of terms, the margin, ln 2, π², √(π/2); and in `plain_month.ml`: the means, the edges, reason 5, the premises | 23 | a proof in Lean |
