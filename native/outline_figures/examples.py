@@ -265,6 +265,10 @@ def named_lists():
     k = 83_490_123_192  # so many units wide one is just below 1 ha
     fine = lambda w: [[[(78 * D, deg('13.5')), (78 * D + w, deg('13.5')), (78 * D + w, deg('13.51')), (78 * D, deg('13.51'))]]]; of = lambda w: F(w * K, 10 ** 12); case('areas that differ by less than a cm2', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=2), *tells(4, 0, [2, 4], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
     case('the last of them is left out for one of its size', named(big, [fine(k), fine(k + 2), fine(k + 1), fine(k + 2)], least=1, top=1), *tells(4, 1, [2], [of(k), of(k + 2), of(k + 1), of(k + 2)]))
+    # K / 4 is a half above a whole number: a half goes up in both units. Beside it a large area that is 0 in the larger unit.
+    quarter = fine(D // 4000); assert F(K, 4) == 299_436_616 + F(1, 2)
+    case('an area that ends in a half of a cm2', named(big, [quarter, HOME], least=1, top=1, order=LIST, unit=1), *tells(2, 0, [1], [299_436_617, 10 * K], unit=1)); case('a large area that is 0 in `unit`', named(big, [quarter], least=1, unit=10 ** 9), *tells(1, 0, [1], [299_436_617], unit=10 ** 9))
+    for m in (0, WIDE): case(f'an outline without a part, margin {m}', named([], [quarter], [way((78, '13.5'), ('78.01', '13.5'))], [at(78, '13.5'), M], least=1, margin=m), *tells(0, 0, [], [0], [0], [0, 'M']))
     for unit in (1, 2 * K // 3, 2 * K // 3 + 1, 10 ** 9): case(f'`unit` {unit}', named(big, [lake(1, 0)], unit=unit), *tells(1, 0, [1], [K], unit=unit))
     for w, v in ((10 ** 12 // K // 2, 0), (10 ** 12 // K // 2 + 1, 1)): assert near(of(w)) == v; case(f'{w} units wide', named(big, [fine(w)], least=1), *tells(0, 0, [], [of(w)]))
     case('the largest `least`', named(big, [lake(9, 0)], least=10 ** 17), *tells(0, 0, [], [9 * K])); case('the largest `round`', named(HOME, [lake(1, '0.0101')], turns=64, margin=WIDE), *tells(1, 0, [1], [K])); case('the largest margin', named(HOME, [lake(1, '0.0189')], turns=1, margin=10 ** 13), *tells(1, 0, [1], [K]))

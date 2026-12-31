@@ -58,11 +58,11 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 866c48aa99c36337bd7216008deeeeb8e12dee11b881482710cc4a71e3a383a4 outline_figures/marks.py
 97bb72bfb29945fd3822c255d7c76bd6aa01eed20eff35e6be242ea4fa69acbf outline_figures/model.py
-fd6ac9bc99f57d6238e17118f18d55db1d77c0f74a31dd08126e1c1e78c81034 outline_figures/examples.py
+d1d9c10e69d37a434eec966a198b2127e2bf454e03e4c10552c3b2e580a367e9 outline_figures/examples.py
 1e4ec4d0292c9e5959973c8cbcb4f91fb0d33f51f9e13b4b70fe962c9a41e51f outline_figures/effects.py
 745c27af0b2d08dcb7022e06349f82a456242e39afaa4b46710060f7a91bec99 outline_figures/runner_test.py
 d6d241cc6cf4f20257f5d02353e451950fc9ced97c5583d200206665a3e9bf43 outline_figures/long_lines.py
-1ff7a6dc1d6ba5d9120ea10640d44b06c1ef6f34dcc003e71b2dfc159f48d4ac outline_figures/breaks.py
+0a4ca4ced656ccdd66210c8316a1032ac11cb9be15b6817750ab8d36e2b037ed outline_figures/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -71,8 +71,8 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
 known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done; for m in order.txt build.sh README.md lean __pycache__; do echo $m; done)
 strange=$(ls -A outline_figures | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A outline_figures/lean | grep -v -x -E '(Asked|Circle|Look|Results)\.lean|check\.py|wide|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A outline_figures/lean/wide | grep -v -x -E '(Asked|Results|Hull|Margin|Places|Wings|Lines|Open|Sheets|Bands|AreaIn)\.lean|(check|translate)\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean/wide that build.sh does not know: $strange"; exit 1; }
+strange=$(ls -A outline_figures/lean | grep -v -x -E '(Asked|Circle|Look|Results)\.lean|Asked\.txt|check\.py|wide|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
+strange=$(ls -A outline_figures/lean/wide | grep -v -x -E '(Asked|Results|Hull|Margin|Places|Wings|Lines|Open|Sheets|Bands|AreaIn)\.lean|Asked\.txt|(check|translate)\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean/wide that build.sh does not know: $strange"; exit 1; }
 for f in outline_figures areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo outline_figures/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) outline_figures/{marks,model,examples,effects,runner_test,long_lines,breaks}.py outline_figures/order.txt outline_figures/lean outline_figures/lean/{Asked,Circle,Look,Results}.lean outline_figures/lean/check.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In the files of the proof each name is that of one thing. No file has the name of a module of the compiler or of another file, and none of this folder has a module,
@@ -183,13 +183,15 @@ for m in $files; do m=${m#In_*:}; case $m in vox/*) ;; */*) case $held in *" $m.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py or lean/wide/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
 364c70c85d230cd8c9c1792f55de41e8eb41399e227c6a66b1bcd25d19f8a6b2 outline_figures/pi_spec.ml
 dd7f535910a3b0dcaed833e14943df3b4b0e881739c0c877c4c5a7db101ffe42 outline_figures/lean/Asked.lean
+7f1ad6597436369ddf32b611d153a821b2abb14b49cfb272b192b9f379e776ed outline_figures/lean/Asked.txt
 5dfe75be6561bfe16611a0b636e4ec0b78fc124c74a33ecab7e40b81eeeebee6 outline_figures/lean/Circle.lean
 622cb098454e108c9a6eaab1aa63cfcb1aa213f83bd44aa780340f94f2d78c44 outline_figures/lean/Results.lean
-72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c outline_figures/lean/Look.lean
-59df9cb0e3a3b76e67660c265a8e87bf88a3655e447a268f0f4eb9e8284d4205 outline_figures/lean/check.py
+d561770bed7555ab6abfd436cbb82bae375731b95bd388d155ac343bb2c7a7d0 outline_figures/lean/Look.lean
+fe7826c9f316f494f65cacc8fce686f5428183075fdb5b06ceea0956a552ffb9 outline_figures/lean/check.py
 f5f2b4cb12b4d60ee5dfb9eed59cfc7fb7713f68aca19ced8a377082843651a7 zones/lean/translate.py
 7645cb67ad9f7a3c7ae4b3dd7e9316f9c3d87b2db9018306bd664fdd7abf0fca outline_figures/wide_spec.ml
 aa43da0a1939e997d42e20b210f3e57d67727e71fe0eebc867a24c891d3a2203 outline_figures/lean/wide/Asked.lean
+eab8891779ba8c0e3514e6dbf9f2fff2ab6a1c77173c4fc5cda59781591c3c9e outline_figures/lean/wide/Asked.txt
 6d2b0d28b325dc49c1e47a15cb03af00a6ba2ca7b7d246e445172688d6fa63ae outline_figures/lean/wide/Results.lean
 809fa37a4d1d50fa814dc6ebc385592b9ffcc05762cf64e0e6b4e26149b6ba81 outline_figures/lean/wide/Hull.lean
 33630b1346d692fcd8fd9139a9b2e2940a47f237f4ce810252708421d8d8c208 outline_figures/lean/wide/Margin.lean
@@ -200,8 +202,8 @@ fdc9ea8fed5a79c7020e6a312c66b2940e231feb564b3591372ffa65fea8cb7b outline_figures
 5cbbe86fda000e1e2f8d0df6684bb2179bf8e089be2deb5493c69e31ba1aae7a outline_figures/lean/wide/Sheets.lean
 3daf182214a8821503f4d738ea67c782cc35d9a3e5fcd757e1fba97c2870f9fd outline_figures/lean/wide/Bands.lean
 1117455eda363277743f8073f1b2f7207d7a138e898e61bf4cf78a135539c321 outline_figures/lean/wide/AreaIn.lean
-b851f6686f6d86f307a9f36634cc36df31499e0f41cd21136806c71a075ca3e9 outline_figures/lean/wide/translate.py
-dd0c6fbd257968187a2445c16ea613f45536e3e59b9b7947e9c1eb7acb50a29e outline_figures/lean/wide/check.py
+41ce572fb0cc713f05e70f5188d2d37887e08f42598bfb6d8ea6c71635795fbe outline_figures/lean/wide/translate.py
+8b7af32a51315f7bcced418c06d1b70eecf8186352238a6aeddf242cf21346c7 outline_figures/lean/wide/check.py
 END
 # The second program by another author is compared by against_reference.py, at the end. Each of its files that is there has the checksum of the text that was compared, and so has
 # against_reference.py. When one of them is missing nothing is compared, and the last line of build.sh says so.
@@ -668,13 +670,13 @@ let (ridge_is_far_when @ total) (c : Area_spec.corner) (r : Land_spec.ring) (w :
       && not (Land_plain.ring_far []) && Land_plain.ring_far (c :: r) === (beyond c || Land_plain.ring_far r)} =
   Named_plain.some_ridge_far_def []; Named_plain.some_ridge_far_def (w :: l); Land_plain.part_far_def []; Land_plain.part_far_def (r :: w); Land_plain.ring_far_def []; Land_plain.ring_far_def (c :: r); Land_plain.is_far_def c
 
-(* What the results of Lean in lean/wide/Asked.lean ask for holds for each question that is not refused: `round`, their n, is above 0; the units in a hundredth of a degree, their u, are above 0;
+(* What the results of Lean in lean/wide/Asked.lean ask for holds for each question that is not refused: `round`, their n, is above 0; the units in a hundredth of a degree, their u, are the 10^13 of ground_in_full;
    and no polygon is out of range, so that by region_is_far_when and ridge_is_far_when each of its corners has a latitude from -6000 to 6000 hundredths of a degree. *)
 let (lean_may_be_used @ total) (q : Named_spec.named) (i : t) (c : Area_spec.corner) :
     {u : unit | not (Plain.out (Question_spec.reply (Asked_form.asked (Asked_form.Named q))) 0Z === Some 0Z)
-      || 0Z < q.Named_spec.round && 0Z < Areas_spec.units () && (match Named_plain.polygon_at i q.Named_spec.polygons with None -> true | Some o -> not (Land_plain.some_far o))
-         && (beyond c || (-6000Z) * Areas_spec.units () <= c.Area_spec.y && c.Area_spec.y <= 6000Z * Areas_spec.units ())} =
-  features_are_given_when q; Areas_spec.units_def (); Item_laws.one_is_near i q.Named_spec.polygons
+      || 0Z < q.Named_spec.round && 0Z < 10_000_000_000_000Z && (match Named_plain.polygon_at i q.Named_spec.polygons with None -> true | Some o -> not (Land_plain.some_far o))
+         && (beyond c || (-6000Z) * 10_000_000_000_000Z <= c.Area_spec.y && c.Area_spec.y <= 6000Z * 10_000_000_000_000Z)} =
+  features_are_given_when q; Item_laws.one_is_near i q.Named_spec.polygons
 
 (* {1 What is given with a refusal, and how many values without one}  A refused question gets one number and nothing else: 11 when an argument is outside its range, else 12 when there is
    too much of something, else 13 when something is out of range. Together with features_are_given_when each refusal is said in both directions. *)
@@ -1005,7 +1007,6 @@ let (land_spec_put_parts @ total) (o : Land_spec.outline) (l : Word_spec.word li
 let (land_spec_put_place @ total) (p : Area_spec.corner option) (l : Word_spec.word list) : {ok : unit | Land_spec.put_place p l === (match p with None -> Word_spec.Word None :: l | Some c -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: l)} = Land_spec.put_place_def p l
 let (land_spec_put_rings @ total) (p : Land_spec.part) (l : Word_spec.word list) : {ok : unit | Land_spec.put_rings p l === (match p with [] -> l | r :: s -> Word_spec.Word (Some (Land_spec.many r)) :: Land_spec.put_corners r (Land_spec.put_rings s l))} = Land_spec.put_rings_def p l
 let (land_spec_put_corners @ total) (r : Land_spec.ring) (l : Word_spec.word list) : {ok : unit | Land_spec.put_corners r l === (match r with [] -> l | c :: s -> Word_spec.Word (Some c.Area_spec.x) :: Word_spec.Word (Some c.Area_spec.y) :: Land_spec.put_corners s l)} = Land_spec.put_corners_def r l
-let (areas_spec_units @ total) (u : unit) : {ok : unit | Areas_spec.units () === (10_000_000_000_000Z)} = Areas_spec.units_def ()
 let (handed_ring_of @ total) (r : Land_spec.ring) : {ok : unit | Handed.ring_of r === (match r with [] -> [] | c :: s -> Handed.corner_of c :: Handed.ring_of s)} = Handed.ring_of_def r
 let (handed_land_of @ total) (o : Land_spec.outline) : {ok : unit | Handed.land_of o === (match o with [] -> [] | p :: s -> Handed.part_of p :: Handed.land_of s)} = Handed.land_of_def o
 let (handed_corner_of @ total) (c : Area_spec.corner) : {ok : unit | Handed.corner_of c === ({ In_places__Form_spec.x = Handed.small c.Area_spec.x; y = Handed.small c.Area_spec.y })} = Handed.corner_of_def c

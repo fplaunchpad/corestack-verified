@@ -1,6 +1,6 @@
 """Checks the proofs about ../../wide_spec.ml: python3 -I lean/wide/check.py [keep] [NAME=PATH ...]. Takes no network.
 It is made like ../check.py, whose functions it uses: Asked.lean says what has to be proved and is compiled before the proofs, ../Look.lean then reads the compiled files as data, gives
-them to the kernel of Lean again and looks for the theorem of each statement and its axioms.
+them to the kernel of Lean again and looks for the theorem of each statement and its axioms. What Lean has read in Asked.lean has to be the text of Asked.txt.
 translate.py writes the definitions of wide_spec.ml in Lean as WideDefs.lean. What they and the statements stand on is that of native/ground and native/overlaps: their two
 specifications, their translators and seven of the files of proofs of native/overlaps, each with the known checksum. Of the translator of native/overlaps two versions are known, which
 write the same. No name that the translators write themselves, such as `decide` or `Int`, may be defined in the text of Vox, see translate.py, or in one of our files here.
@@ -8,7 +8,7 @@ Mathlib is unpacked to native/build/outline_figures/mathlib_wide (about 3 GB), a
 another folder and mathlib=PATH another place for the unpacked parts, for breaks.py. A folder of mathlib=PATH is never removed. VOX is the compiler that the translators ask."""
 import hashlib, importlib.util, os, pathlib, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; native = here.parents[2]; ground, overlaps = native/'ground', native/'overlaps'
-COMMON = '59df9cb0e3a3b76e67660c265a8e87bf88a3655e447a268f0f4eb9e8284d4205'  # ../check.py
+COMMON = 'fe7826c9f316f494f65cacc8fce686f5428183075fdb5b06ceea0956a552ffb9'  # ../check.py
 KNOWN = {ground/'ground_spec.ml': ['b3276140516589ef1587a20af427d4a0cc839f7d244d8ecb93dfaacf74be454f'], ground/'lean/translate.py': ['02496a503e59ee4aa3d68a7d88e5fae477ab9c1d5061afa3b37fa8b3f04564cc'],
     overlaps/'area_spec.ml': ['6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6'],
     overlaps/'lean/translate.py': ['4c00a7ef4263d1d3cef5224b1ce9a5a3514c081a5e0bcf72766549ec5ef23543', '97c3f5e5403543649ecbc064e2999df18e9289055cf4845fcb81db949bc0bbf4'],
@@ -20,6 +20,7 @@ MATHLIB = '6b8cc538f837fcea980a7a95d29c53d2921da09c20aae2cfc599888f43be86cf'
 # The statements stand on Points and Strips, so these come before them.
 BEFORE, AFTER = ['Ellipsoid', 'Ground', 'Sums', 'Order', 'Points', 'Section', 'Strips'], ['Cells', 'Laws']
 OURS = ['Hull', 'Margin', 'Places', 'Wings', 'Lines', 'Open', 'Sheets', 'Bands', 'AreaIn', 'Results']
+FULL = '7eeb63c8907385c3ae29c44d97dfdca765a903b01d7ec1731c099e8e1dc932b2'  # of what Lean reads in Asked.lean, with nothing left out
 STATEMENTS = ['Asked.' + s for s in ('place_right', 'line_right', 'area_right', 'larger_margin', 'whole_margin', 'no_margin', 'no_margin_area', 'larger_margin_area')]
 sum_of = lambda f: hashlib.sha256(pathlib.Path(f).read_bytes()).hexdigest()
 def end(why): print(f'{why}\nFAILED'); sys.exit(1)
@@ -52,9 +53,7 @@ if __name__ == '__main__':
             if not good: wrong = f'{step}: {text[:3000]}'
         if step == 'Asked' and not wrong: asked = stand()
     if not wrong and (asked != stand() or common.known_lean() != common.LEAN): wrong = 'a file of the proofs has changed the statements or Lean'
-    if not wrong:
-        shutil.copy(here.parent/'Look.lean', work/'Look.lean'); good, text = common.lean(work, '--run', 'Look.lean', *order); print(text, end='')
-        if not good or sorted(re.findall(r'^proved: (\S+) by', text, re.M)) != sorted(STATEMENTS) or len(text.splitlines()) != len(STATEMENTS): wrong = 'not each statement of Asked.lean has its theorem'
+    wrong = wrong or common.looked(work, order, STATEMENTS, here/'Asked.txt', FULL)
     mathlib = common.checksum(to, '.lake/**/*.olean*'); print('Lean', common.LEAN, 'and Mathlib', mathlib, '' if mathlib == MATHLIB else '\nMathlib is another one than the known one')
     if 'keep' not in sys.argv and 'mathlib' not in other: shutil.rmtree(to)
     if wrong: end(wrong)

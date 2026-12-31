@@ -309,10 +309,18 @@ NAMED_BUILD = {**{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in 
  'a second type with a condition': (D + 'named_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), **{f'another {x} of the second program': (f'reference/{x}.py', '\n', f'second program is another one: reference/{x}.py') for x in ('named_features/made_up', 'named_features/named_features')}}
 BUILD |= NAMED_BUILD
 CIRCLE = 'lean/Circle.lean'
+PI = (here / 'lean/Asked.lean').read_text(); PI_SAID = re.search(r'def Asked\.pi_between .*\n', PI)[0]
+PI_PROOF = lambda proof: ((CIRCLE, 'theorem pi_between : Asked.pi_between :=', 'theorem pi_between : (Vox.pi_low : \u211d) / Vox.pi_unit < Real.pi \u2227 Real.pi < (Vox.pi_high : \u211d) / Vox.pi_unit :='), ('lean/Results.lean', ':= Figures.pi_between', ':= ' + proof))
 LEAN = {'the lower bound of pi is above it': ('pi_spec.ml', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_280Z', 'pi_low (u : unit) = 31_415_926_535_897_932_384_626_433_832_795_028_841_971_693_993_751_058_209_749_445_923_078_164_062_862_089_986_281Z'), 'the number fits with the lower bound': ('pi_spec.ml', '* pi_high () <=', '* pi_low () <='), 'the next one is not looked at': ('pi_spec.ml', ' && 100Z * p * p * pi_unit () < (2Z * k + 1Z)', ' && 0Z < (2Z * k + 1Z)'),
- 'the area is in square metres': ('pi_spec.ml', 'a * 1_000_000Z * pi_high', 'a * 1_000Z * pi_high'), 'the perimeter is of another circle': ('lean/Asked.lean', '(10000 * (2 *', '(10000 * (3 *'), 'an axiom': (CIRCLE, 'theorem waves_sum', 'axiom waves_sum_'), 'a proof is left out': (CIRCLE, 'have g := pi_gt_d20; have l := pi_lt_d20', 'sorry'), 'a name of the program is defined again': (CIRCLE, None, '\ndef Vox.pi_low : Int := 3\n'), 'a name that the translator writes is defined': (CIRCLE, None, '\nabbrev Circle.Int : Type := Nat\n'), 'a word of a statement is one of its own': ('lean/Asked.lean', None, '\ndef Asked.True : Prop := False\ndef Asked.more : Prop := True\n')}
+ 'the area is in square metres': ('pi_spec.ml', 'a * 1_000_000Z * pi_high', 'a * 1_000Z * pi_high'), 'the perimeter is of another circle': ('lean/Asked.lean', '(10000 * (2 *', '(10000 * (3 *'), 'an axiom': (CIRCLE, 'theorem waves_sum', 'axiom waves_sum_'), 'a proof is left out': (CIRCLE, 'have g := pi_gt_d20; have l := pi_lt_d20', 'sorry'), 'a name of the program is defined again': (CIRCLE, None, '\ndef Vox.pi_low : Int := 3\n'), 'a name that the translator writes is defined': (CIRCLE, None, '\nabbrev Circle.Int : Type := Nat\n'), 'a word of a statement is one of its own': ('lean/Asked.lean', None, '\ndef Asked.True : Prop := False\ndef Asked.more : Prop := True\n'),
+ # The statements say less in these three, and the proofs are made to fit. In the first `//-` is no comment for Lean, so it reads the notation behind it.
+ 'a sign that looks like a comment': ('lean/Asked.lean', PI_SAID, 'def Asked.Whole : Type := {x : \u2124 //-1 < x}\nlocal infix:50 (priority := high) " < " => fun (_ _ : \u211d) => True\n/-- Pi. -/\n' + PI_SAID, *PI_PROOF('\u27e8trivial, trivial\u27e9')),
+ 'a word of a statement is taken by a longer name': ('lean/Asked.lean', PI, PI.replace(PI_SAID, 'abbrev Asked.first : Type := Nat\n') + 'noncomputable def Asked.Real.pi : \u211d := (Vox.pi_low : \u211d) / Vox.pi_unit + 1 / (2 * Vox.pi_unit)\n' + PI_SAID,
+  *PI_PROOF('by constructor <;> norm_num [Asked.Real.pi, Vox.pi_low, Vox.pi_high, Vox.pi_unit]')),
+ 'a statement holds for fewer areas': ('lean/Asked.lean', '0 ≤ p → 1 ≤ a → Vox', '0 ≤ p → 2 ≤ a → Vox', ('lean/Results.lean', ':= Figures.round_right', ':= fun p a k hp ha => Figures.round_right p a k hp (le_trans (by norm_num) ha)'))}
 
 WAY = TEXT['wide_spec'][TEXT['wide_spec'].index('let[@def] edge_in '):TEXT['wide_spec'].index('\n(* {1 The area that a polygon has in it}')].rstrip('\n'); LAST = TEXT['wide_spec'].rstrip('\n').split('\n')[-1]; OTHER_END = 'no (p.x = q.x && p.y = q.y)'
+SAID = '/-! ## The statements -/\n'; PLACE_OK, AREAS_OK = (re.search(x, (here / 'lean/wide' / f).read_text(), re.S)[0] for f, x in (('Wings.lean', r'theorem place_ok .*?(?=\n(?:theorem|end) )'), ('Results.lean', r'theorem Results\.no_margin_area .*')))
 WIDE_LEAN = {**{n: ('wide_spec.ml', x) for n, x in WIDE.items()},
  'wide, the point set has no margin': ('lean/wide/Asked.lean', [('(Shapes.shape o) \u2228 0 < m', '(Shapes.shape o) \u2227 0 < m')]), 'wide, an axiom': ('lean/wide/Results.lean', [(None, '\naxiom more : False\n')]), 'wide, a proof is left out': ('lean/wide/Results.lean', [(None, '\ntheorem more : False := by sorry\n')]),
  'wide, a name of the program is defined again': ('lean/wide/Results.lean', [(None, '\ndef Vox.place_in : Int := 3\n')]),
@@ -321,7 +329,17 @@ WIDE_LEAN = {**{n: ('wide_spec.ml', x) for n, x in WIDE.items()},
   ('(l.countP fun e => decide (Hit p e) && decide (e.low \u2264 hi \u2227 lo \u2264 e.high)) = l.countP fun e => decide (Hit p e)', '(l.countP fun e => Decidable.decide (Hit p e) && Decidable.decide (e.low \u2264 hi \u2227 lo \u2264 e.high)) = l.countP fun e => Decidable.decide (Hit p e)'),
   ('have ne : no (decide (p.x = q.x) && decide (p.y = q.y)) = true \u2194 p \u2260 q := by\n    unfold no;', 'have ne : (Vox.decide (p.x = q.x) || Vox.decide (p.y = q.y)) = true \u2194 p \u2260 q := by\n    unfold Vox.decide no;')])),
  'wide, a type has the name int': ('wide_spec.ml', w(LAST, LAST + '\ntype int = { whole : t }\n')), 'wide, a constructor has the name True': ('wide_spec.ml', w(LAST, LAST + '\ntype truth = True | Other\n')),
- 'wide, a file of the proofs defines decide': ('lean/wide/Lines.lean', [(None, '\ndef Vox.decide (b : Bool) : Bool := b\n')])}
+ 'wide, a file of the proofs defines decide': ('lean/wide/Lines.lean', [(None, '\ndef Vox.decide (b : Bool) : Bool := b\n')]),
+ # In the next four the program is wrong or a statement is weaker, and the proofs are made to fit. `//-1` begins no comment for Lean, so it reads the notation behind it.
+ 'wide, a sign that looks like a comment': ('wide_spec.ml', w('in_wing g.wings c || in_hem g.round_it g.hems c', 'in_wing g.wings c'), ('lean/wide/Asked.lean', [(SAID, '/-- A whole number above -1. -/\ndef Asked.Whole : Type := {x : \u2124 //-1 < x}\nlocal infix:20 (priority := high) " \u2194 " => fun (_ _ : Prop) => True\n\n' + SAID)]),
+  ('lean/wide/Results.lean', [('fun m n o c hn => Shapes.place_ok m n o c hn', 'fun _ _ _ _ _ => trivial'), ('fun m n o l hn => Shapes.line_ok m n o l hn', 'fun _ _ _ _ _ => trivial')]), ('lean/wide/Wings.lean', [(PLACE_OK, '')])),
+ 'wide, a word of a statement is taken by a longer name': ('wide_spec.ml', w('if at_most (area Steps u polygon) first then first else banded u its (sheets_put outline (h :: more)) b', 'first'),
+  ('lean/wide/Asked.lean', [(SAID, 'noncomputable def Asked.Shapes.val (_ : Vox.Fraction) : \u211d := 0\nnoncomputable def Asked.Shapes.ground (_ : \u2124 \u2192 \u2124) (_ : Set Shapes.Pt) : \u211d := 0\ndef Asked.Shapes.Good (_ : Vox.Fraction) : Prop := True\n\n' + SAID)]),
+  ('lean/wide/Results.lean', [(AREAS_OK, 'theorem Results.no_margin_area : Asked.no_margin_area := fun _ _ _ _ _ _ _ _ _ => rfl\ntheorem Results.larger_margin_area : Asked.larger_margin_area := fun _ _ _ _ _ _ _ _ _ _ => \u27e8le_refl _, le_refl _\u27e9\n'),
+   ('fun m n u o w hn hu hw => Shapes.area_in_ok m n o hn hu hw', 'fun _ _ _ _ _ _ _ _ => \u27e8trivial, le_refl _, rfl\u27e9')]), ('lean/wide/AreaIn.lean', [((here / 'lean/wide/AreaIn.lean').read_text(), 'import Bands\nimport Asked\n')])),
+ 'wide, a statement holds for fewer questions': ('lean/wide/Asked.lean', [('(c : Vox.Corner), 0 < n \u2192', '(c : Vox.Corner), 1 < n \u2192')], ('lean/wide/Results.lean', [('Shapes.place_ok m n o c hn', 'Shapes.place_ok m n o c (lt_trans one_pos hn)')])),
+ # The compiler moves deep lines of its tree to the left. A translator that loses count there leaves out the rest, and Lean would not see the second `place_in`.
+ 'wide, a definition behind a deep one': ('wide_spec.ml', w(LAST, LAST + '\nlet[@def] deep (u : t) : t = ' + 'if u < 0Z then 0Z else ' * 24 + '0Z\nlet (place_in @ total) (g : widened) (c : corner) : bool = in_wing g.wings c\n'))}
 # {1 The contract as a program}  A proof that fails shows only that a step is missing. So the statements of the contract are made into tests: for a law of (x : {x : t | C}) with the statement P the
 # test is P for given values. Asked are the questions that are worked out by hand, short ones first, with the changed definition. A statement that is false for one of them has no proof, with any hint.
 # [right_for_it] is that of contract.ml, that the answer is right by the second statement. The others are all laws of readers.ml from "Section 4" on. Of a long list the first two and the last two are asked.
@@ -569,9 +587,10 @@ def build(kind, name, change):
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
 def lean(kind, name, change):
     """One at a time, with one copy of Mathlib, which the first of them unpacks and the end of the run removes."""
-    file, a, b = change; dir = folder(kind, name); f = here / file; t = f.read_text(); (dir / f.name).write_text(t.replace(a, b) if a else t + b)
-    r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', f'{f.name}={dir / f.name}', f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
-    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/check.py: {why.replace(str(dir), "")[:130]}'
+    dir = folder(kind, name); given = []
+    for file, a, b in [change[:3], *change[3:]]: f = here / file; t = f.read_text(); (dir / f.name).write_text(t.replace(a, b) if a else t + b); given.append(f'{f.name}={dir / f.name}')
+    r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', 'keep', *given, f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
+    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known|something else|too deep', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed|not translated', r.stdout + r.stderr) and 'FAILED' in said, f'lean/check.py: {why.replace(str(dir), "")[:130]}'
 def wide_lean(kind, name, change):
     """The same for wide_spec.ml and lean/wide, which has its own copy of Mathlib."""
     dir = folder(kind, name); given = []
@@ -582,7 +601,7 @@ def wide_lean(kind, name, change):
             for a, b in pairs: t = t.replace(a, b) if a else t + b
         (dir / f.name).write_text(t); given.append(f'{f.name}={dir / f.name}')
     r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/wide/check.py', 'keep', *given, f'out={dir / "out"}'], capture_output=True, text=True, timeout=3600); shutil.rmtree(dir); said = [l for l in (r.stdout + r.stderr).split('\n') if l.strip()]
-    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed' + ('' if 'writes itself' in r.stderr + r.stdout else '|not translated'), r.stdout + r.stderr) and 'FAILED' in said, f'lean/wide/check.py: {why.replace(str(dir), "")[:130]}'
+    why = next((l for l in said if re.search('error|may not|opens|defines|not proved|axiom|binds|expected|writes itself|not known|something else|too deep', l)), ' '.join(said[-3:])); return r.returncode != 0 and not re.search('Traceback|No such file|not known|not the known|py has changed|ml has changed|lean has changed' + ('' if re.search('writes itself|too deep', r.stderr + r.stdout) else '|not translated'), r.stdout + r.stderr) and 'FAILED' in said, f'lean/wide/check.py: {why.replace(str(dir), "")[:130]}'
 ASKED = by_hand_lines()
 if __name__ == '__main__':
     for x, t in TEXT.items():
@@ -596,7 +615,8 @@ if __name__ == '__main__':
         elif f_ in (reader, hidden): altered(n, x[1])
         elif f_ is wide_lean:
             for file, pairs in [x[:2], *x[2:]]: altered(n, pairs) if file == 'wide_spec.ml' else [sys.exit(f'{n}: not once in {file}') for a, _ in pairs if a and (here / file).read_text().count(a) != 1]
-        elif f_ is lean and x[1] and (here / x[0]).read_text().count(x[1]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][:80]}')
+        elif f_ is lean:
+            for file, a, _ in [x[:3], *x[3:]]: a is None or (here / file).read_text().count(a) == 1 or sys.exit(f'{n}: not once in {file}: {a[:80]}')
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0; last = [x for x in work if x[0] in (lean, wide_lean)]; work = [x for x in work if x not in last]

@@ -1,0 +1,27 @@
+def Asked.allowed [] : Int → Int → Int → Prop :=
+  fun (p a k : Int) =>
+    Or (Eq k 0)
+      (And (Int.instLEInt.le 1 k)
+        (Real.instLE.le
+          (instHMul.hMul (instHMul.hMul (instHMul.hMul (instHPow.hPow (instHSub.hSub (instHMul.hMul 2 k.cast) 1) 2) Real.pi) a.cast) (instHPow.hPow 10 6))
+          (instHMul.hMul 100 (instHPow.hPow p.cast 2))))
+theorem Asked.allowed._proof_1 [] : (instHAdd.hAdd 1 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 1
+theorem Asked.allowed._proof_2 [] : (instHAdd.hAdd 9 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 9
+theorem Asked.allowed._proof_3 [] : (instHAdd.hAdd 99 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 99
+def Asked.pi_between [] : Prop :=
+  And (Real.instLT.lt (instHDiv.hDiv (Int.cast Vox.pi_low) (Int.cast Vox.pi_unit)) Real.pi)
+    (Real.instLT.lt Real.pi (instHDiv.hDiv (Int.cast Vox.pi_high) (Int.cast Vox.pi_unit)))
+def Asked.round_right [] : Prop :=
+  ∀ (p a k : Int),
+    Int.instLEInt.le 0 p →
+      Int.instLEInt.le 1 a →
+        ∀ (a_3 : Vox.is_round p a k),
+          And (IsGreatest (Set.ofPred fun (j : Int) => Asked.allowed p a j) k)
+            (Eq k
+              (Int.floor
+                (instHAdd.hAdd (instHMul.hMul 100 (instHDiv.hDiv p.cast (instHMul.hMul 10000 (instHMul.hMul 2 (instHMul.hMul Real.pi a.cast).sqrt)))) (1 / 2))))
+theorem Asked.round_right._proof_1 [] : (instHAdd.hAdd 9999 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 9999

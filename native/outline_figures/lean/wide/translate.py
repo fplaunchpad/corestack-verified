@@ -22,9 +22,9 @@ def main(vox, wide):
     area = (overlaps/'area_spec.ml').read_text(); wide = pathlib.Path(wide).read_text()
     if wide.count(OPENS) != 1: sys.exit('wide_spec.ml has to open Bigint and Area_spec, once')
     head, wide = wide.split(OPENS)
-    source = script.read_text(); marks = ("MEASURE = {", "PROOFS = {'size_least'}", 'def plain(x):\n')
+    source = script.read_text(); marks = ("MEASURE = {", "PROOFS = {'size_least'}", 'def plain(x):\n', "    return '\\n'.join(out)\n")
     if any(source.count(m) != 1 for m in marks): sys.exit('another translator')
-    source = source.replace(marks[0], marks[0] + ''.join(f'{k!r}: {v!r}, ' for k, v in MORE.items())).replace(marks[1], "PROOFS = {'size_least', 'corners_least'}").replace(marks[2], marks[2] + '    BOUND.add(x)\n')  # each name of a value, an argument or a field goes through `plain`
+    source = source.replace(marks[0], marks[0] + ''.join(f'{k!r}: {v!r}, ' for k, v in MORE.items())).replace(marks[1], "PROOFS = {'size_least', 'corners_least'}").replace(marks[2], marks[2] + '    BOUND.add(x)\n').replace(marks[3], "    if was: raise Unknown('an expression is too deep: the last line of the tree is not at the left')\n" + marks[3])  # each name of a value, an argument or a field goes through `plain`. The compiler moves deep lines to the left, and when `flat` has lost their depth what follows would be left out: then the last line, a bracket at the very left, seems to be deeper
     def run(code, path, first):
         # The proofs that a file has not are not asked for.
         code = code if not first else script.read_text(); r = io.StringIO(); was = sys.argv; sys.argv = [str(script), vox, str(path)]; its = {'__name__': '__main__', '__file__': str(script), 'BOUND': set()}

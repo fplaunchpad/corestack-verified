@@ -1,0 +1,133 @@
+def Asked.IsEdge [] : Prod Vox.Corner Vox.Corner → List (List (List Vox.Corner)) → Prop :=
+  fun (s : Prod Vox.Corner Vox.Corner) (o : List (List (List Vox.Corner))) =>
+    Exists fun (part : List (List Vox.Corner)) =>
+      And (List.instMembership.mem o part)
+        (Exists fun (ring : List Vox.Corner) => And (List.instMembership.mem part ring) (List.instMembership.mem (Shapes.pairs Vox.Corner ring) s))
+def Asked.Margin [] : Int → Int → Set Shapes.Pt :=
+  fun (m n : Int) =>
+    @DFunLike.coe (ClosureOperator (Set Shapes.Pt)) (Set Shapes.Pt) (fun (x : Set Shapes.Pt) => Set Shapes.Pt) (ClosureOperator.instFunLike (Set Shapes.Pt))
+      (convexHull Real)
+      (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+        Exists fun (j : Int) =>
+          And (Int.instLEInt.le 0 j)
+            (And (Int.instLTInt.lt j n)
+              (Or (Eq p (Asked.arc m n j))
+                (Or (Eq p (Asked.turn (Asked.arc m n j)))
+                  (Or (Eq p (Asked.turn (Asked.turn (Asked.arc m n j)))) (Eq p (Asked.turn (Asked.turn (Asked.turn (Asked.arc m n j))))))))))
+def Asked.SomeIn [] : Prod Vox.Corner Vox.Corner → Set Shapes.Pt → Prop :=
+  fun (s : Prod Vox.Corner Vox.Corner) (W : Set Shapes.Pt) =>
+    And (Ne s.fst s.snd)
+      (Exists fun (a : Real) =>
+        Exists fun (b : Real) =>
+          And (Real.instLE.le 0 a)
+            (And (Real.instLT.lt a b)
+              (And (Real.instLE.le b 1) (∀ (t : Real), Real.instLE.le a t → Real.instLE.le t b → Set.instMembership.mem W (Asked.onWay s t)))))
+def Asked.Wide [] : Int → Int → List (List (List Vox.Corner)) → Set Shapes.Pt :=
+  fun (m n : Int) (o : List (List (List Vox.Corner))) =>
+    @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+      Or (Shapes.InShape p (Shapes.shape o))
+        (And (Int.instLTInt.lt 0 m)
+          (Exists fun (s : Prod Vox.Corner Vox.Corner) =>
+            And (Asked.IsEdge s o)
+              (Exists fun (q : Shapes.Pt) =>
+                And
+                  (Set.instMembership.mem
+                    (@segment Real Shapes.Pt Real.semiring Real.partialOrder Prod.instAddCommMonoid Prod.instSMul (Shapes.cast s.fst) (Shapes.cast s.snd)) q)
+                  (Set.instMembership.mem (Asked.Margin m n) (instHSub.hSub p q)))))
+def Asked.arc [] : Int → Int → Int → Shapes.Pt :=
+  fun (m n j : Int) =>
+    {
+      fst :=
+        Int.cast
+          (Asked.nearest
+            (instHMul.hMul m.cast
+              (instHDiv.hDiv (instHSub.hSub (instHPow.hPow n.cast 2) (instHPow.hPow j.cast 2))
+                (instHAdd.hAdd (instHPow.hPow n.cast 2) (instHPow.hPow j.cast 2))))),
+      snd :=
+        Int.cast
+          (Asked.nearest
+            (instHMul.hMul m.cast
+              (instHDiv.hDiv (instHMul.hMul (instHMul.hMul 2 n.cast) j.cast) (instHAdd.hAdd (instHPow.hPow n.cast 2) (instHPow.hPow j.cast 2))))) }
+def Asked.area_right [] : Prop :=
+  ∀ (m n u : Int) (o w : List (List (List Vox.Corner))),
+    Int.instLTInt.lt 0 n →
+      Int.instLTInt.lt 0 u →
+        (∀ (part : List (List Vox.Corner)),
+            List.instMembership.mem w part →
+              ∀ (ring : List Vox.Corner),
+                List.instMembership.mem part ring →
+                  ∀ (c : Vox.Corner),
+                    List.instMembership.mem ring c →
+                      And (Int.instLEInt.le (instHMul.hMul (-6000) u) (Vox.Corner.y c)) (Int.instLEInt.le (Vox.Corner.y c) (instHMul.hMul 6000 u))) →
+          And (Shapes.Good (Vox.area_in (Vox.region_of m n o) u w))
+            (And (Real.instLE.le 0 (Shapes.val (Vox.area_in (Vox.region_of m n o) u w)))
+              (Eq (Shapes.val (Vox.area_in (Vox.region_of m n o) u w))
+                (Shapes.ground (fun (j : Int) => Int.cast (Vox.cell Vox.Surface.steps j))
+                  (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+                    And (Shapes.InShape p (Shapes.inDegrees u w)) (Set.instMembership.mem (Asked.Wide m n o) (instHSMul.hSMul (instHMul.hMul 100 u.cast) p))))))
+theorem Asked.area_right._proof_1 [] : (instHAdd.hAdd 99 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 99
+def Asked.larger_margin [] : Prop :=
+  ∀ (m k n : Int) (o : List (List (List Vox.Corner))), Int.instLTInt.lt 0 n → Int.instLEInt.le m k → Set.instLE.le (Asked.Wide m n o) (Asked.Wide k n o)
+def Asked.larger_margin_area [] : Prop :=
+  ∀ (m k n u : Int) (o w : List (List (List Vox.Corner))),
+    Int.instLEInt.le m k →
+      Int.instLTInt.lt 0 n →
+        Int.instLTInt.lt 0 u →
+          (∀ (part : List (List Vox.Corner)),
+              List.instMembership.mem w part →
+                ∀ (ring : List Vox.Corner),
+                  List.instMembership.mem part ring →
+                    ∀ (c : Vox.Corner),
+                      List.instMembership.mem ring c →
+                        And (Int.instLEInt.le (instHMul.hMul (-6000) u) (Vox.Corner.y c)) (Int.instLEInt.le (Vox.Corner.y c) (instHMul.hMul 6000 u))) →
+            And (Real.instLE.le (Shapes.val (Vox.area_in (Vox.region_of m n o) u w)) (Shapes.val (Vox.area_in (Vox.region_of k n o) u w)))
+              (Real.instLE.le (Shapes.val (Vox.area_in (Vox.region_of k n o) u w)) (Shapes.val (Vox.area Vox.Surface.steps u w)))
+def Asked.line_right [] : Prop :=
+  ∀ (m n : Int) (o : List (List (List Vox.Corner))) (l : List (List Vox.Corner)),
+    Int.instLTInt.lt 0 n →
+      Iff (Eq (Vox.line_in (Vox.region_of m n o) l) Bool.true)
+        (Exists fun (w : List Vox.Corner) =>
+          And (List.instMembership.mem l w)
+            (Exists fun (s : Prod Vox.Corner Vox.Corner) => And (List.instMembership.mem (Asked.next w) s) (Asked.SomeIn s (Asked.Wide m n o))))
+def Asked.nearest [] : Real → Int :=
+  fun (x : Real) => Int.floor (instHAdd.hAdd x (1 / 2))
+theorem Asked.nearest._proof_1 [] : (instHAdd.hAdd 1 1).AtLeastTwo :=
+  Nat.instAtLeastTwoHAddOfNat 1
+def Asked.next [] : List Vox.Corner → List (Prod Vox.Corner Vox.Corner) :=
+  fun (w : List Vox.Corner) => w.zip w.tail
+def Asked.no_margin [] : Prop :=
+  ∀ (m n : Int) (o : List (List (List Vox.Corner))),
+    Int.instLEInt.le m 0 → Eq (Asked.Wide m n o) (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.shape o))
+def Asked.no_margin_area [] : Prop :=
+  ∀ (m n u : Int) (o w : List (List (List Vox.Corner))),
+    Int.instLEInt.le m 0 →
+      Int.instLTInt.lt 0 n →
+        Int.instLTInt.lt 0 u →
+          (∀ (part : List (List Vox.Corner)),
+              List.instMembership.mem w part →
+                ∀ (ring : List Vox.Corner),
+                  List.instMembership.mem part ring →
+                    ∀ (c : Vox.Corner),
+                      List.instMembership.mem ring c →
+                        And (Int.instLEInt.le (instHMul.hMul (-6000) u) (Vox.Corner.y c)) (Int.instLEInt.le (Vox.Corner.y c) (instHMul.hMul 6000 u))) →
+            Eq (Shapes.val (Vox.area_in (Vox.region_of m n o) u w)) (Shapes.val (Vox.shared Vox.Surface.steps u w o))
+def Asked.onWay [] : Prod Vox.Corner Vox.Corner → Real → Shapes.Pt :=
+  fun (s : Prod Vox.Corner Vox.Corner) (t : Real) =>
+    instHAdd.hAdd (instHSMul.hSMul (instHSub.hSub 1 t) (Shapes.cast s.fst)) (instHSMul.hSMul t (Shapes.cast s.snd))
+def Asked.place_right [] : Prop :=
+  ∀ (m n : Int) (o : List (List (List Vox.Corner))) (c : Vox.Corner),
+    Int.instLTInt.lt 0 n → Iff (Eq (Vox.place_in (Vox.region_of m n o) c) Bool.true) (Set.instMembership.mem (Asked.Wide m n o) (Shapes.cast c))
+def Asked.turn [] : Shapes.Pt → Shapes.Pt :=
+  fun (p : Shapes.Pt) => { fst := Real.instNeg.neg (Prod.snd p), snd := Prod.fst p }
+def Asked.whole_margin [] : Prop :=
+  ∀ (m n : Int) (o : List (List (List Vox.Corner))) (s : Prod Vox.Corner Vox.Corner) (q : Shapes.Pt),
+    Int.instLTInt.lt 0 n →
+      Int.instLTInt.lt 0 m →
+        ∀ (a : Asked.IsEdge s o),
+          Set.instMembership.mem
+              (@segment Real Shapes.Pt Real.semiring Real.partialOrder Prod.instAddCommMonoid Prod.instSMul (Shapes.cast s.fst) (Shapes.cast s.snd)) q →
+            And (Set.instMembership.mem (Asked.Wide m n o) (instHAdd.hAdd q { fst := m.cast, snd := 0 }))
+              (And (Set.instMembership.mem (Asked.Wide m n o) (instHAdd.hAdd q { fst := 0, snd := m.cast }))
+                (And (Set.instMembership.mem (Asked.Wide m n o) (instHSub.hSub q { fst := m.cast, snd := 0 }))
+                  (Set.instMembership.mem (Asked.Wide m n o) (instHSub.hSub q { fst := 0, snd := m.cast }))))
