@@ -1,0 +1,743 @@
+The types that the statements reach, 22.
+
+In Gaps_spec: type asked = {
+  low : Bigint.t;
+  reach : Bigint.t option;
+  tie : Bigint.t;
+  a : Bigint.t;
+  b : Bigint.t;
+  wide : Bigint.t;
+  high : Bigint.t;
+}
+In Json_program: type place = { from : int; }
+In Json_spec: type got_member = { member : member; behind : Token_spec.token list; }
+In Json_spec: type got_rows = {
+  rows : Bigint.t option list list;
+  after : Token_spec.token list;
+}
+In Json_spec: type member =
+    Kind
+  | Raster of Bigint.t option list list
+  | Lowest of Bigint.t
+  | Reaches of Bigint.t option
+  | Ties of Bigint.t
+  | Up of Bigint.t
+  | Down of Bigint.t
+In Json_spec: type sorted = {
+  kind : bool;
+  raster : Bigint.t option list list option;
+  lowest : Bigint.t option;
+  how_far : Bigint.t option option;
+  ties : Bigint.t option;
+  up : Bigint.t option;
+  down : Bigint.t option;
+}
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Root_plain: type falls =
+    (a : Bigint.t) ->
+    (b : Bigint.t) ->
+    (k : Bigint.t) ->
+    (t1 : Bigint.t) ->
+    (m1 : Bigint.t) ->
+    (n1 : Bigint.t) ->
+    (t2 : Bigint.t) ->
+    (m2 : Bigint.t) ->
+    (n2 : Bigint.t) ->
+    (t3 : Bigint.t) ->
+    (m3 : Bigint.t) ->
+    (n3 : Bigint.t) ->
+    (t4 : Bigint.t) ->
+    (m4 : Bigint.t) ->
+    (n4 : Bigint.t) ->
+    (h : Bigint.t) ->
+    {u : unit | falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}
+In Rule_plain: type among = All | Columns_off of Bigint.t | Rows_off of Bigint.t
+In Rule_plain: type quarter = Upper_left | Lower_left | Upper_right | Lower_right
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Token_laws: type spaced = { gap : Token_spec.text; token : Token_spec.token; }
+In Token_spec: type mode =
+    Between
+  | Minus
+  | Zero
+  | Digits of bool * Bigint.t
+  | Inside of text
+  | Unquoted of text
+In Token_spec: type name =
+    Question
+  | Gaps
+  | Cells
+  | Low
+  | Reach
+  | Size
+  | Tie
+  | Mean
+  | Column
+  | Row
+  | Scale_a
+  | Scale_b
+  | Values
+  | Marks
+  | Refused
+  | Refusal of Bigint.t
+In Token_spec: type text = Text_spec.text
+In Token_spec: type token =
+    Brace
+  | Brace_end
+  | Bracket
+  | Bracket_end
+  | Comma
+  | Colon
+  | Null
+  | Number of Bigint.t
+  | Name of name
+  | Bad
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 173. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Heart_laws.is_answered
+Heart_laws.is_gap
+Heart_laws.line_of
+Heart_laws.put
+Json_laws.all_alike
+Json_laws.are_members
+Json_laws.has_cells
+Json_laws.is_member
+Json_laws.is_tidy
+Json_laws.size_of
+Json_plain.all_even
+Json_plain.answer_tokens
+Json_plain.first_length
+Json_plain.in_row
+Json_plain.in_rows
+Json_plain.is_whole
+Json_plain.kind_of
+Json_plain.number_of_rows
+Json_plain.once_each
+Json_plain.row_at
+Json_plain.row_length
+Json_plain.rows_at
+Json_plain.rows_have
+Json_plain.times
+Json_spec.all_long
+Json_spec.answer_text
+Json_spec.cell_text
+Json_spec.cell_words
+Json_spec.empty_rows
+Json_spec.full_rows
+Json_spec.gathered
+Json_spec.length
+Json_spec.length_from
+Json_spec.line_answer
+Json_spec.line_answers
+Json_spec.member_in
+Json_spec.members_from
+Json_spec.members_in
+Json_spec.onto
+Json_spec.pair_off
+Json_spec.pairs_off
+Json_spec.put_member
+Json_spec.put_members
+Json_spec.put_row
+Json_spec.put_rows
+Json_spec.raster_text
+Json_spec.refused_text
+Json_spec.row_text
+Json_spec.row_words
+Json_spec.rows_in
+Json_spec.rows_text
+Json_spec.sorted_out
+Json_spec.value_in
+Json_spec.value_token
+Json_spec.width_of
+Json_spec.words_in
+Json_spec.words_said
+Line_laws.all_right
+Line_laws.is_one_line
+Line_laws.line_right
+Line_laws.replies
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Member_laws.says_words
+Member_laws.stands_in
+Plain.alone
+Plain.amount
+Plain.gives
+Plain.is_nearest
+Plain.is_number
+Plain.number_at
+Plain.out
+Plain.outside
+Plain.size
+Plain.value
+Plain.why
+Plain.word_at
+Question_spec.all_cells
+Question_spec.is_wide
+Question_spec.reply *
+Question_spec.some_wide
+Root_plain.falls_at
+Root_plain.is_largest
+Root_plain.is_quarter
+Root_plain.joined
+Root_plain.lead
+Root_plain.reaches
+Root_plain.sign
+Root_plain.sign_four
+Root_plain.sign_three
+Root_plain.sign_two
+Root_plain.under
+Rule_plain.bad_reach
+Rule_plain.bad_scale
+Rule_plain.bad_size
+Rule_plain.bad_value
+Rule_plain.cell_right
+Rule_plain.chosen
+Rule_plain.count
+Rule_plain.count_in
+Rule_plain.count_to
+Rule_plain.distance
+Rule_plain.fewest_columns
+Rule_plain.fewest_rows
+Rule_plain.high
+Rule_plain.in_quarter
+Rule_plain.is_among
+Rule_plain.is_filled
+Rule_plain.is_just
+Rule_plain.is_picked
+Rule_plain.is_question
+Rule_plain.is_valid
+Rule_plain.many
+Rule_plain.nearest
+Rule_plain.nearest_from
+Rule_plain.no_quarter
+Rule_plain.odd_words
+Rule_plain.place
+Rule_plain.raster_right
+Rule_plain.reach
+Rule_plain.right
+Rule_plain.row_right
+Rule_plain.rows_right
+Rule_plain.spot
+Rule_plain.squared
+Rule_plain.steps
+Rule_plain.sum_in
+Rule_plain.sum_to
+Rule_plain.too_far
+Rule_plain.top
+Rule_plain.total
+Rule_plain.value_at
+Rule_plain.wide
+Text_laws.append
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.stop_of
+Text_spec.at
+Text_spec.chars
+Text_spec.digit
+Text_spec.digits
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.lines_from
+Text_spec.written
+Token_laws.all_blank
+Token_laws.are_apart
+Token_laws.followed
+Token_laws.is_name
+Token_laws.is_word
+Token_laws.name_text
+Token_laws.only_tokens
+Token_laws.quoted
+Token_laws.spaced_text
+Token_laws.token_text
+Token_spec.begins
+Token_spec.ended
+Token_spec.goes_on
+Token_spec.is_blank
+Token_spec.is_letter
+Token_spec.name_in
+Token_spec.sign_in
+Token_spec.tokens
+Token_spec.tokens_from
+Token_spec.turned
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+
+Those of them that have no equation and no star, 9, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Question_spec: val all_cells : Bigint.t -> Word_spec.word list -> bool @@ total
+val all_cells_def :
+  (n : Bigint.t) ->
+  (l : Word_spec.word list) ->
+  {u : unit
+    | (all_cells n l) ===
+        (match l with
+         | [] -> Bigint.(=) n (Bigint.of_int 0)
+         | w::r ->
+             (match w with
+              | Word_spec.Word _ ->
+                  all_cells (Bigint.(-) n (Bigint.of_int 1)) r
+              | Word_spec.Odd -> false) : bool)}
+  @@ total
+In Question_spec: val is_wide : Bigint.t -> bool @@ total
+val is_wide_def :
+  (v : Bigint.t) ->
+  {u : unit
+    | (is_wide v) ===
+        ((Bigint.(<) v
+            (Bigint.neg
+               (Bigint.add
+                  (Bigint.mul (Bigint.of_int 1000000)
+                     (Bigint.of_int 1000000000)) (Bigint.of_int 0))))
+           ||
+           (Bigint.(<)
+              (Bigint.add
+                 (Bigint.mul (Bigint.of_int 1000000)
+                    (Bigint.of_int 1000000000)) (Bigint.of_int 0)) v) :
+        bool)}
+  @@ total
+In Question_spec: val some_wide : Word_spec.word list -> bool @@ total
+val some_wide_def :
+  (l : Word_spec.word list) ->
+  {u : unit
+    | (some_wide l) ===
+        (match l with
+         | [] -> false
+         | w::r ->
+             (match w with
+              | Word_spec.Word (Some v) -> (is_wide v) || (some_wide r)
+              | _ -> some_wide r) : bool)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Json_program.place @ unique @@ total
+val member_is : Json_spec.member -> bool @@ total
+val spaced_of : Text_spec.text -> Token_spec.token -> Token_laws.spaced @@
+  total
+val quarter_is : Rule_plain.quarter -> bool @@ total
+val asked_of :
+  Bigint.t ->
+  Bigint.t option ->
+  Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t -> Gaps_spec.asked
+  @@ total
+val given :
+  (s : string) ->
+  (p : {p : Json_program.place
+         | (0 <= p.Json_program.from) &&
+             (p.Json_program.from <=
+                (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Json_spec.line_answers
+           (Text_spec.lines_from (Vox_string_view.contents s)
+              p.Json_program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Json_spec.line_answers l)) &&
+        ((Text_laws.cut_into b l) &&
+           (Line_laws.all_right l r (Line_laws.replies l)))}
+  @@ total
+val no_other_cutting :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val falls_is :
+  ((a : Bigint.t) ->
+   (b : Bigint.t) ->
+   (k : Bigint.t) ->
+   (t1 : Bigint.t) ->
+   (m1 : Bigint.t) ->
+   (n1 : Bigint.t) ->
+   (t2 : Bigint.t) ->
+   (m2 : Bigint.t) ->
+   (n2 : Bigint.t) ->
+   (t3 : Bigint.t) ->
+   (m3 : Bigint.t) ->
+   (n3 : Bigint.t) ->
+   (t4 : Bigint.t) ->
+   (m4 : Bigint.t) ->
+   (n4 : Bigint.t) ->
+   (h : Bigint.t) ->
+   {u : unit
+     | Root_plain.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h}) @ total ->
+  Root_plain.falls @ total @@ total
+val no_other_values :
+  Root_plain.falls @ total ->
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val no_other :
+  Root_plain.falls @ total ->
+  (l : Text_spec.text list) ->
+  (x : Text_spec.text list) ->
+  (a : {a : Bigint.t option list list | Line_laws.all_right l x a}) ->
+  (y : Text_spec.text list) ->
+  (b : {b : Bigint.t option list list | Line_laws.all_right l y b}) ->
+  {u : unit | (x === y) && (a === b)} @ ghost @@ total
+val written_is_read :
+  (l : {l : Json_spec.member list
+         | (Json_laws.are_members l) &&
+             ((Bigint.(<=) (Bigint.of_int 1) (Json_laws.size_of l)) &&
+                (Bigint.(<=) (Json_laws.size_of l) (Bigint.of_int 7)))}) ->
+  (t : {t : Token_laws.spaced list
+         | (Token_laws.are_apart t) &&
+             ((Token_laws.only_tokens t) === (Token_spec.Brace ::
+                (Json_spec.put_members l)))}) ->
+  (ending : {e : Text_spec.text | Token_laws.all_blank e}) ->
+  {u : unit
+    | (Json_spec.words_in (Token_laws.spaced_text t ending)) ===
+        (Json_spec.gathered l)}
+  @@ total
+val read_is_written :
+  (t : Text_spec.text) ->
+  {u : unit
+    | match Json_spec.members_in (Token_spec.tokens t) with
+      | None -> (Json_spec.words_in t) === []
+      | Some l ->
+          (Json_laws.are_members l) &&
+            (((Token_spec.tokens t) === (Token_spec.Brace ::
+                (Json_spec.put_members l)))
+               &&
+               (((Json_spec.words_in t) === (Json_spec.gathered l)) &&
+                  ((Json_plain.is_whole l) || ((Json_spec.words_in t) === []))))}
+  @@ total
+val whole_is_question :
+  (l : {l : Json_spec.member list | Json_laws.are_members l}) ->
+  {u : unit
+    | (Rule_plain.is_question (Json_spec.gathered l)) ===
+        (Json_plain.is_whole l)}
+  @@ total
+val member_at_its_place :
+  (l : {l : Json_spec.member list | Json_plain.is_whole l}) ->
+  (m : {m : Json_spec.member | Member_laws.stands_in m l}) ->
+  {u : unit | Member_laws.says_words m (Json_spec.gathered l)} @ ghost @@
+  total
+val cell_at_its_place :
+  (l : {l : Json_spec.member list | Json_plain.is_whole l}) ->
+  (rows : {r : Bigint.t option list list
+            | Member_laws.stands_in (Json_spec.Raster r) l}) ->
+  (x : {x : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) x) &&
+             (Bigint.(<) x (Json_plain.first_length rows))}) ->
+  (y : {y : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) y) &&
+             (Bigint.(<) y (Json_plain.number_of_rows rows))}) ->
+  {u : unit
+    | (Plain.word_at (Json_spec.gathered l)
+         (Rule_plain.place (Json_spec.gathered l) x y))
+        === (Json_plain.in_rows rows x y)} @ ghost
+  @@ total
+val each_cell :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list
+         | (Rule_plain.right l a) && (Heart_laws.is_answered a)}) ->
+  (x : {x : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) x) &&
+             (Bigint.(<) x (Rule_plain.wide l))}) ->
+  (y : {y : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) y) &&
+             (Bigint.(<) y (Rule_plain.high l))}) ->
+  {u : unit
+    | (Rule_plain.cell_right l x y (Plain.out a (Rule_plain.spot l x y))
+         (Plain.out a (Bigint.(+) (Rule_plain.spot l x y) (Bigint.of_int 1))))
+        &&
+        ((Plain.size a) ===
+           (Bigint.(+) (Bigint.of_int 1)
+              (Bigint.( * ) (Bigint.of_int 2)
+                 (Bigint.( * ) (Rule_plain.wide l) (Rule_plain.high l)))))}
+  @@ total
+val no_nearer_cell :
+  (l : Word_spec.word list) ->
+  (i : Bigint.t) ->
+  (j : {j : Bigint.t | not (Rule_plain.is_valid l i j)}) ->
+  (q : Rule_plain.quarter) ->
+  (x : {x : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) x) &&
+             (Bigint.(<) x (Rule_plain.wide l))}) ->
+  (y : {y : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) y) &&
+             ((Bigint.(<) y (Rule_plain.high l)) &&
+                ((Rule_plain.is_valid l x y) &&
+                   (Rule_plain.in_quarter q i j x y)))}) ->
+  {u : unit
+    | let p = Rule_plain.nearest l i j q in
+      let d = Rule_plain.distance i j x y in
+      let far = Bigint.( * ) (Rule_plain.reach l) (Rule_plain.reach l) in
+      (Bigint.(<=) (Bigint.of_int 0) p) &&
+        ((Bigint.(<=) p far) &&
+           (if Bigint.(<=) d far
+            then (Bigint.(<=) (Bigint.of_int 1) p) && (Bigint.(<=) p d)
+            else (p === (Bigint.of_int 0)) || (Bigint.(<) p d)))}
+  @@ total
+val one_has_it :
+  (l : Word_spec.word list) ->
+  (i : Bigint.t) ->
+  (j : Bigint.t) ->
+  (q : Rule_plain.quarter) ->
+  {u : unit
+    | let p = Rule_plain.nearest l i j q in
+      (p === (Bigint.of_int 0)) ||
+        ((Bigint.(<=) (Bigint.of_int 1) p) &&
+           (Bigint.(<=) (Bigint.of_int 1)
+              (Rule_plain.count l i j q p Rule_plain.All)))}
+  @@ total
+val reached_is_filled :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list
+         | (Rule_plain.right l a) && (Heart_laws.is_answered a)}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Rule_plain.wide l))}) ->
+  (j : {j : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) j) &&
+             (Bigint.(<) j (Rule_plain.high l))}) ->
+  (q : Rule_plain.quarter) ->
+  (x : {x : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) x) &&
+             (Bigint.(<) x (Rule_plain.wide l))}) ->
+  {y : Bigint.t
+    | (Bigint.(<=) (Bigint.of_int 0) y) &&
+        ((Bigint.(<) y (Rule_plain.high l)) &&
+           ((Rule_plain.is_valid l x y) &&
+              ((Rule_plain.in_quarter q i j x y) &&
+                 (Bigint.(<=) (Rule_plain.distance i j x y)
+                    (Bigint.( * ) (Rule_plain.reach l) (Rule_plain.reach l))))))} ->
+  {u : unit
+    | (not
+         (Rule_plain.is_just
+            (Plain.out a
+               (Bigint.(+) (Rule_plain.spot l i j) (Bigint.of_int 1)))
+            (Bigint.of_int 2)))
+        && (not ((Plain.out a (Rule_plain.spot l i j)) === None))}
+  @@ total
+val valid_is_kept :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list
+         | (Rule_plain.right l a) && (Heart_laws.is_answered a)}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Rule_plain.wide l))}) ->
+  (j : {j : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) j) &&
+             ((Bigint.(<) j (Rule_plain.high l)) &&
+                (Rule_plain.is_valid l i j))}) ->
+  {u : unit
+    | (Rule_plain.is_just
+         (Plain.out a (Bigint.(+) (Rule_plain.spot l i j) (Bigint.of_int 1)))
+         (Bigint.of_int 0))
+        &&
+        (match Plain.out a (Rule_plain.spot l i j) with
+         | Some k ->
+             (Plain.is_nearest
+                (Bigint.( * ) (Rule_plain.value_at l i j)
+                   (Plain.number_at l (Bigint.of_int 3)))
+                (Plain.number_at l (Bigint.of_int 4)) k)
+               &&
+               ((not
+                   ((Plain.number_at l (Bigint.of_int 3)) ===
+                      (Bigint.of_int 1)))
+                  ||
+                  ((not
+                      ((Plain.number_at l (Bigint.of_int 4)) ===
+                         (Bigint.of_int 1)))
+                     || (k === (Rule_plain.value_at l i j))))
+         | None -> false)}
+  @@ total
+val gap_is_gap :
+  (q : Gaps_spec.asked) ->
+  (cells : Word_spec.word list) ->
+  (p : {p : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) p) &&
+             (Heart_laws.is_gap q.Gaps_spec.low (Plain.word_at cells p))}) ->
+  (w : {w : Word_spec.word | Heart_laws.is_gap q.Gaps_spec.low w}) ->
+  {u : unit
+    | (Question_spec.reply (Heart_laws.line_of q (Heart_laws.put cells p w)))
+        === (Question_spec.reply (Heart_laws.line_of q cells))}
+  @@ total
+val for_lean :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list
+    | (Rule_plain.right l a) && (Heart_laws.is_answered a)} ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i (Rule_plain.wide l))}) ->
+  (j : {j : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) j) &&
+             ((Bigint.(<) j (Rule_plain.high l)) &&
+                (not (Rule_plain.is_valid l i j)))}) ->
+  (q : Rule_plain.quarter) ->
+  {u : unit
+    | let t_ = Rule_plain.top l i j q in
+      let m = Rule_plain.many l i j q in
+      let n = Rule_plain.squared l i j q in
+      (Bigint.(<=) (Bigint.of_int 1) (Plain.number_at l (Bigint.of_int 3)))
+        &&
+        ((Bigint.(<=) (Bigint.of_int 1) (Plain.number_at l (Bigint.of_int 4)))
+           &&
+           ((Bigint.(<=) (Bigint.of_int 1) n) &&
+              ((((m === (Bigint.of_int 0)) && (t_ === (Bigint.of_int 0))) ||
+                  (Bigint.(<=) (Bigint.of_int 1) m))
+                 &&
+                 ((m === (Bigint.of_int 0)) ===
+                    ((Rule_plain.nearest l i j q) === (Bigint.of_int 0))))))}
+  @@ total
+
+What they take from the libraries, 22.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.equal
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 3216151a71f11b971a1750293936bf4ec802ee7ce5a9fe44480a3917f43c9660
+the types of premises.ml: ed3bdf202cb92e8c9d990433f96188b212c3354874e133d03a31d5349505eec9
+the types of words.ml: c1950adeb83345034745a802927b46da3bd12c1a2cd279c47df930da160df1d6
+the types of letters.ml: 5e1bc6da1cee514cf817a729a04643e267060f2b42e2b3c0a8090ff3850d71f0
+the definitions of the words: b8b1acf56a148c458da9664db634636afc19126f185776658236904239ee25b5

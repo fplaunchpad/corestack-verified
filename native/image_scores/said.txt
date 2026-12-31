@@ -1,0 +1,989 @@
+The types that the statements reach, 32.
+
+In Asked_spec: type cells_asked = { each : rain_asked; all_needed : bool; fine : Bigint.t; }
+In Asked_spec: type clouds = Last | Never | All
+In Asked_spec: type day_rain = { day : Bigint.t; rain : Bigint.t option list; }
+In Asked_spec: type gone = Leave | Zero | Always
+In Asked_spec: type got_days = { days_ : day_rain list; behind_days : Word_spec.word list; }
+In Asked_spec: type got_inside = { inside_ : inside; behind_inside : Word_spec.word list; }
+In Asked_spec: type got_numbers = {
+  numbers_ : Bigint.t list;
+  behind_numbers : Word_spec.word list;
+}
+In Asked_spec: type got_pixels = {
+  pixels_ : pixel list;
+  behind_pixels : Word_spec.word list;
+}
+In Asked_spec: type got_shots = { shots_ : shot list; behind_shots : Word_spec.word list; }
+In Asked_spec: type got_values = {
+  values_ : Bigint.t option list;
+  behind_values : Word_spec.word list;
+}
+In Asked_spec: type got_windows = {
+  windows_ : window list;
+  behind_windows : Word_spec.word list;
+}
+In Asked_spec: type green_asked = {
+  inside : inside;
+  green : bool;
+  lo : Bigint.t;
+  hi : Bigint.t;
+  zeroed : bool;
+  clouds : clouds;
+  mean : bool;
+  leaves : bool;
+  least_values : Bigint.t;
+  flat_zero : bool;
+  both_needed : bool;
+  gone : gone;
+  half_up : bool;
+  green_scale : scale;
+  windows : window list;
+  starts : Bigint.t list;
+  pixels : pixel list;
+}
+In Asked_spec: type inside = Start | Days of Bigint.t
+In Asked_spec: type pixel = { weight : Bigint.t; shots : shot list; }
+In Asked_spec: type question =
+    Rain of rain_asked
+  | Green of green_asked
+  | Cells of cells_asked
+In Asked_spec: type rain_asked = {
+  least_years : Bigint.t;
+  one_less : bool;
+  level_zero : bool;
+  rain_scale : scale;
+  season : window;
+  past : window list;
+  cells : Bigint.t list;
+  days : day_rain list;
+}
+In Asked_spec: type scale = { a : Bigint.t; b : Bigint.t; }
+In Asked_spec: type shot = {
+  red : Bigint.t option;
+  near : Bigint.t option;
+  third : Bigint.t option;
+  quality : Bigint.t option;
+}
+In Asked_spec: type window = { from : Bigint.t; behind : Bigint.t; }
+In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Plain_green: type part = { over_ : Bigint.t; under_ : Bigint.t; }
+In Plain_green: type which = First | Second
+In Program: type place = { from : int; }
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 232. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Asked_spec.cells_in
+Asked_spec.cells_words
+Asked_spec.clouds_in
+Asked_spec.clouds_word
+Asked_spec.days_even
+Asked_spec.fieldless
+Asked_spec.fields_in
+Asked_spec.fields_words
+Asked_spec.flag_in
+Asked_spec.flag_word
+Asked_spec.gone_in
+Asked_spec.gone_word
+Asked_spec.green_in
+Asked_spec.green_words
+Asked_spec.is_even
+Asked_spec.lists_in
+Asked_spec.lists_words
+Asked_spec.many
+Asked_spec.many_from
+Asked_spec.onto
+Asked_spec.pixels_even
+Asked_spec.put_days
+Asked_spec.put_inside
+Asked_spec.put_numbers
+Asked_spec.put_pixels
+Asked_spec.put_shots
+Asked_spec.put_values
+Asked_spec.put_windows
+Asked_spec.rain_in
+Asked_spec.rain_words
+Asked_spec.reading
+Asked_spec.take_all_numbers
+Asked_spec.take_all_windows
+Asked_spec.take_days
+Asked_spec.take_inside
+Asked_spec.take_numbers
+Asked_spec.take_pixels
+Asked_spec.take_shots
+Asked_spec.take_values
+Asked_spec.take_windows
+Asked_spec.written
+Cells_heart.cell_of
+Cells_heart.levels_in
+Cells_heart.marks_between
+Cells_heart.weight_sum
+Cells_order.cell_years_in_order
+Cells_order.cells_in_order
+Cells_order.days_arranged
+Common_plain.ends_right
+Common_plain.first_reason
+Green_heart.clouded_in
+Green_heart.has_window
+Green_heart.is_among
+Green_heart.is_asked
+Green_heart.none_outside
+Green_heart.reason_in
+Green_heart.reply_to
+Green_heart.value_in
+Green_heart.weight_in
+Green_more.clear_alone
+Green_more.has_clear
+Green_more.image_put
+Green_more.is_outside
+Green_more.past_in_order
+Green_more.pixels_in_order
+Green_more.shots_put
+Green_more.with_empty
+Green_more.with_last
+Green_order.images_moved
+Green_order.shots_moved
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Order_laws.arranged
+Order_laws.put_at
+Part_laws.is_up
+Plain.alone
+Plain.gives
+Plain.is_nearest
+Plain.number_at
+Plain.out
+Plain.size
+Plain.why
+Plain.word_at
+Plain_cells.cell_asked
+Plain_cells.furthest
+Plain_cells.highest
+Plain_cells.lacks_from
+Plain_cells.levels_from
+Plain_cells.mark_in
+Plain_cells.marked_from
+Plain_cells.marks_from
+Plain_cells.only_cell
+Plain_cells.rain_at
+Plain_cells.says_cells
+Plain_green.between_
+Plain_green.cloudy_season
+Plain_green.cut
+Plain_green.days_inside
+Plain_green.figure_of
+Plain_green.index_condition
+Plain_green.is_cloudy
+Plain_green.is_less
+Plain_green.is_none_in
+Plain_green.is_rounded
+Plain_green.largest_in
+Plain_green.last_window
+Plain_green.looks_clear
+Plain_green.pixel_share
+Plain_green.range_values
+Plain_green.ratio
+Plain_green.says_green
+Plain_green.shares_over
+Plain_green.shares_under
+Plain_green.smallest_in
+Plain_green.sum_over
+Plain_green.sum_under
+Plain_green.taken
+Plain_green.takes
+Plain_green.under_all_of
+Plain_green.value_at
+Plain_green.weight_all
+Plain_green.weight_clouded
+Plain_green.weight_known
+Plain_green.window_value
+Plain_rain.all_equal
+Plain_rain.all_fallen
+Plain_rain.all_have
+Plain_rain.divisor
+Plain_rain.fallen
+Plain_rain.is_level
+Plain_rain.is_lost
+Plain_rain.is_score
+Plain_rain.is_score_of
+Plain_rain.is_unknown
+Plain_rain.known_years
+Plain_rain.rain_in_all
+Plain_rain.rain_on
+Plain_rain.reaches
+Plain_rain.reason
+Plain_rain.reason_level
+Plain_rain.says_rain
+Plain_rain.some_lost
+Plain_rain.some_unknown
+Plain_rain.spread_sum
+Plain_rain.unknown_past
+Plain_rain.weighed
+Plain_rain.wet_years
+Plain_rain.year_sum
+Plain_range.amount_of
+Plain_range.and_then
+Plain_range.bad_band
+Plain_range.bad_cropland
+Plain_range.bad_day
+Plain_range.bad_inside
+Plain_range.bad_quality
+Plain_range.bad_rain
+Plain_range.bad_scale
+Plain_range.bad_value
+Plain_range.bad_weight
+Plain_range.bad_window
+Plain_range.cells_checks
+Plain_range.checks_of
+Plain_range.days_in
+Plain_range.green_checks
+Plain_range.off
+Plain_range.off_known
+Plain_range.rain_checks
+Plain_range.some_bad_band
+Plain_range.some_bad_quality
+Plain_range.some_bad_window
+Question_spec.reply *
+Rain_heart.above_mean
+Rain_heart.all_times
+Rain_heart.days_times
+Rain_heart.has_score
+Rain_heart.no_less
+Rain_heart.past_rains
+Rain_heart.rain_times
+Rain_heart.spread_of
+Rain_heart.wetter
+Rain_heart.years_in_order
+Rule_plain.right
+Rule_plain.right_for
+Rule_plain.says
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 6, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val window_of : Bigint.t -> Bigint.t -> Asked_spec.window @@ total
+val scale_of : Bigint.t -> Bigint.t -> Asked_spec.scale @@ total
+val day_of : Bigint.t -> Bigint.t option list -> Asked_spec.day_rain @@ total
+val rain_of :
+  Bigint.t ->
+  bool ->
+  bool ->
+  Asked_spec.scale ->
+  Asked_spec.window ->
+  Asked_spec.window list ->
+  Bigint.t list -> Asked_spec.day_rain list -> Asked_spec.rain_asked @@ total
+val cells_of :
+  Asked_spec.rain_asked -> bool -> Bigint.t -> Asked_spec.cells_asked @@
+  total
+val inside_of :
+  (days : Bigint.t option) ->
+  {i : Asked_spec.inside
+    | i ===
+        (match days with
+         | None -> Asked_spec.Start
+         | Some n -> Asked_spec.Days n)}
+  @@ total
+val clouds_are : Asked_spec.clouds -> bool @@ total
+val gone_is : Asked_spec.gone -> bool @@ total
+val shot_of :
+  Bigint.t option ->
+  Bigint.t option -> Bigint.t option -> Bigint.t option -> Asked_spec.shot @@
+  total
+val pixel_of : Bigint.t -> Asked_spec.shot list -> Asked_spec.pixel @@ total
+val green_of :
+  Asked_spec.inside ->
+  bool ->
+  Bigint.t ->
+  Bigint.t ->
+  bool ->
+  Asked_spec.clouds ->
+  bool ->
+  bool ->
+  Bigint.t ->
+  bool ->
+  bool ->
+  Asked_spec.gone ->
+  bool ->
+  Asked_spec.scale ->
+  Asked_spec.window list ->
+  Bigint.t list -> Asked_spec.pixel list -> Asked_spec.green_asked @@ total
+val question_of : Asked_spec.question -> bool @@ total
+val part_of : Bigint.t -> Bigint.t -> Plain_green.part @@ total
+val which_is : Plain_green.which -> bool @@ total
+val written_is_read :
+  (n : {n : Asked_spec.question | Asked_spec.is_even n}) ->
+  {u : unit | (Asked_spec.reading (Asked_spec.written n)) === (Some n)} @@
+  total
+val read_is_written :
+  (l : Word_spec.word list) ->
+  {u : unit
+    | match Asked_spec.reading l with
+      | Some n -> (l === (Asked_spec.written n)) && (Asked_spec.is_even n)
+      | None -> true}
+  @@ total
+val right_for_it :
+  (n : {n : Asked_spec.question | Asked_spec.is_even n}) ->
+  {u : unit
+    | ((Green_heart.reply_to n) ===
+         (Question_spec.reply (Asked_spec.written n)))
+        && (Rule_plain.right_for n (Green_heart.reply_to n))}
+  @@ total
+val no_other_for_it :
+  (n : {n : Asked_spec.question | Asked_spec.is_even n}) ->
+  (a : {a : Bigint.t option list | Rule_plain.right_for n a}) ->
+  {u : unit | a === (Green_heart.reply_to n)} @@ total
+val clear_first :
+  (g : Asked_spec.green_asked) ->
+  (x : Plain_green.which) ->
+  (w : Asked_spec.window) ->
+  (l : {l : Asked_spec.shot list
+         | match g.Asked_spec.clouds with
+           | Asked_spec.All -> false
+           | Asked_spec.Never -> true
+           | Asked_spec.Last -> Green_more.has_clear g x w l}) ->
+  {u : unit
+    | ((Plain_green.window_value g x w l) ===
+         (Plain_green.window_value g x w (Green_more.clear_alone l)))
+        &&
+        (((Plain_green.window_value g x w l) ===
+            (Plain_green.figure_of g
+               (Plain_green.taken g x w true g.Asked_spec.starts l)))
+           && (not (Plain_green.is_cloudy g x w l)))}
+  @@ total
+val cloudy_last :
+  (g : Asked_spec.green_asked) ->
+  (x : Plain_green.which) ->
+  (w : Asked_spec.window) ->
+  (l : {l : Asked_spec.shot list | Plain_green.is_cloudy g x w l}) ->
+  {u : unit
+    | (not (Green_more.has_clear g x w l)) &&
+        ((g.Asked_spec.clouds === Asked_spec.Last) &&
+           (((Plain_green.window_value g x w l) ===
+               (Plain_green.figure_of g
+                  (Plain_green.taken g x w false g.Asked_spec.starts l)))
+              && (not ((Plain_green.window_value g x w l) === None))))}
+  @@ total
+val ends_of_range :
+  (g : {g : Asked_spec.green_asked
+         | Green_heart.is_asked (Asked_spec.Green g)}) ->
+  (x : Plain_green.which) ->
+  (l : {l : Asked_spec.shot list
+         | not ((Plain_green.index_condition g x l) === None)}) ->
+  {u : unit
+    | let r = Plain_green.range_values g x g.Asked_spec.windows l in
+      match ((Plain_green.smallest_in r), (Plain_green.largest_in r),
+              (Plain_green.window_value g x
+                 (Plain_green.last_window g.Asked_spec.windows) l))
+      with
+      | (Some low, Some high, Some v) ->
+          (Green_heart.is_among low r) &&
+            ((Green_heart.is_among high r) &&
+               ((Green_heart.none_outside low high r) &&
+                  ((Bigint.(<=) g.Asked_spec.least_values
+                      (Plain_range.amount_of r))
+                     &&
+                     ((match Plain_green.index_condition g x l with
+                       | Some c ->
+                           if Plain_green.is_less low high
+                           then c === (Plain_green.between_ v low high)
+                           else
+                             g.Asked_spec.flat_zero &&
+                               (c.Plain_green.over_ === (Bigint.of_int 0))
+                       | None -> false)))))
+      | _ -> false} @ ghost
+  @@ total
+val range_from_windows :
+  (g : Asked_spec.green_asked) ->
+  (x : Plain_green.which) ->
+  (windows : Asked_spec.window list) ->
+  (l : Asked_spec.shot list) ->
+  (v : Plain_green.part) ->
+  {u : unit
+    | (Green_heart.is_among v (Plain_green.range_values g x windows l)) ===
+        (Green_heart.has_window g x windows l v)} @ ghost
+  @@ total
+val condition_at_ends :
+  (v : {v : Plain_green.part | Part_laws.is_up v}) ->
+  (low : {p : Plain_green.part | Part_laws.is_up p}) ->
+  (high : {p : Plain_green.part
+            | (Part_laws.is_up p) && (Plain_green.is_less low p)}) ->
+  {u : unit
+    | let c = Plain_green.between_ v low high in
+      (Part_laws.is_up c) &&
+        ((Bigint.(<=) (Bigint.of_int 0) c.Plain_green.over_) &&
+           ((Bigint.(<=) c.Plain_green.over_ c.Plain_green.under_) &&
+              (((c.Plain_green.over_ === (Bigint.of_int 0)) ===
+                  (not (Plain_green.is_less low v)))
+                 &&
+                 ((c.Plain_green.over_ === c.Plain_green.under_) ===
+                    (not (Plain_green.is_less v high))))))}
+  @@ total
+val smaller_of_two :
+  (g : {g : Asked_spec.green_asked
+         | Green_heart.is_asked (Asked_spec.Green g)}) ->
+  (l : Asked_spec.shot list) ->
+  {u : unit
+    | let c' = Plain_green.pixel_share g l in
+      match ((Plain_green.index_condition g Plain_green.First l),
+              (Plain_green.index_condition g Plain_green.Second l), c')
+      with
+      | (Some p', Some q', Some c) ->
+          ((c === p') || (c === q')) &&
+            ((not (Plain_green.is_less p' c)) &&
+               (not (Plain_green.is_less q' c)))
+      | (Some p, None, _) ->
+          if g.Asked_spec.both_needed then c' === None else c' === (Some p)
+      | (None, Some q, _) ->
+          if g.Asked_spec.both_needed then c' === None else c' === (Some q)
+      | (None, None, _) -> c' === None
+      | (Some _, Some _, None) -> false} @ ghost
+  @@ total
+val score_within :
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             ((Green_heart.reason_in
+                 (Green_heart.reply_to (Asked_spec.Green g)))
+                === (Bigint.of_int 0))}) ->
+  (most : {m : Bigint.t
+            | Plain_green.is_rounded g.Asked_spec.half_up
+                (Bigint.( * ) (Bigint.of_int 100)
+                   (g.Asked_spec.green_scale).Asked_spec.a)
+                (g.Asked_spec.green_scale).Asked_spec.b m}) ->
+  {u : unit
+    | let a = Green_heart.reply_to (Asked_spec.Green g) in
+      (Bigint.(<=) (Bigint.of_int 0) (Green_heart.clouded_in a)) &&
+        ((Bigint.(<=) (Green_heart.clouded_in a) (Green_heart.weight_in a))
+           &&
+           (match Green_heart.value_in a with
+            | Some v ->
+                (Bigint.(<=) (Bigint.of_int 0) v) &&
+                  ((Bigint.(<=) v most) &&
+                     ((Bigint.(<=) (Bigint.of_int 1)
+                         (Green_heart.weight_in a))
+                        ||
+                        ((g.Asked_spec.gone === Asked_spec.Always) &&
+                           (v === (Bigint.of_int 0)))))
+            | None -> false))}
+  @@ total
+val none_behind :
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             ((Green_heart.weight_in
+                 (Green_heart.reply_to (Asked_spec.Green g)))
+                === (Bigint.of_int 0))}) ->
+  {u : unit
+    | let a = Green_heart.reply_to (Asked_spec.Green g) in
+      ((Green_heart.value_in a) ===
+         (match g.Asked_spec.gone with
+          | Asked_spec.Always -> Some (Bigint.of_int 0)
+          | Asked_spec.Leave | Asked_spec.Zero -> None))
+        &&
+        ((Green_heart.reason_in a) ===
+           (match g.Asked_spec.gone with
+            | Asked_spec.Always -> Bigint.of_int 0
+            | Asked_spec.Leave | Asked_spec.Zero -> Bigint.of_int 1))}
+  @@ total
+val no_cropland :
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             ((Plain_green.weight_all g.Asked_spec.pixels) ===
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | let a = Green_heart.reply_to (Asked_spec.Green g) in
+      ((Green_heart.weight_in a) === (Bigint.of_int 0)) &&
+        (((Green_heart.value_in a) ===
+            (match g.Asked_spec.gone with
+             | Asked_spec.Always -> Some (Bigint.of_int 0)
+             | Asked_spec.Leave | Asked_spec.Zero -> None))
+           &&
+           ((Green_heart.reason_in a) ===
+              (match g.Asked_spec.gone with
+               | Asked_spec.Always -> Bigint.of_int 0
+               | Asked_spec.Leave | Asked_spec.Zero -> Bigint.of_int 1)))}
+  @@ total
+val empty_pixel :
+  (p : {p : Asked_spec.pixel | p.Asked_spec.weight === (Bigint.of_int 0)}) ->
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             (Green_heart.is_asked
+                (Asked_spec.Green (Green_more.with_empty p g)))}) ->
+  {u : unit
+    | (Green_heart.reply_to (Asked_spec.Green (Green_more.with_empty p g)))
+        === (Green_heart.reply_to (Asked_spec.Green g))}
+  @@ total
+val never_clouded :
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             (not (g.Asked_spec.clouds === Asked_spec.Last))}) ->
+  {u : unit
+    | (Green_heart.clouded_in (Green_heart.reply_to (Asked_spec.Green g)))
+        === (Bigint.of_int 0)}
+  @@ total
+val order_of_pixels :
+  (places : Bigint.t list) ->
+  (g : {g : Asked_spec.green_asked | Asked_spec.is_even (Asked_spec.Green g)}) ->
+  {u : unit
+    | (Green_heart.reply_to
+         (Asked_spec.Green (Green_more.pixels_in_order places g)))
+        === (Green_heart.reply_to (Asked_spec.Green g))}
+  @@ total
+val order_of_past :
+  (places : Bigint.t list) ->
+  (past : Asked_spec.window list) ->
+  (season : Asked_spec.window) ->
+  (g : {g : Asked_spec.green_asked
+         | (Asked_spec.is_even (Asked_spec.Green g)) &&
+             (g.Asked_spec.windows === (Green_more.with_last past season))}) ->
+  {u : unit
+    | (Green_heart.reply_to
+         (Asked_spec.Green (Green_more.past_in_order places past season g)))
+        === (Green_heart.reply_to (Asked_spec.Green g))}
+  @@ total
+val order_of_images :
+  (places : Bigint.t list) ->
+  (g : {g : Asked_spec.green_asked
+         | Green_heart.is_asked (Asked_spec.Green g)}) ->
+  {u : unit
+    | Plain_green.says_green (Green_order.images_moved places g)
+        (Green_heart.reply_to (Asked_spec.Green g))}
+  @@ total
+val outside_counts_nothing :
+  (i : Bigint.t) ->
+  (f : Bigint.t) ->
+  (s : Asked_spec.shot list) ->
+  (g : {g : Asked_spec.green_asked
+         | (Green_heart.is_asked (Asked_spec.Green g)) &&
+             (((Plain_range.amount_of s) ===
+                 (Plain_range.amount_of g.Asked_spec.pixels))
+                &&
+                ((Green_more.is_outside g.Asked_spec.inside
+                    g.Asked_spec.windows f)
+                   &&
+                   (Green_heart.is_asked
+                      (Asked_spec.Green (Green_more.image_put i f s g)))))}) ->
+  {u : unit
+    | (Green_heart.reply_to (Asked_spec.Green (Green_more.image_put i f s g)))
+        === (Green_heart.reply_to (Asked_spec.Green g))}
+  @@ total
+val score_at_mean :
+  (r : {r : Asked_spec.rain_asked
+         | (Rain_heart.has_score r) &&
+             ((Bigint.( * ) (Plain_range.amount_of r.Asked_spec.past)
+                 (Plain_rain.rain_in_all r r.Asked_spec.season))
+                === (Plain_rain.year_sum r r.Asked_spec.past))}) ->
+  {u : unit
+    | (Green_heart.value_in (Green_heart.reply_to (Asked_spec.Rain r))) ===
+        (Some (Bigint.of_int 0))}
+  @@ total
+val score_when_level :
+  (r : {r : Asked_spec.rain_asked
+         | (Rain_heart.has_score r) && (Plain_rain.is_level r)}) ->
+  {u : unit
+    | ((Green_heart.value_in (Green_heart.reply_to (Asked_spec.Rain r))) ===
+         (Some (Bigint.of_int 0)))
+        &&
+        (r.Asked_spec.level_zero &&
+           (Plain_rain.all_equal r r.Asked_spec.past))}
+  @@ total
+val level_is_spread :
+  (r : {r : Asked_spec.rain_asked | Rain_heart.has_score r}) ->
+  {u : unit
+    | (Plain_rain.is_level r) ===
+        ((Rain_heart.spread_of r) === (Bigint.of_int 0))}
+  @@ total
+val score_rises :
+  (r : {r : Asked_spec.rain_asked | Rain_heart.has_score r}) ->
+  (q : {q : Asked_spec.rain_asked
+         | (Rain_heart.has_score q) &&
+             (((Rain_heart.past_rains r r.Asked_spec.past) ===
+                 (Rain_heart.past_rains q q.Asked_spec.past))
+                &&
+                ((r.Asked_spec.one_less === q.Asked_spec.one_less) &&
+                   ((r.Asked_spec.rain_scale === q.Asked_spec.rain_scale) &&
+                      (Bigint.(<=)
+                         (Plain_rain.rain_in_all r r.Asked_spec.season)
+                         (Plain_rain.rain_in_all q q.Asked_spec.season)))))}) ->
+  {u : unit
+    | match ((Green_heart.value_in (Green_heart.reply_to (Asked_spec.Rain r))),
+              (Green_heart.value_in
+                 (Green_heart.reply_to (Asked_spec.Rain q))))
+      with
+      | (Some k, Some m) -> Bigint.(<=) k m
+      | _ -> false}
+  @@ total
+val more_each_day :
+  (r : {r : Asked_spec.rain_asked | Green_heart.is_asked (Asked_spec.Rain r)}) ->
+  (q : {q : Asked_spec.rain_asked
+         | (q.Asked_spec.cells === r.Asked_spec.cells) &&
+             (Rain_heart.wetter r.Asked_spec.days q.Asked_spec.days)}) ->
+  (w : Asked_spec.window) ->
+  {u : unit
+    | Bigint.(<=) (Plain_rain.rain_in_all r w) (Plain_rain.rain_in_all q w)}
+  @@ total
+val common_factor :
+  (c : {c : Bigint.t | Bigint.(<=) (Bigint.of_int 1) c}) ->
+  (r : {r : Asked_spec.rain_asked
+         | (Green_heart.is_asked (Asked_spec.Rain r)) &&
+             (Green_heart.is_asked
+                (Asked_spec.Rain (Rain_heart.rain_times c r)))}) ->
+  {u : unit
+    | (Green_heart.reply_to (Asked_spec.Rain (Rain_heart.rain_times c r)))
+        === (Green_heart.reply_to (Asked_spec.Rain r))}
+  @@ total
+val order_of_years :
+  (places : Bigint.t list) ->
+  (r : {r : Asked_spec.rain_asked | Asked_spec.is_even (Asked_spec.Rain r)}) ->
+  {u : unit
+    | (Green_heart.reply_to
+         (Asked_spec.Rain (Rain_heart.years_in_order places r)))
+        === (Green_heart.reply_to (Asked_spec.Rain r))}
+  @@ total
+val cell_is_near :
+  (q : {q : Asked_spec.cells_asked
+         | Green_heart.is_asked (Asked_spec.Cells q)}) ->
+  (i : Bigint.t) ->
+  {u : unit
+    | let r = Cells_heart.cell_of q i in
+      let s =
+        {
+          Asked_spec.a = (q.Asked_spec.fine);
+          Asked_spec.b = (Bigint.of_int 1)
+        } in
+      match Plain_cells.mark_in r with
+      | Some k ->
+          ((Plain_rain.reason r) === (Bigint.of_int 0)) &&
+            (if Plain_rain.is_level r
+             then k === (Bigint.of_int 0)
+             else
+               (let d = Rain_heart.above_mean r in
+                let y = Rain_heart.spread_of r in
+                (Plain_rain.reaches s (Plain_rain.divisor r) d y k) &&
+                  (not
+                     (Plain_rain.reaches s (Plain_rain.divisor r) d y
+                        (Bigint.(+) k (Bigint.of_int 1))))))
+      | None -> not ((Plain_rain.reason r) === (Bigint.of_int 0))}
+  @@ total
+val weight_behind :
+  (q : {q : Asked_spec.cells_asked
+         | Green_heart.is_asked (Asked_spec.Cells q)}) ->
+  {u : unit
+    | let a = Green_heart.reply_to (Asked_spec.Cells q) in
+      let all = Cells_heart.weight_sum (q.Asked_spec.each).Asked_spec.cells in
+      (Bigint.(<=) (Bigint.of_int 0) (Green_heart.weight_in a)) &&
+        ((Bigint.(<=) (Green_heart.weight_in a) all) &&
+           ((Bigint.(<=) (Bigint.of_int 0) (Cells_heart.levels_in a)) &&
+              ((Bigint.(<=) (Cells_heart.levels_in a) all) &&
+                 (match Green_heart.value_in a with
+                  | Some _ ->
+                      (Bigint.(<=) (Bigint.of_int 1)
+                         (Green_heart.weight_in a))
+                        &&
+                        ((not q.Asked_spec.all_needed) ||
+                           ((Green_heart.weight_in a) === all))
+                  | None ->
+                      ((Green_heart.weight_in a) === (Bigint.of_int 0)) ||
+                        (q.Asked_spec.all_needed &&
+                           (Bigint.(<) (Green_heart.weight_in a) all))))))}
+  @@ total
+val mean_between :
+  (q : {q : Asked_spec.cells_asked
+         | Green_heart.is_asked (Asked_spec.Cells q)}) ->
+  (low : Bigint.t) ->
+  (high : {h : Bigint.t
+            | Cells_heart.marks_between q (q.Asked_spec.each).Asked_spec.days
+                (q.Asked_spec.each).Asked_spec.cells (Bigint.of_int 0) low h}) ->
+  (first_ : {f : Bigint.t
+              | Plain.is_nearest
+                  (Bigint.( * ) low
+                     ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.a)
+                  (Bigint.( * ) q.Asked_spec.fine
+                     ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.b)
+                  f}) ->
+  (last_ : {l : Bigint.t
+             | Plain.is_nearest
+                 (Bigint.( * ) high
+                    ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.a)
+                 (Bigint.( * ) q.Asked_spec.fine
+                    ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.b)
+                 l}) ->
+  {u : unit
+    | match Green_heart.value_in (Green_heart.reply_to (Asked_spec.Cells q))
+      with
+      | Some k -> (Bigint.(<=) first_ k) && (Bigint.(<=) k last_)
+      | None -> true}
+  @@ total
+val one_cell :
+  (r : {r : Asked_spec.rain_asked
+         | (Green_heart.is_asked (Asked_spec.Rain r)) &&
+             ((r.Asked_spec.cells === [Bigint.of_int 1]) &&
+                ((r.Asked_spec.rain_scale).Asked_spec.b === (Bigint.of_int 1)))}) ->
+  (all_needed : bool) ->
+  (q : {q : Asked_spec.cells_asked
+         | (q ===
+              {
+                Asked_spec.each = r;
+                Asked_spec.all_needed = all_needed;
+                Asked_spec.fine = ((r.Asked_spec.rain_scale).Asked_spec.a)
+              })
+             && (Green_heart.is_asked (Asked_spec.Cells q))}) ->
+  {u : unit
+    | (Green_heart.value_in (Green_heart.reply_to (Asked_spec.Cells q))) ===
+        (Green_heart.value_in (Green_heart.reply_to (Asked_spec.Rain r)))}
+  @@ total
+val order_of_cells :
+  (places : Bigint.t list) ->
+  (q : {q : Asked_spec.cells_asked | Asked_spec.is_even (Asked_spec.Cells q)}) ->
+  {u : unit
+    | (Green_heart.reply_to
+         (Asked_spec.Cells (Cells_order.cells_in_order places q)))
+        === (Green_heart.reply_to (Asked_spec.Cells q))}
+  @@ total
+val order_of_cell_years :
+  (places : Bigint.t list) ->
+  (q : {q : Asked_spec.cells_asked | Asked_spec.is_even (Asked_spec.Cells q)}) ->
+  {u : unit
+    | (Green_heart.reply_to
+         (Asked_spec.Cells (Cells_order.cell_years_in_order places q)))
+        === (Green_heart.reply_to (Asked_spec.Cells q))}
+  @@ total
+
+What they take from the libraries, 22.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 12efdd036cc12530a9faf4354e55141236e6e848e76ea66c90d1a3e8851591c0
+the types of premises.ml: 9e5632a761fe72437f016fe2f3d6feedae48df003d48f8d874c6f1e41bd4dada
+the types of words.ml: 88ef0fcbc1029fc57b63c0133ab9a3885270fde6f4570d7666f805881d15cca0
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: 643ec8bb9327ae480f4fc140d9b7b66bd4dab0c542e8046f6a0347eb0452c36d

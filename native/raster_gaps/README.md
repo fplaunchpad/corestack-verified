@@ -54,7 +54,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 | [heart_laws.ml](heart_laws.ml) | what a reader would expect |
 | [lean/](lean/) | `Asked.lean` has the statements, `Roots.lean` and `Results.lean` the proofs, `translate.py` and `check.py` run the check |
 | [run.ml](run.ml) | opens files and writes, not proved |
-| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more. `build.sh` also writes `contract.ml`, `words.ml`, `letters.ml` and `premises.ml`, which are named below |
+| [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more. `build.sh` also writes `contract.ml`, `words.ml`, `letters.ml` and `premises.ml`, which are named below |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [breaks.py](breaks.py), [against_reference.py](against_reference.py) | tests |
 
 ## Proved
@@ -78,7 +78,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal, refusals included. This has the premise `falls`.
 
-**The format.** `written_is_read`: members in any order, with blanks, tabs and returns between the tokens, are read as these members. `read_is_written`: a line has words only when its tokens are those of such members. `whole_is_question`: they are a question exactly when each of the seven is there once and all rows have one length. `member_at_its_place`, `cell_at_its_place`: each number stands where the second statement looks for it. `contract` also says that each line that is given out has the tokens of its answer and is one line.
+**The format.** `written_is_read`: one to seven members in any order, with blanks, tabs and returns between the tokens, are read as these members. `read_is_written`: a line has words only when its tokens are those of such members. `whole_is_question`: they are a question exactly when each of the seven is there once and all rows have one length. `member_at_its_place`, `cell_at_its_place`: each number stands where the second statement looks for it. `contract` also says that each line that is given out has the tokens of its answer and is one line.
 
 **What a reader would expect**:
 
@@ -88,11 +88,13 @@ One step is left to reading: *for all whole numbers* means the same on both side
 | `no_nearer_cell`, `one_has_it` | no valid cell of a quarter is nearer than the distance that counts, and one has this distance. The quarter is empty only when none is in reach |
 | `reached_is_filled` | one valid cell in reach, in any quarter, is enough for a number |
 | `valid_is_kept` | a valid cell comes back with the mark 0 and its own number, scaled and rounded once. With `a` = `b` = 1 it is the same number |
-| `gap_is_gap` | `M` in the place of a number below `low`, or the other way round, changes no answer |
+| `gap_is_gap` | `M` in the place of a number below `low` that is not too large to be allowed, or the other way round, changes no answer |
 
 **The conditions are met** (`premises.ml`). Each condition of a law above has inputs that meet it, among them rasters of each size from 2 columns on.
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 214 words of the second statement, the format and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 22 types that they reach, the names of the 173 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Nine words have no equation and stand there with their definitions: `all_cells`, `some_wide` and `is_wide`, which only `premises.ml` names, `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/raster_gaps/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -107,7 +109,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of the 35 members and cells of two questions alone. Each leads to another answer but for those that are listed.
 - `runner_test.py`: 432 runs. Files, pipes, names, signals, a full disk, a full stack, all bytes, and 25,000,000 lines.
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. Each run adds 60 questions that are made in `against_reference.py` and answered by both, with five or six cells of a quarter at one distance, as the other author has few of them. None differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
-- `breaks.py` plants 225 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
+- `breaks.py` plants 244 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -116,7 +118,8 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the second statement or in the premise, which then says less | 19 | a law |
 | in both alike, or in what both share: the format and `root_plain.ml` | 47 | `words.ml` or `letters.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 41 | `build.sh` |
 | in `root_plain.ml`, or in the statements and proofs of Lean | 23 | `lean/check.py` |
 
 A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Reviews found nine of these: with a tie, a mean that is rounded first, or to a tenth, or takes four columns at most, or weighs once for each cell; `reach` that does not hold in one of three quarters, or there by columns only; and `size` that is at most 1 more than the smaller number, in each raster or in a high one. Examples with answers worked out by hand show each, also when `model.py` has the mistake too. All are among the planted ones.

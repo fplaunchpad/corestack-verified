@@ -71,7 +71,7 @@ The calendar, the choice of the pixels and their weights are inputs. On Earth En
 | [reading_laws.ml](reading_laws.ml), [range_laws.ml](range_laws.ml), [score_laws.ml](score_laws.ml), [rain_laws.ml](rain_laws.ml), [cells_laws.ml](cells_laws.ml), [part_laws.ml](part_laws.ml), [green_laws.ml](green_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, that one answer is right, and that a line has one question |
 | [order_laws.ml](order_laws.ml), [green_heart.ml](green_heart.ml), [green_order.ml](green_order.ml), [green_more.ml](green_more.ml), [rain_heart.ml](rain_heart.ml), [cells_heart.ml](cells_heart.ml), [cells_order.ml](cells_order.ml) | what a reader would expect |
 | [run.ml](run.ml) | opens files and writes, not proved |
-| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more. `build.sh` also writes `contract.ml`, `words.ml`, `letters.ml` and `premises.ml`, which are named below |
+| [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more. `build.sh` also writes `contract.ml`, `words.ml`, `letters.ml` and `premises.ml`, which are named below |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [long_lines.py](long_lines.py), [breaks.py](breaks.py) | tests |
 
 ## Proved
@@ -106,12 +106,12 @@ Both use the types of the question.
 
 | Law | |
 |---|---|
-| `clear_first` | with a clear value in the window its value is that of the clear images, and it is the same when each image that is not clear has no bands. With `never` this holds without a clear value too |
+| `clear_first` | with a clear value in the window its value is that of the clear images, and it is the same when each image that is not clear has no bands. With `never` this holds without a clear value too, and it says nothing about `all` |
 | `cloudy_last` | a window is cloudy only with `last`, with a value, and without a clear one. Its value is that of all its images |
 | `ends_of_range`, `range_from_windows` | the lowest and the highest value of the range are values of windows that count, no value of the range is beyond them, and there are at least `least` of them |
 | `condition_at_ends` | when the lowest value is below the highest: the condition is from 0 to 1, is 0 exactly when the season is not above the lowest value, and 1 exactly when it is not below the highest |
 | `smaller_of_two` | the pixel has the smaller of two conditions. With one alone it has that one with `other`, and none with `none` |
-| `score_within` | the VCI is from 0 to 100 · a / b, rounded, and the cloudy weight is at most the weight of the pixels with a condition. A number has such a pixel behind it, but for the 0 of `always` |
+| `score_within` | for an answer with the reason 0: the VCI is from 0 to 100 · a / b, rounded, and the cloudy weight is at most the weight of the pixels with a condition. A number has such a pixel behind it, but for the 0 of `always` |
 | `none_behind` | when no pixel has a condition the answer is 0 with the reason 0 for `always`, and else `M` with the reason 1 |
 | `no_cropland` | when all weights are 0 no pixel counts, whatever its images hold: the answer is that of `none_behind` |
 | `empty_pixel` | one pixel more with the weight 0 gives the same answer, when both questions are not refused |
@@ -149,6 +149,8 @@ An order is given by places: each thing is put at its place among the later ones
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 291 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 32 types that they reach, the names of the 232 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/image_scores/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+
 None of this says that the rule is right, or that both statements read it right.
 
 ## Trusted
@@ -162,7 +164,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of 804 words of twelve questions alone. Each place of a line leads to another answer in one of them, but for a day outside all windows.
 - `long_lines.py`: 37 runs with lines as long as the rule allows, or longer by one, see below.
 - `runner_test.py`: 429 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of four questions with a power of two added, and 130,000,000 lines.
-- `breaks.py` plants 239 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 258 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -170,7 +172,8 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the second statement, which then says less | 25 | a law |
 | in both alike, or in the format, which both share | 53 | `words.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 33 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
 
   A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Four of these are among the 53, and an example finds each: a half of the condition that goes down, a spread over n in place of n - 1 for two years, a mean that is rounded before the scale, and, with `flat` = `zero`, a cell without rain in all past years that is left out of the flat weight. The second review found the last two, and that their proofs can be mended. It found three more that one law alone refuses. They have an example too: a spread over n for each cell and a score for a dry cell with `flat` = `none` (`one_cell`), and an `always` that needs an image (`none_behind`).
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/image_scores/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 18,000 questions, a third of them for each of the three kinds, no answer differs. `build.sh` does not run it, and ends when the file has another checksum than the one it knows.

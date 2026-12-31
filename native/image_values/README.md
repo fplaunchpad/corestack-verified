@@ -76,7 +76,7 @@ All are for one pixel of one image. What an area or a year makes of them is aske
 | [heart_laws.ml](heart_laws.ml) | what a reader would expect, and the premises of the theorems of Lean |
 | [lean/](lean/) | `Asked.lean` says what is proved of the real tanh and the real root, `Tanh.lean` and `Results.lean` prove it, `translate.py` writes the texts of `tanh_spec.ml` and `root_plain.ml` in Lean, and `check.py` runs the check. `Said.txt` has what Lean has read |
 | [run.ml](run.ml) | opens files and writes, not proved |
-| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
+| [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
 
 ## Proved
@@ -110,7 +110,7 @@ Both statements share the types of the question, how a line is read (`reading`, 
 | `more_bits_not_clearer` | more bits in a mask never make a pixel clear that was not, when 0 alone is allowed |
 | `index_within` | `difference` with `below` = `none` is from -a/b to a/b, both rounded |
 | `forth_and_back` | a line and the same line the other way, in either order and at any place among the lines, change neither the fraction before it is rounded nor the answer |
-| `root_is` | the root r of the program satisfies (r - 1)² < s ≤ r² |
+| `root_is` | the root r of the program satisfies s ≤ r², and (r - 1)² < s when r is not 0 |
 | `as_in_images` | for two stored numbers and no test the value is that of question 6 of native/images |
 | `for_lean` | the numbers of each answer to `kernel` and `modified` meet the premises of the theorems below |
 | `of_two_bands` | the words `less`, `plus_`, `wide`, `both_low` and `square` of the second statement are the numbers of [root_plain.ml](root_plain.ml) that `bands_right` speaks of, and the lower number of each value is above 0 |
@@ -141,7 +141,9 @@ The second reviewer ran the translated definitions in Lean for 1,453 pairs of ba
 
 **The conditions are met** (`premises.ml`). For each kind, scale and pair of stored numbers there is a question that is not refused, with a test, two lines and limits.
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 206 words of the format, the tanh, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have equations for 206 words of the format, the tanh, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign. Four words that the laws name have no equation: `Pixel_spec.root`, `Value_spec.difference`, `Value_spec.root_between` and `Cell_spec.nearest`. They are in `said.txt` with their definitions.
+
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 27 types that they reach, the names of the 183 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Ten words have no equation and stand there with their definitions: `root`, `difference`, `root_between` and `nearest` of other folders, which two laws compare with, `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/image_values/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -161,7 +163,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of 293 words of 15 questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/image_values/README.md), which another author wrote from the words of the rule alone. 2,000 questions of each of seven kinds, with the seeds 1, 4 and 5: none of the 42,000 differs. Of 54 mistakes put into a copy of the second program, 50 give another answer, two crash the copy and two make it run without an end. Two harmless changes give no difference. `build.sh` runs it with 50 of each kind when `reference/image_values` is there.
 - `runner_test.py`: 435 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of seven questions with a power of two added, 130,000,000 lines, and answers of 100 MB. On x86_64 Linux a stack of 8 MB is too small for the line of 1,000,000 values, and 64 MB are enough. The program then ends with 3 and leaves OUT as it was.
-- `breaks.py` plants 188 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 207 mistakes and settings, and each is found where it should be. A solver that gives up counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -171,7 +173,8 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in `tanh_spec.ml`, `root_plain.ml` or the statements and proofs of Lean | 22 | `lean/check.py` |
 | in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are false, not total or say less, names hidden, types with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 41 | `build.sh` |
 
   A mistake that is made alike everywhere, in the words of `build.sh` too, and shows only for numbers that no example worked out by hand has, would pass. How much the examples see was tried once with 619 changes of `model.py`, and is no part of the build: each whole number by one, each comparison, sign, and part of an *and* or *or*, each loop without its first or last, or with only the first few, a half that goes the other way under 36 conditions or for a kind of number, and a refusal or a test that one kind does not look at. Before the examples at each place and on a half 93 were not seen, 34 are not seen with them. By reading, none of these gives another rule: they are about parts that a kind does not have, or lists that are refused before. The tanh and the root of `model.py` were left out. A change of another form can pass.
 

@@ -1,0 +1,737 @@
+The types that the statements reach, 27.
+
+In Asked_spec: type band = {
+  x : Bigint.t option;
+  lines : line list;
+  limits : limits option;
+}
+In Asked_spec: type got_band = { band_ : band; behind_band : Word_spec.word list; }
+In Asked_spec: type got_bands = {
+  bands_ : weighted list;
+  behind_bands : Word_spec.word list;
+}
+In Asked_spec: type got_limits = {
+  limits_ : limits option;
+  behind_limits : Word_spec.word list;
+}
+In Asked_spec: type got_lines = { lines_ : line list; behind_lines : Word_spec.word list; }
+In Asked_spec: type got_numbers = {
+  numbers_ : Bigint.t list;
+  behind_numbers : Word_spec.word list;
+}
+In Asked_spec: type got_tests = { tests_ : test list; behind_tests : Word_spec.word list; }
+In Asked_spec: type index = {
+  kind : kind;
+  strict : bool;
+  zeroed : bool;
+  index_scale : scale;
+  index_tests : test list;
+  p : band;
+  q : band;
+}
+In Asked_spec: type kind = Difference | Soil | Modified | Kernel
+In Asked_spec: type limits = { lo : Bigint.t; hi : Bigint.t; below_by : Bigint.t; }
+In Asked_spec: type line = { back : bool; m : Bigint.t; c : Bigint.t; d : Bigint.t; }
+In Asked_spec: type question =
+    Clear of test list
+  | Value of scale * band
+  | Pair of index
+  | Sum of sum
+In Asked_spec: type scale = { a : Bigint.t; b : Bigint.t; }
+In Asked_spec: type sum = {
+  sum_strict : bool;
+  sum_scale : scale;
+  plus : Bigint.t;
+  over_all : Bigint.t;
+  sum_tests : test list;
+  bands : weighted list;
+}
+In Asked_spec: type test = {
+  quality : Bigint.t option;
+  mask : Bigint.t;
+  allowed : Bigint.t list;
+}
+In Asked_spec: type weighted = { w : Bigint.t; of_band : band; }
+In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Program: type place = { from : int; }
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 183. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Asked_spec.flag_in
+Asked_spec.flag_word
+Asked_spec.kind_in
+Asked_spec.kind_word
+Asked_spec.many_bands
+Asked_spec.many_lines
+Asked_spec.many_numbers
+Asked_spec.many_tests
+Asked_spec.put_all_tests
+Asked_spec.put_band
+Asked_spec.put_bands
+Asked_spec.put_limits
+Asked_spec.put_lines
+Asked_spec.put_numbers
+Asked_spec.put_scale
+Asked_spec.put_tests
+Asked_spec.reading
+Asked_spec.reading_index
+Asked_spec.reading_sum
+Asked_spec.take_all_tests
+Asked_spec.take_band
+Asked_spec.take_bands
+Asked_spec.take_limits
+Asked_spec.take_lines
+Asked_spec.take_numbers
+Asked_spec.take_tests
+Asked_spec.written
+Bit_laws.holds_bits
+Cell_spec.nearest
+Common_plain.ends_right
+Common_plain.first_reason
+Heart_laws.is_asked
+Heart_laws.is_kernel
+Heart_laws.is_rooted
+Heart_laws.is_undecided
+Heart_laws.one_missing
+Heart_laws.reason_in
+Heart_laws.reply_to
+Heart_laws.stored
+Heart_laws.value_in
+Heart_laws.wider
+Heart_laws.with_both
+Heart_laws.without
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Pixel_spec.root
+Plain.alone
+Plain.gives
+Plain.is_nearest
+Plain.number_at
+Plain.out
+Plain.size
+Plain.why
+Plain.word_at
+Plain_values.above
+Plain_values.are_parts
+Plain_values.bad_length
+Plain_values.bad_limits
+Plain_values.bad_line
+Plain_values.bad_scale
+Plain_values.bad_test
+Plain_values.bad_value
+Plain_values.bad_weight
+Plain_values.base
+Plain_values.bits_of_both
+Plain_values.both_low
+Plain_values.by
+Plain_values.checks
+Plain_values.checks_of
+Plain_values.has_part
+Plain_values.index_said
+Plain_values.is_part
+Plain_values.is_rounded
+Plain_values.is_unknown
+Plain_values.less
+Plain_values.more
+Plain_values.no_place
+Plain_values.no_value
+Plain_values.odd
+Plain_values.off
+Plain_values.one_band
+Plain_values.plus_
+Plain_values.right_for
+Plain_values.says
+Plain_values.says_by_zero
+Plain_values.says_clear
+Plain_values.says_none
+Plain_values.says_rounded
+Plain_values.says_value
+Plain_values.shift
+Plain_values.slope
+Plain_values.some_bad_limits
+Plain_values.some_bad_line
+Plain_values.some_below_zero
+Plain_values.some_forbidden
+Plain_values.some_no_place
+Plain_values.some_no_value
+Plain_values.some_off
+Plain_values.some_unknown
+Plain_values.square
+Plain_values.state
+Plain_values.sum_low
+Plain_values.sum_top
+Plain_values.times
+Plain_values.too_high
+Plain_values.too_low
+Plain_values.too_many_lines
+Plain_values.under
+Plain_values.unless
+Plain_values.wide
+Question_spec.reply *
+Root_plain.is_largest
+Root_plain.low_both
+Root_plain.top_less
+Root_plain.top_plus
+Root_plain.top_square
+Root_plain.top_wide
+Root_plain.turn
+Root_plain.up_to
+Rule_plain.right
+Tanh_spec.far
+Tanh_spec.far_figure
+Tanh_spec.figure_from
+Tanh_spec.high_exp
+Tanh_spec.high_figure
+Tanh_spec.high_power
+Tanh_spec.high_sum
+Tanh_spec.low_exp
+Tanh_spec.low_figure
+Tanh_spec.low_power
+Tanh_spec.low_sum
+Tanh_spec.part
+Tanh_spec.unit60
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Value_spec.difference
+Value_spec.root_between
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 10, with their definitions.
+
+In Cell_spec: val nearest : Bigint.t -> Bigint.t -> Bigint.t @@ total
+val nearest_def :
+  (a : Bigint.t) ->
+  (b : Bigint.t) ->
+  {u : unit
+    | (nearest a b) ===
+        (Bigint.(/) (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) a) b)
+           (Bigint.( * ) (Bigint.of_int 2) b) : Bigint.t)}
+  @@ total
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Pixel_spec: val root : Bigint.t -> Bigint.t @@ total
+val root_def :
+  (s : Bigint.t) ->
+  {u : unit
+    | (root s) ===
+        (Value_spec.root_between s (Bigint.neg (Bigint.of_int 1))
+           (Bigint.(+) s (Bigint.of_int 1)) : Bigint.t)}
+  @@ total
+In Value_spec: val difference :
+  Bigint.t -> Bigint.t option -> Bigint.t option -> Bigint.t option @@ total
+val difference_def :
+  (both : Bigint.t) ->
+  (p' : Bigint.t option) ->
+  (q' : Bigint.t option) ->
+  {u : unit
+    | (difference both p' q') ===
+        (match (p', q') with
+         | (Some p, Some q) ->
+             if
+               (Bigint.(<) p (Bigint.of_int 0)) ||
+                 (Bigint.(<) q (Bigint.of_int 0))
+             then None
+             else
+               if Bigint.(=) (Bigint.(+) p q) (Bigint.of_int 0)
+               then
+                 (if Bigint.(=) both (Bigint.of_int 1)
+                  then Some (Bigint.of_int 0)
+                  else None)
+               else
+                 Some
+                   (Cell_spec.nearest
+                      (Bigint.( * ) (Bigint.of_int 1000000) (Bigint.(-) p q))
+                      (Bigint.(+) p q))
+         | _ -> None : Bigint.t option)}
+  @@ total
+In Value_spec: val root_between : Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t @@ total
+val root_between_def :
+  (s : Bigint.t) ->
+  (low : Bigint.t) ->
+  (high : Bigint.t) ->
+  {u : unit
+    | (root_between s low high) ===
+        (if Bigint.(<=) (Bigint.(-) high low) (Bigint.of_int 1)
+         then high
+         else
+           (let middle = Bigint.(/) (Bigint.(+) low high) (Bigint.of_int 2) in
+            if Bigint.(<=) s (Bigint.( * ) middle middle)
+            then root_between s low middle
+            else root_between s middle high) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val test_of : Bigint.t option -> Bigint.t -> Bigint.t list -> Asked_spec.test
+  @@ total
+val line_of : bool -> Bigint.t -> Bigint.t -> Bigint.t -> Asked_spec.line @@
+  total
+val limits_of : Bigint.t -> Bigint.t -> Bigint.t -> Asked_spec.limits @@
+  total
+val band_of :
+  Bigint.t option ->
+  Asked_spec.line list -> Asked_spec.limits option -> Asked_spec.band @@
+  total
+val weighted_of : Bigint.t -> Asked_spec.band -> Asked_spec.weighted @@ total
+val scale_of : Bigint.t -> Bigint.t -> Asked_spec.scale @@ total
+val kind_of : Asked_spec.kind -> bool @@ total
+val index_of :
+  Asked_spec.kind ->
+  bool ->
+  bool ->
+  Asked_spec.scale ->
+  Asked_spec.test list ->
+  Asked_spec.band -> Asked_spec.band -> Asked_spec.index @@ total
+val sum_of :
+  bool ->
+  Asked_spec.scale ->
+  Bigint.t ->
+  Bigint.t ->
+  Asked_spec.test list -> Asked_spec.weighted list -> Asked_spec.sum @@ total
+val question_of : Asked_spec.question -> bool @@ total
+val written_is_read :
+  (n : Asked_spec.question) ->
+  {u : unit | (Asked_spec.reading (Asked_spec.written n)) === (Some n)} @@
+  total
+val read_is_written :
+  (l : Word_spec.word list) ->
+  {u : unit
+    | match Asked_spec.reading l with
+      | Some n -> l === (Asked_spec.written n)
+      | None -> true}
+  @@ total
+val right_for_it :
+  (n : Asked_spec.question) ->
+  {u : unit
+    | ((Heart_laws.reply_to n) ===
+         (Question_spec.reply (Asked_spec.written n)))
+        && (Plain_values.right_for n (Heart_laws.reply_to n))}
+  @@ total
+val no_other_for_it :
+  (n : Asked_spec.question) ->
+  (a : {a : Bigint.t option list | Plain_values.right_for n a}) ->
+  {u : unit | a === (Heart_laws.reply_to n)} @@ total
+val not_clear_no_index :
+  (i : {i : Asked_spec.index
+         | (Heart_laws.is_asked (Asked_spec.Pair i)) &&
+             (not
+                ((Plain_values.state i.Asked_spec.index_tests) ===
+                   (Bigint.of_int 0)))}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Pair i) in
+      ((Heart_laws.value_in a) === None) &&
+        ((Heart_laws.reason_in a) ===
+           (Plain_values.state i.Asked_spec.index_tests))}
+  @@ total
+val not_clear_no_sum :
+  (s : {s : Asked_spec.sum
+         | (Heart_laws.is_asked (Asked_spec.Sum s)) &&
+             (not
+                ((Plain_values.state s.Asked_spec.sum_tests) ===
+                   (Bigint.of_int 0)))}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Sum s) in
+      ((Heart_laws.value_in a) === None) &&
+        ((Heart_laws.reason_in a) ===
+           (Plain_values.state s.Asked_spec.sum_tests))}
+  @@ total
+val missing_no_index :
+  (i : {i : Asked_spec.index
+         | (Heart_laws.is_asked (Asked_spec.Pair i)) &&
+             (((i.Asked_spec.p).Asked_spec.x === None) ||
+                ((i.Asked_spec.q).Asked_spec.x === None))}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Pair i) in
+      let c = Plain_values.state i.Asked_spec.index_tests in
+      ((Heart_laws.value_in a) === None) &&
+        ((Heart_laws.reason_in a) ===
+           (if c === (Bigint.of_int 0) then Bigint.of_int 3 else c))}
+  @@ total
+val missing_no_sum :
+  (s : {s : Asked_spec.sum
+         | (Heart_laws.is_asked (Asked_spec.Sum s)) &&
+             (Heart_laws.one_missing s.Asked_spec.bands)}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Sum s) in
+      let c = Plain_values.state s.Asked_spec.sum_tests in
+      ((Heart_laws.value_in a) === None) &&
+        ((Heart_laws.reason_in a) ===
+           (if c === (Bigint.of_int 0) then Bigint.of_int 3 else c))}
+  @@ total
+val missing_no_value :
+  (s : Asked_spec.scale) ->
+  (v : {v : Asked_spec.band
+         | (Heart_laws.is_asked (Asked_spec.Value (s, v))) &&
+             (v.Asked_spec.x === None)}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Value (s, v)) in
+      ((Heart_laws.value_in a) === None) &&
+        ((Heart_laws.reason_in a) === (Bigint.of_int 3))}
+  @@ total
+val more_bits_not_clearer :
+  (l : Asked_spec.test list) ->
+  (m : {m : Asked_spec.test list
+         | (Heart_laws.wider l m) &&
+             (not ((Plain_values.state l) === (Bigint.of_int 0)))}) ->
+  {u : unit | not ((Plain_values.state m) === (Bigint.of_int 0))} @@ total
+val index_within :
+  (i : {i : Asked_spec.index
+         | (Heart_laws.is_asked (Asked_spec.Pair i)) &&
+             ((i.Asked_spec.kind === Asked_spec.Difference) &&
+                (i.Asked_spec.strict &&
+                   ((Heart_laws.reason_in
+                       (Heart_laws.reply_to (Asked_spec.Pair i)))
+                      === (Bigint.of_int 0))))}) ->
+  (low : {r : Bigint.t
+           | Plain.is_nearest
+               (Bigint.(-) (Bigint.of_int 0)
+                  (i.Asked_spec.index_scale).Asked_spec.a)
+               (i.Asked_spec.index_scale).Asked_spec.b r}) ->
+  (high : {r : Bigint.t
+            | Plain.is_nearest (i.Asked_spec.index_scale).Asked_spec.a
+                (i.Asked_spec.index_scale).Asked_spec.b r}) ->
+  {u : unit
+    | match Heart_laws.value_in (Heart_laws.reply_to (Asked_spec.Pair i))
+      with
+      | Some v -> (Bigint.(<=) low v) && (Bigint.(<=) v high)
+      | None -> false} @ ghost
+  @@ total
+val forth_and_back :
+  (s : Asked_spec.scale) ->
+  (x : Bigint.t option) ->
+  (n : Asked_spec.limits option) ->
+  (first_ : Asked_spec.line list) ->
+  (k : Asked_spec.line) ->
+  (rest : {r : Asked_spec.line list
+            | (Heart_laws.is_asked
+                 (Asked_spec.Value
+                    (s,
+                      {
+                        Asked_spec.x = x;
+                        Asked_spec.lines = (Heart_laws.with_both first_ k r);
+                        Asked_spec.limits = n
+                      })))
+                &&
+                (Heart_laws.is_asked
+                   (Asked_spec.Value
+                      (s,
+                        {
+                          Asked_spec.x = x;
+                          Asked_spec.lines = (Heart_laws.without first_ r);
+                          Asked_spec.limits = n
+                        })))}) ->
+  {u : unit
+    | let v =
+        {
+          Asked_spec.x = x;
+          Asked_spec.lines = (Heart_laws.with_both first_ k rest);
+          Asked_spec.limits = n
+        } in
+      let w =
+        {
+          Asked_spec.x = x;
+          Asked_spec.lines = (Heart_laws.without first_ rest);
+          Asked_spec.limits = n
+        } in
+      ((Heart_laws.reply_to (Asked_spec.Value (s, v))) ===
+         (Heart_laws.reply_to (Asked_spec.Value (s, w))))
+        &&
+        ((Bigint.( * ) (Plain_values.above v) (Plain_values.under w)) ===
+           (Bigint.( * ) (Plain_values.above w) (Plain_values.under v)))}
+  @@ total
+val root_is :
+  (s : {s : Bigint.t | Bigint.(<=) (Bigint.of_int 0) s}) ->
+  {u : unit
+    | let r = Pixel_spec.root s in
+      (Bigint.(<=) (Bigint.of_int 0) r) &&
+        ((Bigint.(<=) s (Bigint.( * ) r r)) &&
+           ((r === (Bigint.of_int 0)) ||
+              (Bigint.(<)
+                 (Bigint.( * ) (Bigint.(-) r (Bigint.of_int 1))
+                    (Bigint.(-) r (Bigint.of_int 1))) s)))}
+  @@ total
+val for_lean :
+  (i : {i : Asked_spec.index | Heart_laws.is_asked (Asked_spec.Pair i)}) ->
+  {u : unit
+    | let a = Heart_laws.reply_to (Asked_spec.Pair i) in
+      match (i.Asked_spec.kind, (Heart_laws.value_in a)) with
+      | (Asked_spec.Kernel, Some k') ->
+          ((Heart_laws.reason_in a) === (Bigint.of_int 6)) ||
+            (Heart_laws.is_kernel i k')
+      | (Asked_spec.Kernel, None) ->
+          (not ((Heart_laws.reason_in a) === (Bigint.of_int 8))) ||
+            (Heart_laws.is_undecided i)
+      | (Asked_spec.Modified, Some k) -> Heart_laws.is_rooted i k
+      | _ -> true} @ ghost
+  @@ total
+val of_two_bands :
+  (i : {i : Asked_spec.index | Heart_laws.is_asked (Asked_spec.Pair i)}) ->
+  {u : unit
+    | let v = i.Asked_spec.p in
+      let w = i.Asked_spec.q in
+      let p = Plain_values.above v in
+      let s = Plain_values.under v in
+      let q = Plain_values.above w in
+      let r = Plain_values.under w in
+      (Bigint.(<) (Bigint.of_int 0) s) &&
+        ((Bigint.(<) (Bigint.of_int 0) r) &&
+           (((Plain_values.less v w) === (Root_plain.top_less p s q r)) &&
+              (((Plain_values.plus_ v w) === (Root_plain.top_plus p s q r))
+                 &&
+                 (((Plain_values.wide v w) === (Root_plain.top_wide p s r))
+                    &&
+                    (((Plain_values.both_low v w) ===
+                        (Root_plain.low_both s r))
+                       &&
+                       ((Plain_values.square v w) ===
+                          (Root_plain.top_square p s q r)))))))}
+  @@ total
+val as_in_images :
+  (zeroed : bool) ->
+  (x : Bigint.t option) ->
+  (y : {y : Bigint.t option
+         | Heart_laws.is_asked
+             (Heart_laws.stored Asked_spec.Difference zeroed x y)}) ->
+  {u : unit
+    | (Heart_laws.value_in
+         (Heart_laws.reply_to
+            (Heart_laws.stored Asked_spec.Difference zeroed x y)))
+        ===
+        (Value_spec.difference
+           (if zeroed then Bigint.of_int 1 else Bigint.of_int 0) x y)}
+  @@ total
+
+What they take from the libraries, 23.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 6a190313f39a64e2de7551098f6812e54bfc9d3693dfd07f73782b18d1899b81
+the types of premises.ml: 59c83465b19e994f7860a45c440667dfbc54142a0a3399e164f8896ac075d3c0
+the types of words.ml: 955dd49dacf3d9b45ac43170da1a811cbc8d779de81859ca16c81e11fd8bb9e6
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: e8735a8e611d0686d6fcd4f8132f87c66a131cbe2aef2e35c481af61cb5270cc
