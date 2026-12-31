@@ -1,0 +1,42 @@
+number,change,vox,vox_refuses_in,lean,note
+e01,everywhere alike: condition 1 asked at every point,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+e02,everywhere alike: condition 1 asked at the points of edges of the list too,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+e03,everywhere alike: condition 4 at each corner,refused,only_laws repaired_meets,not run,
+e04,everywhere alike: condition 4 where one ends and any number begin,refused,only_laws repaired_meets,not run,
+e05,"everywhere alike: condition 2, at most one begins at a point too",refused,only_laws repaired_meets,not run,
+e06,"everywhere alike: condition 3, one ends where the other begins",refused,only_laws repaired_meets,not run,
+e07,everywhere alike: condition 1 at heights above 0 alone,refused,one_laws same_leave,not run,
+m01,condition 1 asked at every point,refused,told_laws one_set,not run,
+m02,condition 1 asked at the points of the edges of the list too,refused,told_laws one_set,not run,
+m03,condition 1 not asked at height 0,refused,one_laws same_leave,not run,
+m04,condition 1 with -1 for a point of the shape,refused,one_laws point_inside,not run,
+m05,condition 1 for the way Odd alone,refused,one_laws same_leave,not run,
+m06,condition 2 only at points on no edge of the outline,refused,one_laws neat_of,not run,
+m07,condition 3 for i below j alone,refused,one_laws neat_of,not run,
+m08,condition 3 for neighbours in the list alone,refused,one_laws neat_of,not run,
+m09,"condition 3, length: only for the first edge",refused,one_laws neat_of,not run,
+m10,condition 4 at each corner,refused,told_laws one_set,not run,
+m11,"condition 4 where one edge ends, and any number begin",refused,told_laws one_set,not run,
+m12,same edges: each edge of the first list alone,refused,needed_laws needs_apart,not run,
+m13,same edges: the place where they begin alone,refused,one_laws same_arrow,not run,
+m14,told: the premises for l asked for k,refused,told_laws one_set,not run,
+m15,told: no two edges of k have a point in common,passes,,not run,"the statement says less, and nothing notices"
+m16,told: a premise is not total,passes,,not run,harmless: the checker finds by itself that the premise has to be total
+m17,"told: one more premise, that k is not empty",passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+m18,told: both lists for the way Odd alone,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+m19,told: the result is that something is the same as itself,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+m20,needed: condition 1 of the list without condition 2 says nothing,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+m21,needed: condition 4 left out of the list without condition 3,passes,,not run,"the statement says less, and nothing notices"
+m22,"needed: the list without condition 4 is that of the square, turned round",refused,needed_laws parted_seen,not run,
+m23,needed: the hole is met by the list without it,refused,needed_laws in_with_hole,not run,
+m24,"a point inside, for the empty list too",refused,one_laws point_inside,not run,
+m25,a point inside: that it is inside is not said,passes,,refused: a step of the proof does not fit,"the statement says less, and nothing notices"
+m26,the word: a number below 1 below the line is read as its opposite,passes,,every theorem holds,another meaning of a word; the equation in the build has to hold it
+m27,the word: the edge numbers begin at 1,refused,scale_laws origin_of,not run,
+m28,the word: an edge does not have the point where it begins,refused,scale_laws one_arrow,not run,
+m29,the word: lowest terms without the sign,refused,one_laws same_fraction,not run,
+m30,"the word: two directions are one when the same, not when opposite",refused,one_laws one_line_word,not run,
+r1,without records: condition 1 of the list without condition 4 says nothing,passes,,not run,"the statement says less, and nothing notices"
+r2,without records: one law of the list without condition 2 left out,passes,,not run,"the statement says less, and nothing notices"
+r3,without records: the list of the program without the order,refused,said_laws Refinement,not run,
+r4,without records: a point inside for the empty list too,refused,said_laws Refinement,not run,
