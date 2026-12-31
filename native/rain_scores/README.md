@@ -73,7 +73,7 @@ The real rain is that of CHIRPS at one cell of each of six places in India, in J
 | [format_laws.ml](format_laws.ml), [limits_laws.ml](limits_laws.ml), [search_laws.ml](search_laws.ml), [gamma_laws.ml](gamma_laws.ml), [area_laws.ml](area_laws.ml), [rule_laws.ml](rule_laws.ml), [one_laws.ml](one_laws.ml), [only_laws.ml](only_laws.ml) | that both say the same, and that one answer is right |
 | [turned_laws.ml](turned_laws.ml), [reader_laws.ml](reader_laws.ml) | the laws for a reader |
 | [lean/](lean/) | `Asked.lean` says what is proved of the real functions. `Rain`, `Bell`, `Series`, `Height`, `Shape`, `Closing` and `Reader` prove it, with four files of [native/spei](../spei/README.md) and one of [native/gamma](../gamma/README.md). `translate.py` writes the definitions in Lean, and `check.py` runs the check. `Said.txt` has what Lean has read |
-| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
+| [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [wide.py](wide.py), [real.py](real.py), [runner_test.py](runner_test.py), [long_lines.py](long_lines.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
 | [PLAN.md](PLAN.md) | how this was planned, from before the first proof |
 
@@ -147,6 +147,8 @@ The only axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
 `words.ml` and `letters.ml` have an equation for each of the 237 words of the format, of the second statement and of the laws, and `marks.py` holds each against the text of its definition. The equations were written by a script from the definitions. `marks.py` is that of native/spei with one change: a law of Lean may be a type.
 
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 25 types that they reach, the names of the 164 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. Six words with a star are an exception: their definitions are neither in it nor in its checksums. Four of them are those of `bounds_spec.ml`. `build.sh` has the checksum of this file, and Lean says what they mean. For the answer to a line and to a question `right_values`, `no_other_values`, `right_for_it` and `no_other_for_it` say what they are. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/rain_scores/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+
 ## Trusted
 
 Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition and its translation mean the same; that who has `vox_right` in Lean may give it to Vox as an argument; and [run.ml](run.ml), with a checksum of the text that was read and tested.
@@ -164,7 +166,7 @@ Nothing here says that the rule is right, or that both statements read it right.
 - `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack.
 - `against_reference.py SEED COUNT`, of which `build.sh` makes a run with 400 fixed questions, compares the program with [the second program](../../reference/image_scores/README.md), which another author wrote from the words of the rule. 2,000 questions with each of the seeds 10, 11, 12 and 13: none of the 8,000 differs, but for reason 5, which is taken as right only where the rule allows it. **For an area this is done in two steps**, as that program has only the mean of section 2b, for `deviation`. It is asked for the score of each cell alone. Then it gets the scores of the proved program as a question of section 2b with the same scores, and its mean, reason and K are compared: 3,396 areas, 2,204 of them with a mean. Reason 3 of an area, which section 2b does not have, is worked out in `against_reference.py` only, by the author of the proof.
 - `every_change.py rain_scores` of [native](../every_change.py) makes 718 small changes in `model.py` and looks whether an answer by hand finds them. 72 are not found. 35 of them move the precision of its series, or the end of a range where a series is cut, or the shapes from which it gives up. 18 are in the search for the index: they begin it further out, take an edge that is exactly H, or change the note of the nearest edge. 19 alter no answer that we could think of, as another condition holds there too. 9 more took longer than 15 s or more than 2 GB and were stopped, so no answer has refused them. All 9 are in the halving of the search, which then does not get shorter.
-- `breaks.py` plants 169 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 189 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
@@ -175,7 +177,8 @@ Nothing here says that the rule is right, or that both statements read it right.
 | in the statements for Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | an unpacked Mathlib that was made for other imports | 3 | `check.py`, before it uses the copy |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, a changed second program, another compiler, solver or interpreter | 43 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 16 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, a changed second program, another compiler, solver or interpreter | 47 | `build.sh` |
 
 That a proof fails does not show that a score would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show.
 

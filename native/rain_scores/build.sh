@@ -45,11 +45,12 @@ finish() {
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec images/figure_spec images/value_spec image_scores/asked_spec image_scores/range_spec image_scores/rain_spec image_scores/cells_spec spei/curve_spec asking_spec limits_spec bounds_spec proved_spec gamma_spec area_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/window_plain images/value_plain images/common_laws images/window_laws images/value_laws image_scores/reading_laws image_scores/plain_range image_scores/plain_rain image_scores/plain_cells plain_limits plain_gamma plain_area rule_plain image_scores/range_laws image_scores/score_laws image_scores/rain_laws image_scores/cells_laws format_laws limits_laws search_laws gamma_laws area_laws rule_laws one_laws watershed_texts/text_laws watershed_texts/whole_laws only_laws turned_laws reader_laws"
 [ "$(tr '\n' ' ' < rain_scores/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
-# trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
+# trusted.py, marks.py, said.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-85403dd990214556fdfef5972ac767cf6612c854392001ea18b7512e9369b03c rain_scores/marks.py
+e2c1e96e7f9e7d922b05fd1aaffb68c5b175cf229373b020c20c503b697b4981 said.py
+492bd108599dad56d670db1576733e0ce0001f32c6fade0344de67636126a812 rain_scores/marks.py
 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
 ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/examples.py
 1ec2356d3d78ec7905ee7bc500a51da34b42c0c6dea08cbf17473e486e93b1e6 rain_scores/effects.py
@@ -57,7 +58,7 @@ ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/exa
 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
 26ad0d3c30807a0f2db2af3b36b98917606bbfcec1ab99986131bb1b096a96ea rain_scores/runner_test.py
 39ee3373578426a13567976c949c559c0daffcf6c31c6e644fb6d1b5186b95b0 rain_scores/long_lines.py
-6025a4afb55120bd8b8138c732e4afae47a2e5ef2a974feb84af5e0c694dd9ec rain_scores/breaks.py
+9549964d2fa27cb4ef9da91706568dd1ca14747398eca5828e86cec8212b9648 rain_scores/breaks.py
 3cdc1e698d726e68930e6ca1ab426c4e6a2de8c52398eae1ed85d7ec3cddf999 rain_scores/against_reference.py
 6c0d877d70c01b578bc82b636588a79020147aa6502a8e54b749d4ad118aaf36 ../reference/image_scores/image_scores.py
 bc99ef52e884b8bf794278d0e47dcd54f7036e77d1242a121c9331665dc3a1f7 ../reference/image_scores/made_up.py
@@ -68,10 +69,10 @@ compiled=$(echo '^native/rain_scores/'; grep -E '^(zones|watershed_texts|images|
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / rain_scores/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model real runner_test wide; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo PLAN.md; echo lean; echo __pycache__)
+known=$(for m in $(grep -v / rain_scores/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model real runner_test wide; do echo $m.py; done; echo build.sh; echo order.txt; echo said.txt; echo README.md; echo PLAN.md; echo lean; echo __pycache__)
 strange=$(ls -A rain_scores | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 strange=$(ls -A rain_scores/lean | grep -v -x -F -e "$(printf '%s\n' Asked.lean Rain.lean Bell.lean Series.lean Height.lean Shape.lean Closing.lean Reader.lean Results.lean Said.txt translate.py check.py __pycache__)" || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
-for f in rain_scores rain_scores/lean images image_scores spei watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#rain_scores/#' rain_scores/order.txt) rain_scores/run.ml rain_scores/{marks,model,examples,effects,wide,real,runner_test,long_lines,breaks,against_reference}.py ../reference/image_scores ../reference/image_scores/{image_scores,made_up}.py; do
+for f in rain_scores rain_scores/lean images image_scores spei watershed_texts zones areas trusted.py said.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#rain_scores/#' rain_scores/order.txt) rain_scores/run.ml rain_scores/said.txt rain_scores/{marks,model,examples,effects,wide,real,runner_test,long_lines,breaks,against_reference}.py ../reference/image_scores ../reference/image_scores/{image_scores,made_up}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for
@@ -721,7 +722,10 @@ cp rain_scores/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml p
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Of bounds_spec.ml only is_question, is_answer, no_shape and some_open are named: lean/Asked.lean says what they mean, and the checksums above
 # hold their text. The other names of it stand in the words of turned_laws.ml that no statement uses. The laws of contract.ml hold Question_spec.reply and answer.
-"$python" -I -B $native/rain_scores/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_rain.ml plain_cells.ml plain_limits.ml plain_gamma.ml plain_area.ml rule_plain.ml proved_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml asking_spec.ml reading_laws.ml turned_laws.ml reader_laws.ml -- Question_spec.reply Question_spec.answer Bounds_spec.is_question Bounds_spec.is_answer Bounds_spec.no_shape Bounds_spec.some_open Bounds_spec.past_count Bounds_spec.wet_count Bounds_spec.wet_total Bounds_spec.most Bounds_spec.wet_least Bounds_spec.wet_gap
+told="Question_spec.reply Question_spec.answer Bounds_spec.is_question Bounds_spec.is_answer Bounds_spec.no_shape Bounds_spec.some_open Bounds_spec.past_count Bounds_spec.wet_count Bounds_spec.wet_total Bounds_spec.most Bounds_spec.wet_least Bounds_spec.wet_gap"
+"$python" -I -B $native/rain_scores/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_rain.ml plain_cells.ml plain_limits.ml plain_gamma.ml plain_area.ml rule_plain.ml proved_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml asking_spec.ml reading_laws.ml turned_laws.ml reader_laws.ml -- $told
+# said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
+"$python" -I -B $native/said.py $native/rain_scores/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and none of the tests did run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

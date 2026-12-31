@@ -1,0 +1,459 @@
+The types that the statements reach, 13.
+
+In Asked_spec: type question = {
+  first : Bigint.t;
+  since : Bigint.t;
+  until : Bigint.t;
+  least : Bigint.t;
+  scale : scale;
+  far : Bigint.t;
+  balance : Bigint.t option list;
+}
+In Asked_spec: type scale = { a : Bigint.t; b : Bigint.t; }
+In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Program: type place = { from : int; }
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 129. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Asked_spec.onto
+Asked_spec.put_values
+Asked_spec.reading
+Asked_spec.take_values
+Asked_spec.written
+Common_plain.ends_right
+Common_plain.first_reason
+Curve_spec.edge_by_sums *
+Curve_spec.exponent *
+Curve_spec.is_missed *
+Curve_spec.is_reached *
+Curve_spec.r_top *
+Curve_spec.sine_for *
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Plain.alone
+Plain.gives
+Plain.is_none
+Plain.number_at
+Plain.out
+Plain.size
+Plain.value
+Plain.why
+Plain.word_at
+Plain_curve.all_but_one
+Plain_curve.all_equal
+Plain_curve.all_there
+Plain_curve.at
+Plain_curve.by_years
+Plain_curve.known_at
+Plain_curve.like
+Plain_curve.month_of
+Plain_curve.place_sum
+Plain_curve.places_sum
+Plain_curve.reference
+Plain_curve.rises
+Plain_curve.run
+Plain_curve.some_stands
+Plain_curve.value_at
+Plain_index.all_entries
+Plain_index.is_entry
+Plain_index.reason
+Plain_index.says
+Plain_month.all_reached
+Plain_month.bend
+Plain_month.between
+Plain_month.beyond
+Plain_month.count_of
+Plain_month.edge
+Plain_month.edge_above
+Plain_month.entry_in
+Plain_month.has_curve
+Plain_month.height
+Plain_month.is_above
+Plain_month.is_below
+Plain_month.is_beyond
+Plain_month.is_index
+Plain_month.is_near
+Plain_month.is_open
+Plain_month.is_scale
+Plain_month.is_spread
+Plain_month.is_undecided
+Plain_month.is_within
+Plain_month.larger
+Plain_month.pairs
+Plain_month.pairs_with
+Plain_month.smaller
+Plain_month.some_open
+Plain_month.sum_all
+Plain_month.threes
+Plain_month.threes_from
+Plain_month.threes_with
+Plain_range.amount_of
+Plain_range.bad_balance
+Plain_range.checks_of
+Plain_range.off
+Plain_range.years
+Question_spec.reply *
+Rule_plain.right
+Rule_plain.right_for
+Table_spec.known_edges *
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 6, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val scale_of : Bigint.t -> Bigint.t -> Asked_spec.scale @@ total
+val question_of :
+  Bigint.t ->
+  Bigint.t ->
+  Bigint.t ->
+  Bigint.t ->
+  Asked_spec.scale -> Bigint.t -> Bigint.t option list -> Asked_spec.question
+  @@ total
+val written_is_read :
+  (q : Asked_spec.question) ->
+  {u : unit | (Asked_spec.reading (Asked_spec.written q)) === (Some q)} @@
+  total
+val read_is_written :
+  (l : Word_spec.word list) ->
+  {u : unit
+    | match Asked_spec.reading l with
+      | Some q -> l === (Asked_spec.written q)
+      | None -> true}
+  @@ total
+val right_for_it :
+  (q : Asked_spec.question) ->
+  {u : unit
+    | Rule_plain.right_for q (Question_spec.reply (Asked_spec.written q))}
+  @@ total
+val no_other_for_it :
+  (q : Asked_spec.question) ->
+  (a : {a : Bigint.t option list | Rule_plain.right_for q a}) ->
+  {u : unit | a === (Question_spec.reply (Asked_spec.written q))} @@ total
+val one_rising :
+  (l : Bigint.t list) ->
+  {s : Bigint.t list
+    | (Plain_curve.rises s) &&
+        (((Plain_range.amount_of s) = (Plain_range.amount_of l)) &&
+           (((Plain_month.sum_all s) = (Plain_month.sum_all l)) &&
+              (((Plain_month.pairs s) = (Plain_month.pairs l)) &&
+                 ((Plain_month.threes s) = (Plain_month.threes l)))))}
+  @@ total
+val by_the_list :
+  (l : {l : Bigint.t list | Plain_curve.rises l}) ->
+  {u : unit
+    | let m = Plain_range.amount_of l in
+      let b0 = Plain_month.sum_all l in
+      let b1 = Plain_curve.place_sum (Bigint.of_int 0) l in
+      let b2 = Plain_curve.places_sum (Bigint.of_int 0) l in
+      ((Plain_month.pairs l) =
+         (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) b1)
+            (Bigint.( * ) (Bigint.(-) m (Bigint.of_int 1)) b0)))
+        &&
+        ((Bigint.( * ) (Bigint.of_int 2) (Plain_month.threes l)) =
+           (Bigint.(+)
+              (Bigint.(-) (Bigint.( * ) (Bigint.of_int 6) b2)
+                 (Bigint.( * )
+                    (Bigint.( * ) (Bigint.of_int 6)
+                       (Bigint.(-) m (Bigint.of_int 2))) b1))
+              (Bigint.( * )
+                 (Bigint.( * ) (Bigint.(-) m (Bigint.of_int 1))
+                    (Bigint.(-) m (Bigint.of_int 2))) b0)))}
+  @@ total
+val t_within :
+  (l : Bigint.t list) ->
+  {u : unit
+    | let b = Bigint.( * ) (Bigint.of_int 2) (Plain_month.threes l) in
+      let most =
+        Bigint.( * ) (Bigint.(-) (Plain_range.amount_of l) (Bigint.of_int 2))
+          (Plain_month.pairs l) in
+      (Bigint.(<=) (Bigint.(-) (Bigint.of_int 0) most) b) &&
+        (Bigint.(<=) b most)}
+  @@ total
+val t_at_ends :
+  (l : {l : Bigint.t list
+         | (Bigint.(<=) (Bigint.of_int 3) (Plain_range.amount_of l)) &&
+             (not (Plain_curve.all_equal l))}) ->
+  {u : unit
+    | let b = Bigint.( * ) (Bigint.of_int 2) (Plain_month.threes l) in
+      let most =
+        Bigint.( * ) (Bigint.(-) (Plain_range.amount_of l) (Bigint.of_int 2))
+          (Plain_month.pairs l) in
+      (Plain_curve.all_but_one l) ===
+        ((b = most) || (b = (Bigint.(-) (Bigint.of_int 0) most)))}
+  @@ total
+val none_apart :
+  (l : Bigint.t list) ->
+  {u : unit
+    | (Bigint.(<=) (Bigint.of_int 0) (Plain_month.pairs l)) &&
+        (((Plain_month.pairs l) = (Bigint.of_int 0)) ===
+           (Plain_curve.all_equal l))}
+  @@ total
+val for_lean :
+  (q : {q : Asked_spec.question
+         | (Common_plain.first_reason (Plain_range.checks_of q)) =
+             (Bigint.of_int 0)}) ->
+  (k : {k : Bigint.t
+         | (k = (Bigint.of_int 1)) ||
+             ((k = (Bigint.of_int 3)) || (k = (Bigint.of_int 12)))}) ->
+  (i : {i : Bigint.t
+         | ((Plain_index.reason q k i) = (Bigint.of_int 0)) ||
+             ((Plain_index.reason q k i) = (Bigint.of_int 5))}) ->
+  {u : unit
+    | (Plain_month.has_curve
+         (Plain_curve.reference q k (Bigint.(mod) i (Bigint.of_int 12)))
+         (Plain_curve.run q.Asked_spec.balance i k))
+        &&
+        (Plain_month.is_scale (q.Asked_spec.scale).Asked_spec.a
+           (q.Asked_spec.scale).Asked_spec.b q.Asked_spec.far)}
+  @@ total
+val only_when_open :
+  (q : Asked_spec.question) ->
+  (k : Bigint.t) ->
+  (i : {i : Bigint.t | (Plain_index.reason q k i) = (Bigint.of_int 5)}) ->
+  {u : unit
+    | Plain_month.is_undecided (q.Asked_spec.scale).Asked_spec.a
+        (q.Asked_spec.scale).Asked_spec.b q.Asked_spec.far
+        (Plain_curve.reference q k (Bigint.(mod) i (Bigint.of_int 12)))
+        (Plain_curve.run q.Asked_spec.balance i k)}
+  @@ total
+
+What they take from the libraries, 23.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: c95f020449a56b9b589b3f526c54e568e51bf88b47915089950af4095b869109
+the types of premises.ml: 6e0b9a5c7f0d44d5cbfd7ddda0db30a77b597b114ceea0dadae893d2e8f73683
+the types of words.ml: 6fd04f522a59c3f9bd4e359fe5ae3356c7edb86a792882b0d090fd4f7fe6e4e4
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: 359225e79bfc92fd02b9e94562ae6aba7e01ea98e59185cf540029c77fa6b678

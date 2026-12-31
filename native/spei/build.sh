@@ -46,17 +46,18 @@ finish() {
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec range_spec curve_spec table_spec curve_of_spec index_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_curve plain_month plain_index rule_plain pair_laws sum_laws index_laws list_laws range_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws"
 [ "$(tr '\n' ' ' < spei/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
-# trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
+# trusted.py, marks.py, said.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 spei/marks.py
+e2c1e96e7f9e7d922b05fd1aaffb68c5b175cf229373b020c20c503b697b4981 said.py
+aa787b94cafbe51f2433588294026cf9e42514c90c8e08746a6a4b11be4fbd5f spei/marks.py
 8e3a833693ff0b7b7db6b309e13330d4af3f9bea4d5020b3021b3c4442da506c spei/model.py
 803243a6e3dd3db40a0f74b6f1e09704f66d6eedfc7a4605e758485656308178 spei/examples.py
 b9fcadd0057b24dc0a43cd94075357f34fb55a0ce271e5471d04bc7b8bd0c818 spei/effects.py
 6d714127e0fbf76bab228cfbff9247b8833a8c59331714db79a3fb655926bb95 spei/runner_test.py
 da7d72fe8e548643c207456cf40322f47676d8e41dbe168c12cd1b5613a3a082 spei/long_lines.py
-a80a0f69a0d93d8c83f7cabbc111621ba90904629b8b819884b5314aea5e01d0 spei/breaks.py
+bfaaf9ce71fe786ddac5c261d0557228060688e2fe2f0fd93e3737440edb8d50 spei/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -64,10 +65,10 @@ compiled=$(echo '^native/spei/'; grep -E '^(zones|watershed_texts|images)/' spei
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / spei/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
+known=$(for m in $(grep -v / spei/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples long_lines marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo said.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A spei | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 strange=$(ls -A spei/lean | grep -v -x -F -e "$(printf '%s\n' Asked.lean Numbers.lean Parts.lean Sine.lean Normal.lean Edge.lean Curve.lean Table.lean Results.lean Said.txt translate.py check.py __pycache__)" || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
-for f in spei spei/lean images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#spei/#' spei/order.txt) spei/run.ml spei/{marks,model,examples,effects,runner_test,long_lines,breaks}.py; do
+for f in spei spei/lean images watershed_texts zones areas trusted.py said.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#spei/#' spei/order.txt) spei/run.ml spei/said.txt spei/{marks,model,examples,effects,runner_test,long_lines,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for
@@ -460,7 +461,10 @@ cp spei/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. The names of curve_spec.ml and table_spec.ml have
 # none: lean/Asked.lean says what they mean, and the checksums above hold their text. [right_values] and [no_other_values] hold Question_spec.reply.
-"$python" -I -B $native/spei/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_curve.ml plain_month.ml plain_index.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml -- Question_spec.reply Table_spec.known_edges Curve_spec.edge_by_sums Curve_spec.is_reached Curve_spec.is_missed Curve_spec.exponent Curve_spec.sine_for Curve_spec.r_top
+told="Question_spec.reply Table_spec.known_edges Curve_spec.edge_by_sums Curve_spec.is_reached Curve_spec.is_missed Curve_spec.exponent Curve_spec.sine_for Curve_spec.r_top"
+"$python" -I -B $native/spei/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_curve.ml plain_month.ml plain_index.ml rule_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml -- $told
+# said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
+"$python" -I -B $native/said.py $native/spei/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

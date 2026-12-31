@@ -49,7 +49,7 @@ For `a` = 100`b` the 801 edges above 0 are in [table_spec.ml](table_spec.ml). Fo
 | [plain_range.ml](plain_range.ml), [plain_curve.ml](plain_curve.ml), [plain_month.ml](plain_month.ml), [plain_index.ml](plain_index.ml), [rule_plain.ml](rule_plain.ml) | the second statement: the refusals, the sums and the reference, from the reference to the index, the reasons with the three lists, and the answer. Lean reads `plain_month.ml` too |
 | [reading_laws.ml](reading_laws.ml), [pair_laws.ml](pair_laws.ml), [sum_laws.ml](sum_laws.ml), [index_laws.ml](index_laws.ml), [list_laws.ml](list_laws.ml), [range_laws.ml](range_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, and that one answer is right |
 | [lean/](lean/) | `Asked.lean` says what is proved of the real functions. `Parts`, `Sine`, `Normal`, `Edge`, `Curve`, `Numbers` and `Table` prove the bounds, and `Results` goes from them to the index of a list. `translate.py` writes `curve_spec.ml`, `table_spec.ml` and `plain_month.ml` in Lean, and `check.py` runs the check. `Said.txt` has what Lean has read |
-| [build.sh](build.sh), [marks.py](marks.py) | the checks, and the contract written out once more |
+| [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [long_lines.py](long_lines.py), [against_reference.py](against_reference.py), [breaks.py](breaks.py) | tests |
 
 ## Proved in Vox
@@ -115,6 +115,8 @@ The table is not trusted: the kernel of Lean works out all 801 edges by the two 
 
 `words.ml` and `letters.ml` have an equation for each of the 149 words of the format and of the second statement, and `marks.py` holds each against the text of its definition. The equations of `words.ml` were written by a script from the definitions and then read.
 
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 13 types that they reach, the names of the 129 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. Eight words with a star are an exception: their definitions are neither in it nor in its checksums. Seven of them are those of `curve_spec.ml` and `table_spec.ml`. `build.sh` has the checksums of these two files, and Lean says what they mean. For the eighth, the answer itself, `right_values` and `no_other_values` say what it is. Six words have no equation and stand there with their definitions: `code_of`, which is a step on trust, and five that no statement needs, but a name such as `total` can stand for one of them. After a wanted change the new text is `native/build/spei/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+
 ## Trusted
 
 Vox with its extensions and Z3, by checksum; the array library of Vox; the step `code_of` of native/zones, which takes a character as its number; Lean and Mathlib; `translate.py` with [vox2lean.py](../lean/vox2lean.py), and that a definition and its translation mean the same; and [run.ml](run.ml), with a checksum of the text that was read and tested.
@@ -128,7 +130,7 @@ Nothing here says that the rule is right, or that both statements read it right.
 - `long_lines.py`: series of 200 years, and lines of 3,000,000 months, which are refused.
 - `runner_test.py`: bytes, files, pipes, names, signals, a full disk and a full stack. The code 3 is asked for with stacks of 8,000 and 4,000 words. With 1,000 words it asks only that the program does not end with 0 and that OUT stays as it was.
 - `against_reference.py SEED COUNT` compares the program with [the second program](../../reference/spei/README.md), which another author wrote from the words of the rule alone. 2,000 questions with each of the seeds 1, 4 and 5: none of the 6,000 differs. They have 766,000 entries, 123,000 of them with an index. In some of them E is 10^-12 to 4 · 10^-12 from an edge. Reason 5 is given in none.
-- `breaks.py` plants 184 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 203 mistakes and settings, and each is refused where it should be. In no case did the solver give up. 3 more changes are no mistake and are accepted.
 
 | Kind | | Refused by |
 |---|---|---|
@@ -139,7 +141,8 @@ Nothing here says that the rule is right, or that both statements read it right.
 | in the statements for Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less | 3 | `lean/check.py`, by `lean/Said.txt` |
 | an unpacked Mathlib that was made for other imports | 3 | `check.py`, before it uses the copy |
 | in `run.ml` | 6 | `runner_test.py` |
-| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are false or say less, names hidden, a changed file of another folder or of Lean, emptied tests, another compiler, solver or interpreter | 41 | `build.sh` |
 
   That a proof fails does not show that the index would be wrong. The proved errors are far larger than the true ones, so Lean refuses also changes that no question would show, such as one number of the table moved by 10^-16. One of the 64 is like this too: with r = 0 taken as within the curve, ln of 0 comes out so far below that the answer is the same.
 

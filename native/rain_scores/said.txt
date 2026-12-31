@@ -1,0 +1,940 @@
+The types that the statements reach, 25.
+
+In Asked_spec: type cells_asked = { each : rain_asked; all_needed : bool; fine : Bigint.t; }
+In Asked_spec: type day_rain = { day : Bigint.t; rain : Bigint.t option list; }
+In Asked_spec: type got_days = { days_ : day_rain list; behind_days : Word_spec.word list; }
+In Asked_spec: type got_numbers = {
+  numbers_ : Bigint.t list;
+  behind_numbers : Word_spec.word list;
+}
+In Asked_spec: type got_values = {
+  values_ : Bigint.t option list;
+  behind_values : Word_spec.word list;
+}
+In Asked_spec: type got_windows = {
+  windows_ : window list;
+  behind_windows : Word_spec.word list;
+}
+In Asked_spec: type rain_asked = {
+  least_years : Bigint.t;
+  one_less : bool;
+  level_zero : bool;
+  rain_scale : scale;
+  season : window;
+  past : window list;
+  cells : Bigint.t list;
+  days : day_rain list;
+}
+In Asked_spec: type scale = { a : Bigint.t; b : Bigint.t; }
+In Asked_spec: type window = { from : Bigint.t; behind : Bigint.t; }
+In Asking_spec: type ask = Score of Asked_spec.rain_asked | Area of Asked_spec.cells_asked
+In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In One_laws: type from_lean = {
+  one :
+    (a : Bigint.t) ->
+    (b : Bigint.t) ->
+    (x : Bigint.t) ->
+    (l : Bigint.t list) ->
+    (k : Bigint.t) ->
+    (why : Bigint.t) ->
+    (m : Bigint.t) ->
+    (how : Bigint.t) -> {u : unit | Proved_spec.is_one a b x l k why m how}
+    @@ total;
+}
+In Program: type place = { from : int; }
+In Reader_laws: type dry_from_lean = {
+  dry :
+    (a : Bigint.t) ->
+    (b : Bigint.t) ->
+    (x : Bigint.t) ->
+    (l : Bigint.t list) ->
+    (k : Bigint.t) ->
+    (m : Bigint.t) -> {u : unit | Proved_spec.is_dry a b x l k m} @@ total;
+}
+In Reader_laws: type more_from_lean = {
+  more :
+    (a : Bigint.t) ->
+    (b : Bigint.t) ->
+    (x : Bigint.t) ->
+    (y : Bigint.t) ->
+    (l : Bigint.t list) ->
+    (k : Bigint.t) ->
+    (m : Bigint.t) -> {u : unit | Proved_spec.is_more a b x y l k m} @@ total;
+}
+In Reader_laws: type times_from_lean = {
+  times :
+    (a : Bigint.t) ->
+    (b : Bigint.t) ->
+    (x : Bigint.t) ->
+    (c : Bigint.t) ->
+    (l : Bigint.t list) ->
+    (k : Bigint.t) ->
+    (m : Bigint.t) -> {u : unit | Proved_spec.is_times a b x c l k m} @@
+    total;
+}
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 164. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Asked_spec.days_even
+Asked_spec.fieldless
+Asked_spec.fields_in
+Asked_spec.fields_words
+Asked_spec.flag_in
+Asked_spec.flag_word
+Asked_spec.many
+Asked_spec.many_from
+Asked_spec.onto
+Asked_spec.put_days
+Asked_spec.put_numbers
+Asked_spec.put_values
+Asked_spec.put_windows
+Asked_spec.rain_in
+Asked_spec.rain_words
+Asked_spec.take_all_numbers
+Asked_spec.take_all_windows
+Asked_spec.take_days
+Asked_spec.take_numbers
+Asked_spec.take_values
+Asked_spec.take_windows
+Asking_spec.area_in
+Asking_spec.area_words
+Asking_spec.asked_in
+Asking_spec.is_fit
+Asking_spec.words_for
+Bounds_spec.is_answer *
+Bounds_spec.is_question *
+Bounds_spec.no_shape *
+Bounds_spec.some_open *
+Common_plain.ends_right
+Common_plain.first_reason
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+Plain.alone
+Plain.gives
+Plain.is_nearest
+Plain.number_at
+Plain.out
+Plain.size
+Plain.why
+Plain.word_at
+Plain_area.cells_told
+Plain_area.lacking_in
+Plain_area.says_area
+Plain_area.undecided_in
+Plain_area.weighed_scores
+Plain_area.weight_told
+Plain_cells.cell_asked
+Plain_cells.only_cell
+Plain_cells.rain_at
+Plain_gamma.dry_or_like
+Plain_gamma.is_told
+Plain_gamma.past_rains
+Plain_gamma.reason_known
+Plain_gamma.says_score
+Plain_gamma.wet_alike
+Plain_limits.checks_for
+Plain_rain.all_fallen
+Plain_rain.fallen
+Plain_rain.is_lost
+Plain_rain.is_unknown
+Plain_rain.known_years
+Plain_rain.rain_in_all
+Plain_rain.rain_on
+Plain_rain.some_lost
+Plain_rain.some_unknown
+Plain_rain.unknown_past
+Plain_rain.weighed
+Plain_rain.wet_years
+Plain_range.amount_of
+Plain_range.and_then
+Plain_range.bad_day
+Plain_range.bad_rain
+Plain_range.bad_scale
+Plain_range.bad_value
+Plain_range.bad_weight
+Plain_range.bad_window
+Plain_range.days_in
+Plain_range.off
+Plain_range.off_known
+Plain_range.rain_checks
+Plain_range.some_bad_window
+Proved_spec.all_times
+Proved_spec.both_scored
+Proved_spec.is_dry
+Proved_spec.is_more
+Proved_spec.is_one
+Proved_spec.is_times
+Question_spec.answer *
+Question_spec.reply *
+Reader_laws.all_values
+Reader_laws.days_times
+Reader_laws.each_alone
+Reader_laws.each_dry_or
+Reader_laws.has_score
+Reader_laws.is_asked
+Reader_laws.largest
+Reader_laws.marks_between
+Reader_laws.marks_in
+Reader_laws.rain_times
+Reader_laws.reason_in
+Reader_laws.same_alone
+Reader_laws.sum_of_points
+Reader_laws.sum_with_score
+Reader_laws.value_in
+Reader_laws.weight_in
+Reader_laws.weight_sum
+Reader_laws.with_year
+Rule_plain.right
+Rule_plain.right_for
+Rule_plain.says
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Turned_laws.arranged
+Turned_laws.in_order
+Turned_laws.put_at
+Turned_laws.years_in_order
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 6, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val from_lean :
+  ((a : Bigint.t) ->
+   (b : Bigint.t) ->
+   (x : Bigint.t) ->
+   (l : Bigint.t list) ->
+   (k : Bigint.t) ->
+   (why : Bigint.t) ->
+   (m : Bigint.t) ->
+   (how : Bigint.t) -> {u : unit | Proved_spec.is_one a b x l k why m how}) @ total ->
+  One_laws.from_lean @@ total
+val more_from_lean :
+  ((a : Bigint.t) ->
+   (b : Bigint.t) ->
+   (x : Bigint.t) ->
+   (y : Bigint.t) ->
+   (l : Bigint.t list) ->
+   (k : Bigint.t) ->
+   (m : Bigint.t) -> {u : unit | Proved_spec.is_more a b x y l k m}) @ total ->
+  Reader_laws.more_from_lean @@ total
+val dry_from_lean :
+  ((a : Bigint.t) ->
+   (b : Bigint.t) ->
+   (x : Bigint.t) ->
+   (l : Bigint.t list) ->
+   (k : Bigint.t) ->
+   (m : Bigint.t) -> {u : unit | Proved_spec.is_dry a b x l k m}) @ total ->
+  Reader_laws.dry_from_lean @@ total
+val times_from_lean :
+  ((a : Bigint.t) ->
+   (b : Bigint.t) ->
+   (x : Bigint.t) ->
+   (c : Bigint.t) ->
+   (l : Bigint.t list) ->
+   (k : Bigint.t) ->
+   (m : Bigint.t) -> {u : unit | Proved_spec.is_times a b x c l k m}) @ total ->
+  Reader_laws.times_from_lean @@ total
+val no_other :
+  One_laws.from_lean ->
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  One_laws.from_lean ->
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val window_of : Bigint.t -> Bigint.t -> Asked_spec.window @@ total
+val scale_of : Bigint.t -> Bigint.t -> Asked_spec.scale @@ total
+val day_of : Bigint.t -> Bigint.t option list -> Asked_spec.day_rain @@ total
+val rain_of :
+  Bigint.t ->
+  bool ->
+  bool ->
+  Asked_spec.scale ->
+  Asked_spec.window ->
+  Asked_spec.window list ->
+  Bigint.t list -> Asked_spec.day_rain list -> Asked_spec.rain_asked @@ total
+val cells_of :
+  Asked_spec.rain_asked -> bool -> Bigint.t -> Asked_spec.cells_asked @@
+  total
+val question_of : Asking_spec.ask -> bool @@ total
+val written_is_read :
+  (n : {n : Asking_spec.ask | Asking_spec.is_fit n}) ->
+  {u : unit | (Asking_spec.asked_in (Asking_spec.words_for n)) === (Some n)}
+  @@ total
+val read_is_written :
+  (l : Word_spec.word list) ->
+  {u : unit
+    | match Asking_spec.asked_in l with
+      | Some n -> (l === (Asking_spec.words_for n)) && (Asking_spec.is_fit n)
+      | None -> true}
+  @@ total
+val right_for_it :
+  (n : {n : Asking_spec.ask | Asking_spec.is_fit n}) ->
+  {u : unit
+    | ((Question_spec.reply (Asking_spec.words_for n)) ===
+         (Question_spec.answer n))
+        && (Rule_plain.right_for n (Question_spec.answer n))}
+  @@ total
+val no_other_for_it :
+  One_laws.from_lean ->
+  (n : Asking_spec.ask) ->
+  (a : {a : Bigint.t option list | Rule_plain.right_for n a}) ->
+  {u : unit | a === (Question_spec.answer n)} @@ total
+val for_lean :
+  (r : {r : Asked_spec.rain_asked
+         | (Reader_laws.is_asked (Asking_spec.Score r)) &&
+             ((Plain_gamma.reason_known r) = (Bigint.of_int 0))}) ->
+  {u : unit
+    | let s = r.Asked_spec.rain_scale in
+      let x = Plain_rain.rain_in_all r r.Asked_spec.season in
+      let l = Plain_gamma.past_rains r r.Asked_spec.past in
+      let a = Question_spec.answer (Asking_spec.Score r) in
+      (Bounds_spec.is_question s.Asked_spec.a s.Asked_spec.b x l) &&
+        ((Bigint.(<=) s.Asked_spec.a
+            (Bigint.( * ) (Bigint.of_int 1000) s.Asked_spec.b))
+           &&
+           (Bounds_spec.is_answer s.Asked_spec.a s.Asked_spec.b x l
+              (match Reader_laws.value_in a with
+               | Some k -> k
+               | None -> Bigint.of_int 0) (Reader_laws.reason_in a)))}
+  @@ total
+val only_when_open :
+  (r : {r : Asked_spec.rain_asked
+         | (Reader_laws.is_asked (Asking_spec.Score r)) &&
+             ((Reader_laws.reason_in
+                 (Question_spec.answer (Asking_spec.Score r)))
+                = (Bigint.of_int 5))}) ->
+  {u : unit
+    | let s = r.Asked_spec.rain_scale in
+      let x = Plain_rain.rain_in_all r r.Asked_spec.season in
+      let l = Plain_gamma.past_rains r r.Asked_spec.past in
+      (Bounds_spec.no_shape x l) ||
+        (Bounds_spec.some_open s.Asked_spec.a s.Asked_spec.b x l
+           (Bigint.(-) (Bigint.of_int 0)
+              (Bigint.( * ) (Bigint.of_int 6) s.Asked_spec.a))
+           (Bigint.(+) (Bigint.( * ) (Bigint.of_int 6) s.Asked_spec.a)
+              (Bigint.of_int 1)))}
+  @@ total
+val reasons_are :
+  (r : {r : Asked_spec.rain_asked
+         | Reader_laws.is_asked (Asking_spec.Score r)}) ->
+  {u : unit
+    | let a = Question_spec.answer (Asking_spec.Score r) in
+      let why = Reader_laws.reason_in a in
+      let lost = Plain_rain.is_unknown r r.Asked_spec.season in
+      let years = Plain_range.amount_of r.Asked_spec.past in
+      let known = Plain_rain.known_years r r.Asked_spec.past in
+      let wet = Plain_rain.wet_years r r.Asked_spec.past in
+      let least = r.Asked_spec.least_years in
+      ((why = (Bigint.of_int 1)) === lost) &&
+        (((why = (Bigint.of_int 2)) ===
+            ((not lost) && (Bigint.(<) known years)))
+           &&
+           (((why = (Bigint.of_int 3)) ===
+               ((not lost) && ((known = years) && (Bigint.(<) wet least))))
+              &&
+              ((((why = (Bigint.of_int 4)) ||
+                   ((why = (Bigint.of_int 0)) || (why = (Bigint.of_int 5))))
+                  ===
+                  ((not lost) && ((known = years) && (Bigint.(<=) least wet))))
+                 &&
+                 (match Reader_laws.value_in a with
+                  | Some _ -> why = (Bigint.of_int 0)
+                  | None -> not (why = (Bigint.of_int 0))))))}
+  @@ total
+val reason_4_is :
+  (r : {r : Asked_spec.rain_asked
+         | Reader_laws.is_asked (Asking_spec.Score r)}) ->
+  {u : unit
+    | let l = Plain_gamma.past_rains r r.Asked_spec.past in
+      ((Reader_laws.reason_in (Question_spec.answer (Asking_spec.Score r))) =
+         (Bigint.of_int 4))
+        ===
+        ((not (Plain_rain.is_unknown r r.Asked_spec.season)) &&
+           (((Plain_rain.known_years r r.Asked_spec.past) =
+               (Plain_range.amount_of r.Asked_spec.past))
+              &&
+              ((Bigint.(<=) r.Asked_spec.least_years
+                  (Plain_rain.wet_years r r.Asked_spec.past))
+                 && (Reader_laws.each_dry_or l (Reader_laws.largest l)))))}
+  @@ total
+val order_of_years :
+  (places : Bigint.t list) ->
+  (n : Asking_spec.ask) ->
+  {u : unit
+    | (Question_spec.answer (Turned_laws.years_in_order places n)) ===
+        (Question_spec.answer n)}
+  @@ total
+val more_rain :
+  Reader_laws.more_from_lean ->
+  (r : {r : Asked_spec.rain_asked | Reader_laws.has_score r}) ->
+  (q : {q : Asked_spec.rain_asked
+         | (Reader_laws.has_score q) &&
+             (((Plain_gamma.past_rains q q.Asked_spec.past) ===
+                 (Plain_gamma.past_rains r r.Asked_spec.past))
+                &&
+                ((q.Asked_spec.rain_scale === r.Asked_spec.rain_scale) &&
+                   (Bigint.(<=)
+                      (Plain_rain.rain_in_all r r.Asked_spec.season)
+                      (Plain_rain.rain_in_all q q.Asked_spec.season))))}) ->
+  {u : unit
+    | match ((Reader_laws.value_in
+                (Question_spec.answer (Asking_spec.Score r))),
+              (Reader_laws.value_in
+                 (Question_spec.answer (Asking_spec.Score q))))
+      with
+      | (Some k, Some m) -> Bigint.(<=) k m
+      | _ -> false}
+  @@ total
+val one_dry_year :
+  Reader_laws.dry_from_lean ->
+  (w : Asked_spec.window) ->
+  (r : {r : Asked_spec.rain_asked
+         | (Reader_laws.has_score r) &&
+             (((Plain_rain.rain_in_all r w) = (Bigint.of_int 0)) &&
+                (Reader_laws.has_score (Reader_laws.with_year w r)))}) ->
+  {u : unit
+    | match ((Reader_laws.value_in
+                (Question_spec.answer (Asking_spec.Score r))),
+              (Reader_laws.value_in
+                 (Question_spec.answer
+                    (Asking_spec.Score (Reader_laws.with_year w r)))))
+      with
+      | (Some k, Some m) -> Bigint.(<=) k m
+      | _ -> false}
+  @@ total
+val common_factor :
+  Reader_laws.times_from_lean ->
+  (c : {c : Bigint.t | Bigint.(<=) (Bigint.of_int 1) c}) ->
+  (r : {r : Asked_spec.rain_asked
+         | (Reader_laws.has_score r) &&
+             (Reader_laws.has_score (Reader_laws.rain_times c r))}) ->
+  {u : unit
+    | (Reader_laws.value_in
+         (Question_spec.answer
+            (Asking_spec.Score (Reader_laws.rain_times c r))))
+        ===
+        (Reader_laws.value_in (Question_spec.answer (Asking_spec.Score r)))}
+  @@ total
+val cells_have_theirs :
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  {u : unit
+    | Plain_area.cells_told q (q.Asked_spec.each).Asked_spec.days
+        (q.Asked_spec.each).Asked_spec.cells (Bigint.of_int 0)
+        (Reader_laws.marks_in (Question_spec.answer (Asking_spec.Area q)))}
+  @@ total
+val weight_behind :
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  {u : unit
+    | let a = Question_spec.answer (Asking_spec.Area q) in
+      let all = Reader_laws.weight_sum (q.Asked_spec.each).Asked_spec.cells in
+      let k = Reader_laws.weight_in a in
+      let why = Reader_laws.reason_in a in
+      (Bigint.(<=) (Bigint.of_int 0) k) &&
+        ((Bigint.(<=) k all) &&
+           (match Reader_laws.value_in a with
+            | Some _ ->
+                (why = (Bigint.of_int 0)) &&
+                  ((Bigint.(<=) (Bigint.of_int 1) k) &&
+                     (((not q.Asked_spec.all_needed) || (k = all)) &&
+                        (not
+                           (Plain_area.undecided_in (Reader_laws.marks_in a)))))
+            | None ->
+                (why = (Bigint.of_int 3)) ||
+                  (((why = (Bigint.of_int 1)) && (k = (Bigint.of_int 0))) ||
+                     ((why = (Bigint.of_int 2)) &&
+                        (q.Asked_spec.all_needed && (Bigint.(<) k all))))))}
+  @@ total
+val mean_between :
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  (low : Bigint.t) ->
+  (high : {h : Bigint.t
+            | Reader_laws.marks_between
+                (Reader_laws.marks_in
+                   (Question_spec.answer (Asking_spec.Area q))) low h}) ->
+  {u : unit
+    | let g =
+        Bigint.( * ) q.Asked_spec.fine
+          ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.b in
+      let a = ((q.Asked_spec.each).Asked_spec.rain_scale).Asked_spec.a in
+      match Reader_laws.value_in (Question_spec.answer (Asking_spec.Area q))
+      with
+      | Some m ->
+          (Bigint.(<) (Bigint.( * ) (Bigint.( * ) (Bigint.of_int 2) low) a)
+             (Bigint.( * )
+                (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) m)
+                   (Bigint.of_int 1)) g))
+            &&
+            (Bigint.(<=)
+               (Bigint.( * )
+                  (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) m)
+                     (Bigint.of_int 1)) g)
+               (Bigint.( * ) (Bigint.( * ) (Bigint.of_int 2) high) a))
+      | None -> true}
+  @@ total
+val area_reasons_are :
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  {u : unit
+    | let a = Question_spec.answer (Asking_spec.Area q) in
+      let why = Reader_laws.reason_in a in
+      let k = Reader_laws.weight_in a in
+      let all = Reader_laws.weight_sum (q.Asked_spec.each).Asked_spec.cells in
+      let left_open = Plain_area.undecided_in (Reader_laws.marks_in a) in
+      ((why = (Bigint.of_int 3)) === left_open) &&
+        (((why = (Bigint.of_int 1)) ===
+            ((not left_open) && (k = (Bigint.of_int 0))))
+           &&
+           (((why = (Bigint.of_int 2)) ===
+               ((not left_open) &&
+                  ((Bigint.(<=) (Bigint.of_int 1) k) &&
+                     (q.Asked_spec.all_needed && (Bigint.(<) k all)))))
+              &&
+              ((why = (Bigint.of_int 0)) ===
+                 ((not left_open) &&
+                    ((Bigint.(<=) (Bigint.of_int 1) k) &&
+                       ((not q.Asked_spec.all_needed) || (k = all)))))))}
+  @@ total
+val mean_is :
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  {u : unit
+    | let a = Question_spec.answer (Asking_spec.Area q) in
+      let cells = (q.Asked_spec.each).Asked_spec.cells in
+      let scale = (q.Asked_spec.each).Asked_spec.rain_scale in
+      let s =
+        Bigint.( * )
+          (Reader_laws.sum_of_points cells (Reader_laws.marks_in a))
+          scale.Asked_spec.a in
+      let k = Reader_laws.sum_with_score cells (Reader_laws.marks_in a) in
+      let g =
+        Bigint.( * ) (Bigint.( * ) k q.Asked_spec.fine) scale.Asked_spec.b in
+      ((Reader_laws.weight_in a) = k) &&
+        (match Reader_laws.value_in a with
+         | Some m ->
+             (Bigint.(<=)
+                (Bigint.(-)
+                   (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) m g)) g)
+                (Bigint.( * ) (Bigint.of_int 2) s))
+               &&
+               (Bigint.(<) (Bigint.( * ) (Bigint.of_int 2) s)
+                  (Bigint.(+)
+                     (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) m g)) g))
+         | None -> true)}
+  @@ total
+val cells_are_alone :
+  One_laws.from_lean ->
+  (q : {q : Asked_spec.cells_asked
+         | Reader_laws.is_asked (Asking_spec.Area q)}) ->
+  {u : unit
+    | Reader_laws.each_alone q (q.Asked_spec.each).Asked_spec.cells
+        (Bigint.of_int 0)
+        (Reader_laws.marks_in (Question_spec.answer (Asking_spec.Area q)))}
+  @@ total
+val name_of_refusal : Asked_spec.rain_asked -> Bigint.t @@ total
+val name_of_refusal_def :
+  (r : Asked_spec.rain_asked) ->
+  {u : unit
+    | (name_of_refusal r) ===
+        (let cells = Plain_range.amount_of r.Asked_spec.cells in
+         let days = Plain_range.amount_of r.Asked_spec.days in
+         let past = Plain_range.amount_of r.Asked_spec.past in
+         let least = r.Asked_spec.least_years in
+         let a = (r.Asked_spec.rain_scale).Asked_spec.a in
+         let b = (r.Asked_spec.rain_scale).Asked_spec.b in
+         if
+           (Bigint.(<) cells (Bigint.of_int 1)) ||
+             ((Bigint.(<) (Bigint.of_int 1000) cells) ||
+                ((Bigint.(<) (Bigint.of_int 84005) days) ||
+                   ((Bigint.(<) past (Bigint.of_int 1)) ||
+                      (Bigint.(<) (Bigint.of_int 200) past))))
+         then Bigint.of_int 11
+         else
+           if
+             (Plain_range.bad_window r.Asked_spec.season) ||
+               (Plain_range.some_bad_window r.Asked_spec.past)
+           then Bigint.of_int 12
+           else
+             if Plain_range.bad_day (Plain_range.days_in r.Asked_spec.days)
+             then Bigint.of_int 13
+             else
+               if Plain_range.bad_rain r.Asked_spec.days
+               then Bigint.of_int 14
+               else
+                 if Plain_range.bad_weight r.Asked_spec.cells
+                 then Bigint.of_int 17
+                 else
+                   if
+                     (Bigint.(<) least (Bigint.of_int 2)) ||
+                       (Bigint.(<) (Bigint.of_int 200) least)
+                   then Bigint.of_int 18
+                   else
+                     if
+                       (Bigint.(<) a (Bigint.of_int 1)) ||
+                         ((Bigint.(<)
+                             (Bigint.add
+                                (Bigint.mul (Bigint.of_int 1)
+                                   (Bigint.of_int 1000000000))
+                                (Bigint.of_int 0)) a)
+                            ||
+                            ((Bigint.(<) b (Bigint.of_int 1)) ||
+                               ((Bigint.(<)
+                                   (Bigint.add
+                                      (Bigint.mul (Bigint.of_int 1)
+                                         (Bigint.of_int 1000000000))
+                                      (Bigint.of_int 0)) b)
+                                  ||
+                                  (Bigint.(<)
+                                     (Bigint.( * ) (Bigint.of_int 1000) b) a))))
+                     then Bigint.of_int 19
+                     else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+val refusals_are :
+  (n : Asking_spec.ask) ->
+  {u : unit
+    | let why' =
+        match n with
+        | Asking_spec.Score r -> name_of_refusal r
+        | Asking_spec.Area q ->
+            let why = name_of_refusal q.Asked_spec.each in
+            if
+              (why = (Bigint.of_int 0)) &&
+                ((Bigint.(<) q.Asked_spec.fine (Bigint.of_int 1)) ||
+                   (Bigint.(<) (Bigint.of_int 1000) q.Asked_spec.fine))
+            then Bigint.of_int 19
+            else why in
+      if why' = (Bigint.of_int 0)
+      then
+        (Reader_laws.is_asked n) &&
+          (match Question_spec.answer n with
+           | (Some z)::_::(Some _)::_ -> z = (Bigint.of_int 0)
+           | _ -> false)
+      else (Question_spec.answer n) === [Some why']}
+  @@ total
+val years_are_told :
+  (r : {r : Asked_spec.rain_asked
+         | Reader_laws.is_asked (Asking_spec.Score r)}) ->
+  {u : unit
+    | match Question_spec.answer (Asking_spec.Score r) with
+      | _::_::(Some _)::(Some known)::(Some wet)::[] ->
+          (known = (Plain_rain.known_years r r.Asked_spec.past)) &&
+            (wet = (Plain_rain.wet_years r r.Asked_spec.past))
+      | _ -> false}
+  @@ total
+val cell_alone_is :
+  (q : Asked_spec.cells_asked) ->
+  (i : Bigint.t) ->
+  {u : unit
+    | let e = q.Asked_spec.each in
+      (Plain_cells.cell_asked q e.Asked_spec.days i) ===
+        {
+          Asked_spec.least_years = (e.Asked_spec.least_years);
+          Asked_spec.one_less = (e.Asked_spec.one_less);
+          Asked_spec.level_zero = (e.Asked_spec.level_zero);
+          Asked_spec.rain_scale =
+            {
+              Asked_spec.a = (q.Asked_spec.fine);
+              Asked_spec.b = (Bigint.of_int 1)
+            };
+          Asked_spec.season = (e.Asked_spec.season);
+          Asked_spec.past = (e.Asked_spec.past);
+          Asked_spec.cells = [Bigint.of_int 1];
+          Asked_spec.days = (Plain_cells.only_cell i e.Asked_spec.days)
+        }}
+  @@ total
+val window_in_two :
+  (r : Asked_spec.rain_asked) ->
+  (from : Bigint.t) ->
+  (cut : {c : Bigint.t | Bigint.(<=) from c}) ->
+  (behind : {s : Bigint.t | Bigint.(<=) cut s}) ->
+  {u' : unit
+    | let w = { Asked_spec.from = from; Asked_spec.behind = behind } in
+      let u = { Asked_spec.from = from; Asked_spec.behind = cut } in
+      let v = { Asked_spec.from = cut; Asked_spec.behind = behind } in
+      ((Plain_rain.rain_in_all r w) =
+         (Bigint.(+) (Plain_rain.rain_in_all r u)
+            (Plain_rain.rain_in_all r v)))
+        &&
+        ((Plain_rain.is_unknown r w) ===
+           ((Plain_rain.is_unknown r u) || (Plain_rain.is_unknown r v)))}
+  @@ total
+val a_cell_more :
+  (r : Asked_spec.rain_asked) ->
+  (d : Bigint.t) ->
+  (w : Bigint.t) ->
+  (v' : Bigint.t option) ->
+  (cells : Bigint.t list) ->
+  (rain : Bigint.t option list) ->
+  {o : unit
+    | let q =
+        {
+          r with
+          Asked_spec.cells = (w :: cells);
+          Asked_spec.days =
+            [{ Asked_spec.day = d; Asked_spec.rain = (v' :: rain) }]
+        } in
+      let p =
+        {
+          r with
+          Asked_spec.cells = cells;
+          Asked_spec.days = [{ Asked_spec.day = d; Asked_spec.rain = rain }]
+        } in
+      let none =
+        {
+          r with
+          Asked_spec.cells = [];
+          Asked_spec.days = [{ Asked_spec.day = d; Asked_spec.rain = [] }]
+        } in
+      let one =
+        {
+          Asked_spec.from = d;
+          Asked_spec.behind = (Bigint.(+) d (Bigint.of_int 1))
+        } in
+      ((Plain_rain.is_unknown q one) ===
+         ((Plain_rain.is_unknown p one) ||
+            (match v' with | None -> true | Some _ -> false)))
+        &&
+        ((not (Plain_rain.is_unknown none one)) &&
+           (((Plain_rain.rain_in_all none one) = (Bigint.of_int 0)) &&
+              (match v' with
+               | Some v ->
+                   (Plain_rain.rain_in_all q one) =
+                     (Bigint.(+) (Bigint.( * ) w v)
+                        (Plain_rain.rain_in_all p one))
+               | None -> true)))}
+  @@ total
+
+What they take from the libraries, 22.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 03cb2846245f7ed4cc8e307edc3fb11b8f7b80538a5c5b55cedd14e197c58baf
+the types of premises.ml: c6e800a2345ea87fdf5ecb877321b4f10caa083f81d32482bae96391e4aa9240
+the types of words.ml: 98295a071bf98da61480cd9429445cfeb9489a081340b5fc20f0c16d2b37dcaa
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: 617fad39520a0c776ecb34f82a9d01b30fab904b96c0d3d4998c273f693f6dad
