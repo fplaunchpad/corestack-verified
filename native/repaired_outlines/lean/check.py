@@ -3,7 +3,7 @@ Lean is the one in .elan of the home that the system has for this user, not of H
 LEAN_PATH. Mathlib is the part that .tools/mathlib-local has built.
 translate.py writes the words of ../edge_plain.ml, and those on which they rest, in Lean as Words.lean. Asked.lean says with those what has to be proved, and is
 compiled before the files of the proofs. Its conditions have the form of five laws of ../edge_laws.ml, and the text of what those laws say has to have the known
-checksum: with another one the two have to be read beside each other again. Results.lean joins the statements and the proofs. ../../outline_figures/lean/Look.lean is a
+checksum: with another one the two have to be read beside each other again. Results.lean joins the statements and the proofs. ../../sites/lean/Look.lean is a
 program that then reads the compiled files as data, gives them to the kernel of Lean again, and looks whether each statement has its theorem, and by which axioms.
 So a file of the proofs that changes the language cannot change what is asked. `refused` is a second line before this one: it lets no such change in.
 NAME=PATH takes another file for one of ours, for mistakes.py, and out=PATH another folder. Prints `12 results proved`, or what is wrong and FAILED."""
@@ -12,7 +12,7 @@ here = pathlib.Path(__file__).resolve().parent; native = here.parents[1]; root =
 local = root/'.tools/mathlib-local'; mathlib = local/'.lake/build/lib/lean'; home = pathlib.Path(pwd.getpwuid(os.getuid()).pw_dir)
 tools = home/'.elan/toolchains'/(local/'lean-toolchain').read_text().strip().replace('/', '--').replace(':', '---')/'bin'
 VOX = root/'.tools/vox/_install/bin/ocamlopt'
-KNOWN = {VOX: '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0', native/'lean/vox2lean.py': '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894', native/'outline_figures/lean/Look.lean': '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c'}
+KNOWN = {VOX: '9a8b7eb11d96575d4f0e061449e464a132ae369a8b9c87fa668cf967e2475ea0', native/'lean/vox2lean.py': '8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894', native/'sites/lean/Look.lean': '72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c'}
 # Lean, leantar, the libraries that they load, and the compiled files of Init, Std and Lean. For Mathlib another sum is said and is no error, as that
 # folder can be built further.
 LEAN, MATHLIB = 'bd867390babf59cabb29112ad34f3b004cf6c940f320cdc0f420e613f3fffa96', 'f9b0cadba6d64c6ac022173a41e548f632a79772494e62f1ddae0976e40c507b'
@@ -62,7 +62,7 @@ def everything(work, other={}, say=print):
         if f == 'Asked': asked = [(work/f'{g}.olean').read_bytes() for g in ('Words', 'Asked')]
     # Lean can write files while it compiles. The statements have to be those from before the proofs.
     if asked != [(work/f'{g}.olean').read_bytes() for g in ('Words', 'Asked')]: return 'a file of the proofs has changed the statements'
-    shutil.copy(native/'outline_figures/lean/Look.lean', work/'Look.lean'); good, text = lean(work, '--run', 'Look.lean', 'Words', *FILES); say(text)
+    shutil.copy(native/'sites/lean/Look.lean', work/'Look.lean'); good, text = lean(work, '--run', 'Look.lean', 'Words', *FILES); say(text)
     if not good or sorted(re.findall(r'^proved: (\S+) by', text, re.M)) != sorted(f'Asked.{s}' for s in STATEMENTS) or len(text.splitlines()) != len(STATEMENTS): return 'not each statement of Asked.lean has its theorem\n' + text
 def strange():
     """What is another one than the known one among the tools."""
