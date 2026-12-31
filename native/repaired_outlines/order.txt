@@ -38,6 +38,7 @@ turn_laws
 rows_laws
 border_laws
 edge_plain
+one_spec
 lowest_laws
 arrow_laws
 row_check
@@ -81,3 +82,11 @@ reason_laws
 reply_corner_laws
 worked_parts
 worked_laws
+near_laws
+alike_laws
+neat_laws
+scale_laws
+one_laws
+only_laws
+told_laws
+needed_laws

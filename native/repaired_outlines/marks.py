@@ -10,12 +10,18 @@ The shared files after -- have constants, and only their functions are looked at
 No file, shared or not, may hold a module with the name of a file or of a module of OCaml that is used here: where the file is opened it would
 stand for the other. In the first files no name of a function is given twice at the top, none is one that Vox makes for a definition, and no name of a
 function or a type hides one of a file that is opened, or one of Bigint.
-No type of the first files has a condition: a law about all values of such a type would be about some only.
-Each name of a value at the top of the files DEFINED, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
+No type of the first files has a condition, or a part or another name of a type with one, in whatever file that is: a law about all values of such a type would be about some only. Four
+are allowed by their names. A location is a point of the plane, whose number below the line is above 0, and corner_ of premises.ml has one. The two of CARRIED are records in which the
+proofs of one_laws.ml and neat_laws.ml carry the conditions of a list of edges. No file that build.sh writes may name one of these two, in its text or in a type that the compiler finds for
+it. So each statement that is read has its conditions written out.
+No type of the first files has the name of one of the compiler or of its library, STANDARD, and no file that build.sh writes gives a module, also not as another name of one. only_one.ml
+opens Bigint alone. The five conditions of a list of edges stand there once for each of seven lists, and are the same each time but for the name of the list.
+What a type means where a statement names it is not looked at here: said.py compares the types that the statements reach, as the compiler prints them, with a text that is kept.
+The files DEFINED are of this folder, so of the first. Each name of a value at their top, as the syntax tree has it and however it is written, has to have an equation in the files WORDS:
 `M.name a b === (...)` as all that a law says, with the parameters and types of the definition, and in the bracket the text of the definition. A name with a
 module in front has to be the one that the definition means there, so a word is not explained by itself or by one of the same name in another file. In the
-files MIXED, of which only some words are used, this holds for each name with [@def] that an equation, contract.ml or readers.ml names. The files WORDS have nothing but
-equations, and an equation names no word that has none, but for the last ones, FILE.NAME, or FILE.* for each name of a file, which build.sh holds by other laws.
+files MIXED, of which only some words are used, this holds for each name with [@def] that an equation, contract.ml, readers.ml or only_one.ml names. A type has no equation. The files WORDS
+have nothing but equations, and an equation names no word that has none, but for the last ones, FILE.NAME, or FILE.* for each name of a file, which build.sh holds by other laws.
 A file in_x__Name.ml is one of a group that is compiled with a prefix: in_x.ml says that Name is In_x__Name, and the files of the group read Name so. The file is
 compiled with these settings here too, and a module that a definition names is looked up like this. So is a short name that a file gives with `module R = Vox_real`.
 build.sh runs this in its folder, on the files that it has compiled."""
@@ -123,17 +129,23 @@ def hidden(m, text, tree):
 
 # quick_area.ml of native/shape_chains opens area_spec.ml, whose zero is a fraction. The type of each function there says which value it has.
 ALLOWED = {('quick_area', 'zero'), ('quick_area', 'zero_def')}
+CARRIED = {('one_laws', 'meets'), ('neat_laws', 'neat')};
+CARRIED_FULL = re.compile('|'.join(rf'\b{module(m)}\.{n}\b|\bopen {module(m)}\b' for m, n in sorted(CARRIED)))  # in a file that build.sh writes, which may not open the two
+LIMITED = CARRIED | {('edge_plain', 'location'), ('premises', 'corner_')}  # the types with a condition that the first files may have
+STANDARD = set('list option unit bool int string array char iarray t bytes float ref result exn seq either lazy_t int32 int64 nativeint format format4 format6 in_channel out_channel'.split())
+BUILT = {'contract', 'readers', 'whole', 'only_one', 'words', 'letters', 'premises'}  # what build.sh writes: the statements that are read
 PARTIAL = set()  # values of shared files that are not total, and that no statement of this folder names
-CONDITION = re.compile(r'\{\s*\w+\s*:[^;{}]*\|')  # {v : t | ...}, and no record
+CONDITION = re.compile(r"\{\s*[\w']+\s*:[^;{}]*\|")  # {v : t | ...}, and no record
 def plain(text):
     """The text without its comments, which can stand in each other."""
     while (t := re.sub(r'\(\*(?:(?!\(\*|\*\)).)*\*\)', ' ', text, flags=re.S)) != text: text = t
     return text
-TREES = {}
+TREES, TYPES = {}, {}
 for file in OWN + SHARED:
     m = pathlib.Path(file).stem; r = subprocess.run([VOXC, *settings(m), '-i', file], capture_output=True, text=True)
     if r.returncode: wrong(m, 'has no types:', r.stderr[:300]); continue
     NAMES[module(m)] = names(r.stdout)
+    TYPES |= {(m, h[1]): t for t in re.split(r'^ *(?=(?:val|type|and|external|module|exception|end)\b)', r.stdout, flags=re.M) if (h := re.match(r"(?:type|and) (?:\([^()]*\) |'\w+ )?([\w']+)", t))}
     parts = re.split(r'\bval (\S+) :', r.stdout)[1:]; values = [(n, re.split(r'^ *(?:type|module|exception)\b|\bend\b', t, flags=re.M)[0]) for n, t in zip(parts[::2], parts[1::2])]
     seen += len(values)
     for name, type_ in values:
@@ -144,10 +156,25 @@ for file in OWN + SHARED:
         if n in FILES: wrong(m, 'has a module with the name of another file:', n)
     if file not in OWN: continue
     source = pathlib.Path(file).read_bytes()
-    for i in t.items:
-        if i.kind.startswith('Pstr_type') and CONDITION.search(plain(source[i.start:i.end].decode())): wrong(m, 'has a type with a condition:', source[i.start:i.end].decode()[:80])
+    for n in sorted({x[5:] for x in NAMES[module(m)] if x.startswith('type ')} & STANDARD): wrong(m, 'gives another meaning to the type', n)
+    if m in BUILT and (l := t.modules()): wrong(m, 'gives a module:', l[0])
+    if m in BUILT and (n := CARRIED_FULL.search(plain(source.decode())) or CARRIED_FULL.search(r.stdout)): wrong(m, 'names a type with a condition:', n[0])
     for l in hidden(m, r.stdout, t): wrong(m, l)
     for l in t.steps(): wrong(m, 'does something at the start,', l[:120])
+# The types with a condition, as the compiler prints them, each name with its file: first those that have one in their text, and then, as long as there are more, those that name one of these.
+with_one = {k for k, t in TYPES.items() if CONDITION.search(t)}
+def names_one(m, text): return any(o == m and re.search(rf"(?<![\w.']){re.escape(n)}(?![\w'])(?! *:)", text.partition('=')[2]) or re.search(rf"(?<![\w.']){re.escape(module(o).replace('__', '.'))}\.{re.escape(n)}(?![\w'])", text) for o, n in with_one)
+while (more := {k for k, t in TYPES.items() if k not in with_one and names_one(k[0], t)}): with_one |= more
+for m, n in sorted(with_one - LIMITED):
+    if m + '.ml' in OWN: wrong(m, 'has a type with a condition:', n)
+for file in DEFINED:
+    if file not in OWN: wrong(file, 'has words of this folder and is a file of another one')
+if 'only_one.ml' in OWN:
+    text = plain(pathlib.Path('only_one.ml').read_text()); copies = {}
+    if opened('only_one') != ['Bigint']: wrong('only_one', 'opens something else than Bigint')
+    for k, l, t in re.findall(r'^    \((turns|even|apart|long|bent)_(\w) : (\(.*?\) @ total)\)$', text, re.M | re.S): copies.setdefault(k, []).append(' '.join(re.sub(rf'\b{l}\b', 'LIST', t).split()))
+    for k in ('turns', 'even', 'apart', 'long', 'bent'):
+        if len(copies.get(k, [])) != 7 or len(set(copies[k])) != 1: wrong('only_one', f'has not the condition {k} seven times with the same text')
 LAW = re.compile(r"^let \(\w+ @ total\)((?: \(\w+ : [^()]*(?:\([^()]*\)[^()]*)*\))*) :\s*\{\w+ : unit \| (\w+\.\S+)((?: \w+| \(\))*) ===\s*(.*?)\} =", re.M | re.S)
 GIVEN = re.compile(r'\((\w+) : ((?:[^()]|\([^()]*\))*)\)')
 def signs(text):
@@ -207,7 +234,7 @@ for file in WORDS:
 def explains(m, written, defined):
     """The equation has the parameters, the types and the text of the definition."""
     return defined is not None and [n for n, _ in written[0]] == [n for n, _ in defined[0]] and all(same(m, a, b) for (_, a), (_, b) in zip(written[0], defined[0])) and same(m, written[1], defined[1])
-counted = 0; WHERE = {}; CONTRACT = ' '.join(plain(pathlib.Path(f).read_text()) for f in ('contract.ml', 'readers.ml')) if DEFINED else ''
+counted = 0; WHERE = {}; CONTRACT = ' '.join(plain(pathlib.Path(f).read_text()) for f in ('contract.ml', 'readers.ml', 'only_one.ml') if pathlib.Path(f).exists()) if DEFINED else ''
 for file in DEFINED + MIXED:
     m = pathlib.Path(file).stem; M = module(m); said = definitions(pathlib.Path(file).read_text()); all_ = given_in(TREES[m]) if m in TREES and TREES[m].good else []
     asked = set(re.findall(rf'\b{M}\.([a-z_][\w\']*)', CONTRACT)) | {n for n in all_ if f'{M}.{n}' in held}

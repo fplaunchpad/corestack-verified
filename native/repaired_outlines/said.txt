@@ -1,0 +1,818 @@
+The types that the statements reach, 48.
+
+In Area_spec: type corner = { x : Bigint.t; y : Bigint.t; }
+In Area_spec: type fraction = { n : Bigint.t; d : Bigint.t; }
+In Area_spec: type met = { of_key : Bigint.t; amount : fraction; }
+In Asked_form: type question = { fill : Bigint.t; lands : Land_spec.outline option list; }
+In Asked_form: type said = Nothing | Question of question
+In Border_spec: type opened = { wall : wall; from : In_shapes.Cell_spec.item; }
+In Border_spec: type piece =
+    Slanted of opened * In_shapes.Cell_spec.item
+  | Level of In_shapes.Cell_spec.item * In_shapes.Cell_spec.side *
+      In_shapes.Cell_spec.side
+In Border_spec: type wall = { along : In_shapes.Cell_spec.side; north : bool; }
+In Edge_plain: type laid = {
+  edge_ : In_shapes.Shape_spec.edge;
+  at_ : In_shapes.Shape_spec.corner;
+}
+In Edge_plain: type location = In_shapes.Sort_laws.height_spot
+In Edge_spec: type arrow = { from_ : point; to_ : point; }
+In Edge_spec: type point = { px : Area_spec.fraction; py : Area_spec.fraction; }
+In In_shapes__Cell_spec: type item = { above : Bigint.t; below : Bigint.t; of_ : side; }
+In In_shapes__Cell_spec: type side = {
+  low : Bigint.t;
+  high : Bigint.t;
+  cut : Bigint.t;
+  lean : Bigint.t;
+  rise : Bigint.t;
+  of_part : Bigint.t;
+  of_ring : Bigint.t;
+  climbs : Bigint.t;
+  weight : Bigint.t;
+}
+In In_shapes__Shape_spec: type corner = { x : Bigint.t; y : Bigint.t; }
+In In_shapes__Shape_spec: type edge = { a : corner; b : corner; }
+In In_shapes__Shape_spec: type fill = Odd | Round | Side
+In In_shapes__Shape_spec: type outline = part list
+In In_shapes__Shape_spec: type part = ring list
+In In_shapes__Shape_spec: type ring = corner list
+In In_shapes__Sort_laws: type height_spot = {
+  x_ : Bigint.t;
+  y_ : Bigint.t;
+  n_ : {n : Bigint.t | Bigint.(<) (Bigint.of_int 0) n};
+}
+In Land_spec: type outline = part list
+In Land_spec: type part = ring list
+In Land_spec: type ring = Area_spec.corner list
+In Maps_spec: type gap = Ignore | Strict
+In Maps_spec: type maps = {
+  unit_of : Bigint.t;
+  x0 : Bigint.t;
+  y0 : Bigint.t;
+  dx : Bigint.t;
+  dy : Bigint.t;
+  rows : int;
+  cols : int;
+  inside : string;
+  codes : string list;
+  areas : int iarray;
+  years : years;
+  gap : gap;
+  join : Walk_spec.join;
+  least : Bigint.t;
+}
+In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
+In Maps_spec: type years = All | But_last
+In Part_check: type loop = { pieces : Border_spec.piece list; deep : Bigint.t; }
+In Part_check: type loops = { outer : loop; holes : loop list; }
+In Part_plain: type part_ = ring_ list
+In Part_plain: type ring_ = Edge_spec.point list
+In Part_spec: type outcome = Parts of Part_walk.found list | Not_found
+In Part_walk: type answer = {
+  found : found list;
+  heights : In_shapes.Cell_spec.item list;
+}
+In Part_walk: type found = { part : Part_check.loops; places : Bigint.t list; }
+In Program: type place = { from : int; }
+In Refused_laws: type at = { o_ : Bigint.t; p_ : Bigint.t; r_ : Bigint.t; c_ : Bigint.t; }
+In Refused_laws: type tally = {
+  outlines : Bigint.t;
+  parts : Bigint.t;
+  rings : Bigint.t;
+  corners : Bigint.t;
+}
+In Ring_check: type placed = { edges : Edge_spec.arrow list; place : Bigint.t; }
+In Row_check: type marked = {
+  line : Border_spec.opened;
+  upto : In_shapes.Cell_spec.item;
+  tag : tag;
+}
+In Row_check: type tag = {
+  number : Bigint.t;
+  part : Bigint.t;
+  rank : Bigint.t;
+  hole : bool;
+}
+In Sweep_check: type taken = { row : Row_check.marked list; later : Row_check.marked list; }
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Touch_check: type entry = { spot : Edge_spec.point; turn : Bigint.t; }
+In Walk_spec: type join = Side | Corner
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 330. A * has a word without an equation, of which other laws speak.
+
+Answer_plain.outline_at
+Answer_plain.place_from
+Answer_plain.place_of
+Area_spec.divisor
+Area_spec.plus
+Area_spec.reduced
+Area_spec.total
+Area_spec.zero
+Asked_form.asked
+Asked_form.put_lands
+Border_spec.border *
+Border_spec.is_west
+Border_spec.place
+Edge_plain.all_in_order
+Edge_plain.all_lowest
+Edge_plain.begin_at
+Edge_plain.begins_at
+Edge_plain.counted_if
+Edge_plain.edge_at
+Edge_plain.end_at
+Edge_plain.ends_at
+Edge_plain.has_point
+Edge_plain.have_point
+Edge_plain.is_in_shape
+Edge_plain.is_lowest
+Edge_plain.laid_out
+Edge_plain.one_direction
+Edge_plain.same_point
+Edge_plain.spot_of
+Edge_plain.turn_at
+Edge_plain.turns_at
+Edge_plain.whole_of
+Edge_spec.all_joined
+Edge_spec.arrow_of
+Edge_spec.arrows_of
+Edge_spec.each_alone
+Edge_spec.in_order
+Edge_spec.is_less
+Edge_spec.joined
+Edge_spec.joined_by_two
+Edge_spec.joined_in
+Edge_spec.length
+Edge_spec.length_def
+Edge_spec.length_up
+Edge_spec.not_after
+Edge_spec.point_of
+Edge_spec.repaired *
+First_laws.part_from
+First_laws.ring_from
+Given_laws.found_no
+Given_laws.order_of
+Given_laws.place_at
+In_shapes__Cell_spec.before
+In_shapes__Shape_spec.all_edges
+In_shapes__Shape_spec.circling
+In_shapes__Shape_spec.climb
+In_shapes__Shape_spec.corner_times
+In_shapes__Shape_spec.crosses
+In_shapes__Shape_spec.differ
+In_shapes__Shape_spec.direction
+In_shapes__Shape_spec.edges_and
+In_shapes__Shape_spec.holes_sum
+In_shapes__Shape_spec.in_outline
+In_shapes__Shape_spec.in_part
+In_shapes__Shape_spec.in_round
+In_shapes__Shape_spec.is_filled
+In_shapes__Shape_spec.least
+In_shapes__Shape_spec.left
+In_shapes__Shape_spec.most
+In_shapes__Shape_spec.odd_crossed
+In_shapes__Shape_spec.on_edge
+In_shapes__Shape_spec.on_one
+In_shapes__Shape_spec.outline_times
+In_shapes__Shape_spec.part_edges
+In_shapes__Shape_spec.part_times
+In_shapes__Shape_spec.path
+In_shapes__Shape_spec.ring_edges
+In_shapes__Shape_spec.ring_times
+In_shapes__Shape_spec.side_sum
+In_shapes__Shape_spec.still
+In_shapes__Shape_spec.turns
+Kept_laws.corners_in
+Kept_laws.edges_in
+Kept_laws.part_back
+Kept_laws.ring_back
+Kept_laws.shape_back
+Land_spec.in_
+Land_spec.is_place
+Land_spec.land_fits
+Land_spec.land_size
+Land_spec.many *
+Land_spec.part_fits
+Land_spec.part_size
+Land_spec.put_corners
+Land_spec.put_land
+Land_spec.put_outline
+Land_spec.put_parts
+Land_spec.put_rings
+Land_spec.ring_fits
+Maps_spec.code_of
+Maps_spec.total
+Maps_spec.value
+One_spec.each_first
+One_spec.each_second
+One_spec.has_first
+One_spec.has_second
+One_spec.on_outline
+One_spec.same_edge
+One_spec.same_edges
+Part_check.all_deeper
+Part_check.all_in_one
+Part_check.amount
+Part_check.by_height
+Part_check.hole_tag
+Part_check.in_one
+Part_check.in_one_by_two
+Part_check.in_one_in
+Part_check.nested
+Part_check.of_holes
+Part_check.of_parts
+Part_check.one_by_one
+Part_check.one_deeper
+Part_check.outer_tag
+Part_check.right_parts
+Part_check.right_piece
+Part_check.right_pieces
+Part_check.right_rings
+Part_check.starts_first
+Part_check.walls_and
+Part_plain.all_begin_lowest
+Part_plain.all_higher
+Part_plain.begins_lowest
+Part_plain.corner_no
+Part_plain.corners_in
+Part_plain.each_in_order
+Part_plain.first_edges
+Part_plain.first_of_parts
+Part_plain.goes_round_it
+Part_plain.in_right_order
+Part_plain.is_in_part
+Part_plain.is_lower
+Part_plain.none_round
+Part_plain.often
+Part_plain.often_in_all
+Part_plain.often_in_part
+Part_plain.part_in
+Part_plain.part_in_order
+Part_plain.parts_in
+Part_plain.ring_in
+Part_plain.rings_in
+Part_plain.same_edge
+Part_spec.arrows_and
+Part_spec.given_part
+Part_spec.given_parts
+Part_spec.given_ring
+Part_spec.given_rings
+Part_spec.of_all
+Part_spec.of_rings
+Part_spec.parts_from
+Part_spec.parts_given
+Part_spec.parts_of
+Part_spec.parts_only
+Part_spec.passes_all
+Part_spec.pieces_in_order *
+Part_spec.placed_part
+Part_spec.placed_rings
+Part_spec.rings_pass
+Part_spec.same_arrow
+Part_spec.same_arrows
+Part_walk.find_parts *
+Plain.alone
+Plain.gives
+Plain.number_at
+Plain.out
+Plain.size
+Plain.why
+Plain.word_at
+Question_spec.corner_of
+Question_spec.corner_out
+Question_spec.corners_out
+Question_spec.fill_of
+Question_spec.found_out
+Question_spec.outline_out
+Question_spec.part_of
+Question_spec.parts_out
+Question_spec.reply *
+Question_spec.ring_of
+Question_spec.rings_out
+Question_spec.shape_of
+Reading.question_in *
+Refused_laws.bad_way
+Refused_laws.corner_at
+Refused_laws.corners_of
+Refused_laws.is_off
+Refused_laws.long
+Refused_laws.part_corner
+Refused_laws.ring_corner
+Refused_laws.rings_of
+Refused_laws.shape_corner
+Refused_laws.tally_all
+Refused_laws.tally_of
+Refused_laws.tally_shape
+Refused_laws.too_large
+Reply_laws.behind
+Reply_laws.edges_behind
+Reply_laws.order_there
+Reply_laws.said
+Ring_check.all_closed
+Ring_check.all_corners
+Ring_check.closed
+Ring_check.corners_and
+Ring_check.follow
+Ring_check.places
+Ring_check.rings_right
+Round_spec.corners_of
+Round_spec.on_from
+Round_spec.round
+Row_check.east_first
+Row_check.may_enter
+Row_check.ordered
+Row_check.same_tag
+Row_check.walk
+Rule_plain.corner_told
+Rule_plain.corners_from
+Rule_plain.fraction_at
+Rule_plain.given_of
+Rule_plain.how_wide
+Rule_plain.outline_told
+Rule_plain.outlines_told
+Rule_plain.part_told
+Rule_plain.parts_from
+Rule_plain.parts_of
+Rule_plain.parts_told
+Rule_plain.parts_wide
+Rule_plain.reason_of
+Rule_plain.right
+Rule_plain.right_for
+Rule_plain.ring_told
+Rule_plain.ring_wide
+Rule_plain.rings_from
+Rule_plain.rings_wide
+Rule_plain.some_outside
+Rule_plain.things_in
+Rule_plain.why_refused
+Sum_laws.in_some_part
+Sweep_check.begins_from
+Sweep_check.begun
+Sweep_check.by_begin
+Sweep_check.goes_first
+Sweep_check.how_many
+Sweep_check.how_many_def
+Sweep_check.in_time
+Sweep_check.is_empty
+Sweep_check.many_up
+Sweep_check.not_ended
+Sweep_check.put_in
+Sweep_check.right_items
+Sweep_check.sweep
+Sweep_check.without_fault
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Touch_check.all_right
+Touch_check.all_zipped
+Touch_check.entries
+Touch_check.entries_def
+Touch_check.entries_up
+Touch_check.few_touch
+Touch_check.frac_eq
+Touch_check.frac_le
+Touch_check.goes_before
+Touch_check.met_again
+Touch_check.one_spot
+Touch_check.put_in_order
+Touch_check.right_entry
+Touch_check.right_spot
+Touch_check.same_frac
+Touch_check.same_spot
+Touch_check.singles
+Touch_check.spot_first
+Touch_check.strictly
+Touch_check.zipped
+Touch_check.zipped_by_two
+Touch_check.zipped_in
+Walk_spec.at
+Walk_spec.col
+Walk_spec.row
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+Written_laws.at_one_place
+Written_laws.by_place
+
+Those of them that have no equation and no star, 32, with their definitions.
+
+In Area_spec: val plus : fraction -> fraction -> fraction @@ total
+val plus_def :
+  (a : fraction) ->
+  (b : fraction) ->
+  {u : unit
+    | (plus a b) ===
+        (if Bigint.(=) a.n (Bigint.of_int 0)
+         then b
+         else
+           if Bigint.(=) b.n (Bigint.of_int 0)
+           then a
+           else
+             {
+               n = (Bigint.(+) (Bigint.( * ) a.n b.d) (Bigint.( * ) b.n a.d));
+               d = (Bigint.( * ) a.d b.d)
+             } : fraction)}
+  @@ total
+In Area_spec: val total : met list -> fraction @@ total
+val total_def :
+  (l : met list) ->
+  {u : unit
+    | (total l) ===
+        (match l with
+         | [] -> zero ()
+         | m::later -> plus m.amount (total later) : fraction)}
+  @@ total
+In Area_spec: val zero : unit -> fraction @@ total
+val zero_def :
+  (arg : unit) ->
+  {u : unit
+    | (zero arg) ===
+        (match arg with
+         | _ -> { n = (Bigint.of_int 0); d = (Bigint.of_int 1) } : fraction)}
+  @@ total
+In Edge_spec: val length_def :
+  (l : arrow list) ->
+  {u : unit
+    | (length l) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | _::rest -> Bigint.(+) (Bigint.of_int 1) (length rest) : Bigint.t)}
+  @@ total
+In Edge_spec: val length_up :
+  (l : arrow list) -> {u : unit | Bigint.(<=) (Bigint.of_int 0) (length l)}
+  @@ total
+In Given_laws: val found_no : Part_walk.found list -> Bigint.t -> Part_walk.found option @@
+  total
+val found_no_def :
+  (l : Part_walk.found list) ->
+  (k : Bigint.t) ->
+  {u : unit
+    | (found_no l k) ===
+        (match l with
+         | [] -> None
+         | f::rest ->
+             if Bigint.(=) k (Bigint.of_int 0)
+             then Some f
+             else found_no rest (Bigint.(-) k (Bigint.of_int 1)) : Part_walk.found
+                                                                   option)}
+  @@ total
+In Given_laws: val order_of : Part_walk.found list -> Bigint.t -> Bigint.t -> Bigint.t @@
+  total
+val order_of_def :
+  (l : Part_walk.found list) ->
+  (k : Bigint.t) ->
+  (j : Bigint.t) ->
+  {u : unit
+    | (order_of l k j) ===
+        (match found_no l k with
+         | None -> Bigint.of_int 0
+         | Some f -> place_at f.Part_walk.places j : Bigint.t)}
+  @@ total
+In Given_laws: val place_at : Bigint.t list -> Bigint.t -> Bigint.t @@ total
+val place_at_def :
+  (places : Bigint.t list) ->
+  (j : Bigint.t) ->
+  {u : unit
+    | (place_at places j) ===
+        (match places with
+         | [] -> Bigint.of_int 0
+         | i::more ->
+             if Bigint.(=) j (Bigint.of_int 0)
+             then i
+             else place_at more (Bigint.(-) j (Bigint.of_int 1)) : Bigint.t)}
+  @@ total
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
+val total_def :
+  (g : maps) ->
+  (what : what) ->
+  (a : int iarray) ->
+  (b : int) ->
+  (n : int) ->
+  {u : unit
+    | (total g what a b n) ===
+        (if 0 < n
+         then
+           Bigint.(+) (total g what a b (n - 1))
+             (if (Walk_spec.at a (n - 1)) = b
+              then value g what (n - 1)
+              else Bigint.of_int 0)
+         else Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
+val value_def :
+  (g : maps) ->
+  (what : what) ->
+  (i : int) ->
+  {u : unit
+    | (value g what i) ===
+        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
+         let c = Bigint.of_int (Walk_spec.col g.cols i) in
+         match what with
+         | Number -> Bigint.of_int 1
+         | Rows -> r
+         | Columns -> c
+         | Areas ->
+             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
+         | East ->
+             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
+                     (Bigint.of_int 1)) g.dx)
+         | North ->
+             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
+               (Bigint.( * )
+                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
+                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
+  @@ total
+In Plain: val number_at : Word_spec.word list -> Bigint.t -> Bigint.t @@ total
+val number_at_def :
+  (l : Word_spec.word list) ->
+  (i : Bigint.t) ->
+  {u : unit
+    | (number_at l i) ===
+        (match word_at l i with
+         | Word_spec.Word (Some v) -> v
+         | _ -> Bigint.of_int 0 : Bigint.t)}
+  @@ total
+In Plain: val why : Word_spec.word list -> Bigint.t -> Bigint.t @@ total
+val why_def :
+  (l : Word_spec.word list) ->
+  (p : Bigint.t) ->
+  {u : unit
+    | (why l p) === (number_at l (Bigint.(+) p (Bigint.of_int 1)) : Bigint.t)}
+  @@ total
+In Plain: val word_at : Word_spec.word list -> Bigint.t -> Word_spec.word @@ total
+val word_at_def :
+  (l : Word_spec.word list) ->
+  (i : Bigint.t) ->
+  {u : unit
+    | (word_at l i) ===
+        (match l with
+         | [] -> Word_spec.Odd
+         | w::rest ->
+             if Bigint.(<=) i (Bigint.of_int 0)
+             then w
+             else word_at rest (Bigint.(-) i (Bigint.of_int 1)) : Word_spec.word)}
+  @@ total
+In Question_spec: val corner_out :
+  Edge_spec.point -> Bigint.t option list -> Bigint.t option list @@ total
+val corner_out_def :
+  (p : Edge_spec.point) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (corner_out p l) === ((Some ((p.Edge_spec.px).Area_spec.n)) ::
+        (Some ((p.Edge_spec.px).Area_spec.d)) ::
+        (Some ((p.Edge_spec.py).Area_spec.n)) ::
+        (Some ((p.Edge_spec.py).Area_spec.d)) :: l : Bigint.t option list)}
+  @@ total
+In Question_spec: val corners_out :
+  Part_plain.ring_ -> Bigint.t option list -> Bigint.t option list @@ total
+val corners_out_def :
+  (r : Part_plain.ring_) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (corners_out r l) ===
+        (match r with | [] -> l | p::s -> corner_out p (corners_out s l) :
+        Bigint.t option list)}
+  @@ total
+In Question_spec: val found_out :
+  Part_plain.part_ list option ->
+  Bigint.t option list -> Bigint.t option list @@ total
+val found_out_def :
+  (found : Part_plain.part_ list option) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (found_out found l) ===
+        (match found with
+         | None -> (Some (Bigint.of_int 3)) :: (Some (Bigint.of_int 0)) :: l
+         | Some k ->
+             (Some
+                ((match k with | [] -> Bigint.of_int 2 | _ -> Bigint.of_int 0)))
+             :: (Some (Part_plain.parts_in k)) :: (parts_out k l) : Bigint.t
+                                                                    option
+                                                                    list)}
+  @@ total
+In Question_spec: val outline_out :
+  In_shapes.Shape_spec.fill ->
+  Land_spec.outline option -> Bigint.t option list -> Bigint.t option list @@
+  total
+val outline_out_def :
+  (fill : In_shapes.Shape_spec.fill) ->
+  (o' : Land_spec.outline option) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (outline_out fill o' l) ===
+        (match o' with
+         | None -> (Some (Bigint.of_int 1)) :: (Some (Bigint.of_int 0)) :: l
+         | Some o -> found_out (Part_spec.parts_given fill (shape_of o)) l :
+        Bigint.t option list)}
+  @@ total
+In Question_spec: val parts_out :
+  Part_plain.part_ list -> Bigint.t option list -> Bigint.t option list @@
+  total
+val parts_out_def :
+  (k : Part_plain.part_ list) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (parts_out k l) ===
+        (match k with
+         | [] -> l
+         | p::s -> (Some (Part_plain.rings_in p)) ::
+             (rings_out p (parts_out s l)) : Bigint.t option list)}
+  @@ total
+In Question_spec: val rings_out :
+  Part_plain.part_ -> Bigint.t option list -> Bigint.t option list @@ total
+val rings_out_def :
+  (p : Part_plain.part_) ->
+  (l : Bigint.t option list) ->
+  {u : unit
+    | (rings_out p l) ===
+        (match p with
+         | [] -> l
+         | r::s -> (Some (Part_plain.corners_in r)) ::
+             (corners_out r (rings_out s l)) : Bigint.t option list)}
+  @@ total
+In Reply_laws: val behind :
+  (q : Asked_form.question) ->
+  (i : {i : Bigint.t | Bigint.(<=) (Bigint.of_int 1) i}) ->
+  (o : {o : Land_spec.outline
+         | (Answer_plain.outline_at q.Asked_form.lands i) === (Some (Some o))}) ->
+  (l : {l : Part_plain.part_ list | said q i l}) ->
+  {a : Part_walk.answer
+    | (Part_spec.passes_all (edges_behind q.Asked_form.fill o) a) &&
+        (((Part_spec.given_parts a.Part_walk.found) === l) &&
+           (match l with | [] -> false | _::_ -> true))}
+  @@ total
+In Reply_laws: val edges_behind : Bigint.t -> Land_spec.outline -> Edge_spec.arrow list @@
+  total
+val edges_behind_def :
+  (fill : Bigint.t) ->
+  (o : Land_spec.outline) ->
+  {u : unit
+    | (edges_behind fill o) ===
+        (Edge_spec.repaired (Question_spec.fill_of fill)
+           (Question_spec.shape_of o) : Edge_spec.arrow list)}
+  @@ total
+In Reply_laws: val order_there :
+  (q : Asked_form.question) ->
+  (i : {i : Bigint.t | Bigint.(<=) (Bigint.of_int 1) i}) ->
+  (o : {o : Land_spec.outline
+         | (Answer_plain.outline_at q.Asked_form.lands i) === (Some (Some o))}) ->
+  (l : {l : Part_plain.part_ list | said q i l}) ->
+  (k : Bigint.t) ->
+  (j : Bigint.t) ->
+  {n : Bigint.t
+    | Bigint.(=) n (Given_laws.order_of (behind q i o l).Part_walk.found k j)}
+  @@ total
+In Sweep_check: val how_many : Row_check.marked list -> Bigint.t @@ total
+val how_many_def :
+  (l : Row_check.marked list) ->
+  {u : unit
+    | (how_many l) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | _::rest -> Bigint.(+) (Bigint.of_int 1) (how_many rest) :
+        Bigint.t)}
+  @@ total
+In Sweep_check: val how_many_def :
+  (l : Row_check.marked list) ->
+  {u : unit
+    | (how_many l) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | _::rest -> Bigint.(+) (Bigint.of_int 1) (how_many rest) :
+        Bigint.t)}
+  @@ total
+In Sweep_check: val many_up :
+  (l : Row_check.marked list) ->
+  {u : unit | Bigint.(<=) (Bigint.of_int 0) (how_many l)} @@ total
+In Touch_check: val entries : entry list -> Bigint.t @@ total
+val entries_def :
+  (l : entry list) ->
+  {u : unit
+    | (entries l) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | _::rest -> Bigint.(+) (Bigint.of_int 1) (entries rest) : Bigint.t)}
+  @@ total
+In Touch_check: val entries_def :
+  (l : entry list) ->
+  {u : unit
+    | (entries l) ===
+        (match l with
+         | [] -> Bigint.of_int 0
+         | _::rest -> Bigint.(+) (Bigint.of_int 1) (entries rest) : Bigint.t)}
+  @@ total
+In Touch_check: val entries_up :
+  (l : entry list) -> {u : unit | Bigint.(<=) (Bigint.of_int 0) (entries l)}
+  @@ total
+In Walk_spec: val at : int iarray -> int -> int @@ total
+val at_def :
+  (a : int iarray) ->
+  (i : int) ->
+  {u : unit
+    | (at a i) ===
+        (if (0 <= i) && (i < (Iarray.length a))
+         then
+           let (j : int) = (i : int) in
+           let (v : int) = (Iarray.Refined.get a j : int) in v
+         else (-1))}
+  @@ total
+In Walk_spec: val col : int -> int -> int @@ total
+val col_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (col w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.rem i d
+         else 0)}
+  @@ total
+In Walk_spec: val row : int -> int -> int @@ total
+val row_def :
+  (w : int) ->
+  (i : int) ->
+  {u : unit
+    | (row w i) ===
+        (if 0 < w
+         then let (d : int) = (w : int) in Int.Refined.div i d
+         else 0)}
+  @@ total
+
+What they take from the libraries, 23.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.Refined.get
+Iarray.length
+Int.Refined.div
+Int.Refined.rem
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 156cfa60f93dc2863de96c3e6ae257d73019dec1cf4abb64927197d10230f8ba
+the types of readers.ml: e8843e8c261ea5b6738ef5248183f4030da6b07dfe3737b7e4e43ffe5599f0c9
+the types of whole.ml: 9c7bcc2c982af9d220044f6611647c16c8b4cc1cef2908cef55b8cd88f3b101f
+the types of only_one.ml: 612b2903949c4f46a1bed2643aed782282e5f835bf92f362c62980b1015fda47
+the types of premises.ml: d4011d0fc53cfccfec49b1dab9fb4b6ae4abcabb33d76f884c58cc62ba4954a2
+the types of words.ml: 00e0cba00fdf7aa0275b46adb3606a65556d901ace1d0375507909fad5052560
+the types of letters.ml: 78d4b5cafb0b785b84d00d9cbee274afa2ab3d1aaf9a3624ee78cb67760ded6f
+the definitions of the words: ae9d30164ef3baed6092537cf8efddb82bc545fa127e6c59590eaffcb5d5cae5

@@ -67,11 +67,11 @@ It had four steps. (a) and the end of (c) are right as they stand. The others ar
 
 The sentence in the rule, "the order of condition 9 can be taken with the outer ring first", is right, and its reason is the forest.
 
-## In Lean
+## With a prover
 
-Neither the polygon with its two sides nor Euler's formula for drawings is in the Mathlib that this repository has (searched by name, 31 December 2026). So:
+That conditions 1 to 4 leave one list of edges is proved in Vox (`one_list_of_edges` in [native/repaired_outlines](../../../native/repaired_outlines/README.md#one-list-only)), and nothing of A, B and C is. Neither the polygon with its two sides nor Euler's formula for drawings is in the Mathlib that this repository has (searched by name, 31 December 2026). So:
 
-- **B in full** needs known 2 in part, and only the easy half of Euler: that a new edge cuts at most one face in two, and none when it closes no circle. The turns come from condition 7. It would be a project of its own, larger than `one_list`, which stays with points beside points and never speaks of "in one piece".
+- **B in full** needs known 2 in part, and only the easy half of Euler: that a new edge cuts at most one face in two, and none when it closes no circle. The turns come from condition 7. It would be a project of its own, larger than `one_list_of_edges`, which stays with points beside points and never speaks of "in one piece".
 - **A, or that the walk always succeeds**, needs all of known 2, both halves of Euler, that rings lie one in the other, and then the program step by step. It is the larger of the two.
 - **A smaller statement that is worth it**: step 3 of B by itself. "When two answers divide the edges among the parts in the same way, they are the same answer." It speaks of finite lists only, of no plane, and it is the part of B at which a slip would be easiest.
 

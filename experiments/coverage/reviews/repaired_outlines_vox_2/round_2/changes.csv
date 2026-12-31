@@ -1,0 +1,42 @@
+number,change,refused by,when said.txt is kept anew,note
+s01,lists of at most 8 things; primed name,marks.py and said.py,refused,said.txt has the type in full
+s02,the same with an ordinary name,marks.py and said.py,refused,
+s03,the same; one_spec.ml as a shared file,marks.py in build.sh,refused,
+s04,a type with a condition and a primed name,marks.py,refused,no statement reaches it
+s05,another name for a conditioned type of a shared file,marks.py,refused,no statement reaches it
+s06,the record by another name of its module,marks.py and said.py,refused,
+s07,the record by its own name,marks.py and said.py,refused,
+s08,the record without a type,marks.py and said.py,refused,
+s09,a type that is the record,marks.py,refused,
+s10,a record with the record in it,marks.py,refused,
+s11,a false part in the record,the proofs,refused,
+s12,a word of told_laws.ml without an equation,said.py,refused,
+s13,a word of edge_spec.ml without an equation,marks.py and said.py,refused,
+s14,no point is on a line; equation too,said.py,passes,wanted: a reader has to see it
+s15,same edges when the first list has five; equation too,said.py,passes,two checksums are all that changes in said.txt
+s16,only_one.ml has a same_edges of its own that is not used,said.py,passes,only a checksum changes
+s17,a sign || with [@def],the compiler,refused,
+s18,proofs are not checked,marks.py,refused,
+s19,the first law is not marked total,passes,passes,harmless: the compiler finds that it is
+t01,condition 1 at points of lines in one law,marks.py and said.py,refused,
+t02,one list for odd alone,said.py,passes,only a checksum changes in said.txt
+t03,edges never meet in one law,marks.py and said.py,refused,
+t04,no corner is straight,the proofs,refused,
+t05,inside is not said,said.py,passes,only a checksum changes in said.txt
+t06,a law is left out,marks.py and said.py,refused,
+t07,all examples are left out,said.py,passes,only a checksum changes in said.txt
+t08,one_spec.ml needs no equations and one goes,said.py,refused,
+a01,reply_laws.ml: a sign && of its own in front of behind,said.py,passes,refused only because the compiler prints this place in another way; with plain arguments it prints both alike (printed/q1.ml and q2.ml)
+a02,a word of told_laws.ml with the equation w k === (w k),said.py,passes the build with ONLY=proof,said.txt gets the name of the word alone and not its definition
+a03,the same word without [@def],said.py,refused,
+a04,the same in readers.ml,said.py,passes,said.txt shows the word without a definition
+a05,point is given behind arrow with and,said.py,refused,the word [and] is not read; it ends in an error
+a06,only_one.ml is not given to said.py,said.py,passes,its line goes
+a07,on_outline is among the words with a star and false,said.py,passes,the star shows it
+a08,a word with a true equation that does not say what it is,said.py,passes,as a02
+a09,a type with a sign in front of its parameter and a condition,the compiler,refused,
+a10,one_spec.ml has a not of its own,the proofs,refused,
+a11,no marks for total in the premises of one law,marks.py and said.py,refused,the compiler prints the mark
+a12,arrow is a second name of a type with the same parts,said.py,passes,both types are shown
+a13,a record with such a sign and a condition,marks.py,refused,the compiler prints it without the sign
+a14,a part of arrow by a type with such a sign,said.py,passes,the type is shown

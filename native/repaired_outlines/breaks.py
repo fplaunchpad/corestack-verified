@@ -14,7 +14,9 @@ WHOLE: those of everywhere.py. They are made in the words of the laws too, and a
 with a counterexample.
 MODEL: in model.py alone, as if all texts had the mistake. An answer by hand has to find it.
 SECOND: a wrong program for the parts: the walk of ours, or parts.py of the other author. against_reference.py has to find it. RUN: in run.ml, which is not proved. runner_test.py has to find it.
-LEAN: those of lean/mistakes.py, which lean/check.py has to refuse. These run at the end, one at a time, and need the known Lean.
+ONLY: in the proof that no other edges meet the four conditions, or in a word or a condition of it. A proof of that has to fail.
+READ: in the statements or in a type or a word of one, so that they say less, or could. All proofs hold. marks.py or said.py has to refuse it with the words that are given.
+SAID: in the results of the same proof, which then say less. All proofs of the files hold, and the law of only_one.ml that is named has to fail.
 BUILD: a step on trust, a law that is emptied, so that build.sh has to need it, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as JOBS says. Each text to change has to be in its file exactly once,
@@ -26,11 +28,12 @@ here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = na
 sys.path.insert(0, str(here)); import everywhere
 os.environ.setdefault('VOX', str(native.parent / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
 for name in ('VOX_VERIFY_CACHE', 'OCAMLPARAM'): os.environ.pop(name, None)
+SINGLE = ['near_laws', 'alike_laws', 'neat_laws', 'scale_laws', 'one_laws', 'only_laws', 'told_laws', 'needed_laws']  # that no other edges meet the conditions: for ONLY and SAID alone
 ORDER = (here / 'order.txt').read_text().split(); GROUPS = sorted({l.split(':')[0] for l in ORDER if ':' in l})
 def named(l):
     """The name under which a line of order.txt is compiled."""
     m = l.split('/')[-1]; return f'i{l.split(":")[0][1:]}__{m[0].upper()}{m[1:]}' if ':' in l else m
-ALL = [n for l in ORDER if (n := named(l)) not in ('worked_parts', 'worked_laws')]; WORKED = ['worked_parts', 'worked_laws']; GROUP = {named(l): l.split(':')[0] for l in ORDER if ':' in l}; PLACE = {named(l): l.split(':')[-1] for l in ORDER}
+ALL = [n for l in ORDER if (n := named(l)) not in ('worked_parts', 'worked_laws', *SINGLE)]; WORKED = ['worked_parts', 'worked_laws']; GROUP = {named(l): l.split(':')[0] for l in ORDER if ':' in l}; PLACE = {named(l): l.split(':')[-1] for l in ORDER}
 SOURCE = {x: native / f'{f}.ml' if '/' in f else here / f'{f}.ml' for x, f in PLACE.items() if not f.startswith('vox/')} | {'run': here / 'run.ml'}
 TEXT = {k: f.read_text() for k, f in SOURCE.items()}
 def of(file): return lambda a, b: [(file, a, b)]
@@ -59,7 +62,7 @@ LOOSE = {'any reason': pl('gives a i (reason_of fill o) && ', ''), 'any parts': 
  'any longitude of a corner': pl('fraction_at a i p.px && ', ''), 'any latitude of a corner': pl(' && fraction_at a (i + 2Z) p.py', ''), 'any refusal': pl('if why <> 0Z then alone a why', 'if why <> 0Z then alone a 11Z || alone a 12Z || alone a 13Z'), 'nothing in front': pl('gives a 0Z 0Z && outlines_told', 'outlines_told')}
 WORDS = {'an edge counts when it only touches the height': ep('if crosses l.edge_ l.at_.x l.at_.y then', 'if crosses l.edge_ l.at_.x l.at_.y || l.edge_.a.y = l.at_.y then'), 'no edge counts': ep('if crosses l.edge_ l.at_.x l.at_.y then climb l.edge_ else 0Z', '0Z'), 'an edge that goes south counts as one that goes north': ep('then climb l.edge_ else 0Z', 'then 1Z else 0Z'), 'only the first edge counts': ep('turn_at a w + turns_at rest w', 'turn_at a w'), 'no edge begins': ep('same_point l.edge_.a l.at_', 'false'), 'no edge ends': ep('same_point l.edge_.b l.at_', 'false'), 'an edge begins where the longitude is its own': ep('let[@def transparent] same_point (c : corner) (d : corner) : bool = c.x = d.x && c.y = d.y', 'let[@def transparent] same_point (c : corner) (d : corner) : bool = c.x = d.x'),
  'no edge has a point': ep('on_edge l.edge_ l.at_.x l.at_.y', 'false'), 'an edge has only its ends': ep('on_edge l.edge_ l.at_.x l.at_.y', 'same_point l.edge_.a l.at_ || same_point l.edge_.b l.at_'), 'there is no edge': ep('if i = 0Z then Some a else edge_at rest (i - 1Z)', 'edge_at rest (i - 1Z)'), 'no two edges are in one direction': ep('(e.b.x - e.a.x) * (f.b.y - f.a.y) = (e.b.y - e.a.y) * (f.b.x - f.a.x)', 'false'), 'a point is in the outline as it is for odd': ep('is_filled fill (outline_times', 'is_filled Odd (outline_times'), 'the outline is not taken n times': ep('(outline_times w.Sort_laws.n_ o)', 'o'),
- 'any fraction is in lowest terms': ep(' && Area_spec.divisor (if f.Area_spec.n < 0Z then 0Z - f.Area_spec.n else f.Area_spec.n) f.Area_spec.d = 1Z', ''), 'a number below 0 below the line': ep('0Z < f.Area_spec.d && Area_spec', 'Area_spec'), 'only the first edge is in lowest terms': ep(' && all_lowest rest', ''), 'any order': ep('(match rest with [] -> true | b :: _ -> not_after a b) && ', ''), 'a number below the line is 1': ep('if 0Z < d then d else 1Z', '1Z'), 'the point is not taken as often as the edge': ep('at_ = { x = w.Sort_laws.x_ * (i * j)', 'at_ = { x = w.Sort_laws.x_ * i'), 'an outline is the one before it': ap('if i = 1Z then Some o else', 'if i <= 2Z then Some o else'), 'the place of an outline': ap('(p + how_wide fill o)', '(p + 2Z)')}
+ 'any fraction is in lowest terms': ep(' && Area_spec.divisor (if f.Area_spec.n < 0Z then 0Z - f.Area_spec.n else f.Area_spec.n) f.Area_spec.d = 1Z', ''), 'a number below 0 below the line': ep('0Z < f.Area_spec.d && Area_spec', 'Area_spec'), 'only the first edge is in lowest terms': ep(' && all_lowest rest', ''), 'any order': ep('(match rest with [] -> true | b :: _ -> not_after a b) && ', ''), 'a number below the line is 1': ep('if 0Z < d then d else 1Z', '1Z'), 'the point is not taken as often as the edge': ep('at_ = { x = w.Sort_laws.x_ * (i * j)', 'at_ = { x = w.Sort_laws.x_ * i'), 'an outline is the one before it': ap('if i = 1Z then Some o else', 'if i <= 2Z then Some o else'), 'the place of an outline': ap('(p + how_wide fill o)', '(p + 2Z)'), 'a number below 1 below the line is read as its opposite': ep('if 0Z < d then d else 1Z', 'if 0Z < d then d else if d < 0Z then 0Z - d else 1Z')}
 # A condition more, or another meaning, in the definition and in the second statement.
 def refused(x, y): return q('else if not (many q.lands <= 1_000_000Z', f'else if {x} then 12Z else if not (many q.lands <= 1_000_000Z') + pl('else if 1_000_000Z < many q.lands', f'else if {y} then 12Z else if 1_000_000Z < many q.lands')
 def shape(t): return q('let[@def] rec shape_of (o : outline)', t[0]) + ([] if len(t) == 1 else q(*t[1]))
@@ -152,15 +155,92 @@ SECOND = {'the farthest turn, beside the other program': WALK['the farthest turn
 run = of('run')
 RUN = {'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'),
  'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->'), 'a full disk is not seen': run('close_out ch;', 'close_out_noerr ch;'), 'the last line is left out': run('Buffer.add_char b (Char.chr v)) t; go later in', 'Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 100_000 then go later in')}
-D = 'native/repaired_outlines/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'breaks.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'; EXTRA = '\nlet[@def] extra (b : t) : bool = b = 0Z\n'
+# That no other edges meet the four conditions: first in the conditions as the proofs carry them, then in the words, in the results and in the steps.
+ol, os_, tl_, nl = map(of, ('one_laws', 'one_spec', 'told_laws', 'needed_laws'))
+TURNS = 'turns_at list_ w = counted_if (is_in_shape way_ shape w)'; ASKED = 'not (on_outline shape w) && have_point list_ w = 0Z'; ENDS = '(begins_at a w || ends_at a w) && (begins_at b w || ends_at b w)'; BENT = 'begin_at list_ w = 1Z && end_at list_ w = 1Z'; ANY = '{u : unit | true}'
+def told(a, b):
+    """The same change for the list of the proofs, and for each list of told_laws.ml."""
+    c = [('one_laws', a, b)]
+    for l in 'kl': c += [('told_laws', *(re.sub(r'\bway_\b', 'fill', re.sub(r'\bshape\b', 'o', re.sub(r'\blist_\b', l, x))) for x in (a, b)), 'every')]
+    return c
+SET = TEXT['told_laws'].split('let (one_set_told @ total)')[1].split('let (one_list_told @ total)')[0]  # what is said of two lists, and its proof
+def of_set(a, b):
+    if SET.count(a) != 1: sys.exit(f'{SET.count(a)} times in one_set_told: {a[:80]}')
+    return [('told_laws', SET, SET.replace(a, b))]
+ONLY = {'condition 1 is dropped': ol(f'{{u : unit | {TURNS}}}', ANY), 'condition 1 without the direction': ol(TURNS, '(turns_at list_ w <> 0Z) === is_in_shape way_ shape w'), 'condition 1 with -1 for a point inside': ol(TURNS, 'turns_at list_ w = 0Z - counted_if (is_in_shape way_ shape w)'),
+ 'condition 1 only where a point is a whole number': ol(ASKED, f'w.Sort_laws.n_ = 1Z && {ASKED}'), 'condition 1 not at height 0': ol(ASKED, f'{ASKED} && w.Sort_laws.y_ <> 0Z'), 'condition 1 for the way Odd alone': ol(ASKED, f'way_ === Odd && {ASKED}'),
+ 'condition 1 at every point, for the proofs alone': ol(f'(w : {{w : location | {ASKED}}}) -> {{u : unit | turns_at', '(w : location) -> {u : unit | turns_at'), 'condition 1 at the points of the edges too, for the proofs alone': ol(ASKED, 'not (on_outline shape w)'),
+ 'condition 2 is dropped': ol('{u : unit | begin_at list_ w = end_at list_ w}', ANY), 'condition 2 says only that one ends where one begins': ol('{u : unit | begin_at list_ w = end_at list_ w}', '{u : unit | begin_at list_ w = 0Z || 1Z <= end_at list_ w}'), 'condition 2 on no edge of the outline only': ol('begin_and_end : ((w : location) ->', 'begin_and_end : ((w : {w : location | not (on_outline shape w)}) ->'),
+ 'condition 3 is dropped for the points': ol(f'{{u : unit | {ENDS}}}', ANY), 'condition 3 for one of the two edges': ol(ENDS, '(begins_at a w || ends_at a w) || (begins_at b w || ends_at b w)'), 'condition 3 for i below j alone': ol('two_apart : ((w : location) -> (i : t) -> (j : {j : t | i <> j})', 'two_apart : ((w : location) -> (i : t) -> (j : {j : t | i < j})'), 'condition 3 for neighbours alone': ol('two_apart : ((w : location) -> (i : t) -> (j : {j : t | i <> j})', 'two_apart : ((w : location) -> (i : t) -> (j : {j : t | j = i + 1Z || i = j + 1Z})'),
+ 'condition 3 lets an edge have no length': ol('{u : unit | not (begins_at a w && ends_at a w)}) @@ total', '{u : unit | true}) @@ total'), 'condition 3, the length of the first edge alone': ol('has_length : ((w : location) -> (i : t) ->', 'has_length : ((w : location) -> (i : {i : t | i = 0Z}) ->'),
+ 'condition 4 is dropped': ol('{u : unit | not (one_direction a b)}) @@ total', '{u : unit | true}) @@ total'), 'condition 4 where two edges begin': ol('{w : location | begin_at list_ w = 1Z', '{w : location | begin_at list_ w = 2Z'), 'condition 4 at each corner, for the proofs alone': ol(f'(w : {{w : location | {BENT}}})', '(w : location)'), 'condition 4 where any number begin, for the proofs alone': ol(BENT, 'end_at list_ w = 1Z'),
+ 'condition 4 at each corner, for all alike': told(f'bent_ : ((w : {{w : location | {BENT}}})', 'bent_ : ((w : location)')[:1] + [('told_laws', f'(w : {{w : location | begin_at {l} w = 1Z && end_at {l} w = 1Z}})', '(w : location)', 'every') for l in 'kl'], 'condition 4 where any number begin, for all alike': told(BENT, 'end_at list_ w = 1Z'), 'condition 2 with one edge at most, for all alike': told('{u : unit | begin_at list_ w = end_at list_ w}', '{u : unit | begin_at list_ w = end_at list_ w && begin_at list_ w <= 1Z}'),
+ 'condition 3 only where one ends and one begins, for all alike': [(f, ENDS, '((begins_at a w && ends_at b w) || (ends_at a w && begins_at b w))', 'every') for f in ('one_laws', 'told_laws')], 'condition 1 at heights above 0, for all alike': told(ASKED, f'{ASKED} && 0Z < w.Sort_laws.y_'),
+ 'lowest terms are not asked': os_('all_lowest l && all_in_order l', 'all_in_order l'), 'the order is not asked': os_('all_lowest l && all_in_order l', 'all_lowest l'), 'the edges of the other list go the other way': os_('begins_at a (spot_of b.from_) && ends_at a (spot_of b.to_)', 'begins_at a (spot_of b.to_) && ends_at a (spot_of b.from_)'), 'an edge is the same when it begins at the same point': os_('begins_at a (spot_of b.from_) && ends_at a (spot_of b.to_)', 'begins_at a (spot_of b.from_)'), 'the edges of the first list alone': os_('each_second k l && each_first k l', 'each_second k l'),
+ 'two outlines': ol('let (one_set @ total) (k : meets) (l : {l : meets | l.way_ === k.way_ && l.shape === k.shape})', 'let (one_set @ total) (k : meets) (l : {l : meets | l.way_ === k.way_})'), 'the second list is in the other order': ol('(l : {l : arrow list | all_lowest l && all_in_order l}) (even', '(l : {l : arrow list | all_lowest l && all_in_order (List.rev l)}) (even'), 'a point inside, for no edge too': ol('let (point_inside @ total) (k : {k : meets | match k.list_ with [] -> false | _ -> true})', 'let (point_inside @ total) (k : meets)'),
+ 'the point of an outline without an edge': tl_('(l : {l : arrow list | match l with [] -> false | _ -> true})', '(l : arrow list)'), 'the list of the program without an order': [('told_laws', '(l : {l : arrow list | all_lowest l && all_in_order l})', '(l : {l : arrow list | all_lowest l})', 'every')], 'a premise of the second list is of the first one': of_set('{u : unit | begin_at l w = end_at l w}', '{u : unit | begin_at k w = end_at k w}'),
+ 'the order does not look at the last number': e('else not (is_less s.px r.px)', 'else true'), 'an edge that goes south counts 1': ep('if crosses l.edge_ l.at_.x l.at_.y then climb l.edge_ else 0Z', 'if crosses l.edge_ l.at_.x l.at_.y then 1Z else 0Z'), 'each point of the line is on the edge': ep('on_edge l.edge_ l.at_.x l.at_.y', 'left l.edge_ l.at_.x l.at_.y = 0Z'), 'edges have numbers from 1 on': ep('if i = 0Z then Some a else edge_at rest (i - 1Z)', 'if i = 1Z then Some a else edge_at rest (i - 1Z)'), 'an edge is without its first point': ep('on_edge l.edge_ l.at_.x l.at_.y', 'on_edge l.edge_ l.at_.x l.at_.y && not (same_point l.edge_.a l.at_)'),
+ 'a number below 0 below the line, in lowest terms': ep('0Z < f.Area_spec.d && Area_spec.divisor', 'f.Area_spec.d <> 0Z && Area_spec.divisor'), 'two directions are one only when they do not face each other': ep('(e.b.x - e.a.x) * (f.b.y - f.a.y) = (e.b.y - e.a.y) * (f.b.x - f.a.x)', '(e.b.x - e.a.x) * (f.b.y - f.a.y) = (e.b.y - e.a.y) * (f.b.x - f.a.x) && 0Z < (e.b.x - e.a.x) * (f.b.x - f.a.x) + (e.b.y - e.a.y) * (f.b.y - f.a.y)'),
+ 'what leaves a corner has the other sign': [('near_laws', 'before d p e.b then 1Z else', 'before d p e.b then -1Z else')], 'the step is not small enough': [('alike_laws', 'let m = 2Z + size d.x + size d.y + bulk k d + bulk l d + bulk g d in', 'let m = 2Z + size d.x + size d.y + bulk k d + bulk l d in')],
+ 'the parted side runs back': nl('(u : unit) : arrow list = [ edge 0Z 0Z 1Z 0Z; edge 1Z 0Z 2Z 0Z;', '(u : unit) : arrow list = [ edge 1Z 0Z 0Z 0Z; edge 1Z 0Z 2Z 0Z;'), 'the hole is at the side': nl('at_ 0Z 3Z ]; [ at_ 1Z 1Z; at_ 2Z 1Z; at_ 2Z 2Z; at_ 1Z 2Z ] ] ]', 'at_ 0Z 3Z ]; [ at_ 0Z 1Z; at_ 2Z 1Z; at_ 2Z 2Z; at_ 1Z 2Z ] ] ]')}
+# What a law of a file says is changed, and its proof holds. Each has the law of only_one.ml that has to fail.
+def emptied(law): t = TEXT['needed_laws']; i = t.index(f'let ({law} @ total)'); i = t.index('{u : unit | ', t.index(') : {u : unit | ', i)); return [('needed_laws', t[t.index(f'let ({law} @ total)'):t.index('\n', i)], t[t.index(f'let ({law} @ total)'):i] + ANY + ' =')]
+def gone(law): return nl(f'let ({law} @ total)', f'let ({law}_ @ total)')
+SAID = {('one_set_of_edges', 'condition 1 is asked at every point'): told(f'(w : {{w : location | {ASKED}}})', '(w : location)'), ('one_set_of_edges', 'condition 1 is asked at the points of the edges too'): told(ASKED, 'not (on_outline shape w)'),
+ ('one_set_of_edges', 'no two edges have a point in common'): of_set("""(a : {a : arrow | edge_at k i === Some a && has_point a w}) -> (b : {b : arrow | edge_at k j === Some b && has_point b w}) ->
+      {u : unit | (begins_at a w || ends_at a w) && (begins_at b w || ends_at b w)}""", """(a : {a : arrow | edge_at k i === Some a && has_point a w}) -> (b : {b : arrow | edge_at k j === Some b && has_point b w}) ->
+      {u : unit | false}"""),
+ ('one_set_of_edges', 'the first list has an edge'): of_set('(k : arrow list) (l : arrow list)', '(k : {k : arrow list | match k with [] -> false | _ -> true}) (l : arrow list)'), ('one_set_of_edges', 'two lists for one way alone'): of_set('(fill : fill) (o : outline)', '(fill : {f : fill | f === Odd}) (o : outline)'),
+ ('one_set_of_edges', 'the result is the same as itself'): of_set(': {u : unit | same_edges k l} =', ': {u : unit | same_edges k l === same_edges k l} ='), ('an_edge_has_a_point_inside', 'the point does not have to be inside'): tl_(': {w : location | not (on_outline o w) && is_in_shape fill o w} =', ': {w : location | not (on_outline o w)} ='),
+ ('no_ends_turns_told', 'condition 1 says nothing of the list without condition 2'): emptied('no_ends_turns_told'), ('not_apart_bent', 'condition 4 says nothing of the list without condition 3'): emptied('not_apart_bent'), ('not_bent_turns_told', 'condition 1 says nothing of the list without condition 4'): emptied('not_bent_turns_told'),
+ ('no_ends_has_length', 'a condition of the list without condition 2 is gone'): gone('no_ends_has_length')}
+GONE = ('no_ends_has_length', 'a condition of the list without condition 2 is gone')  # the one law that is not there: its name is unknown
+# What only a reader could see: the statements are weaker, or a type or a word of them has another meaning, and all proofs hold. A change is made in a file, in one that build.sh writes, or in
+# CALLS, the part of build.sh that calls marks.py and said.py. SHARED takes a file for one of another folder. In KEEP the text said.txt is kept anew, as by one who does not read it.
+ORDER_OWN = [named(l) for l in ORDER if not l.startswith('vox/')]
+GIVEN = {x: (built / f'{x}.ml').read_text() for x in ('contract', 'readers', 'whole', 'only_one', 'words', 'letters', 'premises') if (built / f'{x}.ml').exists()}
+if len(GIVEN) < 7: sys.exit('run build.sh first')
+def upto(n, v): return 'true' if n < 0 else f'(match {v} with [] -> true | _ :: r{n} -> {upto(n - 1, f"r{n}") if n else "false"})'
+SHORT = lambda v: f"\ntype 'a list = {{{v} : 'a Stdlib.List.t | {upto(8, v)}}}\n"
+FULL = [(f, x + ' list', x + ' Stdlib.List.t', 'every') for f in ('one_laws', 'only_laws', 'told_laws', 'needed_laws') for x in ('arrow', 'edge', 'corner') if x + ' list' in TEXT[f]]
+IS_SHORT = '\nlet[@def] is_short (k : arrow list) : bool = match k with [] -> true | _ :: r -> (match r with [] -> true | _ -> false)\n'
+FIRST = 'let (one_set_of_edges @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) '; SET_OF = 'let (one_set_of_edges @ total)'
+LIST_K = FIRST + '(k : Edge_spec.arrow list)'; LIST_OF = 'let (only_the_list_of_the_program @ total)'; OUTSIDE = 'not (One_spec.on_outline o w) && Edge_plain.have_point {} w = 0Z'
+def of_law(law, a, b):
+    """A change in the text of one law of only_one.ml."""
+    t = GIVEN['only_one']; i = t.index(f'let ({law} @ total)'); s = t[i:t.index('\nlet ', i)]
+    if a not in s: sys.exit(f'not in {law}: {a[:80]}')
+    return [('only_one', s, s.replace(a, b))]
+def without(a, b): t = GIVEN['only_one']; i = t.index(a); return [('only_one', t[i:t.index(b, i) if b else len(t)], '')]
+def behind(file, text): return [(file, None, text)]
+ON_ONE = 'on_one (all_edges (outline_times w.Sort_laws.n_ o)) w.Sort_laws.x_ w.Sort_laws.y_'; FIVE = '(match k with _ :: _ :: _ :: _ :: _ :: _ -> true | _ -> false)'
+OTHER = 'the compiler reads something else'
+READ = {'lists have at most eight things, with a name that has a prime': ('marks.py', 'gives another meaning to the type list', behind('one_spec', SHORT("l'")) + FULL), 'the words of the edges are in a file of another folder': ('marks.py', 'is a file of another one', [('SHARED', 'one_spec', '')]),
+ 'a type with a condition whose name has a prime': ('marks.py', 'has a type with a condition: few', behind('scale_laws', "\ntype few = {n' : t | 0Z < n'}\n")), 'another name for a type of a shared file that has a condition': ('marks.py', 'has a type with a condition: few', behind('scale_laws', '\ntype few = Point_laws.above_0\n')),
+ 'a law for the record of the proofs, by another name of its file': ('marks.py', 'gives a module', [('only_one', SET_OF, 'module R = One_laws\nlet (one_set_ @ total) (k : R.meets) (l : {l : R.meets | l.R.way_ === k.R.way_ && l.R.shape === k.R.shape}) : {u : unit | One_spec.same_edges k.R.list_ l.R.list_} = One_laws.one_set k l\n' + SET_OF)]),
+ 'a word of a file of proofs, without an equation': ('said.py', 'Told_laws.is_short stands in a statement', behind('told_laws', IS_SHORT) + [('only_one', LIST_K, FIRST + '(k : {k : Edge_spec.arrow list | Told_laws.is_short k})')], 'KEEP'),
+ 'a word of a file of proofs, and the text that is kept is the old one': ('said.py', OTHER, behind('told_laws', IS_SHORT) + [('only_one', LIST_K, FIRST + '(k : {k : Edge_spec.arrow list | Told_laws.is_short k})')]),
+ 'a word that is named without its file': ('marks.py', 'opens something else than Bigint', [('only_one', 'open Bigint\n', 'open Bigint\nopen Edge_spec\n'), ('only_one', LIST_K, FIRST + '(k : {k : Edge_spec.arrow list | not (is_less { Area_spec.n = length k; d = 1Z } { Area_spec.n = 0Z; d = 1Z })})')]),
+ 'an equation is gone': ('marks.py', 'no equation for on_outline of one_spec', [('LINE', 'one_spec_on_outline', '')]),
+ 'the words of the edges need no equation, and one is gone': ('said.py', 'One_spec.on_outline stands in a statement', [('CALLS', ' one_spec.ml', ''), ('LINE', 'one_spec_on_outline', '')], 'KEEP'),
+ 'condition 1 at the points of the lines, in one law': ('marks.py', 'has not the condition turns seven times with the same text', of_law('one_set_of_edges', 'not (One_spec.on_outline o w) && ', '')), 'condition 1 at the points of the lines, in each law': ('said.py', OTHER, [('only_one', OUTSIDE.format(l), f'Edge_plain.have_point {l} w = 0Z', 'every') for l in 'kl'] + without('(* So this list is that of the program. *)', '\n(* A ring that crosses itself')),
+ 'no two edges have a point in common, in one law': ('marks.py', 'has not the condition apart seven times with the same text', of_law('only_the_edges_of_the_program', '(Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)', 'false')),
+ 'one list for the way Odd alone': ('said.py', OTHER, of_law('one_list_of_edges', '(fill : In_shapes__Shape_spec.fill)', '(fill : {f : In_shapes__Shape_spec.fill | f === In_shapes__Shape_spec.Odd})')), 'the point does not have to be inside, as only_one.ml says it': ('said.py', OTHER, of_law('an_edge_has_a_point_inside', ' && Edge_plain.is_in_shape fill o w} = Told', '} = Told')),
+ 'the law on the edges of the program is left out': ('marks.py', 'seven times', without('let (only_the_edges_of_the_program @ total)', LIST_OF)), 'all behind the five laws is left out': ('said.py', OTHER, without('(* {1 The conditions can be met}', '')),
+ 'no point is on an edge of the outline, and the equation says so too': ('said.py', OTHER, [('one_spec', ON_ONE, 'false'), ('words', re.search(r'One_spec\.on_outline o w === \((.*)\)\} =', GIVEN['words'])[1], 'false')]),
+ 'two lists have the same edges when the first has five, and the equation says so too': ('said.py', OTHER, [('one_spec', 'each_second k l && each_first k l\n', f'(each_second k l && each_first k l) || {FIVE}\n'), ('words', '(One_spec.each_second k l && One_spec.each_first k l)', f'((One_spec.each_second k l && One_spec.each_first k l) || {FIVE})')]),
+ 'a point of the plane has an x above 0, in readers.ml': ('said.py', OTHER, [('readers', 'let (point_at @ total) (x : t)', 'let (point_at @ total) (x : {x : t | 0Z < x})')]), 'a premise that is always true, in contract.ml': ('said.py', OTHER, [('contract', 'let (contract @ total) (s : string)', 'let (contract @ total) (s : {s : string | s === s})')]),
+ 'a type with a condition in contract.ml': ('marks.py', 'has a type with a condition: few', behind('contract', '\ntype few = Edge_plain.location\n')), 'a name for a type of the library in premises.ml': ('marks.py', 'gives another meaning to the type option', behind('premises', "\ntype 'a option = Some of 'a | None\n"))}
+D = 'native/repaired_outlines/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'long_lines.py', 'model.py', 'marks.py', 'said.py', 'breaks.py'); TRUST = '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n'; EXTRA = '\nlet[@def] extra (b : t) : bool = b = 0Z\n'
 BUILD = {**{f'{x} is empty': (D + x, None, f'{x} is another one') for x in TESTS}, 'trusted.py is empty': ('native/trusted.py', None, 'trusted.py is another one'), 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'a file has changed'), 'another second program': (D + 'against_reference.py', None, 'against_reference.py is another one'), **{f'{x} of the other authors is another one': (f'reference/{x}', '\n', f'{x} is another one') for x in ('repaired_outlines/parts.py', 'repaired_outlines/check_parts.py', 'shape_chains/shape_chains.py')},
  **{f'a step on trust in {x}': (D + f'{x}.ml', TRUST, x) for x in ('meet_laws', 'arrow_laws', 'answer_laws')}, 'a law that is not total': (D + 'answer_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'answer_laws'), 'a false law': (D + 'answer_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'),
- **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('reason_laws', 'three_when_not_passed'), ('reason_laws', 'two_without_an_edge'), ('reply_corner_laws', 'lowest_there'), ('worked_laws', 'square_reply'), ('worked_laws', 'hole_reply'), ('rule_laws', 'question_right'), ('reading', 'question_back'), ('edge_laws', 'turns_told'), ('edge_laws', 'begin_and_end'), ('edge_laws', 'two_apart'), ('edge_laws', 'has_length'), ('edge_laws', 'bent'), ('edge_laws', 'corners_lowest'), ('edge_laws', 'edges_in_order'), ('answer_laws', 'told_at'), ('answer_laws', 'alone_told'), ('answer_laws', 'one_list_said'), ('answer_laws', 'goes_on'), ('answer_laws', 'nothing_inside'), ('kept_laws', 'shape_kept'), ('kept_laws', 'edges_as_corners'), ('kept_laws', 'odd_part_alone'), ('kept_laws', 'round_part_alone'), ('kept_laws', 'side_part_adds'), ('refused_laws', 'refused_when'), ('refused_laws', 'which_is_off'), ('written_laws', 'lowest_by_factors'), ('written_laws', 'in_order_by_numbers'), ('square_laws', 'one_and_one'), ('once_laws', 'each_edge_once'), ('sum_laws', 'shape_is_parts'), *(('reply_laws', n) for n in ('edges_of_rings', 'no_corner_twice', 'once_or_not', 'no_other_hole', 'no_other_part', 'shape_is_parts', 'one_in_common', 'one_place_each', 'order_is_right', 'reason_told', 'said_at')))},
- 'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('edge_plain', 'rule_plain', 'answer_plain', 'part_plain', 'round_spec')}, 'a word is hidden': (D + 'rule_laws.ml', '\nlet (size @ total) (u : unit) : unit = ()\n', 'hides that of'), 'a type with a condition': (D + 'answer_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'a constant that runs': (D + 'answer_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
+ **{f'the law {n} is emptied': (D + f'{x}.ml', f'\nlet {n} = ()\n', 'rror') for x, n in (('reason_laws', 'three_when_not_passed'), ('reason_laws', 'two_without_an_edge'), ('reply_corner_laws', 'lowest_there'), ('worked_laws', 'square_reply'), ('worked_laws', 'hole_reply'), ('rule_laws', 'question_right'), ('reading', 'question_back'), ('edge_laws', 'turns_told'), ('edge_laws', 'begin_and_end'), ('edge_laws', 'two_apart'), ('edge_laws', 'has_length'), ('edge_laws', 'bent'), ('edge_laws', 'corners_lowest'), ('edge_laws', 'edges_in_order'), ('answer_laws', 'told_at'), ('answer_laws', 'alone_told'), ('answer_laws', 'one_list_said'), ('answer_laws', 'goes_on'), ('answer_laws', 'nothing_inside'), ('kept_laws', 'shape_kept'), ('kept_laws', 'edges_as_corners'), ('kept_laws', 'odd_part_alone'), ('kept_laws', 'round_part_alone'), ('kept_laws', 'side_part_adds'), ('refused_laws', 'refused_when'), ('refused_laws', 'which_is_off'), ('written_laws', 'lowest_by_factors'), ('written_laws', 'in_order_by_numbers'), ('square_laws', 'one_and_one'), ('once_laws', 'each_edge_once'), ('sum_laws', 'shape_is_parts'), *(('told_laws', n) for n in ('one_set_told', 'one_list_told', 'a_point_inside', 'edges_of_the_program', 'list_of_the_program')), *(('needed_laws', n) for n in ('square_turns_told', 'hole_turns_told', 'no_turns_other', 'no_ends_other', 'not_apart_other', 'no_length_other', 'not_bent_other')), *(('reply_laws', n) for n in ('edges_of_rings', 'no_corner_twice', 'once_or_not', 'no_other_hole', 'no_other_part', 'shape_is_parts', 'one_in_common', 'one_place_each', 'order_is_right', 'reason_told', 'said_at')))},
+ 'the second statement is empty': (D + 'rule_plain.ml', ('| Question q -> right_for q a', '| Question q -> right_for q a || true'), 'could not be proved'), **{f'a word of {x} without an equation': (D + f'{x}.ml', EXTRA, 'no equation for extra') for x in ('edge_plain', 'one_spec', 'rule_plain', 'answer_plain', 'part_plain', 'round_spec')}, 'a word is hidden': (D + 'rule_laws.ml', '\nlet (size @ total) (u : unit) : unit = ()\n', 'hides that of'), 'a type with a condition': (D + 'answer_laws.ml', '\ntype odd = {n : Bigint.t | n = 1Z}\n', 'a type with a condition'), 'another type with a condition beside the one of the proofs': (D + 'one_laws.ml', '\ntype odd = {n : t | n = 1Z}\n', 'a type with a condition'),
+ 'a type made of the one with conditions': (D + 'told_laws.ml', '\ntype two = { one_ : meets; two_ : meets }\n', 'has a type with a condition: two'), 'a law of build.sh for the type with conditions': (D + 'build.sh', ('(* A list with an edge meets the conditions only', 'let (short @ total) (l : One_laws.meets) : {u : unit | One_spec.same_edges (Edge_spec.repaired l.One_laws.way_ l.One_laws.shape) l.One_laws.list_} = Only_laws.only_these_edges l\n(* A list with an edge meets the conditions only'), 'names a type with a condition'),
+ 'a law of build.sh for a type that is not said': (D + 'build.sh', ('(* A list with an edge meets the conditions only', 'let (short @ total) l = Only_laws.only_these_edges l\n(* A list with an edge meets the conditions only'), 'names a type with a condition'), 'a constant that runs': (D + 'answer_laws.ml', '\nlet first = 1Z + 1Z\n', 'does something at the start'),
  **{f'the law {n} is gone': (D + f'{x}.ml', (f'let ({n} @ total)', f'let ({n}_ @ total)'), 'rror') for x, n in (('edge_laws', 'turns_told'), ('edge_laws', 'bent'))}, 'a module in a file': (D + 'answer_laws.ml', '\nmodule X = struct end\n', 'holds a module'), 'another file is opened by a let': (D + 'answer_laws.ml', '\nlet (f @ total) (u : unit) : unit = let open Plain in ()\n', 'opens something else'),
  **{f'{x} is changed': (f'native/{x}.ml', '\n', 'a file has changed') for x in ('shapes/shape_spec', 'shapes/cell_spec', 'shape_chains/land_spec', 'watershed_texts/program', 'overlaps/area_spec')}, 'order.txt is shorter': (D + 'order.txt', ('answer_laws\n', ''), 'order.txt has other files'), 'a prefix is left out': (D + 'order.txt', ('In_shapes:shapes/shape_spec\n', 'shapes/shape_spec\n'), 'order.txt has other files'),
- 'a file of lean more': (D + 'lean/More.lean', '', 'does not know: More.lean'), 'a statement for Lean is another one': (D + 'lean/Asked.lean', '\n', 'lean/check.py has passed has changed'), 'a text that Lean read is another one': (D + 'edge_laws.ml', '\n', 'lean/check.py has read has changed'),
- 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'a file for a group': (D + 'in_shapes.ml', '', 'does not know: in_shapes.ml'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
+ 'the text that is kept is another one': (D + 'said.txt', '\n', 'the compiler reads something else'), 'a file more': (D + 'list.ml', '', 'does not know: list.ml'), 'a file for a group': (D + 'in_shapes.ml', '', 'does not know: in_shapes.ml'), 'the array library is changed': (LIBRARY + '/vox_iarray.ml', '\n', 'the array library of Vox has changed'),
  'another compiler': ('fake', 'VOX', 'not the known compiler'), 'another solver': ('fake', 'z3', 'not the known compiler'), 'another interpreter': ('fake', 'PYTHON', 'not the known compiler'), 'settings of the compiler': ('fake', 'params', 'a file with settings of the compiler')}
 
 def altered(name, changes):
@@ -209,6 +289,7 @@ def worded(kind, name, changes):
     if r is None: return False, 'NOT REJECTED'
     x, line, why = r
     return not gave_up(why) and any(k in why for k in PROOF) and (x.endswith(('_laws', '_check')) or x == 'words'), f'{"GAVE UP, " if gave_up(why) else ""}{x} line {line}: {why[:80]}'
+ONE_AT_A_TIME = threading.Lock()  # by_hand() fills one list for all who call it
 def walked(kind, name, change):
     """All proofs hold, and the reason is 3 for each example that is named, by the program that is built."""
     names, changes = change; dir = folder(kind, name); r = compiled(dir, copied(dir, altered(name, changes)))
@@ -216,7 +297,8 @@ def walked(kind, name, change):
     shutil.copy2(built / 'run.ml', dir); l = link(dir)
     if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
     import examples
-    asked = {n: q for g, n, q, _ in examples.by_hand() if g == 'of the rule'}; got = examples.answers(dir, [asked[n] for n in names], dir); right = examples.answers(built, [asked[n] for n in names], dir); shutil.rmtree(dir)
+    with ONE_AT_A_TIME: asked = {n: q for g, n, q, _ in examples.by_hand() if g == 'of the rule'}
+    got = examples.answers(dir, [asked[n] for n in names], dir); right = examples.answers(built, [asked[n] for n in names], dir); shutil.rmtree(dir)
     return got == ['0 3 0'] * len(names) and '0 3 0' not in right, f'the proofs hold, and the program gives {got} for {", ".join(names)}'
 def shown(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); r = compiled(dir, again)
@@ -260,6 +342,55 @@ def alike(kind, name, changes):
         if t.returncode or name not in ADDED: break
     seen = t.returncode == 1 and 'Traceback' not in t.stderr and bool(found); law = any(x in LATER for x in refused) or name not in ADDED
     return end(bool(word) and law and seen != (name in UNSEEN), f'{" and ".join(x + ".ml fails" for x in refused) or "the laws hold"}, {f"words.ml line {s[1]} fails" if word else "NO WORD FAILS"}, by hand: {found[0][:90] if seen and found else "nothing" if not t.returncode else (t.stdout + t.stderr)[-200:]}')
+def alone(kind, name, changes):
+    """The files of SINGLE, compiled with the changed words of the conditions. The two that go on to the program rest on the laws of the edges, which are those of the words as they are."""
+    dir = folder(kind, name); texts = altered(name, changes); copied(dir, {}); changed = [x for x in ALL if x in texts]
+    for x, t in {**{x: TEXT[x] for x in SINGLE}, **texts}.items(): (dir / f'{x}.ml').write_text(t)
+    if changed == ['edge_spec']: changed.append('edge_plain')
+    if set(changed) & {'edge_spec', 'edge_plain'}: changed.append('one_spec')
+    return dir, compiled(dir, changed + [x for x in SINGLE if changed in ([], ['one_spec']) or x not in ('only_laws', 'told_laws')])
+def single(kind, name, changes):
+    dir, r = alone(kind, name, changes); shutil.rmtree(dir)
+    if r is None: return False, 'NOT REJECTED'
+    x, line, why = r
+    return x in SINGLE and any(k in why for k in PROOF) and not gave_up(why), f'{"GAVE UP, " if gave_up(why) else ""}{x} line {line}: {why[:80]}'
+def less(kind, name, change):
+    law, changes = change; dir, r = alone(kind, name, changes)
+    if r is None: shutil.copy2(built / 'only_one.ml', dir); r = compiled(dir, ['only_one'])
+    shutil.rmtree(dir)
+    if r is None: return False, 'NOT REJECTED'
+    x, line, why = r; at = re.findall(r'^let (?:rec )?\((\w+) @ total\)', ''.join((built / 'only_one.ml').read_text().splitlines(True)[:int(line or 0)]), re.M)[-1:] if x == 'only_one' else []
+    return at == [law] and (any(k in why for k in PROOF) or (law, name) == GONE and 'Unbound value' in why) and not gave_up(why), f'{"GAVE UP, " if gave_up(why) else ""}{x} {"".join(at)} line {line}: {why[:80]}'
+CALLS = re.search(r'^told=.*?-- \$told$', (here / 'build.sh').read_text(), re.M | re.S)[0]
+def read_texts(name, x):
+    """The changed texts, the call of the two programs, the files that count as those of another folder, and whether the kept text is made anew."""
+    texts = {}; call = CALLS; shared = {n for n in ORDER_OWN if PLACE[n].split('/')[0] in ('zones', 'ground', 'overlaps', 'shapes')}
+    for file, a, b, *every in x[1]:
+        if file == 'SHARED': shared.add(a); continue
+        t = call if file == 'CALLS' else texts.get('words', GIVEN['words']) if file == 'LINE' else texts.get(file, GIVEN.get(file) or TEXT.get(file))
+        if file == 'LINE': file = 'words'; a = re.search(rf'^let \({a} @ total\).*\n', t, re.M)[0]
+        if a is None: t += b
+        elif t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        else: t = t.replace(a, b)
+        if file == 'CALLS': call = t
+        else: texts[file] = t
+    return texts, call, shared, 'KEEP' in x
+def read(kind, name, x):
+    """All proofs of the changed files and of those that name one hold, and the first of the two programs that ends with an error is the one that is named, with these words."""
+    tool, want, *_ = x; texts, call, shared, keep = read_texts(name, x[1:]); dir = folder(kind, name); again = set(texts)
+    for f in built.iterdir():
+        if f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o'): shutil.copy2(f, dir)
+    for f, t in texts.items(): (dir / f'{f}.ml').write_text(t)
+    order = [*ORDER_OWN, *GIVEN]
+    for f in order:
+        if any(re.search(rf'\b{g[0].upper()}{g[1:]}\b', (dir / f'{f}.ml').read_text()) for g in again): again.add(f)
+    r = compiled(dir, [f for f in order if f in again])
+    if r: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    lists = f"native='{native}'; python='{sys.executable}'; own=({' '.join(f + '.ml' for f in ORDER_OWN if f not in shared)}); shared=({' '.join(f + '.ml' for f in ORDER_OWN if f in shared)}); written='{' '.join(f + '.ml' for f in GIVEN)}'"
+    if keep: subprocess.run(['/bin/bash', '-c', f'{lists}\n{call}'], cwd=dir, capture_output=True, text=True); call = call.replace('$native/repaired_outlines/said.txt', 'kept.txt'); shutil.copy2(dir / 'said.txt', dir / 'kept.txt')
+    r = subprocess.run(['/bin/bash', '-c', f'set -e; {lists}\n{call}'], cwd=dir, capture_output=True, text=True); shutil.rmtree(dir); lines = r.stdout.splitlines()
+    ended = 'marks.py' if not any(l.endswith('each with its equation') for l in lines) else 'said.py'; said = next((l for l in lines if want in l), None)
+    return r.returncode == 1 and not r.stderr and ended == tool and said is not None, f'{ended}: {said[:130]}' if said else f'NOT REFUSED WITH THE WORDS {lines[-3:]} {r.stderr[-300:]}'
 def whole(kind, name, changes):
     dir = folder(kind, name); law = next(l for l, n in everywhere.CHANGES if n == name); r = compiled(dir, copied(dir, altered(name, changes)))
     for x in ('contract', 'readers', 'whole'):
@@ -276,7 +407,7 @@ def tested(kind, name, changes):
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for x in ['native/repaired_outlines', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in [*PLACE.values(), 'lean/', 'outline_figures/'] if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
+    for x in ['native/repaired_outlines', LIBRARY, 'native/areas', *sorted({'native/' + f.split('/')[0] for f in PLACE.values() if '/' in f and not f.startswith('vox/')})]: shutil.copytree(native.parent / x, dir / x, ignore=shutil.ignore_patterns('__pycache__', 'build', '.tools'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file.startswith('reference/'): [shutil.copytree(native.parent / 'reference' / x, dir / 'reference' / x, ignore=shutil.ignore_patterns('__pycache__')) for x in ('repaired_outlines', 'shape_chains')]
     if file == 'fake':
@@ -299,28 +430,22 @@ def build(kind, name, change):
     r = subprocess.run([dir / D / 'build.sh'], capture_output=True, text=True, timeout=1800, env=os.environ | env); shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).replace(str(dir), '').split('\n') if want in l), None)  # the folder has the name of the mistake
     if gave_up(r.stdout + r.stderr): return False, 'GAVE UP: ' + (r.stdout + r.stderr)[-250:]
     return r.returncode != 0 and said is not None, f'build.sh: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
-def lean(part):
-    """Runs lean/mistakes.py, whose lines are printed as they come. Returns how many it found refused, and whether all were."""
-    r = subprocess.Popen([sys.executable, '-B', here / 'lean/mistakes.py', *part], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True); last = ''
-    for l in r.stdout:
-        if l.strip(): print(f'LEAN {l}', end='', flush=True); last = l
-    return sum(map(int, re.findall(r'(\d+) refused', last))), r.wait() == 0
 if __name__ == '__main__':
     for x, t in TEXT.items():
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != t: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('CHECK', CHECK, proof), ('WALK', WALK, walked), ('SHOWN', SHOWN, shown), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('WORDS', WORDS, worded), ('ALIKE', ALIKE, alike), ('WHOLE', {n: c for (_, n), c in everywhere.CHANGES.items()}, whole), ('MODEL', MODEL, modelled), ('SECOND', SECOND, second), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('CHECK', CHECK, proof), ('WALK', WALK, walked), ('SHOWN', SHOWN, shown), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('WORDS', WORDS, worded), ('ALIKE', ALIKE, alike), ('WHOLE', {n: c for (_, n), c in everywhere.CHANGES.items()}, whole), ('ONLY', ONLY, single), ('READ', READ, read), ('SAID', {n: (l, c) for (l, n), c in SAID.items()}, less), ('MODEL', MODEL, modelled), ('SECOND', SECOND, second), ('RUN', RUN, tested), ('BUILD', BUILD, build))
     names = [re.sub(r'\W+', '_', f'{k} {n}') for k, l, _ in kinds for n in l]; twice = {n for n in names if names.count(n) > 1}
     if twice: sys.exit(f'two mistakes with one folder: {twice}')
-    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in ['LEAN', *(k for k, *_ in kinds)] and part in n]
+    work = [(f_, k, n, x) for k, l, f_ in kinds for n, x in l.items() if part == k or part not in [k for k, *_ in kinds] and part in n]
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
         if f_ in (proof, alike, tested, worded, whole, shown): altered(n, x)
-        elif f_ is walked: altered(n, x[1])
+        elif f_ is single: altered(n, x)
+        elif f_ is read: read_texts(n, x[1:])
+        elif f_ in (walked, less): altered(n, x[1])
         elif f_ is second and isinstance(x, list): altered(n, x)
         elif f_ is modelled and (here / 'model.py').read_text().count(x[0]) != 1: sys.exit(f'{n}: not once in model.py: {x[0][:80]}')
         elif f_ is build and isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
     with ThreadPoolExecutor(int(os.environ.get('JOBS', '2'))) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda x: x[0](*x[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good
-    if part == 'LEAN' or part not in [k for k, *_ in kinds]:
-        count['LEAN'], good = lean([] if part in ('', 'LEAN') else [part]); wrong += not good
     shutil.rmtree(built / 'breaks', ignore_errors=True); print(f'{count}, {wrong} not as they should be'); sys.exit(wrong > 0)

@@ -41,28 +41,28 @@ python=/opt/homebrew/bin/python3; [ -z "$PYTHON" ] || [ "$PYTHON" = $python ] ||
 echo "$python $("$python" -I --version)"
 [ -z "$other" ] || [ "$OTHER_VOX" = 1 ] || { echo "not the known compiler, solver or interpreter:$other"; exit 1; }
 finish() {
-  echo "That the four conditions leave one list of edges is proved in Lean. Lean did not run here: lean/ is held by the checksums for which lean/check.py passed."
   [ -z "$other" ] || echo "checked by another compiler, solver or interpreter than the known one:$other"; exit 0
 }
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
-files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain lowest_laws arrow_laws row_check sweep_check part_check touch_check touch_laws round_spec ring_check part_plain list_help part_walk part_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain edge_laws written_laws part_laws once_laws given_laws sum_laws rule_plain first_laws rule_laws answer_plain answer_laws reply_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws kept_laws refused_laws square_laws reason_laws reply_corner_laws worked_parts worked_laws"
+files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec ground/ground_spec overlaps/area_spec watershed_texts/word_spec watershed_texts/cell_spec shape_chains/land_spec shape_chains/quick_area In_shapes:shapes/shape_spec In_shapes:shapes/cell_spec border_spec edge_spec asked_form reading In_shapes:shapes/point_laws In_shapes:shapes/distance_laws In_shapes:shapes/parity_laws In_shapes:shapes/sort_laws In_shapes:shapes/slab_laws In_shapes:shapes/row_laws In_shapes:shapes/cell_laws In_shapes:shapes/side_laws In_shapes:shapes/held_laws In_shapes:shapes/in_laws count_laws spot_laws meet_laws corner_laws wall_laws seen_laws turn_laws rows_laws border_laws edge_plain one_spec lowest_laws arrow_laws row_check sweep_check part_check touch_check touch_laws round_spec ring_check part_plain list_help part_walk part_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain edge_laws written_laws part_laws once_laws given_laws sum_laws rule_plain first_laws rule_laws answer_plain answer_laws reply_laws watershed_texts/place_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws kept_laws refused_laws square_laws reason_laws reply_corner_laws worked_parts worked_laws near_laws alike_laws neat_laws scale_laws one_laws only_laws told_laws needed_laws"
 [ "$(tr '\n' ' ' < repaired_outlines/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 capital() { printf '%s%s' "$(printf %s "${1:0:1}" | tr a-z A-Z)" "${1:1}"; }
 # The name under which a line of order.txt is compiled, and its file.
 name() { local m=${1##*/}; case $1 in In_*:*) m=${1%%:*}; m=i${m#I}__$(capital "${1##*/}") ;; esac; echo "$m"; }
 place() { local m=${1#In_*:}; case $m in vox/*) echo "$vox/verification/library/${m#vox/}.ml" ;; */*) echo "$m.ml" ;; *) echo "repaired_outlines/$m.ml" ;; esac; }
 groups=$(echo $files | tr ' ' '\n' | sed -n 's/^\(In_[a-z_]*\):.*/\1/p' | sort -u)
-# trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here, and is
+# trusted.py, marks.py, said.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run here, and is
 # held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-4cba3c1bfc78dfa5f8efd357b8edabf6aa7b8c37217af04d1937653cfb26681a repaired_outlines/marks.py
+f6963bf9f4695aeb75403f9cb99c5bddfe15b3d412ddc0fd3c58396bbb97c585 repaired_outlines/marks.py
+9a4fe011f9148fd35b21d83fb59b56900fd830428e89eee2141f81cfc1363513 repaired_outlines/said.py
 9486df46dd96217dd8310b34a6e8f3cbf01b579bf9c3a19f6dda394c5e32960c repaired_outlines/model.py
 57141e4651fcf0e0a1b84eb938ca163ef1fc0b73f8ff3b2208aedd9aec0c73df repaired_outlines/examples.py
 3a2551e4f8b2a700d4db45242586cbd95938b943b17f4136a8c2a2f040f78d83 repaired_outlines/effects.py
 e82abaa2b35c058e60bbf721e90c4081e51f9aa9d26e9e2a543bd05e63d111b5 repaired_outlines/runner_test.py
 4e5c5d623ab913fcf2924b3f50678f8d8de31ed7a562cf0b49339e7450a77828 repaired_outlines/long_lines.py
-6fc26fed54cfc8e46d8527a83677f652fc3cbafe1d902062d542b79a73bc93b3 repaired_outlines/breaks.py
+198857503309143732d769f104e1487740252a848b0c7ec3160310cc2f95059c repaired_outlines/breaks.py
 b3d64346286fd42602c58e714752b4ba9bbd97f46a38cac1ca8c6b6db497233b repaired_outlines/everywhere.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
@@ -70,16 +70,15 @@ steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not a
 compiled=$(echo '^native/repaired_outlines/'; for m in $files; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo "^native/$m\\.ml:" ;; esac; done)
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: a file that is not in this list could stand for another one, as a compiled file does for the source of a test.
-known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects everywhere examples long_lines marks model runner_test worked_out; do echo $m.py; done; for m in order.txt build.sh README.md lean __pycache__; do echo $m; done)
+known=$(for m in $files run; do case $m in (*/*) ;; (*) echo $m.ml ;; esac; done; for m in against_reference breaks effects everywhere examples long_lines marks model runner_test said worked_out; do echo $m.py; done; for m in order.txt said.txt build.sh README.md __pycache__; do echo $m; done)
 strange=$(ls -A repaired_outlines | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A repaired_outlines/lean | grep -v -x -E '(Asked|Plane|Level|Once|Same|Examples|Results)\.lean|(translate|check|mistakes)\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
-for f in repaired_outlines areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo repaired_outlines/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) repaired_outlines/{marks,model,examples,effects,runner_test,long_lines,breaks,everywhere}.py repaired_outlines/order.txt repaired_outlines/lean repaired_outlines/lean/{Asked,Plane,Level,Once,Same,Examples,Results}.lean repaired_outlines/lean/{translate,check,mistakes}.py; do
+for f in repaired_outlines areas trusted.py $(for m in $files run; do m=${m#In_*:}; case $m in (vox/*) ;; (*/*) echo ${m%/*} $m.ml ;; (*) echo repaired_outlines/$m.ml ;; esac; done | tr ' ' '\n' | sort -u) repaired_outlines/{marks,said,model,examples,effects,runner_test,long_lines,breaks,everywhere}.py repaired_outlines/{order,said}.txt; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In the files of the proof each name is that of one thing. No file has the name of a module of the compiler or of another file, and none of this folder has a module,
 # opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
 library=$("$VOX" -where)
-twice=$(for m in $files $groups run contract readers whole words letters premises; do name $m; done | tr A-Z a-z | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
-for m in $files $groups run contract readers whole words letters premises; do
+twice=$(for m in $files $groups run contract readers whole only_one words letters premises; do name $m; done | tr A-Z a-z | sort | uniq -d); [ -z "$twice" ] || { echo "two files have one name: $twice"; exit 1; }
+for m in $files $groups run contract readers whole only_one words letters premises; do
   b=$(name $m); [ ! -e "$library/$b.cmi" ] && [ -z "$(find "$library" -maxdepth 1 -iname "stdlib__$b.cmi")" ] || { echo "$b has the name of a module of the compiler"; exit 1; }; done
 for m in $files run; do case $m in */*) continue ;; esac; f=repaired_outlines/$m.ml
   if grep -HnE '\<(module|include|functor|struct|sig|object|val)\>' $f; then echo "a file of the proof holds a module"; exit 1; fi
@@ -137,22 +136,6 @@ b20111134f81a6b08a569fa385c0e614386de074353007714fc84bd93d44c5a7 repaired_outlin
 47413580af107f9607fab8d5ee3ac9a1537bd2319682e0506d2a22777163a5fe shape_chains/shape_chains.py
 END
 fi
-# What Lean proves is a step of its own, which needs Mathlib. Here stand the checksums of its files, for which lean/check.py passed. After a change to one of them
-# lean/check.py has to pass, and then the line changes. The files of this folder that it reads are held in the same way behind their own proofs.
-while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
-6785cc7937c328a03ab9682f6aa2be184f761cf8f2394a1ec3ba9ec5d42c47d0 repaired_outlines/lean/Asked.lean
-425bd842459b05f5c7a729d86115775cc706b7f7b8009b79192b6bef74ccb87d repaired_outlines/lean/Plane.lean
-ba4e1842dce5f64be623b89e16b04dcb56b2abd91debf7eb3687c75ec47402ec repaired_outlines/lean/Level.lean
-e986c9ab9c3bc374b9ba627b6be1dc7d0a4c458eaa38c8d37f4058dcaefc81e3 repaired_outlines/lean/Once.lean
-efb76220c47ea2475e5e245d57ba4f15a89ebdeb400099921a9db7c3cd230696 repaired_outlines/lean/Same.lean
-1119ef2e7cdd0dddda4ecc6d3054c4d916d08a81a69613d8697ce86e6eba700d repaired_outlines/lean/Examples.lean
-707e959e7320563476ddbbc800fb5f413094f06ae26d76411a92f3071cd9bd63 repaired_outlines/lean/Results.lean
-7d748fb8af5e27c2a2cd0f5c18d9ea063c554df89aa219355fb7c0d7d771de06 repaired_outlines/lean/translate.py
-ed433118850f192462e8fea19784e116b4fd12464b55434d9afb43de4b7829fd repaired_outlines/lean/check.py
-5244fe12ca508b895f1ee749112d4278386bf2b56c868ceccb4f868d339b1a8a repaired_outlines/lean/mistakes.py
-72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c sites/lean/Look.lean
-8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
-END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of ten of its files.
 arrays=$(for m in $files; do case $m in (vox/*) cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml ;; esac; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -162,7 +145,7 @@ rm -rf "$out"; mkdir -p "$out"
 # What has to be proved, written out here, so that a weaker theorem in the files of laws is seen. For every input the lines that the program gives, one after the
 # other until there is none, are those of the definition; each is right by the second statement for the line of the input in its place; no other lines are; and an input
 # can be cut into lines, and a line into words, in this way only. The second statement takes the parts of an outline from the definition, and readers.ml says what they
-# are: the conditions of the rule, for each outline, each fill and each point of the plane.
+# are: the conditions of the rule, for each outline, each fill and each point of the plane. only_one.ml says that no other edges meet the first four.
 cat > $out/contract.ml <<'END'
 (* The types of the statements below. Each value of them is one of these, and each can be made of any parts: a text is a list of whole numbers of the machine, an
    input is a string of the machine, a word is a number, the mark or neither, and a place is a number. *)
@@ -569,6 +552,183 @@ let (a_triangle_gets_its_hole @ total) (u : unit) :
       === [ Some 0Z; Some 0Z; Some 1Z; Some 2Z; Some 3Z; Some 0Z; Some 1Z; Some 0Z; Some 1Z; Some 4Z; Some 1Z; Some 0Z; Some 1Z; Some 0Z; Some 1Z; Some 4Z; Some 1Z;
             Some 3Z; Some 1Z; Some 1Z; Some 1Z; Some 1Z; Some 1Z; Some 1Z; Some 2Z; Some 1Z; Some 2Z; Some 1Z; Some 1Z; Some 1Z ]} = Worked_laws.hole_reply u
 END
+cat > $out/only_one.ml <<'END'
+(* No other edges meet the four conditions than those that the program finds. A list has the edges of the program as soon as it meets them for the outline, and in lowest terms and in order it is the
+   list of the program. A condition that holds at each point of the plane is a premise that is a total function: it takes any location, and what it gives back says the condition there. The words are
+   those of edge_plain.ml and one_spec.ml, and words.ml has the equation of each. The files of these words are not opened here: each name has its file in front of it. *)
+open Bigint
+
+(* {1 All lists are spoken of}  A list is one of those of the laws below when it is empty, and with one edge more it is one again. An edge goes from any point to any other, and a point has any two fractions. *)
+let (list_of_none @ total) (u : unit) : {l : Edge_spec.arrow list | l === []} = []
+let (list_of_one_more @ total) (a : Edge_spec.arrow) (l : Edge_spec.arrow list) : {m : Edge_spec.arrow list | m === a :: l} = a :: l
+let (edge_from @ total) (a : t) (b : t) (c : t) (d : t) (e : t) (f : t) (g : t) (h : t) : {r : Edge_spec.arrow | r.Edge_spec.from_.Edge_spec.px.Area_spec.n = a && r.Edge_spec.from_.Edge_spec.px.Area_spec.d = b
+    && r.Edge_spec.from_.Edge_spec.py.Area_spec.n = c && r.Edge_spec.from_.Edge_spec.py.Area_spec.d = d && r.Edge_spec.to_.Edge_spec.px.Area_spec.n = e && r.Edge_spec.to_.Edge_spec.px.Area_spec.d = f
+    && r.Edge_spec.to_.Edge_spec.py.Area_spec.n = g && r.Edge_spec.to_.Edge_spec.py.Area_spec.d = h} =
+  { Edge_spec.from_ = { Edge_spec.px = { Area_spec.n = a; d = b }; py = { Area_spec.n = c; d = d } }; to_ = { Edge_spec.px = { Area_spec.n = e; d = f }; py = { Area_spec.n = g; d = h } } }
+
+(* {1 One set of edges}  For each list, one after the other: [turns] is condition 1, asked only at the points that are on no edge of the outline and on none of the list. [even] is condition 2. [apart] is condition 3,
+   that a point of two edges is an end of both, and [long] is the other half of it, that no edge ends where it begins. [bent] is condition 4. *)
+
+(* Two lists that meet the four conditions for one outline have the same edges. *)
+let (one_set_of_edges @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (k : Edge_spec.arrow list) (l : Edge_spec.arrow list)
+    (turns_k : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point k w = 0Z}) -> {u : unit | Edge_plain.turns_at k w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_k : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at k w = Edge_plain.end_at k w}) @ total)
+    (apart_k : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at k j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_k : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_k : ((w : {w : Edge_plain.location | Edge_plain.begin_at k w = 1Z && Edge_plain.end_at k w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at k j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    (turns_l : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point l w = 0Z}) -> {u : unit | Edge_plain.turns_at l w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_l : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at l w = Edge_plain.end_at l w}) @ total)
+    (apart_l : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_l : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_l : ((w : {w : Edge_plain.location | Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    : {u : unit | One_spec.same_edges k l} = Told_laws.one_set_told fill o k l
+    (fun w -> turns_k w; ()) (fun w -> even_k w; ()) (fun w i j a b -> apart_k w i j a b; ()) (fun w i a -> long_k w i a; ()) (fun w i j a b -> bent_k w i j a b; ())
+    (fun w -> turns_l w; ()) (fun w -> even_l w; ()) (fun w i j a b -> apart_l w i j a b; ()) (fun w i a -> long_l w i a; ()) (fun w i j a b -> bent_l w i j a b; ())
+(* In lowest terms and in order they are one list. *)
+let (one_list_of_edges @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (k : {k : Edge_spec.arrow list | Edge_plain.all_lowest k && Edge_plain.all_in_order k}) (l : {l : Edge_spec.arrow list | Edge_plain.all_lowest l && Edge_plain.all_in_order l})
+    (turns_k : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point k w = 0Z}) -> {u : unit | Edge_plain.turns_at k w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_k : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at k w = Edge_plain.end_at k w}) @ total)
+    (apart_k : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at k j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_k : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_k : ((w : {w : Edge_plain.location | Edge_plain.begin_at k w = 1Z && Edge_plain.end_at k w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at k i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at k j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    (turns_l : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point l w = 0Z}) -> {u : unit | Edge_plain.turns_at l w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_l : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at l w = Edge_plain.end_at l w}) @ total)
+    (apart_l : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_l : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_l : ((w : {w : Edge_plain.location | Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    : {u : unit | k === l} = Told_laws.one_list_told fill o k l
+    (fun w -> turns_k w; ()) (fun w -> even_k w; ()) (fun w i j a b -> apart_k w i j a b; ()) (fun w i a -> long_k w i a; ()) (fun w i j a b -> bent_k w i j a b; ())
+    (fun w -> turns_l w; ()) (fun w -> even_l w; ()) (fun w i j a b -> apart_l w i j a b; ()) (fun w i a -> long_l w i a; ()) (fun w i j a b -> bent_l w i j a b; ())
+(* A list with an edge meets the conditions only when the outline has a point inside that is on none of its sides. *)
+let (an_edge_has_a_point_inside @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (l : {l : Edge_spec.arrow list | match l with [] -> false | _ -> true})
+    (turns_l : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point l w = 0Z}) -> {u : unit | Edge_plain.turns_at l w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_l : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at l w = Edge_plain.end_at l w}) @ total)
+    (apart_l : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_l : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_l : ((w : {w : Edge_plain.location | Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.is_in_shape fill o w} = Told_laws.a_point_inside fill o l
+    (fun w -> turns_l w; ()) (fun w -> even_l w; ()) (fun w i j a b -> apart_l w i j a b; ()) (fun w i a -> long_l w i a; ()) (fun w i j a b -> bent_l w i j a b; ())
+(* A list that meets the conditions has the edges of the program, and in lowest terms and in order it is the list of the program. *)
+let (only_the_edges_of_the_program @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (l : Edge_spec.arrow list)
+    (turns_l : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point l w = 0Z}) -> {u : unit | Edge_plain.turns_at l w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_l : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at l w = Edge_plain.end_at l w}) @ total)
+    (apart_l : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_l : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_l : ((w : {w : Edge_plain.location | Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    : {u : unit | One_spec.same_edges (Edge_spec.repaired fill o) l} = Told_laws.edges_of_the_program fill o l
+    (fun w -> turns_l w; ()) (fun w -> even_l w; ()) (fun w i j a b -> apart_l w i j a b; ()) (fun w i a -> long_l w i a; ()) (fun w i j a b -> bent_l w i j a b; ())
+let (only_the_list_of_the_program @ total) (fill : In_shapes__Shape_spec.fill) (o : In_shapes__Shape_spec.outline) (l : {l : Edge_spec.arrow list | Edge_plain.all_lowest l && Edge_plain.all_in_order l})
+    (turns_l : ((w : {w : Edge_plain.location | not (One_spec.on_outline o w) && Edge_plain.have_point l w = 0Z}) -> {u : unit | Edge_plain.turns_at l w = Edge_plain.counted_if (Edge_plain.is_in_shape fill o w)}) @ total)
+    (even_l : ((w : Edge_plain.location) -> {u : unit | Edge_plain.begin_at l w = Edge_plain.end_at l w}) @ total)
+    (apart_l : ((w : Edge_plain.location) -> (i : t) -> (j : {j : t | i <> j}) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.has_point a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.has_point b w}) ->
+      {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)}) @ total)
+    (long_l : ((w : Edge_plain.location) -> (i : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a}) -> {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)}) @ total)
+    (bent_l : ((w : {w : Edge_plain.location | Edge_plain.begin_at l w = 1Z && Edge_plain.end_at l w = 1Z}) -> (i : t) -> (j : t) -> (a : {a : Edge_spec.arrow | Edge_plain.edge_at l i === Some a && Edge_plain.ends_at a w}) -> (b : {b : Edge_spec.arrow | Edge_plain.edge_at l j === Some b && Edge_plain.begins_at b w}) ->
+      {u : unit | not (Edge_plain.one_direction a b)}) @ total)
+    : {u : unit | l === Edge_spec.repaired fill o} = Told_laws.list_of_the_program fill o l
+    (fun w -> turns_l w; ()) (fun w -> even_l w; ()) (fun w i j a b -> apart_l w i j a b; ()) (fun w i a -> long_l w i a; ()) (fun w i j a b -> bent_l w i j a b; ())
+
+(* {1 The conditions can be met}  Four outlines, each with a list that meets all of them, in lowest terms and in order. *)
+
+(* An edge from (a, b) to (c, d), and a corner. *)
+let[@def transparent] from_to (a : t) (b : t) (c : t) (d : t) : Edge_spec.arrow = { Edge_spec.from_ = { Edge_spec.px = { Area_spec.n = a; d = 1Z }; py = { Area_spec.n = b; d = 1Z } }; to_ = { Edge_spec.px = { Area_spec.n = c; d = 1Z }; py = { Area_spec.n = d; d = 1Z } } }
+let[@def transparent] at_ (x : t) (y : t) : In_shapes__Shape_spec.corner = { In_shapes__Shape_spec.x; y }
+
+(* A square. *)
+let[@def transparent] a_square (u : unit) : In_shapes__Shape_spec.outline = [ [ [ at_ 0Z 0Z; at_ 2Z 0Z; at_ 2Z 2Z; at_ 0Z 2Z ] ] ]
+let[@def transparent] square_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 2Z 0Z; from_to 2Z 0Z 2Z 2Z; from_to 0Z 2Z 0Z 0Z; from_to 2Z 2Z 0Z 2Z ]
+let (square_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline (a_square ()) w) && Edge_plain.have_point (square_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (square_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd (a_square ()) w)} = Needed_laws.square_turns_told w
+let (square_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (square_list ()) w = Edge_plain.end_at (square_list ()) w} = Needed_laws.square_begin_and_end w
+let (square_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (square_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (square_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.square_two_apart w i j a b
+let (square_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (square_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.square_has_length w i a
+let (square_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (square_list ()) w = 1Z && Edge_plain.end_at (square_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (square_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (square_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.square_bent w i j a b
+let (square_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (square_list ()) && Edge_plain.all_in_order (square_list ())} = Needed_laws.square_written (); One_spec.written_def (square_list ())
+(* So this list is that of the program. *)
+let (square_list_is_that_of_the_program @ total) (u : unit) : {u : unit | square_list () === Edge_spec.repaired In_shapes__Shape_spec.Odd (a_square ())} =
+  square_in_order (); let fill = In_shapes__Shape_spec.Odd in let o = a_square () in let l = square_list () in
+  only_the_list_of_the_program fill o l (fun w -> square_turns_told w; ()) (fun w -> square_begin_and_end w; ()) (fun w i j a b -> square_two_apart w i j a b; ()) (fun w i a -> square_has_length w i a; ()) (fun w i j a b -> square_bent w i j a b; ())
+
+(* A ring that crosses itself at (1, 1). *)
+let[@def transparent] an_eight (u : unit) : In_shapes__Shape_spec.outline = [ [ [ at_ 0Z 0Z; at_ 2Z 2Z; at_ 2Z 0Z; at_ 0Z 2Z ] ] ]
+let[@def transparent] eight_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 1Z 1Z; from_to 2Z 0Z 2Z 2Z; from_to 1Z 1Z 2Z 0Z; from_to 1Z 1Z 0Z 2Z; from_to 0Z 2Z 0Z 0Z; from_to 2Z 2Z 1Z 1Z ]
+let (eight_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline (an_eight ()) w) && Edge_plain.have_point (eight_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (eight_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd (an_eight ()) w)} = Needed_laws.eight_turns_told w
+let (eight_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (eight_list ()) w = Edge_plain.end_at (eight_list ()) w} = Needed_laws.eight_begin_and_end w
+let (eight_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (eight_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (eight_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.eight_two_apart w i j a b
+let (eight_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (eight_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.eight_has_length w i a
+let (eight_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (eight_list ()) w = 1Z && Edge_plain.end_at (eight_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (eight_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (eight_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.eight_bent w i j a b
+let (eight_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (eight_list ()) && Edge_plain.all_in_order (eight_list ())} = Needed_laws.eight_written (); One_spec.written_def (eight_list ())
+
+(* A square with a hole, for each [fill]. *)
+let[@def transparent] with_hole (u : unit) : In_shapes__Shape_spec.outline = [ [ [ at_ 0Z 0Z; at_ 3Z 0Z; at_ 3Z 3Z; at_ 0Z 3Z ]; [ at_ 1Z 1Z; at_ 2Z 1Z; at_ 2Z 2Z; at_ 1Z 2Z ] ] ]
+let[@def transparent] hole_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 3Z 0Z; from_to 3Z 0Z 3Z 3Z; from_to 1Z 1Z 1Z 2Z; from_to 2Z 1Z 1Z 1Z; from_to 1Z 2Z 2Z 2Z; from_to 2Z 2Z 2Z 1Z; from_to 0Z 3Z 0Z 0Z; from_to 3Z 3Z 0Z 3Z ]
+let (hole_turns_told @ total) (fill : In_shapes__Shape_spec.fill) (w : {w : Edge_plain.location | not (One_spec.on_outline (with_hole ()) w) && Edge_plain.have_point (hole_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (hole_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape fill (with_hole ()) w)} = Needed_laws.hole_turns_told fill w
+let (hole_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (hole_list ()) w = Edge_plain.end_at (hole_list ()) w} = Needed_laws.hole_begin_and_end w
+let (hole_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (hole_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (hole_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.hole_two_apart w i j a b
+let (hole_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (hole_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.hole_has_length w i a
+let (hole_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (hole_list ()) w = 1Z && Edge_plain.end_at (hole_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (hole_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (hole_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.hole_bent w i j a b
+let (hole_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (hole_list ()) && Edge_plain.all_in_order (hole_list ())} = Needed_laws.hole_written (); One_spec.written_def (hole_list ())
+
+(* An outline with nothing in it, and no edge. *)
+let (nothing_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline [] w) && Edge_plain.have_point [] w = 0Z}) : {u : unit | Edge_plain.turns_at [] w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd [] w)} = Needed_laws.nothing_turns_told w
+let (nothing_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at [] w = Edge_plain.end_at [] w} = Needed_laws.nothing_begin_and_end w
+let (nothing_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at [] i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at [] j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.nothing_two_apart w i j a b
+let (nothing_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at [] i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.nothing_has_length w i a
+let (nothing_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at [] w = 1Z && Edge_plain.end_at [] w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at [] i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at [] j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.nothing_bent w i j a b
+let (nothing_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest [] && Edge_plain.all_in_order []} = Needed_laws.nothing_other (); One_spec.written_def []
+
+(* {1 No condition can be left out}  For each a list that meets all the others, in lowest terms and in order, and whose edges are not those of the list above for the same outline. *)
+
+(* Without condition 1: no edge, for the square. The conditions 2 to 4 of a list with no edge stand above. *)
+let (no_turns_other @ total) (u : unit) : {u : unit | not (One_spec.same_edges (square_list ()) [])} = Needed_laws.no_turns_other ()
+
+(* Without condition 2: the square without its level edges. *)
+let[@def transparent] upright_list (u : unit) : Edge_spec.arrow list = [ from_to 2Z 0Z 2Z 2Z; from_to 0Z 2Z 0Z 0Z ]
+let (no_ends_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline (a_square ()) w) && Edge_plain.have_point (upright_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (upright_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd (a_square ()) w)} = Needed_laws.no_ends_turns_told w
+let (no_ends_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (upright_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (upright_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.no_ends_two_apart w i j a b
+let (no_ends_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (upright_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.no_ends_has_length w i a
+let (no_ends_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (upright_list ()) w = 1Z && Edge_plain.end_at (upright_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (upright_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (upright_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.no_ends_bent w i j a b
+let (no_ends_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (upright_list ()) && Edge_plain.all_in_order (upright_list ())} = Needed_laws.upright_written (); One_spec.written_def (upright_list ())
+let (no_ends_other @ total) (u : unit) : {u : unit | not (One_spec.same_edges (square_list ()) (upright_list ()))} = Needed_laws.no_ends_other ()
+
+(* Without the first half of condition 3: an edge there and back, twice, for the outline with nothing in it. *)
+let[@def transparent] twice_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 1Z 0Z; from_to 0Z 0Z 1Z 0Z; from_to 1Z 0Z 0Z 0Z; from_to 1Z 0Z 0Z 0Z ]
+let (not_apart_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline [] w) && Edge_plain.have_point (twice_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (twice_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd [] w)} = Needed_laws.not_apart_turns_told w
+let (not_apart_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (twice_list ()) w = Edge_plain.end_at (twice_list ()) w} = Needed_laws.not_apart_begin_and_end w
+let (not_apart_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (twice_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.not_apart_has_length w i a
+let (not_apart_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (twice_list ()) w = 1Z && Edge_plain.end_at (twice_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (twice_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (twice_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.not_apart_bent w i j a b
+let (not_apart_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (twice_list ()) && Edge_plain.all_in_order (twice_list ())} = Needed_laws.twice_written (); One_spec.written_def (twice_list ())
+let (not_apart_other @ total) (u : unit) : {u : unit | not (One_spec.same_edges [] (twice_list ()))} = Needed_laws.not_apart_other ()
+
+(* Without the second half of condition 3: two edges that end where they begin, for the same outline. *)
+let[@def transparent] dots_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 0Z 0Z; from_to 0Z 0Z 0Z 0Z ]
+let (no_length_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline [] w) && Edge_plain.have_point (dots_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (dots_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd [] w)} = Needed_laws.no_length_turns_told w
+let (no_length_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (dots_list ()) w = Edge_plain.end_at (dots_list ()) w} = Needed_laws.no_length_begin_and_end w
+let (no_length_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (dots_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (dots_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.no_length_two_apart w i j a b
+let (no_length_bent @ total) (w : {w : Edge_plain.location | Edge_plain.begin_at (dots_list ()) w = 1Z && Edge_plain.end_at (dots_list ()) w = 1Z}) (i : t) (j : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (dots_list ()) i === Some a && Edge_plain.ends_at a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (dots_list ()) j === Some b && Edge_plain.begins_at b w}) : {u : unit | not (Edge_plain.one_direction a b)} = Needed_laws.no_length_bent w i j a b
+let (no_length_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (dots_list ()) && Edge_plain.all_in_order (dots_list ())} = Needed_laws.dots_written (); One_spec.written_def (dots_list ())
+let (no_length_other @ total) (u : unit) : {u : unit | not (One_spec.same_edges [] (dots_list ()))} = Needed_laws.no_length_other ()
+
+(* Without condition 4: the square with a corner in the middle of a side. *)
+let[@def transparent] parted_list (u : unit) : Edge_spec.arrow list = [ from_to 0Z 0Z 1Z 0Z; from_to 1Z 0Z 2Z 0Z; from_to 2Z 0Z 2Z 2Z; from_to 0Z 2Z 0Z 0Z; from_to 2Z 2Z 0Z 2Z ]
+let (not_bent_turns_told @ total) (w : {w : Edge_plain.location | not (One_spec.on_outline (a_square ()) w) && Edge_plain.have_point (parted_list ()) w = 0Z}) : {u : unit | Edge_plain.turns_at (parted_list ()) w = Edge_plain.counted_if (Edge_plain.is_in_shape In_shapes__Shape_spec.Odd (a_square ()) w)} = Needed_laws.not_bent_turns_told w
+let (not_bent_begin_and_end @ total) (w : Edge_plain.location) : {u : unit | Edge_plain.begin_at (parted_list ()) w = Edge_plain.end_at (parted_list ()) w} = Needed_laws.not_bent_begin_and_end w
+let (not_bent_two_apart @ total) (w : Edge_plain.location) (i : t) (j : {j : t | i <> j}) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (parted_list ()) i === Some a && Edge_plain.has_point a w}) (b : {b : Edge_spec.arrow | Edge_plain.edge_at (parted_list ()) j === Some b && Edge_plain.has_point b w}) : {u : unit | (Edge_plain.begins_at a w || Edge_plain.ends_at a w) && (Edge_plain.begins_at b w || Edge_plain.ends_at b w)} = Needed_laws.not_bent_two_apart w i j a b
+let (not_bent_has_length @ total) (w : Edge_plain.location) (i : t) (a : {a : Edge_spec.arrow | Edge_plain.edge_at (parted_list ()) i === Some a}) : {u : unit | not (Edge_plain.begins_at a w && Edge_plain.ends_at a w)} = Needed_laws.not_bent_has_length w i a
+let (not_bent_in_order @ total) (u : unit) : {u : unit | Edge_plain.all_lowest (parted_list ()) && Edge_plain.all_in_order (parted_list ())} = Needed_laws.parted_written (); One_spec.written_def (parted_list ())
+let (not_bent_other @ total) (u : unit) : {u : unit | not (One_spec.same_edges (square_list ()) (parted_list ()))} = Needed_laws.not_bent_other ()
+END
 cat > $out/words.ml <<'END'
 open Bigint
 let (rule_plain_fraction_at @ total) (a : t option list) (i : t) (f : Area_spec.fraction) : {ok : unit | Rule_plain.fraction_at a i f === (Plain.gives a i f.Area_spec.n && Plain.gives a (i + 1Z) f.Area_spec.d)} = Rule_plain.fraction_at_def a i f
@@ -665,6 +825,18 @@ let (edge_plain_is_in_shape @ total) (fill : In_shapes__Shape_spec.fill) (o : In
 let (edge_plain_is_lowest @ total) (f : Area_spec.fraction) : {ok : unit | Edge_plain.is_lowest f === (0Z < f.Area_spec.d && Area_spec.divisor (if f.Area_spec.n < 0Z then 0Z - f.Area_spec.n else f.Area_spec.n) f.Area_spec.d = 1Z)} = Edge_plain.is_lowest_def f
 let (edge_plain_all_lowest @ total) (l : Edge_spec.arrow list) : {ok : unit | Edge_plain.all_lowest l === (match l with [] -> true | a :: rest -> Edge_plain.is_lowest a.Edge_spec.from_.Edge_spec.px && Edge_plain.is_lowest a.Edge_spec.from_.Edge_spec.py && Edge_plain.is_lowest a.Edge_spec.to_.Edge_spec.px && Edge_plain.is_lowest a.Edge_spec.to_.Edge_spec.py && Edge_plain.all_lowest rest)} = Edge_plain.all_lowest_def l
 let (edge_plain_all_in_order @ total) (l : Edge_spec.arrow list) : {ok : unit | Edge_plain.all_in_order l === (match l with [] -> true | a :: rest -> (match rest with [] -> true | b :: _ -> Edge_spec.not_after a b) && Edge_plain.all_in_order rest)} = Edge_plain.all_in_order_def l
+let (one_spec_on_outline @ total) (o : In_shapes__Shape_spec.outline) (w : Edge_plain.location) : {ok : unit | One_spec.on_outline o w === (In_shapes__Shape_spec.on_one (In_shapes__Shape_spec.all_edges (In_shapes__Shape_spec.outline_times w.In_shapes__Sort_laws.n_ o)) w.In_shapes__Sort_laws.x_ w.In_shapes__Sort_laws.y_)} = One_spec.on_outline_def o w
+let (one_spec_same_edge @ total) (a : Edge_spec.arrow) (b : Edge_spec.arrow) : {ok : unit | One_spec.same_edge a b === (Edge_plain.begins_at a (Edge_plain.spot_of b.Edge_spec.from_) && Edge_plain.ends_at a (Edge_plain.spot_of b.Edge_spec.to_))} = One_spec.same_edge_def a b
+let (one_spec_has_second @ total) (a : Edge_spec.arrow) (l : Edge_spec.arrow list) : {ok : unit | One_spec.has_second a l === (match l with [] -> false | b :: rest -> One_spec.same_edge a b || One_spec.has_second a rest)} = One_spec.has_second_def a l
+let (one_spec_has_first @ total) (k : Edge_spec.arrow list) (b : Edge_spec.arrow) : {ok : unit | One_spec.has_first k b === (match k with [] -> false | a :: rest -> One_spec.same_edge a b || One_spec.has_first rest b)} = One_spec.has_first_def k b
+let (one_spec_each_second @ total) (k : Edge_spec.arrow list) (l : Edge_spec.arrow list) : {ok : unit | One_spec.each_second k l === (match k with [] -> true | a :: rest -> One_spec.has_second a l && One_spec.each_second rest l)} = One_spec.each_second_def k l
+let (one_spec_each_first @ total) (k : Edge_spec.arrow list) (l : Edge_spec.arrow list) : {ok : unit | One_spec.each_first k l === (match l with [] -> true | b :: rest -> One_spec.has_first k b && One_spec.each_first k rest)} = One_spec.each_first_def k l
+let (one_spec_same_edges @ total) (k : Edge_spec.arrow list) (l : Edge_spec.arrow list) : {ok : unit | One_spec.same_edges k l === (One_spec.each_second k l && One_spec.each_first k l)} = One_spec.same_edges_def k l
+let (one_spec_written @ total) (l : Edge_spec.arrow list) : {ok : unit | One_spec.written l === (Edge_plain.all_lowest l && Edge_plain.all_in_order l)} = One_spec.written_def l
+let (shape_spec_on_one @ total) (l : In_shapes__Shape_spec.edge list) (x : t) (y : t) : {ok : unit | In_shapes__Shape_spec.on_one l x y === (match l with [] -> false | e :: rest -> In_shapes__Shape_spec.on_edge e x y || In_shapes__Shape_spec.on_one rest x y)} = In_shapes__Shape_spec.on_one_def l x y
+let (shape_spec_edges_and @ total) (l : In_shapes__Shape_spec.edge list) (more : In_shapes__Shape_spec.edge list) : {ok : unit | In_shapes__Shape_spec.edges_and l more === (match l with [] -> more | e :: rest -> e :: In_shapes__Shape_spec.edges_and rest more)} = In_shapes__Shape_spec.edges_and_def l more
+let (shape_spec_part_edges @ total) (p : In_shapes__Shape_spec.part) : {ok : unit | In_shapes__Shape_spec.part_edges p === (match p with [] -> [] | r :: rest -> In_shapes__Shape_spec.edges_and (In_shapes__Shape_spec.ring_edges r) (In_shapes__Shape_spec.part_edges rest))} = In_shapes__Shape_spec.part_edges_def p
+let (shape_spec_all_edges @ total) (o : In_shapes__Shape_spec.outline) : {ok : unit | In_shapes__Shape_spec.all_edges o === (match o with [] -> [] | p :: rest -> In_shapes__Shape_spec.edges_and (In_shapes__Shape_spec.part_edges p) (In_shapes__Shape_spec.all_edges rest))} = In_shapes__Shape_spec.all_edges_def o
 let (answer_plain_outline_at @ total) (l : Land_spec.outline option list) (i : t) : {ok : unit | Answer_plain.outline_at l i === (match l with [] -> None | o :: r -> if i = 1Z then Some o else Answer_plain.outline_at r (i - 1Z))} = Answer_plain.outline_at_def l i
 let (answer_plain_place_from @ total) (fill : t) (p : t) (l : Land_spec.outline option list) (i : t) : {ok : unit | Answer_plain.place_from fill p l i === (match l with [] -> p | o :: r -> if i = 1Z then p else Answer_plain.place_from fill (p + Rule_plain.how_wide fill o) r (i - 1Z))} = Answer_plain.place_from_def fill p l i
 let (answer_plain_place_of @ total) (q : Asked_form.question) (i : t) : {ok : unit | Answer_plain.place_of q i === (Answer_plain.place_from q.Asked_form.fill 1Z q.Asked_form.lands i)} = Answer_plain.place_of_def q i
@@ -975,7 +1147,7 @@ let (met_parts @ total) (fill : {f : t | 0Z <= f && f <= 2Z}) :
   let lands = [ Some (Worked_laws.a_square_land ()) ] in let q = { Asked_form.fill; lands } in
   ghost_ (Worked_laws.square_reply fill; Answer_plain.outline_at_def lands 1Z; Answer_plain.place_of_def q 1Z; Answer_plain.place_from_def fill 1Z lands 1Z; let a = Question_spec.reply (Asked_form.asked q) in Plain.out_def a 0Z; Plain.out_def a 1Z; match a with [] -> () | _ :: r -> Plain.out_def r 0Z); q
 END
-voxc=$native/areas/voxc; strict="-O3 -w +228-222-226 -warn-error +228"; written="contract.ml readers.ml whole.ml words.ml letters.ml premises.ml"
+voxc=$native/areas/voxc; strict="-O3 -w +228-222-226 -warn-error +228"; written="contract.ml readers.ml whole.ml only_one.ml words.ml letters.ml premises.ml"
 # For each group a file with a line `module Name = In_shapes__Name` for each of its files. It is opened for them when they are compiled, so the name of a file in a
 # text of the group means the file of the group.
 for g in $groups; do
@@ -993,22 +1165,15 @@ for m in $files; do
   esac
 done
 cp repaired_outlines/run.ml $out/; cd $out; for m in $written; do $voxc $strict -c $m; done
-# Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
+# Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition, but for the four that marks.py names. Each word of the second statement has its
 # equation above. The names at the end are those that stand there without one. Laws of the contract say what comes out of the reply, of the reading, of the length of a list and of the
 # edges. No law says how the pieces are found and put in order, but what their edges are, and none says how the walk goes: what it finds is told by the check, whose words all have equations.
-"$python" -I -B $native/repaired_outlines/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- rule_plain.ml edge_plain.ml answer_plain.ml part_plain.ml round_spec.ml -- \
+told="Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired Border_spec.border Part_spec.pieces_in_order Part_walk.find_parts"
+"$python" -I -B $native/repaired_outlines/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- rule_plain.ml edge_plain.ml one_spec.ml answer_plain.ml part_plain.ml round_spec.ml -- \
   area_spec.ml asked_form.ml border_spec.ml edge_spec.ml first_laws.ml in_shapes__Cell_spec.ml in_shapes__Shape_spec.ml kept_laws.ml land_spec.ml part_check.ml part_spec.ml plain.ml question_spec.ml refused_laws.ml reply_laws.ml ring_check.ml row_check.ml sum_laws.ml sweep_check.ml text_laws.ml text_spec.ml touch_check.ml whole_laws.ml written_laws.ml -- \
-  Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired Border_spec.border Part_spec.pieces_in_order Part_walk.find_parts
-# The texts from which lean/translate.py takes the words of the four conditions, and the laws whose form lean/Asked.lean has. They are those for which lean/check.py passed.
-while read -r known file; do sum=$(shasum -a 256 "$native/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has read has changed, run it again: $file $sum"; exit 1; }; done <<END
-e03c7e9c84d4066dea38dbcb070a945e386c57dda91690ab25209cf1ec825b13 repaired_outlines/edge_plain.ml
-aa8ad09f8fdde5577a1836213293759f48ed961c2e82c1fc1716bccf01b81b53 repaired_outlines/edge_spec.ml
-8a74653582339d2cafa094f8ceb513cc65e5c42f4667f56b6f3151e99d0adc17 repaired_outlines/edge_laws.ml
-5b685f03c9c4a353ea943ef4875a01db783d2e0009ad236929d7845f42d62623 repaired_outlines/order.txt
-ee10eb99ec19e8a08d7c7b86e236142a0ae09f5b8f572d06d0e4e3c1c620f13a shapes/shape_spec.ml
-3f477aa3dc287ea6886a23a4a8b9cb168495352a39cd037e4004064deb75b8c1 shapes/sort_laws.ml
-6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
-END
+  $told
+# said.txt is what the compiler reads in the statements, with the types and words that they reach. It was read, and has to stay as it is.
+"$python" -I -B $native/repaired_outlines/said.py $native/repaired_outlines/said.txt "${own[@]}" "${shared[@]}" -- contract.ml readers.ml whole.ml only_one.ml premises.ml -- words.ml letters.ml -- $told
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o repaired_outlines
