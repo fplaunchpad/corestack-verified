@@ -1,0 +1,190 @@
+theorem Ground.on_ellipsoid : ∀ {a f : Real},
+    LT.lt (0 : Real) a →
+      LT.lt (0 : Real) f →
+        LT.lt f (1 : Real) →
+          ∀ (φ l : Real),
+            have p := Ground.point a (Ground.ecc f) φ l;
+            Eq
+              (HAdd.hAdd
+                (HDiv.hDiv (HAdd.hAdd (HPow.hPow (p (0 : Fin (3 : Nat))) (2 : Nat)) (HPow.hPow (p (1 : Fin (3 : Nat))) (2 : Nat))) (HPow.hPow a (2 : Nat)))
+                (HDiv.hDiv (HPow.hPow (p (2 : Fin (3 : Nat))) (2 : Nat)) (HPow.hPow (HMul.hMul a (HSub.hSub (1 : Real) f)) (2 : Nat))))
+              (1 : Real)
+theorem Ground.normal_at : ∀ {a f : Real},
+    LT.lt (0 : Real) a →
+      LT.lt (0 : Real) f →
+        LT.lt f (1 : Real) →
+          ∀ (φ l : Real),
+            have p := Ground.point a (Ground.ecc f) φ l;
+            Exists fun (c : Real) =>
+              And (GT.gt c (0 : Real))
+                (And (Eq (HDiv.hDiv (HMul.hMul (2 : Real) (p (0 : Fin (3 : Nat)))) (HPow.hPow a (2 : Nat))) (HMul.hMul c (HMul.hMul (Real.cos φ) (Real.cos l))))
+                  (And (Eq (HDiv.hDiv (HMul.hMul (2 : Real) (p (1 : Fin (3 : Nat)))) (HPow.hPow a (2 : Nat))) (HMul.hMul c (HMul.hMul (Real.cos φ) (Real.sin l))))
+                    (Eq (HDiv.hDiv (HMul.hMul (2 : Real) (p (2 : Fin (3 : Nat)))) (HPow.hPow (HMul.hMul a (HSub.hSub (1 : Real) f)) (2 : Nat)))
+                      (HMul.hMul c (Real.sin φ)))))
+theorem Ground.surface_eq : ∀ {a e : Real},
+    LT.lt (0 : Real) e →
+      LT.lt e (1 : Real) →
+        LT.lt (0 : Real) a →
+          ∀ {s n : Real},
+            LE.le (Neg.neg (HDiv.hDiv Real.pi (2 : Real))) s →
+              LE.le n (HDiv.hDiv Real.pi (2 : Real)) →
+                LE.le s n →
+                  ∀ (l m : Real),
+                    Eq (Ground.surface a e s n l m)
+                      (HMul.hMul (HSub.hSub m l)
+                        (HMul.hMul (HMul.hMul (HPow.hPow a (2 : Nat)) (HSub.hSub (1 : Real) e))
+                          (HSub.hSub (Ground.zone e (Real.sin n)) (Ground.zone e (Real.sin s)))))
+theorem Ground.pixel_near : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w) (l : Real),
+    And
+      (LE.le (abs (HSub.hSub (Ground.pixel d n s w l) (HDiv.hDiv (Int.cast (Ground.Vox.above d n s w)) (Int.cast (Ground.Vox.below d)))))
+        (HMul.hMul 2e-4 (HDiv.hDiv (Int.cast w) (Int.cast d))))
+      (Eq (HDiv.hDiv (Int.cast (Ground.Vox.slack w)) (Int.cast (Ground.Vox.below d))) (HMul.hMul 2e-4 (HDiv.hDiv (Int.cast w) (Int.cast d))))
+theorem Ground.area_within : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w) (l : Real), LE.le (abs (HSub.hSub (Ground.pixel d n s w l) (Int.cast (Ground.Vox.area d n s w)))) 0.5002
+theorem Ground.area_nearest : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w) (hs : Ground.Vox.sure d n s w) (l : Real),
+    And (LE.le (abs (HSub.hSub (Ground.pixel d n s w l) (Int.cast (Ground.Vox.area d n s w)))) (1 / 2 : Real))
+      (∀ (m : Int), LE.le (abs (HSub.hSub (Ground.pixel d n s w l) (Int.cast (Ground.Vox.area d n s w)))) (abs (HSub.hSub (Ground.pixel d n s w l) (Int.cast m))))
+theorem Ground.sphere_between : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w) (l : Real) {m M : Real},
+    (∀ (x : Real),
+        LE.le (Real.sin (Ground.angle d s)) x →
+          LE.le x (Real.sin (Ground.angle d n)) →
+            And
+              (LE.le m
+                (HDiv.hDiv (HSub.hSub (1 : Real) (Ground.ecc Ground.flattening))
+                  (HPow.hPow (HSub.hSub (1 : Real) (HMul.hMul (Ground.ecc Ground.flattening) (HPow.hPow x (2 : Nat)))) (2 : Nat))))
+              (LE.le
+                (HDiv.hDiv (HSub.hSub (1 : Real) (Ground.ecc Ground.flattening))
+                  (HPow.hPow (HSub.hSub (1 : Real) (HMul.hMul (Ground.ecc Ground.flattening) (HPow.hPow x (2 : Nat)))) (2 : Nat)))
+                M)) →
+      And (LE.le (HMul.hMul m (Ground.sphere d n s w)) (Ground.pixel d n s w l)) (LE.le (Ground.pixel d n s w l) (HMul.hMul M (Ground.sphere d n s w)))
+theorem Ground.sphere_to_45 : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w),
+    LE.le (Neg.neg (HMul.hMul (45 : Int) d)) s →
+      LE.le n (HMul.hMul (45 : Int) d) →
+        ∀ (l : Real), And (LE.le (Ground.pixel d n s w l) (Ground.sphere d n s w)) (LE.le (Ground.sphere d n s w) (HMul.hMul 1.00674 (Ground.pixel d n s w l)))
+theorem Ground.sphere_at_13 : ∀ {d n s w : Int} (h : Ground.Vox.fits d n s w),
+    LE.le (HMul.hMul (13 : Int) d) s →
+      LE.le n (HMul.hMul (14 : Int) d) →
+        ∀ (l : Real),
+          And (LE.le (HMul.hMul 1.0059 (Ground.pixel d n s w l)) (Ground.sphere d n s w))
+            (LE.le (Ground.sphere d n s w) (HMul.hMul 1.0061 (Ground.pixel d n s w l)))
+def Ground.Vox.above : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) =>
+    HMul.hMul
+      (HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul w Ground.Vox.pi20) Ground.Vox.radius) Ground.Vox.radius) (HSub.hSub Ground.Vox.e_below Ground.Vox.e_above))
+      (HSub.hSub (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d n))) (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d s))))
+def Ground.Vox.angle : Int → Int → Int :=
+  fun (d v : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul v Ground.Vox.pi20) Ground.Vox.scale) (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d)
+def Ground.Vox.area : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) => HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) (Ground.Vox.above d n s w)) (Ground.Vox.below d)) (HMul.hMul (2 : Int) (Ground.Vox.below d))
+def Ground.Vox.below : Int → Int :=
+  fun (d : Int) => HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d) Ground.Vox.e_below) Ground.Vox.scale
+def Ground.Vox.bracket : Int → Int → Int → Int :=
+  fun (c xx y : Int) => HSub.hSub Ground.Vox.scale (HDiv.hDiv (HMul.hMul xx y) (HMul.hMul c Ground.Vox.scale))
+def Ground.Vox.e_above : Int :=
+  HSub.hSub (HMul.hMul (2000000000 : Int) Ground.Vox.flat) (1000000000000000000 : Int)
+def Ground.Vox.e_below : Int :=
+  HMul.hMul Ground.Vox.flat Ground.Vox.flat
+def Ground.Vox.fits : Int → Int → Int → Int → Prop :=
+  fun (d n s w : Int) =>
+    And (LT.lt (0 : Int) d)
+      (And (LE.le (Neg.neg (HMul.hMul (90 : Int) d)) s) (And (LE.le s n) (And (LE.le n (HMul.hMul (90 : Int) d)) (And (LT.lt (0 : Int) w) (LE.le w d)))))
+def Ground.Vox.flat : Int :=
+  (298257223563 : Int)
+def Ground.Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Ground.Vox.radius : Int :=
+  (637813700 : Int)
+def Ground.Vox.scale : Int :=
+  (1208925819614629174706176 : Int)
+def Ground.Vox.sine : Int → Int :=
+  fun (x : Int) =>
+    have xx := HDiv.hDiv (HMul.hMul x x) Ground.Vox.scale;
+    have y13 := Ground.Vox.bracket (702 : Int) xx Ground.Vox.scale;
+    have y12 := Ground.Vox.bracket (600 : Int) xx y13;
+    have y11 := Ground.Vox.bracket (506 : Int) xx y12;
+    have y10 := Ground.Vox.bracket (420 : Int) xx y11;
+    have y9 := Ground.Vox.bracket (342 : Int) xx y10;
+    have y8 := Ground.Vox.bracket (272 : Int) xx y9;
+    have y7 := Ground.Vox.bracket (210 : Int) xx y8;
+    have y6 := Ground.Vox.bracket (156 : Int) xx y7;
+    have y5 := Ground.Vox.bracket (110 : Int) xx y6;
+    have y4 := Ground.Vox.bracket (72 : Int) xx y5;
+    have y3 := Ground.Vox.bracket (42 : Int) xx y4;
+    have y2 := Ground.Vox.bracket (20 : Int) xx y3;
+    have y1 := Ground.Vox.bracket (6 : Int) xx y2;
+    HDiv.hDiv (HMul.hMul x y1) Ground.Vox.scale
+def Ground.Vox.slack : Int → Int :=
+  fun (w : Int) => HMul.hMul (HMul.hMul (HMul.hMul (3600000000000000000 : Int) Ground.Vox.e_below) Ground.Vox.scale) w
+def Ground.Vox.sure : Int → Int → Int → Int → Prop :=
+  fun (d n s w : Int) =>
+    have r := HMod.hMod (HAdd.hAdd (HMul.hMul (2 : Int) (Ground.Vox.above d n s w)) (Ground.Vox.below d)) (HMul.hMul (2 : Int) (Ground.Vox.below d));
+    And (LE.le (HMul.hMul (2 : Int) (Ground.Vox.slack w)) r)
+      (LE.le (HAdd.hAdd r (HMul.hMul (2 : Int) (Ground.Vox.slack w))) (HMul.hMul (2 : Int) (Ground.Vox.below d)))
+def Ground.Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Ground.Vox.term : Int → Int → Int → Int :=
+  fun (k u y : Int) =>
+    HAdd.hAdd (HDiv.hDiv (HMul.hMul (HAdd.hAdd k (1 : Int)) Ground.Vox.scale) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int)))
+      (HDiv.hDiv (HMul.hMul u y) Ground.Vox.scale)
+def Ground.Vox.zone : Int → Int :=
+  fun (s : Int) =>
+    have u := HDiv.hDiv (HMul.hMul (HMul.hMul Ground.Vox.e_above s) s) (HMul.hMul Ground.Vox.e_below Ground.Vox.scale);
+    have y10 := Ground.Vox.term (10 : Int) u (0 : Int);
+    have y9 := Ground.Vox.term (9 : Int) u y10;
+    have y8 := Ground.Vox.term (8 : Int) u y9;
+    have y7 := Ground.Vox.term (7 : Int) u y8;
+    have y6 := Ground.Vox.term (6 : Int) u y7;
+    have y5 := Ground.Vox.term (5 : Int) u y6;
+    have y4 := Ground.Vox.term (4 : Int) u y5;
+    have y3 := Ground.Vox.term (3 : Int) u y4;
+    have y2 := Ground.Vox.term (2 : Int) u y3;
+    have y1 := Ground.Vox.term (1 : Int) u y2;
+    have y0 := Ground.Vox.term (0 : Int) u y1;
+    HDiv.hDiv (HMul.hMul s y0) Ground.Vox.scale
+def Ground.angle : Int → Int → Real :=
+  fun (d v : Int) => HMul.hMul (HDiv.hDiv (Int.cast v) (Int.cast d)) (HDiv.hDiv Real.pi (180 : Real))
+theorem Ground.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Ground.ecc : Real → Real :=
+  fun (f : Real) => HMul.hMul f (HSub.hSub (2 : Real) f)
+theorem Ground.ecc._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Ground.element : Real → Real → Real → Real → Real :=
+  fun (a e φ l : Real) =>
+    have u := deriv (fun (x : Real) => Ground.point a e x l) φ;
+    have v := deriv (fun (x : Real) => Ground.point a e φ x) l;
+    Real.sqrt (dotProduct (DFunLike.coe (DFunLike.coe crossProduct u) v) (DFunLike.coe (DFunLike.coe crossProduct u) v))
+theorem Ground.element._proof_1 : SMulCommClass Real Real (Fin (3 : Nat) → Real)
+def Ground.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Ground.pixel : Int → Int → Int → Int → Real → Real :=
+  fun (d n s w : Int) (l : Real) =>
+    HMul.hMul (10000 : Real)
+      (Ground.surface Ground.radius (Ground.ecc Ground.flattening) (Ground.angle d s) (Ground.angle d n) l (HAdd.hAdd l (Ground.angle d w)))
+theorem Ground.pixel._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9999 : Nat) (1 : Nat))
+def Ground.point : Real → Real → Real → Real → Fin (3 : Nat) → Real :=
+  fun (a e φ l : Real) =>
+    Matrix.vecCons
+      (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.cos l))
+      (Matrix.vecCons
+        (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.sin l))
+        (Matrix.vecCons
+          (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (HSub.hSub (1 : Real) e))
+            (Real.sin φ))
+          Matrix.vecEmpty))
+def Ground.radius : Real :=
+  (6378137 : Real)
+theorem Ground.radius._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136 : Nat) (1 : Nat))
+def Ground.sphere : Int → Int → Int → Int → Real :=
+  fun (d n s w : Int) =>
+    HMul.hMul (10000 : Real)
+      (HMul.hMul (HMul.hMul (HPow.hPow Ground.radius (2 : Nat)) (Ground.angle d w)) (HSub.hSub (Real.sin (Ground.angle d n)) (Real.sin (Ground.angle d s))))
+theorem Ground.sphere._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9999 : Nat) (1 : Nat))
+def Ground.surface : Real → Real → Real → Real → Real → Real → Real :=
+  fun (a e s n l m : Real) =>
+    intervalIntegral (fun (y : Real) => intervalIntegral (fun (x : Real) => Ground.element a e x y) s n MeasureTheory.MeasureSpace.volume) l m
+      MeasureTheory.MeasureSpace.volume
+def Ground.zone : Real → Real → Real :=
+  fun (e x : Real) =>
+    HDiv.hDiv
+      (HAdd.hAdd (HDiv.hDiv x (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow x (2 : Nat))))) (HDiv.hDiv (Real.artanh (HMul.hMul (Real.sqrt e) x)) (Real.sqrt e)))
+      (2 : Real)
+written by the translator, and in no statement: []
+checksum with nothing left out: 63704fbb13881116488e0598d1fd667e971333dc150a8f84cd7a73682d25c6fb

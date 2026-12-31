@@ -1,7 +1,9 @@
 """Checks the proofs in Lean about ../area_spec.ml: python3 lean/check.py [keep] [FILE ...]. Takes no network.
 translate.py writes area_spec.ml in Lean as AreaDefs.lean, and the theorems speak of that. The files of ../ground/lean are used
 unchanged. The parts of Mathlib that .tools/mathlib-local has not built are unpacked from ~/.cache/mathlib to
-build/overlaps_proof/mathlib (3 GB), and removed at the end unless `keep` is given. With names of files, only those are checked."""
+build/overlaps_proof/mathlib (3 GB), and removed at the end unless `keep` is given. With names of files, only those are checked.
+When all are, ../../lean/look.py compares what the theorems and the translated definitions say, as Lean has read them, with Said.txt. After a
+wanted change the new text is said.txt in the folder with the compiled files, to be read before it is kept."""
 import os, pathlib, re, shutil, subprocess, sys
 here = pathlib.Path(__file__).resolve().parent; root = here.parents[2]; built = root/'native/build/overlaps_proof'; to = built/'mathlib'
 ground = root/'native/ground'; source = root/'.tools/mathlib-local/mathlib'; cache = pathlib.Path.home()/'.cache/mathlib'
@@ -48,6 +50,10 @@ def lean(folder, name):
         env=os.environ | {'LEAN_PATH': ':'.join(map(str, paths))})
     text = r.stdout+r.stderr
     return text, r.returncode == 0 and not re.search('error|sorry|warning', text)
+def looked(folder):
+    """What is wrong with what Lean has read, by ../../lean/look.py. Its text is read, so that no compiled file can stand for it."""
+    path = root/'native'/'lean/look.py'; look = {'__name__': 'look', '__file__': str(path)}; exec(compile(path.read_text(), str(path), 'exec'), look)
+    return look['looked'](tools/'lean', [to/'.lake/build/lib/lean', *to.glob('.lake/packages/*/.lake/build/lib/lean')], folder, ['Defs', 'Ellipsoid', 'Ground', 'AreaDefs', *OURS], ['Defs', 'AreaDefs'], re.findall(r'^#print axioms (\S+)', (folder/'Results.lean').read_text(), re.M), here/'Said.txt')
 def everything(work, spec=here.parent/'area_spec.ml', only=None, changed={}):
     """None when all is proved, and else what is wrong."""
     work.mkdir(parents=True, exist_ok=True)
@@ -68,6 +74,7 @@ def everything(work, spec=here.parent/'area_spec.ml', only=None, changed={}):
             good = good and asked == len(found) and all(set(re.split(r',\s*', x)) <= PLAIN for x in found)
         if not good: return f'{f}: {text}'
         if only and text: print(text)
+    if not only: return looked(work) or None
 if __name__ == '__main__':
     if own_names(): sys.exit(f'a module with a name of the library: {own_names()}')
     unpack(); wrong = everything(built/'lean', only=[a for a in sys.argv[1:] if a != 'keep'] or None)

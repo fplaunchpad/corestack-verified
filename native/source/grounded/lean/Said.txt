@@ -1,0 +1,189 @@
+theorem Ground.set_error : ∀ (g : Ground.Grid) (s : Finset (Prod Int Int)) (h : (p : Prod Int Int) → Membership.mem s p → Ground.Grid.fits g (Prod.fst p)),
+    LE.le
+      (abs
+        (HSub.hSub (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.ground g p)
+          (Int.cast (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p)))))
+      (HMul.hMul 0.5002 (Nat.cast (Finset.card s)))
+theorem Ground.by_rows : ∀ (g : Ground.Grid) (s : Finset (Prod Int Int)) (first : Int) (n : Nat),
+    (∀ (p : Prod Int Int), Membership.mem s p → And (LE.le first (Prod.fst p)) (LT.lt (Prod.fst p) (HAdd.hAdd first (Nat.cast n)))) →
+      And
+        (Eq (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p))
+          (Finset.sum (Finset.range n) fun (i : Nat) =>
+            HMul.hMul (Nat.cast (Finset.card (Finset.filter (fun (x : Prod Int Int) => Eq (Prod.fst x) (HAdd.hAdd first (Nat.cast i))) s)))
+              (Ground.Grid.area g (HAdd.hAdd first (Nat.cast i)))))
+        (Eq (Finset.card s)
+          (Finset.sum (Finset.range n) fun (i : Nat) => Finset.card (Finset.filter (fun (x : Prod Int Int) => Eq (Prod.fst x) (HAdd.hAdd first (Nat.cast i))) s)))
+theorem Ground.sum_those : ∀ (g : Ground.Grid) (counts : Int → Int → Prop) [inst : DecidableRel counts] (row col : Int) (height width : Nat),
+    Eq (Ground.Grid.sum g counts inst row col width height)
+      (Finset.sum (Ground.those counts inst row col height width) fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p))
+theorem Ground.sum_error : ∀ (g : Ground.Grid) (counts : Int → Int → Prop) [inst : DecidableRel counts] (row col : Int) (height width : Nat)
+    (h : (p : Prod Int Int) → Membership.mem (Ground.those counts inst row col height width) p → Ground.Grid.fits g (Prod.fst p)),
+    LE.le
+      (abs
+        (HSub.hSub (Finset.sum (Ground.those counts inst row col height width) fun (p : Prod Int Int) => Ground.Grid.ground g p)
+          (Int.cast (Ground.Grid.sum g counts inst row col width height))))
+      (HMul.hMul 0.5002 (Nat.cast (Finset.card (Ground.those counts inst row col height width))))
+theorem Ground.set_share : ∀ (g : Ground.Grid) (s : Finset (Prod Int Int)) (h : (p : Prod Int Int) → Membership.mem s p → Ground.Grid.fits g (Prod.fst p)) {least : Int},
+    LT.lt (0 : Int) least →
+      (∀ (p : Prod Int Int), Membership.mem s p → LE.le least (Ground.Grid.area g (Prod.fst p))) →
+        LE.le
+          (abs
+            (HSub.hSub (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.ground g p)
+              (Int.cast (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p)))))
+          (HMul.hMul (HDiv.hDiv 0.5002 (Int.cast least)) (Int.cast (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p))))
+theorem Ground.millionth : ∀ (g : Ground.Grid) (s : Finset (Prod Int Int)) (h : (p : Prod Int Int) → Membership.mem s p → Ground.Grid.fits g (Prod.fst p)),
+    (∀ (p : Prod Int Int), Membership.mem s p → LE.le (965700 : Int) (Ground.Grid.area g (Prod.fst p))) →
+      LE.le
+        (abs
+          (HSub.hSub (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.ground g p)
+            (Int.cast (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p)))))
+        (HMul.hMul 52e-8 (Int.cast (Finset.sum s fun (p : Prod Int Int) => Ground.Grid.area g (Prod.fst p))))
+type Ground.Grid : Type
+def Ground.Grid.area : Ground.Grid → Int → Int :=
+  fun (g : Ground.Grid) (r : Int) => Ground.Vox.area (Ground.Grid.d g) (Ground.Grid.north g r) (Ground.Grid.north g (HAdd.hAdd r (1 : Int))) (Ground.Grid.wide g)
+def Ground.Grid.d : Ground.Grid → Int :=
+  fun (self : Ground.Grid) => self.1
+def Ground.Grid.fits : Ground.Grid → Int → Prop :=
+  fun (g : Ground.Grid) (r : Int) => Ground.Vox.fits (Ground.Grid.d g) (Ground.Grid.north g r) (Ground.Grid.north g (HAdd.hAdd r (1 : Int))) (Ground.Grid.wide g)
+def Ground.Grid.ground : Ground.Grid → Prod Int Int → Real :=
+  fun (g : Ground.Grid) (p : Prod Int Int) =>
+    Ground.pixel (Ground.Grid.d g) (Ground.Grid.north g (Prod.fst p)) (Ground.Grid.north g (HAdd.hAdd (Prod.fst p) (1 : Int))) (Ground.Grid.wide g)
+      (Ground.angle (Ground.Grid.d g) (HAdd.hAdd (Ground.Grid.left g) (HMul.hMul (Prod.snd p) (Ground.Grid.wide g))))
+def Ground.Grid.high : Ground.Grid → Int :=
+  fun (self : Ground.Grid) => self.5
+def Ground.Grid.left : Ground.Grid → Int :=
+  fun (self : Ground.Grid) => self.2
+constructor Ground.Grid.mk : Int → Int → Int → Int → Int → Ground.Grid
+def Ground.Grid.north : Ground.Grid → Int → Int :=
+  fun (g : Ground.Grid) (r : Int) => HSub.hSub (Ground.Grid.top g) (HMul.hMul r (Ground.Grid.high g))
+def Ground.Grid.sum : Ground.Grid → (counts : Int → Int → Prop) → [DecidableRel counts] → Int → Int → Nat → Nat → Int :=
+  fun (g : Ground.Grid) (counts : Int → Int → Prop) [inst : DecidableRel counts] (row col : Int) (width x : Nat) =>
+    Nat.brecOn x (Ground.Grid.sum._f g counts inst row col width)
+def Ground.Grid.sum._f : Ground.Grid → (counts : Int → Int → Prop) → [DecidableRel counts] → Int → Int → Nat → (x : Nat) → Nat.below x → Int :=
+  fun (g : Ground.Grid) (counts : Int → Int → Prop) [inst : DecidableRel counts] (row col : Int) (width x : Nat) (f : Nat.below x) =>
+    @Ground.number.match_1 (fun (x : Nat) => Nat.below x → Int) x (fun (_ : Unit) (x : Nat.below (0 : Nat)) => (0 : Int))
+      (fun (n : Nat) (x : Nat.below (Nat.succ n)) =>
+        HAdd.hAdd x.1 (HMul.hMul (Ground.number counts inst (HAdd.hAdd row (Nat.cast n)) col width) (Ground.Grid.area g (HAdd.hAdd row (Nat.cast n)))))
+      f
+def Ground.Grid.top : Ground.Grid → Int :=
+  fun (self : Ground.Grid) => self.3
+def Ground.Grid.wide : Ground.Grid → Int :=
+  fun (self : Ground.Grid) => self.4
+def Ground.Vox.above : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) =>
+    HMul.hMul
+      (HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul w Ground.Vox.pi20) Ground.Vox.radius) Ground.Vox.radius) (HSub.hSub Ground.Vox.e_below Ground.Vox.e_above))
+      (HSub.hSub (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d n))) (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d s))))
+def Ground.Vox.angle : Int → Int → Int :=
+  fun (d v : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul v Ground.Vox.pi20) Ground.Vox.scale) (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d)
+def Ground.Vox.area : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) => HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) (Ground.Vox.above d n s w)) (Ground.Vox.below d)) (HMul.hMul (2 : Int) (Ground.Vox.below d))
+def Ground.Vox.below : Int → Int :=
+  fun (d : Int) => HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d) Ground.Vox.e_below) Ground.Vox.scale
+def Ground.Vox.bracket : Int → Int → Int → Int :=
+  fun (c xx y : Int) => HSub.hSub Ground.Vox.scale (HDiv.hDiv (HMul.hMul xx y) (HMul.hMul c Ground.Vox.scale))
+def Ground.Vox.e_above : Int :=
+  HSub.hSub (HMul.hMul (2000000000 : Int) Ground.Vox.flat) (1000000000000000000 : Int)
+def Ground.Vox.e_below : Int :=
+  HMul.hMul Ground.Vox.flat Ground.Vox.flat
+def Ground.Vox.fits : Int → Int → Int → Int → Prop :=
+  fun (d n s w : Int) =>
+    And (LT.lt (0 : Int) d)
+      (And (LE.le (Neg.neg (HMul.hMul (90 : Int) d)) s) (And (LE.le s n) (And (LE.le n (HMul.hMul (90 : Int) d)) (And (LT.lt (0 : Int) w) (LE.le w d)))))
+def Ground.Vox.flat : Int :=
+  (298257223563 : Int)
+def Ground.Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Ground.Vox.radius : Int :=
+  (637813700 : Int)
+def Ground.Vox.scale : Int :=
+  (1208925819614629174706176 : Int)
+def Ground.Vox.sine : Int → Int :=
+  fun (x : Int) =>
+    have xx := HDiv.hDiv (HMul.hMul x x) Ground.Vox.scale;
+    have y13 := Ground.Vox.bracket (702 : Int) xx Ground.Vox.scale;
+    have y12 := Ground.Vox.bracket (600 : Int) xx y13;
+    have y11 := Ground.Vox.bracket (506 : Int) xx y12;
+    have y10 := Ground.Vox.bracket (420 : Int) xx y11;
+    have y9 := Ground.Vox.bracket (342 : Int) xx y10;
+    have y8 := Ground.Vox.bracket (272 : Int) xx y9;
+    have y7 := Ground.Vox.bracket (210 : Int) xx y8;
+    have y6 := Ground.Vox.bracket (156 : Int) xx y7;
+    have y5 := Ground.Vox.bracket (110 : Int) xx y6;
+    have y4 := Ground.Vox.bracket (72 : Int) xx y5;
+    have y3 := Ground.Vox.bracket (42 : Int) xx y4;
+    have y2 := Ground.Vox.bracket (20 : Int) xx y3;
+    have y1 := Ground.Vox.bracket (6 : Int) xx y2;
+    HDiv.hDiv (HMul.hMul x y1) Ground.Vox.scale
+def Ground.Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Ground.Vox.term : Int → Int → Int → Int :=
+  fun (k u y : Int) =>
+    HAdd.hAdd (HDiv.hDiv (HMul.hMul (HAdd.hAdd k (1 : Int)) Ground.Vox.scale) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int)))
+      (HDiv.hDiv (HMul.hMul u y) Ground.Vox.scale)
+def Ground.Vox.zone : Int → Int :=
+  fun (s : Int) =>
+    have u := HDiv.hDiv (HMul.hMul (HMul.hMul Ground.Vox.e_above s) s) (HMul.hMul Ground.Vox.e_below Ground.Vox.scale);
+    have y10 := Ground.Vox.term (10 : Int) u (0 : Int);
+    have y9 := Ground.Vox.term (9 : Int) u y10;
+    have y8 := Ground.Vox.term (8 : Int) u y9;
+    have y7 := Ground.Vox.term (7 : Int) u y8;
+    have y6 := Ground.Vox.term (6 : Int) u y7;
+    have y5 := Ground.Vox.term (5 : Int) u y6;
+    have y4 := Ground.Vox.term (4 : Int) u y5;
+    have y3 := Ground.Vox.term (3 : Int) u y4;
+    have y2 := Ground.Vox.term (2 : Int) u y3;
+    have y1 := Ground.Vox.term (1 : Int) u y2;
+    have y0 := Ground.Vox.term (0 : Int) u y1;
+    HDiv.hDiv (HMul.hMul s y0) Ground.Vox.scale
+def Ground.angle : Int → Int → Real :=
+  fun (d v : Int) => HMul.hMul (HDiv.hDiv (Int.cast v) (Int.cast d)) (HDiv.hDiv Real.pi (180 : Real))
+theorem Ground.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Ground.ecc : Real → Real :=
+  fun (f : Real) => HMul.hMul f (HSub.hSub (2 : Real) f)
+theorem Ground.ecc._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Ground.element : Real → Real → Real → Real → Real :=
+  fun (a e φ l : Real) =>
+    have u := deriv (fun (x : Real) => Ground.point a e x l) φ;
+    have v := deriv (fun (x : Real) => Ground.point a e φ x) l;
+    Real.sqrt (dotProduct (DFunLike.coe (DFunLike.coe crossProduct u) v) (DFunLike.coe (DFunLike.coe crossProduct u) v))
+theorem Ground.element._proof_1 : SMulCommClass Real Real (Fin (3 : Nat) → Real)
+def Ground.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Ground.number : (counts : Int → Int → Prop) → [DecidableRel counts] → Int → Int → Nat → Int :=
+  fun (counts : Int → Int → Prop) [inst : DecidableRel counts] (r col : Int) (x : Nat) => Nat.brecOn x (Ground.number._f counts inst r col)
+def Ground.number._f : (counts : Int → Int → Prop) → [DecidableRel counts] → Int → Int → (x : Nat) → Nat.below x → Int :=
+  fun (counts : Int → Int → Prop) [DecidableRel counts] (r col : Int) (x : Nat) (f : Nat.below x) =>
+    @Ground.number.match_1 (fun (x : Nat) => Nat.below x → Int) x (fun (_ : Unit) (x : Nat.below (0 : Nat)) => (0 : Int))
+      (fun (n : Nat) (x : Nat.below (Nat.succ n)) => HAdd.hAdd x.1 (ite (counts r (HAdd.hAdd col (Nat.cast n))) (1 : Int) (0 : Int))) f
+def Ground.number.match_1 [u_1] : (motive : Nat → Sort u_1) → (x : Nat) → (Unit → motive (0 : Nat)) → ((n : Nat) → motive (Nat.succ n)) → motive x :=
+  fun (motive : Nat → Sort u_1) (x : Nat) (h_1 : Unit → motive (0 : Nat)) (h_2 : (n : Nat) → motive (Nat.succ n)) =>
+    Nat.casesOn x (h_1 Unit.unit) fun (n : Nat) => h_2 n
+def Ground.pixel : Int → Int → Int → Int → Real → Real :=
+  fun (d n s w : Int) (l : Real) =>
+    HMul.hMul (10000 : Real)
+      (Ground.surface Ground.radius (Ground.ecc Ground.flattening) (Ground.angle d s) (Ground.angle d n) l (HAdd.hAdd l (Ground.angle d w)))
+theorem Ground.pixel._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9999 : Nat) (1 : Nat))
+def Ground.point : Real → Real → Real → Real → Fin (3 : Nat) → Real :=
+  fun (a e φ l : Real) =>
+    Matrix.vecCons
+      (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.cos l))
+      (Matrix.vecCons
+        (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.sin l))
+        (Matrix.vecCons
+          (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (HSub.hSub (1 : Real) e))
+            (Real.sin φ))
+          Matrix.vecEmpty))
+def Ground.radius : Real :=
+  (6378137 : Real)
+theorem Ground.radius._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136 : Nat) (1 : Nat))
+def Ground.surface : Real → Real → Real → Real → Real → Real → Real :=
+  fun (a e s n l m : Real) =>
+    intervalIntegral (fun (y : Real) => intervalIntegral (fun (x : Real) => Ground.element a e x y) s n MeasureTheory.MeasureSpace.volume) l m
+      MeasureTheory.MeasureSpace.volume
+def Ground.those : (counts : Int → Int → Prop) → [DecidableRel counts] → Int → Int → Nat → Nat → Finset (Prod Int Int) :=
+  fun (counts : Int → Int → Prop) [DecidableRel counts] (row col : Int) (height width : Nat) =>
+    Finset.filter (fun (p : Prod Int Int) => counts (Prod.fst p) (Prod.snd p))
+      (SProd.sprod (Finset.Ico row (HAdd.hAdd row (Nat.cast height))) (Finset.Ico col (HAdd.hAdd col (Nat.cast width))))
+written by the translator, and in no statement: [Ground.Vox.slack, Ground.Vox.sure]
+checksum with nothing left out: 05cff3094acc9ac04813c7bb70306d2265da4fff13de60806b8d8ab35e698f25

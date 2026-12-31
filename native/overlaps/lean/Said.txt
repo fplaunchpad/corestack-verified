@@ -1,0 +1,1255 @@
+theorem Shapes.in_ring_by_rays : ∀ {p : Shapes.Pt} {ring : List Shapes.Pt},
+    (∀ (s : Prod Shapes.Pt Shapes.Pt), Membership.mem (Shapes.pairs Shapes.Pt ring) s → Not (Shapes.OnSide p (Prod.fst s) (Prod.snd s))) →
+      Exists fun (d : Real) =>
+        And (GT.gt d (0 : Real))
+          (∀ (e : Real),
+            LT.lt (0 : Real) e →
+              LT.lt e d →
+                Iff (Shapes.InRing p ring)
+                  (Odd
+                    (List.countP
+                      (fun (s : Prod Shapes.Pt Shapes.Pt) =>
+                        Decidable.decide (Shapes.CrossesInside (Prod.mk (Prod.fst p) (HAdd.hAdd (Prod.snd p) e)) (Prod.fst s) (Prod.snd s)))
+                      (Shapes.pairs Shapes.Pt ring))))
+theorem Shapes.in_range : {u : Int} → {w : List (List (List Vox.Corner))} → Eq (Vox.shape_in u (6000 : Int) w) Bool.true → Shapes.Between u w
+theorem Shapes.area_is_area : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ (w : List (List (List Vox.Corner))),
+        And (Shapes.Good (Vox.area s u w))
+          (Eq (Shapes.val (Vox.area s u w))
+            (tsum fun (j : Int) =>
+              HMul.hMul (HMul.hMul (100000 : Real) (Int.cast (Vox.cell s j)))
+                (ENNReal.toReal
+                  (DFunLike.coe MeasureTheory.MeasureSpace.volume
+                    (@Inter.inter (Set Shapes.Pt) Set.instInter (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.inDegrees u w))
+                      (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+                        And (LE.le (HDiv.hDiv (Int.cast j) (100 : Real)) (Prod.snd p))
+                          (LT.lt (Prod.snd p) (HDiv.hDiv (HAdd.hAdd (Int.cast j) (1 : Real)) (100 : Real)))))))))
+theorem Shapes.shared_is_area : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ (w r : List (List (List Vox.Corner))),
+        And (Shapes.Good (Vox.shared s u w r))
+          (Eq (Shapes.val (Vox.shared s u w r))
+            (tsum fun (j : Int) =>
+              HMul.hMul (HMul.hMul (100000 : Real) (Int.cast (Vox.cell s j)))
+                (ENNReal.toReal
+                  (DFunLike.coe MeasureTheory.MeasureSpace.volume
+                    (@Inter.inter (Set Shapes.Pt) Set.instInter
+                      (@Inter.inter (Set Shapes.Pt) Set.instInter (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.inDegrees u w))
+                        (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.inDegrees u r)))
+                      (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+                        And (LE.le (HDiv.hDiv (Int.cast j) (100 : Real)) (Prod.snd p))
+                          (LT.lt (Prod.snd p) (HDiv.hDiv (HAdd.hAdd (Int.cast j) (1 : Real)) (100 : Real)))))))))
+theorem Shapes.cell_nearest : ∀ {j : Int},
+    LE.le (-6000 : Int) j →
+      LT.lt j (6000 : Int) →
+        ∀ (l : Real),
+          have area :=
+            HMul.hMul (10000 : Real)
+              (Ground.surface Ground.radius (Ground.ecc Ground.flattening) (Ground.angle (100 : Int) j) (Ground.angle (100 : Int) (HAdd.hAdd j (1 : Int))) l
+                (HAdd.hAdd l (Ground.angle (1000 : Int) (1 : Int))));
+          And (LE.le (abs (HSub.hSub area (Int.cast (Vox.cell Vox.Surface.steps j)))) (1 / 2 : Real))
+            (∀ (m : Int), LE.le (abs (HSub.hSub area (Int.cast (Vox.cell Vox.Surface.steps j)))) (abs (HSub.hSub area (Int.cast m))))
+theorem Shapes.measure_ok : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ (w : List (List (List Vox.Corner))) (layer : List Vox.Polygon),
+        have m := Vox.measure s u w layer;
+        have K := fun (j : Int) => Int.cast (Vox.cell s j);
+        And (And (Shapes.Good (Vox.Measure.whole m)) (Eq (Shapes.val (Vox.Measure.whole m)) (Shapes.ground K (Shapes.points u w))))
+          (And
+            (And (Shapes.Good (Vox.Measure.cover m))
+              (Eq (Shapes.val (Vox.Measure.cover m)) (Shapes.ground K (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w) (Shapes.covered u layer)))))
+            (And (List.Pairwise (fun (a b : Vox.Met) => LT.lt (Vox.Met.of_key a) (Vox.Met.of_key b)) (Vox.Measure.each m))
+              (And
+                (∀ (e : Vox.Met),
+                  Membership.mem (Vox.Measure.each m) e →
+                    And (LT.lt (0 : Int) (Vox.Met.of_key e))
+                      (And (Shapes.Good (Vox.Met.amount e))
+                        (And
+                          (Eq (Shapes.val (Vox.Met.amount e))
+                            (Shapes.ground K (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w) (Shapes.regionOf u layer (Vox.Met.of_key e)))))
+                          (LT.lt (0 : Real) (Shapes.val (Vox.Met.amount e))))))
+                (∀ (k : Int),
+                  LT.lt (0 : Int) k →
+                    LT.lt (0 : Real) (Shapes.ground K (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w) (Shapes.regionOf u layer k))) →
+                      Exists fun (e : Vox.Met) => And (Membership.mem (Vox.Measure.each m) e) (Eq (Vox.Met.of_key e) k)))))
+theorem Shapes.double_iff : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))} (hw : Shapes.Between u w) (layer : List Vox.Polygon),
+        have m := Vox.measure s u w layer;
+        have K := fun (j : Int) => Int.cast (Vox.cell s j);
+        Iff (LT.lt (Shapes.val (Vox.Measure.cover m)) (Shapes.val (Vox.total (Vox.Measure.each m))))
+          (Exists fun (j : Int) =>
+            Exists fun (k : Int) =>
+              And (LT.lt (0 : Int) j)
+                (And (LT.lt (0 : Int) k)
+                  (And (Ne j k)
+                    (LT.lt (0 : Real)
+                      (Shapes.ground K
+                        (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w)
+                          (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.regionOf u layer j) (Shapes.regionOf u layer k))))))))
+theorem Shapes.pixels_ok : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ (w : List (List (List Vox.Corner))) {g : Vox.Grid},
+        LT.lt (0 : Int) (Vox.Grid.wide g) →
+          LT.lt (0 : Int) (Vox.Grid.high g) →
+            have K := fun (j : Int) => Int.cast (Vox.cell s j);
+            And (List.Pairwise Shapes.Sooner (Vox.pixels s u w g))
+              (And
+                (∀ (e : Vox.Pixel),
+                  Membership.mem (Vox.pixels s u w g) e →
+                    And
+                      (And (LE.le (0 : Int) (Vox.Pixel.row e))
+                        (And (LT.lt (Vox.Pixel.row e) (Vox.Grid.rows g))
+                          (And (LE.le (0 : Int) (Vox.Pixel.column e)) (LT.lt (Vox.Pixel.column e) (Vox.Grid.columns g)))))
+                      (And (Shapes.Good (Vox.Pixel.inside_it e))
+                        (And
+                          (Eq (Shapes.val (Vox.Pixel.inside_it e))
+                            (Shapes.ground K
+                              (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w) (Shapes.pixelOf u g (Vox.Pixel.row e) (Vox.Pixel.column e)))))
+                          (LT.lt (0 : Real) (Shapes.val (Vox.Pixel.inside_it e))))))
+                (∀ (r c : Int),
+                  LE.le (0 : Int) r →
+                    LT.lt r (Vox.Grid.rows g) →
+                      LE.le (0 : Int) c →
+                        LT.lt c (Vox.Grid.columns g) →
+                          LT.lt (0 : Real) (Shapes.ground K (@Inter.inter (Set Shapes.Pt) Set.instInter (Shapes.points u w) (Shapes.pixelOf u g r c))) →
+                            Exists fun (e : Vox.Pixel) => And (Membership.mem (Vox.pixels s u w g) e) (And (Eq (Vox.Pixel.row e) r) (Eq (Vox.Pixel.column e) c))))
+theorem Shapes.measures_are_sound : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))},
+        Eq (Vox.shape_in u (6000 : Int) w) Bool.true → ∀ (layer : List Vox.Polygon), Eq (Vox.sound (Vox.measure s u w layer)) Bool.true
+theorem Shapes.pixels_are_sound : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))},
+        Eq (Vox.shape_in u (6000 : Int) w) Bool.true →
+          ∀ {g : Vox.Grid},
+            LT.lt (0 : Int) (Vox.Grid.wide g) → LT.lt (0 : Int) (Vox.Grid.high g) → Eq (Vox.sound_pixels (Vox.area s u w) (Vox.pixels s u w g)) Bool.true
+theorem Shapes.cell_degrees : ∀ (j : Int), Eq (Vox.cell Vox.Surface.degrees j) (1 : Int)
+theorem Shapes.area_in_degrees : ∀ {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ (w : List (List (List Vox.Corner))),
+        Eq (Shapes.val (Vox.area Vox.Surface.degrees u w))
+          (HMul.hMul (100000 : Real)
+            (ENNReal.toReal
+              (DFunLike.coe MeasureTheory.MeasureSpace.volume (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.inDegrees u w)))))
+theorem Shapes.box_on_the_ellipsoid : ∀ {v : Int},
+    LT.lt (0 : Int) v →
+      ∀ {j : Int},
+        LE.le (-6000 : Int) j →
+          LT.lt j (6000 : Int) →
+            ∀ (x : Int) (l : Real),
+              LE.le
+                (abs
+                  (HSub.hSub
+                    (HMul.hMul (10000 : Real)
+                      (Ground.surface Ground.radius (Ground.ecc Ground.flattening) (Ground.angle (100 : Int) j) (Ground.angle (100 : Int) (HAdd.hAdd j (1 : Int)))
+                        l (HAdd.hAdd l (Ground.angle (1000 : Int) (1 : Int)))))
+                    (Shapes.val
+                      (Vox.area Vox.Surface.steps (HMul.hMul (10 : Int) v)
+                        (Shapes.box4 x (HAdd.hAdd x v) (HMul.hMul j (HMul.hMul (10 : Int) v)) (HMul.hMul (HAdd.hAdd j (1 : Int)) (HMul.hMul (10 : Int) v)))))))
+                (1 / 2 : Real)
+theorem Shapes.constants_of_wgs84 : And (Eq Ground.radius (6378137 : Real))
+    (And (Eq (HDiv.hDiv (1 : Real) Ground.flattening) 298.257223563)
+      (And (Eq Ground.Vox.radius (HMul.hMul (6378137 : Int) (100 : Int))) (Eq Ground.Vox.flat (298257223563 : Int))))
+theorem Shapes.place_region : ∀ (u least k : Int),
+    LT.lt (0 : Int) k →
+      ∀ (l : List Vox.Polygon) (i : Int),
+        LT.lt (0 : Int) i →
+          Eq (Shapes.regionOf u (Vox.by_position least i l) k)
+            (@Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+              And (LE.le i k)
+                (Exists fun (q : Vox.Polygon) =>
+                  And (Eq (GetElem?.getElem? l (Int.toNat (HSub.hSub k i))) (Option.some q))
+                    (And (LE.le least (Vox.Polygon.key q)) (Membership.mem (Shapes.points u (Vox.Polygon.parts q)) p))))
+theorem Shapes.ground_union : ∀ {K : Int → Real} {S T : Set Shapes.Pt} (h : Shapes.Tame K (@Union.union (Set Shapes.Pt) Set.instUnion S T)),
+    MeasurableSet T → Disjoint S T → Eq (Shapes.ground K (@Union.union (Set Shapes.Pt) Set.instUnion S T)) (HAdd.hAdd (Shapes.ground K S) (Shapes.ground K T))
+theorem Shapes.rectangle_area : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w e so n j : Int},
+        LE.le w e →
+          LE.le so n →
+            LE.le (HMul.hMul j u) so →
+              LE.le n (HMul.hMul (HAdd.hAdd j (1 : Int)) u) →
+                Eq (Shapes.val (Vox.area s u (Shapes.box4 w e so n)))
+                  (HMul.hMul (HMul.hMul (100000 : Real) (Int.cast (Vox.cell s j)))
+                    (HMul.hMul (HDiv.hDiv (HSub.hSub (Int.cast e) (Int.cast w)) (HMul.hMul (100 : Real) (Int.cast u)))
+                      (HDiv.hDiv (HSub.hSub (Int.cast n) (Int.cast so)) (HMul.hMul (100 : Real) (Int.cast u)))))
+theorem Shapes.shared_comm : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u → ∀ (w r : List (List (List Vox.Corner))), Eq (Shapes.val (Vox.shared s u w r)) (Shapes.val (Vox.shared s u r w))
+theorem Shapes.shared_self : ∀ (s : Vox.Surface) {u : Int}, LT.lt (0 : Int) u → ∀ (w : List (List (List Vox.Corner))), Eq (Shapes.val (Vox.shared s u w w)) (Shapes.val (Vox.area s u w))
+theorem Shapes.shared_nonneg : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))} (h : Shapes.Between u w) (r : List (List (List Vox.Corner))), LE.le (0 : Real) (Shapes.val (Vox.shared s u w r))
+theorem Shapes.shared_le : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))} (h : Shapes.Between u w) (r : List (List (List Vox.Corner))),
+        LE.le (Shapes.val (Vox.shared s u w r)) (Shapes.val (Vox.area s u w))
+theorem Shapes.shared_and_rest : ∀ (s : Vox.Surface) {u : Int},
+    LT.lt (0 : Int) u →
+      ∀ {w : List (List (List Vox.Corner))} (h : Shapes.Between u w) (r : List (List (List Vox.Corner))),
+        Eq
+          (HAdd.hAdd (Shapes.val (Vox.shared s u w r))
+            (Shapes.ground (fun (j : Int) => Int.cast (Vox.cell s j)) (@SDiff.sdiff (Set Shapes.Pt) Set.instSDiff (Shapes.points u w) (Shapes.points u r))))
+          (Shapes.val (Vox.area s u w))
+def Ground.Vox.above : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) =>
+    HMul.hMul
+      (HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul w Ground.Vox.pi20) Ground.Vox.radius) Ground.Vox.radius) (HSub.hSub Ground.Vox.e_below Ground.Vox.e_above))
+      (HSub.hSub (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d n))) (Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle d s))))
+def Ground.Vox.angle : Int → Int → Int :=
+  fun (d v : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul v Ground.Vox.pi20) Ground.Vox.scale) (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d)
+def Ground.Vox.area : Int → Int → Int → Int → Int :=
+  fun (d n s w : Int) => HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) (Ground.Vox.above d n s w)) (Ground.Vox.below d)) (HMul.hMul (2 : Int) (Ground.Vox.below d))
+def Ground.Vox.below : Int → Int :=
+  fun (d : Int) => HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d) Ground.Vox.e_below) Ground.Vox.scale
+def Ground.Vox.bracket : Int → Int → Int → Int :=
+  fun (c xx y : Int) => HSub.hSub Ground.Vox.scale (HDiv.hDiv (HMul.hMul xx y) (HMul.hMul c Ground.Vox.scale))
+def Ground.Vox.e_above : Int :=
+  HSub.hSub (HMul.hMul (2000000000 : Int) Ground.Vox.flat) (1000000000000000000 : Int)
+def Ground.Vox.e_below : Int :=
+  HMul.hMul Ground.Vox.flat Ground.Vox.flat
+def Ground.Vox.flat : Int :=
+  (298257223563 : Int)
+def Ground.Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Ground.Vox.radius : Int :=
+  (637813700 : Int)
+def Ground.Vox.scale : Int :=
+  (1208925819614629174706176 : Int)
+def Ground.Vox.sine : Int → Int :=
+  fun (x : Int) =>
+    have xx := HDiv.hDiv (HMul.hMul x x) Ground.Vox.scale;
+    have y13 := Ground.Vox.bracket (702 : Int) xx Ground.Vox.scale;
+    have y12 := Ground.Vox.bracket (600 : Int) xx y13;
+    have y11 := Ground.Vox.bracket (506 : Int) xx y12;
+    have y10 := Ground.Vox.bracket (420 : Int) xx y11;
+    have y9 := Ground.Vox.bracket (342 : Int) xx y10;
+    have y8 := Ground.Vox.bracket (272 : Int) xx y9;
+    have y7 := Ground.Vox.bracket (210 : Int) xx y8;
+    have y6 := Ground.Vox.bracket (156 : Int) xx y7;
+    have y5 := Ground.Vox.bracket (110 : Int) xx y6;
+    have y4 := Ground.Vox.bracket (72 : Int) xx y5;
+    have y3 := Ground.Vox.bracket (42 : Int) xx y4;
+    have y2 := Ground.Vox.bracket (20 : Int) xx y3;
+    have y1 := Ground.Vox.bracket (6 : Int) xx y2;
+    HDiv.hDiv (HMul.hMul x y1) Ground.Vox.scale
+def Ground.Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Ground.Vox.term : Int → Int → Int → Int :=
+  fun (k u y : Int) =>
+    HAdd.hAdd (HDiv.hDiv (HMul.hMul (HAdd.hAdd k (1 : Int)) Ground.Vox.scale) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int)))
+      (HDiv.hDiv (HMul.hMul u y) Ground.Vox.scale)
+def Ground.Vox.zone : Int → Int :=
+  fun (s : Int) =>
+    have u := HDiv.hDiv (HMul.hMul (HMul.hMul Ground.Vox.e_above s) s) (HMul.hMul Ground.Vox.e_below Ground.Vox.scale);
+    have y10 := Ground.Vox.term (10 : Int) u (0 : Int);
+    have y9 := Ground.Vox.term (9 : Int) u y10;
+    have y8 := Ground.Vox.term (8 : Int) u y9;
+    have y7 := Ground.Vox.term (7 : Int) u y8;
+    have y6 := Ground.Vox.term (6 : Int) u y7;
+    have y5 := Ground.Vox.term (5 : Int) u y6;
+    have y4 := Ground.Vox.term (4 : Int) u y5;
+    have y3 := Ground.Vox.term (3 : Int) u y4;
+    have y2 := Ground.Vox.term (2 : Int) u y3;
+    have y1 := Ground.Vox.term (1 : Int) u y2;
+    have y0 := Ground.Vox.term (0 : Int) u y1;
+    HDiv.hDiv (HMul.hMul s y0) Ground.Vox.scale
+def Ground.angle : Int → Int → Real :=
+  fun (d v : Int) => HMul.hMul (HDiv.hDiv (Int.cast v) (Int.cast d)) (HDiv.hDiv Real.pi (180 : Real))
+theorem Ground.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Ground.ecc : Real → Real :=
+  fun (f : Real) => HMul.hMul f (HSub.hSub (2 : Real) f)
+theorem Ground.ecc._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Ground.element : Real → Real → Real → Real → Real :=
+  fun (a e φ l : Real) =>
+    have u := deriv (fun (x : Real) => Ground.point a e x l) φ;
+    have v := deriv (fun (x : Real) => Ground.point a e φ x) l;
+    Real.sqrt (dotProduct (DFunLike.coe (DFunLike.coe crossProduct u) v) (DFunLike.coe (DFunLike.coe crossProduct u) v))
+theorem Ground.element._proof_1 : SMulCommClass Real Real (Fin (3 : Nat) → Real)
+def Ground.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Ground.point : Real → Real → Real → Real → Fin (3 : Nat) → Real :=
+  fun (a e φ l : Real) =>
+    Matrix.vecCons
+      (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.cos l))
+      (Matrix.vecCons
+        (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (Real.cos φ)) (Real.sin l))
+        (Matrix.vecCons
+          (HMul.hMul (HMul.hMul (HDiv.hDiv a (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul e (HPow.hPow (Real.sin φ) (2 : Nat)))))) (HSub.hSub (1 : Real) e))
+            (Real.sin φ))
+          Matrix.vecEmpty))
+def Ground.radius : Real :=
+  (6378137 : Real)
+theorem Ground.radius._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136 : Nat) (1 : Nat))
+def Ground.surface : Real → Real → Real → Real → Real → Real → Real :=
+  fun (a e s n l m : Real) =>
+    intervalIntegral (fun (y : Real) => intervalIntegral (fun (x : Real) => Ground.element a e x y) s n MeasureTheory.MeasureSpace.volume) l m
+      MeasureTheory.MeasureSpace.volume
+def Shapes.Between : Int → List (List (List Vox.Corner)) → Prop :=
+  fun (u : Int) (w : List (List (List Vox.Corner))) =>
+    ∀ (q : List (List Vox.Corner)),
+      Membership.mem w q →
+        ∀ (r : List Vox.Corner),
+          Membership.mem q r →
+            ∀ (c : Vox.Corner), Membership.mem r c → And (LE.le (HMul.hMul (-6000 : Int) u) (Vox.Corner.y c)) (LE.le (Vox.Corner.y c) (HMul.hMul (6000 : Int) u))
+def Shapes.Crosses : Shapes.Pt → Shapes.Pt → Shapes.Pt → Prop :=
+  fun (p a b : Shapes.Pt) =>
+    And (Or (And (LE.le (Prod.snd a) (Prod.snd p)) (LT.lt (Prod.snd p) (Prod.snd b))) (And (LE.le (Prod.snd b) (Prod.snd p)) (LT.lt (Prod.snd p) (Prod.snd a))))
+      (LT.lt (Prod.fst p) (Shapes.lineAt a b (Prod.snd p)))
+def Shapes.CrossesInside : Shapes.Pt → Shapes.Pt → Shapes.Pt → Prop :=
+  fun (q a b : Shapes.Pt) =>
+    And (Or (And (LT.lt (Prod.snd a) (Prod.snd q)) (LT.lt (Prod.snd q) (Prod.snd b))) (And (LT.lt (Prod.snd b) (Prod.snd q)) (LT.lt (Prod.snd q) (Prod.snd a))))
+      (LT.lt (Prod.fst q) (Shapes.lineAt a b (Prod.snd q)))
+def Shapes.Good : Vox.Fraction → Prop :=
+  fun (f : Vox.Fraction) => LT.lt (0 : Int) (Vox.Fraction.d f)
+def Shapes.InPart : Shapes.Pt → List (List Shapes.Pt) → Prop :=
+  fun (p : Shapes.Pt) (rings : List (List Shapes.Pt)) => Odd (List.countP (fun (b : List Shapes.Pt) => Decidable.decide (Shapes.InRing p b)) rings)
+def Shapes.InRing : Shapes.Pt → List Shapes.Pt → Prop :=
+  fun (p : Shapes.Pt) (ring : List Shapes.Pt) =>
+    Odd (List.countP (fun (s : Prod Shapes.Pt Shapes.Pt) => Decidable.decide (Shapes.Crosses p (Prod.fst s) (Prod.snd s))) (Shapes.pairs Shapes.Pt ring))
+def Shapes.InShape : Shapes.Pt → List (List (List Shapes.Pt)) → Prop :=
+  fun (p : Shapes.Pt) (parts : List (List (List Shapes.Pt))) =>
+    Exists fun (part : List (List Shapes.Pt)) => And (Membership.mem parts part) (Shapes.InPart p part)
+def Shapes.OnSide : Shapes.Pt → Shapes.Pt → Shapes.Pt → Prop :=
+  fun (p a b : Shapes.Pt) =>
+    And (Or (And (LE.le (Prod.snd a) (Prod.snd p)) (LE.le (Prod.snd p) (Prod.snd b))) (And (LE.le (Prod.snd b) (Prod.snd p)) (LE.le (Prod.snd p) (Prod.snd a))))
+      (Eq (Prod.fst p) (Shapes.lineAt a b (Prod.snd p)))
+def Shapes.Pt : Type :=
+  Prod Real Real
+def Shapes.Sooner : Vox.Pixel → Vox.Pixel → Prop :=
+  fun (a b : Vox.Pixel) =>
+    Or (LT.lt (Vox.Pixel.row a) (Vox.Pixel.row b)) (And (Eq (Vox.Pixel.row a) (Vox.Pixel.row b)) (LT.lt (Vox.Pixel.column a) (Vox.Pixel.column b)))
+type Shapes.Tame : (Int → Real) → Set Shapes.Pt → Prop
+constructor Shapes.Tame.mk : {K : Int → Real} →
+    {S : Set Shapes.Pt} →
+      Ne (DFunLike.coe MeasureTheory.MeasureSpace.volume S) Top.top →
+        (Exists fun (s : Finset Int) =>
+            ∀ (j : Int),
+              Not (Membership.mem s j) →
+                Eq (@Inter.inter (Set Shapes.Pt) Set.instInter S (Shapes.band j)) (@EmptyCollection.emptyCollection (Set Shapes.Pt) Set.instEmptyCollection)) →
+          (∀ (j : Int), Set.Nonempty (@Inter.inter (Set Shapes.Pt) Set.instInter S (Shapes.band j)) → LE.le (0 : Real) (K j)) → Shapes.Tame K S
+def Shapes.band : Int → Set Shapes.Pt :=
+  fun (j : Int) =>
+    @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+      And (LE.le (HDiv.hDiv (Int.cast j) (100 : Real)) (Prod.snd p)) (LT.lt (Prod.snd p) (HDiv.hDiv (HAdd.hAdd (Int.cast j) (1 : Real)) (100 : Real)))
+def Shapes.box4 : Int → Int → Int → Int → List (List (List Vox.Corner)) :=
+  fun (w e s n : Int) =>
+    List.cons
+      (List.cons (List.cons (Vox.Corner.mk w s) (List.cons (Vox.Corner.mk e s) (List.cons (Vox.Corner.mk e n) (List.cons (Vox.Corner.mk w n) List.nil))))
+        List.nil)
+      List.nil
+def Shapes.covered : Int → List Vox.Polygon → Set Shapes.Pt :=
+  fun (u : Int) (layer : List Vox.Polygon) =>
+    @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+      Exists fun (q : Vox.Polygon) =>
+        And (Membership.mem layer q) (And (LT.lt (0 : Int) (Vox.Polygon.key q)) (Membership.mem (Shapes.points u (Vox.Polygon.parts q)) p))
+def Shapes.degrees : Int → Vox.Corner → Shapes.Pt :=
+  fun (u : Int) (c : Vox.Corner) =>
+    Prod.mk (HDiv.hDiv (Int.cast (Vox.Corner.x c)) (HMul.hMul (100 : Real) (Int.cast u)))
+      (HDiv.hDiv (Int.cast (Vox.Corner.y c)) (HMul.hMul (100 : Real) (Int.cast u)))
+theorem Shapes.degrees._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (99 : Nat) (1 : Nat))
+def Shapes.ground : (Int → Real) → Set Shapes.Pt → Real :=
+  fun (K : Int → Real) (S : Set Shapes.Pt) =>
+    tsum fun (j : Int) =>
+      HMul.hMul (HMul.hMul (100000 : Real) (K j))
+        (ENNReal.toReal (DFunLike.coe MeasureTheory.MeasureSpace.volume (@Inter.inter (Set Shapes.Pt) Set.instInter S (Shapes.band j))))
+theorem Shapes.ground._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (99999 : Nat) (1 : Nat))
+def Shapes.inDegrees : Int → List (List (List Vox.Corner)) → List (List (List Shapes.Pt)) :=
+  fun (u : Int) (w : List (List (List Vox.Corner))) => List.map (List.map (List.map (Shapes.degrees u))) w
+def Shapes.lineAt : Shapes.Pt → Shapes.Pt → Real → Real :=
+  fun (a b : Shapes.Pt) (y : Real) =>
+    HAdd.hAdd (Prod.fst a) (HDiv.hDiv (HMul.hMul (HSub.hSub y (Prod.snd a)) (HSub.hSub (Prod.fst b) (Prod.fst a))) (HSub.hSub (Prod.snd b) (Prod.snd a)))
+def Shapes.pairs : {α : Type} → List α → List (Prod α α) :=
+  fun {α : Type} (ring : List α) => List.zip ring (HAppend.hAppend (List.tail ring) (List.take (1 : Nat) ring))
+def Shapes.pixelOf : Int → Vox.Grid → Int → Int → Set Shapes.Pt :=
+  fun (u : Int) (g : Vox.Grid) (r c : Int) =>
+    @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+      And
+        (LE.le (HDiv.hDiv (HAdd.hAdd (Int.cast (Vox.Grid.left g)) (HMul.hMul (Int.cast c) (Int.cast (Vox.Grid.wide g)))) (HMul.hMul (100 : Real) (Int.cast u)))
+          (Prod.fst p))
+        (And
+          (LT.lt (Prod.fst p)
+            (HDiv.hDiv (HAdd.hAdd (Int.cast (Vox.Grid.left g)) (HMul.hMul (HAdd.hAdd (Int.cast c) (1 : Real)) (Int.cast (Vox.Grid.wide g))))
+              (HMul.hMul (100 : Real) (Int.cast u))))
+          (And
+            (LE.le
+              (HDiv.hDiv (HSub.hSub (Int.cast (Vox.Grid.top g)) (HMul.hMul (HAdd.hAdd (Int.cast r) (1 : Real)) (Int.cast (Vox.Grid.high g))))
+                (HMul.hMul (100 : Real) (Int.cast u)))
+              (Prod.snd p))
+            (LT.lt (Prod.snd p)
+              (HDiv.hDiv (HSub.hSub (Int.cast (Vox.Grid.top g)) (HMul.hMul (Int.cast r) (Int.cast (Vox.Grid.high g)))) (HMul.hMul (100 : Real) (Int.cast u))))))
+theorem Shapes.pixelOf._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (99 : Nat) (1 : Nat))
+def Shapes.points : Int → List (List (List Vox.Corner)) → Set Shapes.Pt :=
+  fun (u : Int) (w : List (List (List Vox.Corner))) => @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) => Shapes.InShape p (Shapes.inDegrees u w)
+def Shapes.regionOf : Int → List Vox.Polygon → Int → Set Shapes.Pt :=
+  fun (u : Int) (layer : List Vox.Polygon) (k : Int) =>
+    @Set.ofPred Shapes.Pt fun (p : Shapes.Pt) =>
+      Exists fun (q : Vox.Polygon) => And (Membership.mem layer q) (And (Eq (Vox.Polygon.key q) k) (Membership.mem (Shapes.points u (Vox.Polygon.parts q)) p))
+def Shapes.val : Vox.Fraction → Real :=
+  fun (f : Vox.Fraction) => HDiv.hDiv (Int.cast (Vox.Fraction.n f)) (Int.cast (Vox.Fraction.d f))
+type Vox.Box : Type
+constructor Vox.Box.box : Int → Int → Int → Int → Vox.Box
+def Vox.Box.casesOn [u] : {motive : Vox.Box → Sort u} → (t : Vox.Box) → motive Vox.Box.nothing → ((x x_1 x_2 x_3 : Int) → motive (Vox.Box.box x x_1 x_2 x_3)) → motive t :=
+  fun {motive : Vox.Box → Sort u} (t : Vox.Box) (nothing : motive Vox.Box.nothing) (box : (x x_1 x_2 x_3 : Int) → motive (Vox.Box.box x x_1 x_2 x_3)) =>
+    @Vox.Box.rec motive nothing (fun (x x_1 x_2 x_3 : Int) => box x x_1 x_2 x_3) t
+constructor Vox.Box.nothing : Vox.Box
+recursor Vox.Box.rec [u] : {motive : Vox.Box → Sort u} → motive Vox.Box.nothing → ((x x_1 x_2 x_3 : Int) → motive (Vox.Box.box x x_1 x_2 x_3)) → (t : Vox.Box) → motive t
+type Vox.Corner : Type
+constructor Vox.Corner.mk : Int → Int → Vox.Corner
+def Vox.Corner.x : Vox.Corner → Int :=
+  fun (self : Vox.Corner) => self.1
+def Vox.Corner.y : Vox.Corner → Int :=
+  fun (self : Vox.Corner) => self.2
+type Vox.Edge : Type
+def Vox.Edge.cut : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.4
+def Vox.Edge.high : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.3
+def Vox.Edge.lean : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.5
+def Vox.Edge.low : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.2
+constructor Vox.Edge.mk : Int → Int → Int → Int → Int → Int → Vox.Edge
+def Vox.Edge.part : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.1
+def Vox.Edge.rise : Vox.Edge → Int :=
+  fun (self : Vox.Edge) => self.6
+type Vox.Fraction : Type
+def Vox.Fraction.d : Vox.Fraction → Int :=
+  fun (self : Vox.Fraction) => self.2
+constructor Vox.Fraction.mk : Int → Int → Vox.Fraction
+def Vox.Fraction.n : Vox.Fraction → Int :=
+  fun (self : Vox.Fraction) => self.1
+type Vox.Grid : Type
+def Vox.Grid.columns : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.6
+def Vox.Grid.high : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.4
+def Vox.Grid.left : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.1
+constructor Vox.Grid.mk : Int → Int → Int → Int → Int → Int → Vox.Grid
+def Vox.Grid.rows : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.5
+def Vox.Grid.top : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.2
+def Vox.Grid.wide : Vox.Grid → Int :=
+  fun (self : Vox.Grid) => self.3
+type Vox.Measure : Type
+def Vox.Measure.cover : Vox.Measure → Vox.Fraction :=
+  fun (self : Vox.Measure) => self.2
+def Vox.Measure.each : Vox.Measure → List Vox.Met :=
+  fun (self : Vox.Measure) => self.3
+constructor Vox.Measure.mk : Vox.Fraction → Vox.Fraction → List Vox.Met → Vox.Measure
+def Vox.Measure.whole : Vox.Measure → Vox.Fraction :=
+  fun (self : Vox.Measure) => self.1
+type Vox.Met : Type
+def Vox.Met.amount : Vox.Met → Vox.Fraction :=
+  fun (self : Vox.Met) => self.2
+constructor Vox.Met.mk : Int → Vox.Fraction → Vox.Met
+def Vox.Met.of_key : Vox.Met → Int :=
+  fun (self : Vox.Met) => self.1
+type Vox.Pixel : Type
+def Vox.Pixel.column : Vox.Pixel → Int :=
+  fun (self : Vox.Pixel) => self.2
+def Vox.Pixel.inside_it : Vox.Pixel → Vox.Fraction :=
+  fun (self : Vox.Pixel) => self.3
+constructor Vox.Pixel.mk : Int → Int → Vox.Fraction → Vox.Pixel
+def Vox.Pixel.row : Vox.Pixel → Int :=
+  fun (self : Vox.Pixel) => self.1
+type Vox.Place : Type
+def Vox.Place.above : Vox.Place → Int :=
+  fun (self : Vox.Place) => self.1
+def Vox.Place.below : Vox.Place → Int :=
+  fun (self : Vox.Place) => self.2
+constructor Vox.Place.mk : Int → Int → Int → Vox.Place
+def Vox.Place.of_part : Vox.Place → Int :=
+  fun (self : Vox.Place) => self.3
+type Vox.Polygon : Type
+def Vox.Polygon.key : Vox.Polygon → Int :=
+  fun (self : Vox.Polygon) => self.1
+constructor Vox.Polygon.mk : Int → List (List (List Vox.Corner)) → Vox.Polygon
+def Vox.Polygon.parts : Vox.Polygon → List (List (List Vox.Corner)) :=
+  fun (self : Vox.Polygon) => self.2
+type Vox.Surface : Type
+def Vox.Surface.casesOn [u] : {motive : Vox.Surface → Sort u} → (t : Vox.Surface) → motive Vox.Surface.steps → motive Vox.Surface.degrees → motive t :=
+  fun {motive : Vox.Surface → Sort u} (t : Vox.Surface) (steps : motive Vox.Surface.steps) (degrees : motive Vox.Surface.degrees) =>
+    @Vox.Surface.rec motive steps degrees t
+constructor Vox.Surface.degrees : Vox.Surface
+recursor Vox.Surface.rec [u] : {motive : Vox.Surface → Sort u} → motive Vox.Surface.steps → motive Vox.Surface.degrees → (t : Vox.Surface) → motive t
+constructor Vox.Surface.steps : Vox.Surface
+def Vox.all_merged : List (List Vox.Place) → List Vox.Place :=
+  fun (l : List (List Vox.Place)) => List.brecOn l Vox.all_merged._f
+def Vox.all_merged._f : (l : List (List Vox.Place)) → List.below l → List Vox.Place :=
+  fun (l : List (List Vox.Place)) (f : List.below l) =>
+    @Vox.merged_by_two.match_1 (fun (l : List (List Vox.Place)) => List.below l → List Vox.Place) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (a : List Vox.Place) (later : List (List Vox.Place)) (x : List.below (List.cons a later)) => Vox.merged a x.1) f
+def Vox.all_regions : List Vox.Polygon → List (List (List Vox.Corner)) :=
+  fun (layer : List Vox.Polygon) => List.brecOn layer Vox.all_regions._f
+def Vox.all_regions._f : (layer : List Vox.Polygon) → List.below layer → List (List (List Vox.Corner)) :=
+  fun (layer : List Vox.Polygon) (f : List.below layer) =>
+    @Vox.around.match_1 (fun (layer : List Vox.Polygon) => List.below layer → List (List (List Vox.Corner))) layer
+      (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : Vox.Polygon) (later : List Vox.Polygon) (x : List.below (List.cons p later)) => Vox.joined (Vox.Polygon.parts p) x.1) f
+def Vox.along : Vox.Surface → Int → List (List (List Vox.Corner)) → Vox.Grid → Int → Int → Int → List Vox.Pixel → List Vox.Pixel :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (g : Vox.Grid) (east row c : Int) (rest : List Vox.Pixel) =>
+    Vox.along._unary s u shape g east row rest c
+def Vox.along._unary : Vox.Surface → Int → List (List (List Vox.Corner)) → Vox.Grid → Int → Int → List Vox.Pixel → Int → List Vox.Pixel :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (g : Vox.Grid) (east row : Int) (rest : List Vox.Pixel) =>
+    WellFounded.Nat.fix (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.columns g) x))
+      fun (c : Int)
+        (a : (y : Int) → InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.columns g) x)) y c → List Vox.Pixel) =>
+      if h :
+          Eq
+            (Bool.and (Decidable.decide (LT.lt c (Vox.Grid.columns g)))
+              (Decidable.decide (LT.lt (HAdd.hAdd (Vox.Grid.left g) (HMul.hMul c (Vox.Grid.wide g))) east)))
+            Bool.true then
+        let amount := Vox.shared s u shape (Vox.rectangle g row c);
+        let later := a (HAdd.hAdd c (1 : Int)) (Vox.along._unary._proof_1 g east c h);
+        if h : Eq (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.n amount))) Bool.true then List.cons (Vox.Pixel.mk row c amount) later else later
+      else rest
+theorem Vox.along._unary._proof_1 : ∀ (g : Vox.Grid) (east c : Int),
+    Eq (Bool.and (Decidable.decide (LT.lt c (Vox.Grid.columns g))) (Decidable.decide (LT.lt (HAdd.hAdd (Vox.Grid.left g) (HMul.hMul c (Vox.Grid.wide g))) east)))
+        Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.columns g) x)) (HAdd.hAdd c (1 : Int)) c
+def Vox.amounts : Vox.Surface → Int → List (List (List Vox.Corner)) → List Vox.Polygon → List Int → List Vox.Met :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (layer : List Vox.Polygon) (wanted : List Int) =>
+    List.brecOn wanted (Vox.amounts._f s u shape layer)
+def Vox.amounts._f : Vox.Surface → Int → List (List (List Vox.Corner)) → List Vox.Polygon → (wanted : List Int) → List.below wanted → List Vox.Met :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (layer : List Vox.Polygon) (wanted : List Int) (f : List.below wanted) =>
+    @Vox.toggled.match_1 (fun (wanted : List Int) => List.below wanted → List Vox.Met) wanted (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (k : Int) (later : List Int) (x : List.below (List.cons k later)) =>
+        let amount := Vox.shared s u shape (Vox.region k layer);
+        let rest := x.1;
+        ite (Eq (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.n amount))) Bool.true) (List.cons (Vox.Met.mk k amount) rest) rest)
+      f
+def Vox.apart : Vox.Box → Vox.Box → Bool :=
+  fun (a b : Vox.Box) =>
+    @Vox.with_corner.match_1 (fun (a : Vox.Box) => Bool) a (fun (_ : Unit) => Bool.true) fun (w e s n : Int) =>
+      @Vox.with_corner.match_1 (fun (b : Vox.Box) => Bool) b (fun (_ : Unit) => Bool.true) fun (w2 e2 s2 n2 : Int) =>
+        Bool.or (Decidable.decide (LE.le e w2))
+          (Bool.or (Decidable.decide (LE.le e2 w)) (Bool.or (Decidable.decide (LE.le n s2)) (Decidable.decide (LE.le n2 s))))
+def Vox.area : Vox.Surface → Int → List (List (List Vox.Corner)) → Vox.Fraction :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) =>
+    @Vox.with_corner.match_1 (fun (x : Vox.Box) => Vox.Fraction) (Vox.shape_box shape Vox.Box.nothing) (fun (_ : Unit) => Vox.zero)
+      fun (x x_1 south north : Int) => Vox.measured s u Bool.true (Vox.edges (0 : Int) (1 : Int) shape List.nil) south north
+def Vox.around : Vox.Box → List Vox.Polygon → List Vox.Polygon :=
+  fun (b : Vox.Box) (layer : List Vox.Polygon) => List.brecOn layer (Vox.around._f b)
+def Vox.around._f : Vox.Box → (layer : List Vox.Polygon) → List.below layer → List Vox.Polygon :=
+  fun (b : Vox.Box) (layer : List Vox.Polygon) (f : List.below layer) =>
+    @Vox.around.match_1 (fun (layer : List Vox.Polygon) => List.below layer → List Vox.Polygon) layer (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : Vox.Polygon) (later : List Vox.Polygon) (x : List.below (List.cons p later)) =>
+        ite (Eq (Bool.or (Decidable.decide (LE.le (Vox.Polygon.key p) (0 : Int))) (Vox.apart b (Vox.shape_box (Vox.Polygon.parts p) Vox.Box.nothing))) Bool.true)
+          x.1 (List.cons p x.1))
+      f
+def Vox.around.match_1 [u_1] : (motive : List Vox.Polygon → Sort u_1) →
+    (layer : List Vox.Polygon) → (Unit → motive List.nil) → ((p : Vox.Polygon) → (later : List Vox.Polygon) → motive (List.cons p later)) → motive layer :=
+  fun (motive : List Vox.Polygon → Sort u_1) (layer : List Vox.Polygon) (h_1 : Unit → motive List.nil)
+      (h_2 : (p : Vox.Polygon) → (later : List Vox.Polygon) → motive (List.cons p later)) =>
+    List.casesOn layer (h_1 Unit.unit) fun (head : Vox.Polygon) (tail : List Vox.Polygon) => h_2 head tail
+def Vox.at_height : Int → Int → List Vox.Edge → List Vox.Place :=
+  fun (m d : Int) (l : List Vox.Edge) => List.brecOn l (Vox.at_height._f m d)
+def Vox.at_height._f : Int → Int → (l : List Vox.Edge) → List.below l → List Vox.Place :=
+  fun (m d : Int) (l : List Vox.Edge) (f : List.below l) =>
+    @Vox.ends.match_1 (fun (l : List Vox.Edge) => List.below l → List Vox.Place) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (e : Vox.Edge) (later : List Vox.Edge) (x : List.below (List.cons e later)) =>
+        ite (Eq (Bool.and (Decidable.decide (LE.le (HMul.hMul (Vox.Edge.low e) d) m)) (Decidable.decide (LT.lt m (HMul.hMul (Vox.Edge.high e) d)))) Bool.true)
+          (List.cons
+            (Vox.Place.mk (HSub.hSub (0 : Int) (HAdd.hAdd (HMul.hMul (Vox.Edge.cut e) d) (HMul.hMul m (Vox.Edge.lean e)))) (Vox.Edge.rise e) (Vox.Edge.part e))
+            x.1)
+          x.1)
+      f
+def Vox.at_most : Vox.Fraction → Vox.Fraction → Bool :=
+  fun (a b : Vox.Fraction) => Decidable.decide (LE.le (HMul.hMul (Vox.Fraction.n a) (Vox.Fraction.d b)) (HMul.hMul (Vox.Fraction.n b) (Vox.Fraction.d a)))
+def Vox.before : Vox.Place → Vox.Place → Bool :=
+  fun (p q : Vox.Place) => Decidable.decide (LE.le (HMul.hMul (Vox.Place.above p) (Vox.Place.below q)) (HMul.hMul (Vox.Place.above q) (Vox.Place.below p)))
+def Vox.by_position : Int → Int → List Vox.Polygon → List Vox.Polygon :=
+  fun («from» k : Int) (layer : List Vox.Polygon) =>
+    List.brecOn (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) layer (Vox.by_position._f «from») k
+def Vox.by_position._f : Int → (layer : List Vox.Polygon) → List.below (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) layer → Int → List Vox.Polygon :=
+  fun («from» : Int) (layer : List Vox.Polygon) (f : List.below (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) layer) (k : Int) =>
+    @Vox.around.match_1
+      (fun (layer : List Vox.Polygon) => List.below (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) layer → List Vox.Polygon) layer
+      (fun (_ : Unit) (x : List.below (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) List.nil) => List.nil)
+      (fun (p : Vox.Polygon) (later : List Vox.Polygon)
+          (x : List.below (motive := fun (layer : List Vox.Polygon) => Int → List Vox.Polygon) (List.cons p later)) =>
+        List.cons (Vox.Polygon.mk (ite (Eq (Decidable.decide (LT.lt (Vox.Polygon.key p) «from»)) Bool.true) (0 : Int) k) (Vox.Polygon.parts p))
+          (x.1 (HAdd.hAdd k (1 : Int))))
+      f
+def Vox.by_two : List Vox.Fraction → List Vox.Fraction :=
+  fun (l : List Vox.Fraction) => List.brecOn l Vox.by_two._f
+def Vox.by_two._f : (l : List Vox.Fraction) → List.below l → List Vox.Fraction :=
+  fun (l : List Vox.Fraction) (f : List.below l) =>
+    @Vox.by_two.match_1 (fun (l : List Vox.Fraction) => List.below l → List Vox.Fraction) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (a : Vox.Fraction) (later : List Vox.Fraction) (x : List.below (List.cons a later)) =>
+        @Vox.by_two.match_1 (fun (later : List Vox.Fraction) => List.below (List.cons a later) → List Vox.Fraction) later
+          (fun (_ : Unit) (x : List.below (List.cons a List.nil)) => List.cons a List.nil)
+          (fun (b : Vox.Fraction) (rest : List Vox.Fraction) (x : List.below (List.cons a (List.cons b rest))) => List.cons (Vox.reduced (Vox.plus a b)) x.2.1) x)
+      f
+def Vox.by_two.match_1 [u_1] : (motive : List Vox.Fraction → Sort u_1) →
+    (later : List Vox.Fraction) → (Unit → motive List.nil) → ((b : Vox.Fraction) → (rest : List Vox.Fraction) → motive (List.cons b rest)) → motive later :=
+  fun (motive : List Vox.Fraction → Sort u_1) (later : List Vox.Fraction) (h_1 : Unit → motive List.nil)
+      (h_2 : (b : Vox.Fraction) → (rest : List Vox.Fraction) → motive (List.cons b rest)) =>
+    List.casesOn later (h_1 Unit.unit) fun (head : Vox.Fraction) (tail : List Vox.Fraction) => h_2 head tail
+def Vox.cell : Vox.Surface → Int → Int :=
+  fun (s : Vox.Surface) (j : Int) =>
+    @Vox.cell.match_1 (fun (s : Vox.Surface) => Int) s
+      (fun (_ : Unit) => Ground.Vox.area (1000 : Int) (HAdd.hAdd (HMul.hMul (10 : Int) j) (10 : Int)) (HMul.hMul (10 : Int) j) (1 : Int)) fun (_ : Unit) =>
+      (1 : Int)
+def Vox.cell.match_1 [u_1] : (motive : Vox.Surface → Sort u_1) → (s : Vox.Surface) → (Unit → motive Vox.Surface.steps) → (Unit → motive Vox.Surface.degrees) → motive s :=
+  fun (motive : Vox.Surface → Sort u_1) (s : Vox.Surface) (h_1 : Unit → motive Vox.Surface.steps) (h_2 : Unit → motive Vox.Surface.degrees) =>
+    @Vox.Surface.casesOn (fun (x : Vox.Surface) => motive x) s (h_1 Unit.unit) (h_2 Unit.unit)
+def Vox.corner_in : Int → Int → Vox.Corner → Bool :=
+  fun (u north : Int) (c : Vox.Corner) =>
+    Bool.and (Decidable.decide (LE.le (HSub.hSub (0 : Int) (HMul.hMul (18000 : Int) u)) (Vox.Corner.x c)))
+      (Bool.and (Decidable.decide (LE.le (Vox.Corner.x c) (HMul.hMul (18000 : Int) u)))
+        (Bool.and (Decidable.decide (LE.le (HSub.hSub (0 : Int) (HMul.hMul north u)) (Vox.Corner.y c)))
+          (Decidable.decide (LE.le (Vox.Corner.y c) (HMul.hMul north u)))))
+def Vox.crossing : Int → Int → Vox.Edge → Vox.Edge → List Vox.Place → List Vox.Place :=
+  fun (low high : Int) (e f : Vox.Edge) (rest : List Vox.Place) =>
+    have «from» := Vox.most low (Vox.most (Vox.Edge.low e) (Vox.Edge.low f));
+    have upto := Vox.least high (Vox.least (Vox.Edge.high e) (Vox.Edge.high f));
+    ite (Eq (Decidable.decide (LT.lt «from» upto)) Bool.true)
+      (have turn := HSub.hSub (HMul.hMul (Vox.Edge.lean e) (Vox.Edge.rise f)) (HMul.hMul (Vox.Edge.lean f) (Vox.Edge.rise e));
+      ite (Eq (Decidable.decide (Eq turn (0 : Int))) Bool.true) rest
+        (have y := HSub.hSub (HMul.hMul (Vox.Edge.cut f) (Vox.Edge.rise e)) (HMul.hMul (Vox.Edge.cut e) (Vox.Edge.rise f));
+        have above := ite (Eq (Decidable.decide (LT.lt turn (0 : Int))) Bool.true) (HSub.hSub (0 : Int) y) y;
+        have below := ite (Eq (Decidable.decide (LT.lt turn (0 : Int))) Bool.true) (HSub.hSub (0 : Int) turn) turn;
+        ite (Eq (Bool.and (Decidable.decide (LT.lt (HMul.hMul «from» below) above)) (Decidable.decide (LT.lt above (HMul.hMul upto below)))) Bool.true)
+          (List.cons (Vox.Place.mk above below (0 : Int)) rest) rest))
+      rest
+def Vox.crossings : Int → Int → List Vox.Edge → List Vox.Place → List Vox.Place :=
+  fun (low high : Int) (l : List Vox.Edge) (rest : List Vox.Place) => List.brecOn l (Vox.crossings._f low high rest)
+def Vox.crossings._f : Int → Int → List Vox.Place → (l : List Vox.Edge) → List.below l → List Vox.Place :=
+  fun (low high : Int) (rest : List Vox.Place) (l : List Vox.Edge) (f : List.below l) =>
+    @Vox.ends.match_1 (fun (l : List Vox.Edge) => List.below l → List Vox.Place) l (fun (_ : Unit) (x : List.below List.nil) => rest)
+      (fun (e : Vox.Edge) (later : List Vox.Edge) (x : List.below (List.cons e later)) => Vox.crossings_of low high e later x.1) f
+def Vox.crossings_of : Int → Int → Vox.Edge → List Vox.Edge → List Vox.Place → List Vox.Place :=
+  fun (low high : Int) (e : Vox.Edge) (l : List Vox.Edge) (rest : List Vox.Place) => List.brecOn l (Vox.crossings_of._f low high e rest)
+def Vox.crossings_of._f : Int → Int → Vox.Edge → List Vox.Place → (l : List Vox.Edge) → List.below l → List Vox.Place :=
+  fun (low high : Int) (e : Vox.Edge) (rest : List Vox.Place) (l : List Vox.Edge) (f : List.below l) =>
+    @Vox.ends.match_1 (fun (l : List Vox.Edge) => List.below l → List Vox.Place) l (fun (_ : Unit) (x : List.below List.nil) => rest)
+      (fun (f : Vox.Edge) (later : List Vox.Edge) (x : List.below (List.cons f later)) => Vox.crossing low high e f x.1) f
+def Vox.divisor : Int → Int → Int :=
+  fun (a b : Int) => Vox.divisor._unary (PSigma.mk a b)
+def Vox.divisor._unary : (_ : Int) ×' Int → Int :=
+  WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (a b : Int) => Int.toNat b)
+    fun (_x : (_ : Int) ×' Int)
+      (a :
+        (y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (a b : Int) => Int.toNat b) y _x → Int) =>
+    PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+      ((y : (_ : Int) ×' Int) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (a b : Int) => Int.toNat b) y _x → Int) →
+        Int)
+      _x
+      (fun (a b : Int)
+          (a_1 :
+            (y : (_ : Int) ×' Int) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (a b : Int) => Int.toNat b) y (PSigma.mk a b) →
+                Int) =>
+        if h : Eq (Decidable.decide (LT.lt (0 : Int) b)) Bool.true then a_1 (PSigma.mk b (HMod.hMod a b)) (Vox.divisor._unary._proof_1 a b h) else a)
+      a
+theorem Vox.divisor._unary._proof_1 : ∀ (a b : Int),
+    Eq (Decidable.decide (LT.lt (0 : Int) b)) Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (a b : Int) => Int.toNat b) (PSigma.mk b (HMod.hMod a b))
+        (PSigma.mk a b)
+def Vox.down : Vox.Surface → Int → List (List (List Vox.Corner)) → Vox.Grid → Int → Int → Int → Int → List Vox.Pixel :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (g : Vox.Grid) (west east south : Int) =>
+    WellFounded.Nat.fix (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.rows g) x))
+      fun (r : Int)
+        (a : (y : Int) → InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.rows g) x)) y r → List Vox.Pixel) =>
+      if h :
+          Eq
+            (Bool.and (Decidable.decide (LT.lt r (Vox.Grid.rows g)))
+              (Decidable.decide (LT.lt south (HSub.hSub (Vox.Grid.top g) (HMul.hMul r (Vox.Grid.high g))))))
+            Bool.true then
+        Vox.along s u shape g east r (Vox.most (0 : Int) (HDiv.hDiv (HSub.hSub west (Vox.Grid.left g)) (Vox.Grid.wide g)))
+          (a (HAdd.hAdd r (1 : Int)) (Vox.down._proof_1 g south r h))
+      else List.nil
+theorem Vox.down._proof_1 : ∀ (g : Vox.Grid) (south r : Int),
+    Eq (Bool.and (Decidable.decide (LT.lt r (Vox.Grid.rows g))) (Decidable.decide (LT.lt south (HSub.hSub (Vox.Grid.top g) (HMul.hMul r (Vox.Grid.high g))))))
+        Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : Int) => Int.toNat (HSub.hSub (Vox.Grid.rows g) x)) (HAdd.hAdd r (1 : Int)) r
+def Vox.each_pixel : List Vox.Pixel → Bool :=
+  fun (l : List Vox.Pixel) => List.brecOn l Vox.each_pixel._f
+def Vox.each_pixel._f : (l : List Vox.Pixel) → List.below l → Bool :=
+  fun (l : List Vox.Pixel) (f : List.below l) =>
+    @Vox.total_pixels.match_1 (fun (l : List Vox.Pixel) => List.below l → Bool) l (fun (_ : Unit) (x : List.below List.nil) => Bool.true)
+      (fun (p : Vox.Pixel) (later : List Vox.Pixel) (x : List.below (List.cons p later)) =>
+        Bool.and (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.n (Vox.Pixel.inside_it p))))
+          (Bool.and (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.d (Vox.Pixel.inside_it p)))) x.1))
+      f
+def Vox.each_sound : Vox.Fraction → Int → List Vox.Met → Bool :=
+  fun (cover : Vox.Fraction) (last : Int) (l : List Vox.Met) => List.brecOn (motive := fun (l : List Vox.Met) => Int → Bool) l (Vox.each_sound._f cover) last
+def Vox.each_sound._f : Vox.Fraction → (l : List Vox.Met) → List.below (motive := fun (l : List Vox.Met) => Int → Bool) l → Int → Bool :=
+  fun (cover : Vox.Fraction) (l : List Vox.Met) (f : List.below (motive := fun (l : List Vox.Met) => Int → Bool) l) (last : Int) =>
+    @Vox.total.match_1 (fun (l : List Vox.Met) => List.below (motive := fun (l : List Vox.Met) => Int → Bool) l → Bool) l
+      (fun (_ : Unit) (x : List.below (motive := fun (l : List Vox.Met) => Int → Bool) List.nil) => Bool.true)
+      (fun (m : Vox.Met) (later : List Vox.Met) (x : List.below (motive := fun (l : List Vox.Met) => Int → Bool) (List.cons m later)) =>
+        Bool.and (Decidable.decide (LT.lt last (Vox.Met.of_key m)))
+          (Bool.and (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.n (Vox.Met.amount m))))
+            (Bool.and (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.d (Vox.Met.amount m))))
+              (Bool.and (Vox.at_most (Vox.Met.amount m) cover) (x.1 (Vox.Met.of_key m))))))
+      f
+def Vox.edges : Int → Int → List (List (List Vox.Corner)) → List Vox.Edge → List Vox.Edge :=
+  fun (part step : Int) (parts : List (List (List Vox.Corner))) (rest : List Vox.Edge) =>
+    List.brecOn (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) parts (Vox.edges._f step rest) part
+def Vox.edges._f : Int →
+    List Vox.Edge →
+      (parts : List (List (List Vox.Corner))) →
+        List.below (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) parts → Int → List Vox.Edge :=
+  fun (step : Int) (rest : List Vox.Edge) (parts : List (List (List Vox.Corner)))
+      (f : List.below (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) parts) (part : Int) =>
+    @Vox.edges.match_1
+      (fun (parts : List (List (List Vox.Corner))) =>
+        List.below (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) parts → List Vox.Edge)
+      parts (fun (_ : Unit) (x : List.below (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) List.nil) => rest)
+      (fun (p : List (List Vox.Corner)) (later : List (List (List Vox.Corner)))
+          (x : List.below (motive := fun (parts : List (List (List Vox.Corner))) => Int → List Vox.Edge) (List.cons p later)) =>
+        Vox.part_edges part p (x.1 (HAdd.hAdd part step)))
+      f
+def Vox.edges.match_1 [u_1] : (motive : List (List (List Vox.Corner)) → Sort u_1) →
+    (parts : List (List (List Vox.Corner))) →
+      (Unit → motive List.nil) → ((p : List (List Vox.Corner)) → (later : List (List (List Vox.Corner))) → motive (List.cons p later)) → motive parts :=
+  fun (motive : List (List (List Vox.Corner)) → Sort u_1) (parts : List (List (List Vox.Corner))) (h_1 : Unit → motive List.nil)
+      (h_2 : (p : List (List Vox.Corner)) → (later : List (List (List Vox.Corner))) → motive (List.cons p later)) =>
+    List.casesOn parts (h_1 Unit.unit) fun (head : List (List Vox.Corner)) (tail : List (List (List Vox.Corner))) => h_2 head tail
+def Vox.ends : Int → Int → List Vox.Edge → List Vox.Place → List Vox.Place :=
+  fun (low high : Int) (l : List Vox.Edge) (rest : List Vox.Place) => List.brecOn l (Vox.ends._f low high rest)
+def Vox.ends._f : Int → Int → List Vox.Place → (l : List Vox.Edge) → List.below l → List Vox.Place :=
+  fun (low high : Int) (rest : List Vox.Place) (l : List Vox.Edge) (f : List.below l) =>
+    @Vox.ends.match_1 (fun (l : List Vox.Edge) => List.below l → List Vox.Place) l (fun (_ : Unit) (x : List.below List.nil) => rest)
+      (fun (e : Vox.Edge) (later : List Vox.Edge) (x : List.below (List.cons e later)) =>
+        Vox.inner low high (Vox.Edge.low e) (Vox.inner low high (Vox.Edge.high e) x.1))
+      f
+def Vox.ends.match_1 [u_1] : (motive : List Vox.Edge → Sort u_1) →
+    (l : List Vox.Edge) → (Unit → motive List.nil) → ((e : Vox.Edge) → (later : List Vox.Edge) → motive (List.cons e later)) → motive l :=
+  fun (motive : List Vox.Edge → Sort u_1) (l : List Vox.Edge) (h_1 : Unit → motive List.nil)
+      (h_2 : (e : Vox.Edge) → (later : List Vox.Edge) → motive (List.cons e later)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Vox.Edge) (tail : List Vox.Edge) => h_2 head tail
+def Vox.fine : Vox.Fraction → Bool :=
+  fun (f : Vox.Fraction) => Bool.and (Decidable.decide (LE.le (0 : Int) (Vox.Fraction.n f))) (Decidable.decide (LT.lt (0 : Int) (Vox.Fraction.d f)))
+def Vox.in_cm2 : Int → Vox.Fraction → Vox.Fraction :=
+  fun (u : Int) (f : Vox.Fraction) => Vox.reduced (Vox.Fraction.mk (HMul.hMul (10 : Int) (Vox.Fraction.n f)) (HMul.hMul (Vox.Fraction.d f) (HMul.hMul u u)))
+def Vox.in_first : List Int → Bool :=
+  fun (odd : List Int) => List.brecOn odd Vox.in_first._f
+def Vox.in_first._f : (odd : List Int) → List.below odd → Bool :=
+  fun (odd : List Int) (f : List.below odd) =>
+    @Vox.toggled.match_1 (fun (odd : List Int) => List.below odd → Bool) odd (fun (_ : Unit) (x : List.below List.nil) => Bool.false)
+      (fun (p : Int) (later : List Int) (x : List.below (List.cons p later)) => Bool.or (Decidable.decide (LE.le (0 : Int) p)) x.1) f
+def Vox.in_second : List Int → Bool :=
+  fun (odd : List Int) => List.brecOn odd Vox.in_second._f
+def Vox.in_second._f : (odd : List Int) → List.below odd → Bool :=
+  fun (odd : List Int) (f : List.below odd) =>
+    @Vox.toggled.match_1 (fun (odd : List Int) => List.below odd → Bool) odd (fun (_ : Unit) (x : List.below List.nil) => Bool.false)
+      (fun (p : Int) (later : List Int) (x : List.below (List.cons p later)) => Bool.or (Decidable.decide (LT.lt p (0 : Int))) x.1) f
+def Vox.inner : Int → Int → Int → List Vox.Place → List Vox.Place :=
+  fun (low high y : Int) (rest : List Vox.Place) =>
+    ite (Eq (Bool.and (Decidable.decide (LT.lt low y)) (Decidable.decide (LT.lt y high))) Bool.true) (List.cons (Vox.Place.mk y (1 : Int) (0 : Int)) rest) rest
+def Vox.inside : Bool → List Int → Bool :=
+  fun (alone : Bool) (odd : List Int) => Bool.and (Vox.in_first odd) (Bool.or alone (Vox.in_second odd))
+def Vox.joined : List (List (List Vox.Corner)) → List (List (List Vox.Corner)) → List (List (List Vox.Corner)) :=
+  fun (a b : List (List (List Vox.Corner))) => List.brecOn a (Vox.joined._f b)
+def Vox.joined._f : List (List (List Vox.Corner)) → (a : List (List (List Vox.Corner))) → List.below a → List (List (List Vox.Corner)) :=
+  fun (b a : List (List (List Vox.Corner))) (f : List.below a) =>
+    @Vox.edges.match_1 (fun (a : List (List (List Vox.Corner))) => List.below a → List (List (List Vox.Corner))) a (fun (_ : Unit) (x : List.below List.nil) => b)
+      (fun (p : List (List Vox.Corner)) (later : List (List (List Vox.Corner))) (x : List.below (List.cons p later)) => List.cons p x.1) f
+def Vox.keys : List Vox.Polygon → List Int :=
+  fun (layer : List Vox.Polygon) => List.brecOn layer Vox.keys._f
+def Vox.keys._f : (layer : List Vox.Polygon) → List.below layer → List Int :=
+  fun (layer : List Vox.Polygon) (f : List.below layer) =>
+    @Vox.around.match_1 (fun (layer : List Vox.Polygon) => List.below layer → List Int) layer (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : Vox.Polygon) (later : List Vox.Polygon) (x : List.below (List.cons p later)) => Vox.with_key (Vox.Polygon.key p) x.1) f
+def Vox.least : Int → Int → Int :=
+  fun (a b : Int) => ite (Eq (Decidable.decide (LT.lt b a)) Bool.true) b a
+def Vox.length_inside : Bool → Bool → List Int → List Vox.Place → Vox.Fraction :=
+  fun (alone was : Bool) (odd : List Int) (l : List Vox.Place) =>
+    List.brecOn (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) l (Vox.length_inside._f alone) was odd
+def Vox.length_inside._f : Bool → (l : List Vox.Place) → List.below (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) l → Bool → List Int → Vox.Fraction :=
+  fun (alone : Bool) (l : List Vox.Place) (f : List.below (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) l) (was : Bool)
+      (odd : List Int) =>
+    @Vox.size.match_1 (fun (l : List Vox.Place) => List.below (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) l → Vox.Fraction) l
+      (fun (_ : Unit) (x : List.below (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) List.nil) => Vox.zero)
+      (fun (p : Vox.Place) (later : List Vox.Place) (x : List.below (motive := fun (l : List Vox.Place) => Bool → List Int → Vox.Fraction) (List.cons p later)) =>
+        let next := Vox.toggled (Vox.Place.of_part p) odd;
+        let is := Vox.inside alone next;
+        let rest := x.1 is next;
+        ite (Eq is Bool.true) (ite (Eq was Bool.true) rest (Vox.plus (Vox.Fraction.mk (HSub.hSub (0 : Int) (Vox.Place.above p)) (Vox.Place.below p)) rest))
+          (ite (Eq was Bool.true) (Vox.plus (Vox.Fraction.mk (Vox.Place.above p) (Vox.Place.below p)) rest) rest))
+      f
+def Vox.measure : Vox.Surface → Int → List (List (List Vox.Corner)) → List Vox.Polygon → Vox.Measure :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (layer : List Vox.Polygon) =>
+    have layer := Vox.around (Vox.shape_box shape Vox.Box.nothing) layer;
+    Vox.Measure.mk (Vox.area s u shape) (Vox.shared s u shape (Vox.all_regions layer)) (Vox.amounts s u shape layer (Vox.keys layer))
+def Vox.measured : Vox.Surface → Int → Bool → List Vox.Edge → Int → Int → Vox.Fraction :=
+  fun (s : Vox.Surface) (u : Int) (alone : Bool) (l : List Vox.Edge) (south north : Int) =>
+    have j := HDiv.hDiv south u;
+    Vox.in_cm2 u (Vox.sum (24 : Int) (Vox.strips s u alone l north j (HMul.hMul j u)))
+def Vox.merged : List Vox.Place → List Vox.Place → List Vox.Place :=
+  fun (a b : List Vox.Place) => Vox.merged._unary (PSigma.mk a b)
+def Vox.merged._unary : (_ : List Vox.Place) ×' List Vox.Place → List Vox.Place :=
+  WellFounded.Nat.fix
+    (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+    fun (_x : (_ : List Vox.Place) ×' List Vox.Place)
+      (a :
+        (y : (_ : List Vox.Place) ×' List Vox.Place) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b)) y
+              _x →
+            List Vox.Place) =>
+    PSigma.casesOn (motive := fun (_x : (_ : List Vox.Place) ×' List Vox.Place) =>
+      ((y : (_ : List Vox.Place) ×' List Vox.Place) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b)) y
+              _x →
+            List Vox.Place) →
+        List Vox.Place)
+      _x
+      (fun (a b : List Vox.Place)
+          (a_1 :
+            (y : (_ : List Vox.Place) ×' List Vox.Place) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                  (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b)) y
+                  (PSigma.mk a b) →
+                List Vox.Place) =>
+        @Vox.size.match_1
+          (fun (a : List Vox.Place) =>
+            ((y : (_ : List Vox.Place) ×' List Vox.Place) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                    (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                    y (PSigma.mk a b) →
+                  List Vox.Place) →
+              List Vox.Place)
+          a
+          (fun (_ : Unit)
+              (x :
+                (y : (_ : List Vox.Place) ×' List Vox.Place) →
+                  InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                      (fun (x : (_ : List Vox.Place) ×' List Vox.Place) =>
+                        PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                      y (PSigma.mk List.nil b) →
+                    List Vox.Place) =>
+            b)
+          (fun (p : Vox.Place) (a_later : List Vox.Place)
+              (x :
+                (y : (_ : List Vox.Place) ×' List Vox.Place) →
+                  InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                      (fun (x : (_ : List Vox.Place) ×' List Vox.Place) =>
+                        PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                      y (PSigma.mk (List.cons p a_later) b) →
+                    List Vox.Place) =>
+            @Vox.size.match_1
+              (fun (b : List Vox.Place) =>
+                ((y : (_ : List Vox.Place) ×' List Vox.Place) →
+                    InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                        (fun (x : (_ : List Vox.Place) ×' List Vox.Place) =>
+                          PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                        y (PSigma.mk (List.cons p a_later) b) →
+                      List Vox.Place) →
+                  List Vox.Place)
+              b
+              (fun (_ : Unit)
+                  (x :
+                    (y : (_ : List Vox.Place) ×' List Vox.Place) →
+                      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                          (fun (x : (_ : List Vox.Place) ×' List Vox.Place) =>
+                            PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                          y (PSigma.mk (List.cons p a_later) List.nil) →
+                        List Vox.Place) =>
+                a)
+              (fun (q : Vox.Place) (b_later : List Vox.Place)
+                  (x :
+                    (y : (_ : List Vox.Place) ×' List Vox.Place) →
+                      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                          (fun (x : (_ : List Vox.Place) ×' List Vox.Place) =>
+                            PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+                          y (PSigma.mk (List.cons p a_later) (List.cons q b_later)) →
+                        List Vox.Place) =>
+                if h : Eq (Vox.before p q) Bool.true then
+                  List.cons p (x (PSigma.mk a_later (List.cons q b_later)) (Vox.merged._unary._proof_1 p a_later q b_later))
+                else List.cons q (x (PSigma.mk (List.cons p a_later) b_later) (Vox.merged._unary._proof_2 p a_later q b_later)))
+              x)
+          a_1)
+      a
+theorem Vox.merged._unary._proof_1 : ∀ (p : Vox.Place) (a_later : List Vox.Place) (q : Vox.Place) (b_later : List Vox.Place),
+    InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+      (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+      (PSigma.mk a_later (List.cons q b_later)) (PSigma.mk (List.cons p a_later) (List.cons q b_later))
+theorem Vox.merged._unary._proof_2 : ∀ (p : Vox.Place) (a_later : List Vox.Place) (q : Vox.Place) (b_later : List Vox.Place),
+    InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+      (fun (x : (_ : List Vox.Place) ×' List Vox.Place) => PSigma.casesOn x fun (a b : List Vox.Place) => HAdd.hAdd (List.length a) (List.length b))
+      (PSigma.mk (List.cons p a_later) b_later) (PSigma.mk (List.cons p a_later) (List.cons q b_later))
+def Vox.merged_by_two : List (List Vox.Place) → List (List Vox.Place) :=
+  fun (l : List (List Vox.Place)) => List.brecOn l Vox.merged_by_two._f
+def Vox.merged_by_two._f : (l : List (List Vox.Place)) → List.below l → List (List Vox.Place) :=
+  fun (l : List (List Vox.Place)) (f : List.below l) =>
+    @Vox.merged_by_two.match_1 (fun (l : List (List Vox.Place)) => List.below l → List (List Vox.Place)) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (a : List Vox.Place) (later : List (List Vox.Place)) (x : List.below (List.cons a later)) =>
+        @Vox.merged_by_two.match_1 (fun (later : List (List Vox.Place)) => List.below (List.cons a later) → List (List Vox.Place)) later
+          (fun (_ : Unit) (x : List.below (List.cons a List.nil)) => List.cons a List.nil)
+          (fun (b : List Vox.Place) (rest : List (List Vox.Place)) (x : List.below (List.cons a (List.cons b rest))) => List.cons (Vox.merged a b) x.2.1) x)
+      f
+def Vox.merged_by_two.match_1 [u_1] : (motive : List (List Vox.Place) → Sort u_1) →
+    (later : List (List Vox.Place)) →
+      (Unit → motive List.nil) → ((b : List Vox.Place) → (rest : List (List Vox.Place)) → motive (List.cons b rest)) → motive later :=
+  fun (motive : List (List Vox.Place) → Sort u_1) (later : List (List Vox.Place)) (h_1 : Unit → motive List.nil)
+      (h_2 : (b : List Vox.Place) → (rest : List (List Vox.Place)) → motive (List.cons b rest)) =>
+    List.casesOn later (h_1 Unit.unit) fun (head : List Vox.Place) (tail : List (List Vox.Place)) => h_2 head tail
+def Vox.merged_in : Int → List (List Vox.Place) → List Vox.Place :=
+  fun (rounds : Int) (l : List (List Vox.Place)) => Vox.merged_in._unary (PSigma.mk rounds l)
+def Vox.merged_in._unary : (_ : Int) ×' List (List Vox.Place) → List Vox.Place :=
+  WellFounded.Nat.fix (fun (x : (_ : Int) ×' List (List Vox.Place)) => PSigma.casesOn x fun (rounds : Int) (l : List (List Vox.Place)) => Int.toNat rounds)
+    fun (_x : (_ : Int) ×' List (List Vox.Place))
+      (a :
+        (y : (_ : Int) ×' List (List Vox.Place)) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : Int) ×' List (List Vox.Place)) => PSigma.casesOn x fun (rounds : Int) (l : List (List Vox.Place)) => Int.toNat rounds) y _x →
+            List Vox.Place) =>
+    PSigma.casesOn (motive := fun (_x : (_ : Int) ×' List (List Vox.Place)) =>
+      ((y : (_ : Int) ×' List (List Vox.Place)) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : Int) ×' List (List Vox.Place)) => PSigma.casesOn x fun (rounds : Int) (l : List (List Vox.Place)) => Int.toNat rounds) y _x →
+            List Vox.Place) →
+        List Vox.Place)
+      _x
+      (fun (rounds : Int) (l : List (List Vox.Place))
+          (a :
+            (y : (_ : Int) ×' List (List Vox.Place)) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                  (fun (x : (_ : Int) ×' List (List Vox.Place)) => PSigma.casesOn x fun (rounds : Int) (l : List (List Vox.Place)) => Int.toNat rounds) y
+                  (PSigma.mk rounds l) →
+                List Vox.Place) =>
+        if h : Eq (Decidable.decide (LT.lt (0 : Int) rounds)) Bool.true then
+          a (PSigma.mk (HSub.hSub rounds (1 : Int)) (Vox.merged_by_two l)) (Vox.merged_in._unary._proof_1 rounds l h)
+        else Vox.all_merged l)
+      a
+theorem Vox.merged_in._unary._proof_1 : ∀ (rounds : Int) (l : List (List Vox.Place)),
+    Eq (Decidable.decide (LT.lt (0 : Int) rounds)) Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+        (fun (x : (_ : Int) ×' List (List Vox.Place)) => PSigma.casesOn x fun (rounds : Int) (l : List (List Vox.Place)) => Int.toNat rounds)
+        (PSigma.mk (HSub.hSub rounds (1 : Int)) (Vox.merged_by_two l)) (PSigma.mk rounds l)
+def Vox.most : Int → Int → Int :=
+  fun (a b : Int) => ite (Eq (Decidable.decide (LT.lt a b)) Bool.true) b a
+def Vox.near : Vox.Box → List (List (List Vox.Corner)) → List (List (List Vox.Corner)) :=
+  fun (b : Vox.Box) (parts : List (List (List Vox.Corner))) => List.brecOn parts (Vox.near._f b)
+def Vox.near._f : Vox.Box → (parts : List (List (List Vox.Corner))) → List.below parts → List (List (List Vox.Corner)) :=
+  fun (b : Vox.Box) (parts : List (List (List Vox.Corner))) (f : List.below parts) =>
+    @Vox.edges.match_1 (fun (parts : List (List (List Vox.Corner))) => List.below parts → List (List (List Vox.Corner))) parts
+      (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : List (List Vox.Corner)) (later : List (List (List Vox.Corner))) (x : List.below (List.cons p later)) =>
+        ite (Eq (Vox.apart b (Vox.part_box p Vox.Box.nothing)) Bool.true) x.1 (List.cons p x.1))
+      f
+def Vox.one_by_one : List Vox.Fraction → Vox.Fraction :=
+  fun (l : List Vox.Fraction) => List.brecOn l Vox.one_by_one._f
+def Vox.one_by_one._f : (l : List Vox.Fraction) → List.below l → Vox.Fraction :=
+  fun (l : List Vox.Fraction) (f : List.below l) =>
+    @Vox.by_two.match_1 (fun (l : List Vox.Fraction) => List.below l → Vox.Fraction) l (fun (_ : Unit) (x : List.below List.nil) => Vox.zero)
+      (fun (a : Vox.Fraction) (later : List Vox.Fraction) (x : List.below (List.cons a later)) => Vox.plus a x.1) f
+def Vox.part_box : List (List Vox.Corner) → Vox.Box → Vox.Box :=
+  fun (rings : List (List Vox.Corner)) (b : Vox.Box) => List.brecOn rings (Vox.part_box._f b)
+def Vox.part_box._f : Vox.Box → (rings : List (List Vox.Corner)) → List.below rings → Vox.Box :=
+  fun (b : Vox.Box) (rings : List (List Vox.Corner)) (f : List.below rings) =>
+    @Vox.part_edges.match_1 (fun (rings : List (List Vox.Corner)) => List.below rings → Vox.Box) rings (fun (_ : Unit) (x : List.below List.nil) => b)
+      (fun (ring : List Vox.Corner) (later : List (List Vox.Corner)) (x : List.below (List.cons ring later)) => Vox.ring_box ring x.1) f
+def Vox.part_edges : Int → List (List Vox.Corner) → List Vox.Edge → List Vox.Edge :=
+  fun (part : Int) (rings : List (List Vox.Corner)) (rest : List Vox.Edge) => List.brecOn rings (Vox.part_edges._f part rest)
+def Vox.part_edges._f : Int → List Vox.Edge → (rings : List (List Vox.Corner)) → List.below rings → List Vox.Edge :=
+  fun (part : Int) (rest : List Vox.Edge) (rings : List (List Vox.Corner)) (f : List.below rings) =>
+    @Vox.part_edges.match_1 (fun (rings : List (List Vox.Corner)) => List.below rings → List Vox.Edge) rings (fun (_ : Unit) (x : List.below List.nil) => rest)
+      (fun (ring : List Vox.Corner) (later : List (List Vox.Corner)) (x : List.below (List.cons ring later)) => Vox.ring_edges part ring x.1) f
+def Vox.part_edges.match_1 [u_1] : (motive : List (List Vox.Corner) → Sort u_1) →
+    (rings : List (List Vox.Corner)) →
+      (Unit → motive List.nil) → ((ring : List Vox.Corner) → (later : List (List Vox.Corner)) → motive (List.cons ring later)) → motive rings :=
+  fun (motive : List (List Vox.Corner) → Sort u_1) (rings : List (List Vox.Corner)) (h_1 : Unit → motive List.nil)
+      (h_2 : (ring : List Vox.Corner) → (later : List (List Vox.Corner)) → motive (List.cons ring later)) =>
+    List.casesOn rings (h_1 Unit.unit) fun (head : List Vox.Corner) (tail : List (List Vox.Corner)) => h_2 head tail
+def Vox.part_in : Int → Int → List (List Vox.Corner) → Bool :=
+  fun (u north : Int) (p : List (List Vox.Corner)) => List.brecOn p (Vox.part_in._f u north)
+def Vox.part_in._f : Int → Int → (p : List (List Vox.Corner)) → List.below p → Bool :=
+  fun (u north : Int) (p : List (List Vox.Corner)) (f : List.below p) =>
+    @Vox.part_edges.match_1 (fun (p : List (List Vox.Corner)) => List.below p → Bool) p (fun (_ : Unit) (x : List.below List.nil) => Bool.true)
+      (fun (r : List Vox.Corner) (later : List (List Vox.Corner)) (x : List.below (List.cons r later)) => Bool.and (Vox.ring_in u north r) x.1) f
+def Vox.pixels : Vox.Surface → Int → List (List (List Vox.Corner)) → Vox.Grid → List Vox.Pixel :=
+  fun (s : Vox.Surface) (u : Int) (shape : List (List (List Vox.Corner))) (g : Vox.Grid) =>
+    @Vox.with_corner.match_1 (fun (x : Vox.Box) => List Vox.Pixel) (Vox.shape_box shape Vox.Box.nothing) (fun (_ : Unit) => List.nil)
+      fun (west east south north : Int) =>
+      Vox.down s u shape g west east south (Vox.most (0 : Int) (HDiv.hDiv (HSub.hSub (Vox.Grid.top g) north) (Vox.Grid.high g)))
+def Vox.plus : Vox.Fraction → Vox.Fraction → Vox.Fraction :=
+  fun (a b : Vox.Fraction) =>
+    ite (Eq (Decidable.decide (Eq (Vox.Fraction.n a) (0 : Int))) Bool.true) b
+      (ite (Eq (Decidable.decide (Eq (Vox.Fraction.n b) (0 : Int))) Bool.true) a
+        (Vox.Fraction.mk (HAdd.hAdd (HMul.hMul (Vox.Fraction.n a) (Vox.Fraction.d b)) (HMul.hMul (Vox.Fraction.n b) (Vox.Fraction.d a)))
+          (HMul.hMul (Vox.Fraction.d a) (Vox.Fraction.d b))))
+def Vox.rectangle : Vox.Grid → Int → Int → List (List (List Vox.Corner)) :=
+  fun (g : Vox.Grid) (row column : Int) =>
+    have west := HAdd.hAdd (Vox.Grid.left g) (HMul.hMul column (Vox.Grid.wide g));
+    have north := HSub.hSub (Vox.Grid.top g) (HMul.hMul row (Vox.Grid.high g));
+    List.cons
+      (List.cons
+        (List.cons (Vox.Corner.mk west (HSub.hSub north (Vox.Grid.high g)))
+          (List.cons (Vox.Corner.mk (HAdd.hAdd west (Vox.Grid.wide g)) (HSub.hSub north (Vox.Grid.high g)))
+            (List.cons (Vox.Corner.mk (HAdd.hAdd west (Vox.Grid.wide g)) north) (List.cons (Vox.Corner.mk west north) List.nil))))
+        List.nil)
+      List.nil
+def Vox.reduced : Vox.Fraction → Vox.Fraction :=
+  fun (f : Vox.Fraction) =>
+    have g :=
+      Vox.divisor (ite (Eq (Decidable.decide (LT.lt (Vox.Fraction.n f) (0 : Int))) Bool.true) (HSub.hSub (0 : Int) (Vox.Fraction.n f)) (Vox.Fraction.n f))
+        (Vox.Fraction.d f);
+    ite (Eq (Decidable.decide (LT.lt (1 : Int) g)) Bool.true) (Vox.Fraction.mk (HDiv.hDiv (Vox.Fraction.n f) g) (HDiv.hDiv (Vox.Fraction.d f) g)) f
+def Vox.region : Int → List Vox.Polygon → List (List (List Vox.Corner)) :=
+  fun (key : Int) (layer : List Vox.Polygon) => List.brecOn layer (Vox.region._f key)
+def Vox.region._f : Int → (layer : List Vox.Polygon) → List.below layer → List (List (List Vox.Corner)) :=
+  fun (key : Int) (layer : List Vox.Polygon) (f : List.below layer) =>
+    @Vox.around.match_1 (fun (layer : List Vox.Polygon) => List.below layer → List (List (List Vox.Corner))) layer
+      (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : Vox.Polygon) (later : List Vox.Polygon) (x : List.below (List.cons p later)) =>
+        ite (Eq (Decidable.decide (Eq (Vox.Polygon.key p) key)) Bool.true) (Vox.joined (Vox.Polygon.parts p) x.1) x.1)
+      f
+def Vox.ring_box : List Vox.Corner → Vox.Box → Vox.Box :=
+  fun (ring : List Vox.Corner) (b : Vox.Box) => List.brecOn ring (Vox.ring_box._f b)
+def Vox.ring_box._f : Vox.Box → (ring : List Vox.Corner) → List.below ring → Vox.Box :=
+  fun (b : Vox.Box) (ring : List Vox.Corner) (f : List.below ring) =>
+    @Vox.sides.match_1 (fun (ring : List Vox.Corner) => List.below ring → Vox.Box) ring (fun (_ : Unit) (x : List.below List.nil) => b)
+      (fun (c : Vox.Corner) (later : List Vox.Corner) (x : List.below (List.cons c later)) => Vox.with_corner c x.1) f
+def Vox.ring_edges : Int → List Vox.Corner → List Vox.Edge → List Vox.Edge :=
+  fun (part : Int) (ring : List Vox.Corner) (rest : List Vox.Edge) =>
+    @Vox.sides.match_1 (fun (ring : List Vox.Corner) => List Vox.Edge) ring (fun (_ : Unit) => rest) fun (a : Vox.Corner) (later : List Vox.Corner) =>
+      Vox.sides part a a later rest
+def Vox.ring_in : Int → Int → List Vox.Corner → Bool :=
+  fun (u north : Int) (r : List Vox.Corner) => List.brecOn r (Vox.ring_in._f u north)
+def Vox.ring_in._f : Int → Int → (r : List Vox.Corner) → List.below r → Bool :=
+  fun (u north : Int) (r : List Vox.Corner) (f : List.below r) =>
+    @Vox.sides.match_1 (fun (r : List Vox.Corner) => List.below r → Bool) r (fun (_ : Unit) (x : List.below List.nil) => Bool.true)
+      (fun (c : Vox.Corner) (later : List Vox.Corner) (x : List.below (List.cons c later)) => Bool.and (Vox.corner_in u north c) x.1) f
+def Vox.shape_box : List (List (List Vox.Corner)) → Vox.Box → Vox.Box :=
+  fun (parts : List (List (List Vox.Corner))) (b : Vox.Box) => List.brecOn parts (Vox.shape_box._f b)
+def Vox.shape_box._f : Vox.Box → (parts : List (List (List Vox.Corner))) → List.below parts → Vox.Box :=
+  fun (b : Vox.Box) (parts : List (List (List Vox.Corner))) (f : List.below parts) =>
+    @Vox.edges.match_1 (fun (parts : List (List (List Vox.Corner))) => List.below parts → Vox.Box) parts (fun (_ : Unit) (x : List.below List.nil) => b)
+      (fun (p : List (List Vox.Corner)) (later : List (List (List Vox.Corner))) (x : List.below (List.cons p later)) => Vox.part_box p x.1) f
+def Vox.shape_in : Int → Int → List (List (List Vox.Corner)) → Bool :=
+  fun (u north : Int) (s : List (List (List Vox.Corner))) => List.brecOn s (Vox.shape_in._f u north)
+def Vox.shape_in._f : Int → Int → (s : List (List (List Vox.Corner))) → List.below s → Bool :=
+  fun (u north : Int) (s : List (List (List Vox.Corner))) (f : List.below s) =>
+    @Vox.edges.match_1 (fun (s : List (List (List Vox.Corner))) => List.below s → Bool) s (fun (_ : Unit) (x : List.below List.nil) => Bool.true)
+      (fun (p : List (List Vox.Corner)) (later : List (List (List Vox.Corner))) (x : List.below (List.cons p later)) => Bool.and (Vox.part_in u north p) x.1) f
+def Vox.shared : Vox.Surface → Int → List (List (List Vox.Corner)) → List (List (List Vox.Corner)) → Vox.Fraction :=
+  fun (s : Vox.Surface) (u : Int) (shape other : List (List (List Vox.Corner))) =>
+    have other := Vox.near (Vox.shape_box shape Vox.Box.nothing) other;
+    have shape := Vox.near (Vox.shape_box other Vox.Box.nothing) shape;
+    @Vox.with_corner.match_1 (fun (x : Vox.Box) => Vox.Fraction) (Vox.shape_box shape Vox.Box.nothing) (fun (_ : Unit) => Vox.zero)
+      fun (x x_1 south north : Int) =>
+      @Vox.with_corner.match_1 (fun (x : Vox.Box) => Vox.Fraction) (Vox.shape_box other Vox.Box.nothing) (fun (_ : Unit) => Vox.zero)
+        fun (x x_2 south2 north2 : Int) =>
+        Vox.measured s u Bool.false (Vox.edges (0 : Int) (1 : Int) shape (Vox.edges (-1 : Int) (-1 : Int) other List.nil)) (Vox.most south south2)
+          (Vox.least north north2)
+def Vox.side : Int → Vox.Corner → Vox.Corner → List Vox.Edge → List Vox.Edge :=
+  fun (part : Int) (a b : Vox.Corner) (rest : List Vox.Edge) =>
+    ite (Eq (Decidable.decide (LT.lt (Vox.Corner.y a) (Vox.Corner.y b))) Bool.true) (List.cons (Vox.upward part a b) rest)
+      (ite (Eq (Decidable.decide (LT.lt (Vox.Corner.y b) (Vox.Corner.y a))) Bool.true) (List.cons (Vox.upward part b a) rest) rest)
+def Vox.sides : Int → Vox.Corner → Vox.Corner → List Vox.Corner → List Vox.Edge → List Vox.Edge :=
+  fun (part : Int) (first a : Vox.Corner) (later : List Vox.Corner) (rest : List Vox.Edge) =>
+    List.brecOn (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) later (Vox.sides._f part first rest) a
+def Vox.sides._f : Int →
+    Vox.Corner →
+      List Vox.Edge →
+        (later : List Vox.Corner) → List.below (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) later → Vox.Corner → List Vox.Edge :=
+  fun (part : Int) (first : Vox.Corner) (rest : List Vox.Edge) (later : List Vox.Corner)
+      (f : List.below (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) later) (a : Vox.Corner) =>
+    @Vox.sides.match_1 (fun (later : List Vox.Corner) => List.below (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) later → List Vox.Edge)
+      later (fun (_ : Unit) (x : List.below (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) List.nil) => Vox.side part a first rest)
+      (fun (b : Vox.Corner) (more : List Vox.Corner)
+          (x : List.below (motive := fun (later : List Vox.Corner) => Vox.Corner → List Vox.Edge) (List.cons b more)) =>
+        Vox.side part a b (x.1 b))
+      f
+def Vox.sides.match_1 [u_1] : (motive : List Vox.Corner → Sort u_1) →
+    (later : List Vox.Corner) → (Unit → motive List.nil) → ((b : Vox.Corner) → (more : List Vox.Corner) → motive (List.cons b more)) → motive later :=
+  fun (motive : List Vox.Corner → Sort u_1) (later : List Vox.Corner) (h_1 : Unit → motive List.nil)
+      (h_2 : (b : Vox.Corner) → (more : List Vox.Corner) → motive (List.cons b more)) =>
+    List.casesOn later (h_1 Unit.unit) fun (head : Vox.Corner) (tail : List Vox.Corner) => h_2 head tail
+def Vox.single : List Vox.Place → List (List Vox.Place) :=
+  fun (l : List Vox.Place) => List.brecOn l Vox.single._f
+def Vox.single._f : (l : List Vox.Place) → List.below l → List (List Vox.Place) :=
+  fun (l : List Vox.Place) (f : List.below l) =>
+    @Vox.size.match_1 (fun (l : List Vox.Place) => List.below l → List (List Vox.Place)) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (p : Vox.Place) (later : List Vox.Place) (x : List.below (List.cons p later)) => List.cons (List.cons p List.nil) x.1) f
+def Vox.size.match_1 [u_1] : (motive : List Vox.Place → Sort u_1) →
+    (l : List Vox.Place) → (Unit → motive List.nil) → ((head : Vox.Place) → (later : List Vox.Place) → motive (List.cons head later)) → motive l :=
+  fun (motive : List Vox.Place → Sort u_1) (l : List Vox.Place) (h_1 : Unit → motive List.nil)
+      (h_2 : (head : Vox.Place) → (later : List Vox.Place) → motive (List.cons head later)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Vox.Place) (tail : List Vox.Place) => h_2 head tail
+def Vox.slab : Bool → List Vox.Edge → Vox.Place → Vox.Place → Vox.Fraction :=
+  fun (alone : Bool) (l : List Vox.Edge) (a b : Vox.Place) =>
+    have high := HSub.hSub (HMul.hMul (Vox.Place.above b) (Vox.Place.below a)) (HMul.hMul (Vox.Place.above a) (Vox.Place.below b));
+    ite (Eq (Decidable.decide (LE.le high (0 : Int))) Bool.true) Vox.zero
+      (have below := HMul.hMul (Vox.Place.below a) (Vox.Place.below b);
+      have m := HAdd.hAdd (HMul.hMul (Vox.Place.above a) (Vox.Place.below b)) (HMul.hMul (Vox.Place.above b) (Vox.Place.below a));
+      have d := HMul.hMul (2 : Int) below;
+      have long := Vox.length_inside alone Bool.false List.nil (Vox.sorted (Vox.at_height m d l));
+      Vox.reduced (Vox.Fraction.mk (HMul.hMul (Vox.Fraction.n long) high) (HMul.hMul (HMul.hMul (Vox.Fraction.d long) d) below)))
+def Vox.slabs : Bool → List Vox.Edge → Vox.Place → List Vox.Place → List Vox.Fraction :=
+  fun (alone : Bool) (l : List Vox.Edge) (a : Vox.Place) (heights : List Vox.Place) =>
+    List.brecOn (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) heights (Vox.slabs._f alone l) a
+def Vox.slabs._f : Bool →
+    List Vox.Edge →
+      (heights : List Vox.Place) → List.below (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) heights → Vox.Place → List Vox.Fraction :=
+  fun (alone : Bool) (l : List Vox.Edge) (heights : List Vox.Place)
+      (f : List.below (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) heights) (a : Vox.Place) =>
+    @Vox.size.match_1
+      (fun (heights : List Vox.Place) => List.below (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) heights → List Vox.Fraction)
+      heights (fun (_ : Unit) (x : List.below (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) List.nil) => List.nil)
+      (fun (b : Vox.Place) (later : List Vox.Place)
+          (x : List.below (motive := fun (heights : List Vox.Place) => Vox.Place → List Vox.Fraction) (List.cons b later)) =>
+        List.cons (Vox.slab alone l a b) (x.1 b))
+      f
+def Vox.sorted : List Vox.Place → List Vox.Place :=
+  fun (l : List Vox.Place) => Vox.merged_in (24 : Int) (Vox.single l)
+def Vox.sound : Vox.Measure → Bool :=
+  fun (m : Vox.Measure) =>
+    Bool.and (Vox.fine (Vox.Measure.whole m))
+      (Bool.and (Vox.fine (Vox.Measure.cover m))
+        (Bool.and (Vox.at_most (Vox.Measure.cover m) (Vox.Measure.whole m))
+          (Bool.and (Vox.at_most (Vox.Measure.cover m) (Vox.total (Vox.Measure.each m))) (Vox.each_sound (Vox.Measure.cover m) (0 : Int) (Vox.Measure.each m)))))
+def Vox.sound_pixels : Vox.Fraction → List Vox.Pixel → Bool :=
+  fun (whole : Vox.Fraction) (l : List Vox.Pixel) => Bool.and (Vox.fine whole) (Bool.and (Vox.each_pixel l) (Vox.at_most (Vox.total_pixels l) whole))
+def Vox.strip : Bool → List Vox.Edge → Int → Int → Vox.Fraction :=
+  fun (alone : Bool) (l : List Vox.Edge) (low high : Int) =>
+    have here := Vox.within low high l;
+    have last := Vox.Place.mk high (1 : Int) (0 : Int);
+    have heights := Vox.sorted (Vox.ends low high here (Vox.crossings low high here (List.cons last List.nil)));
+    Vox.sum (24 : Int) (Vox.slabs alone here (Vox.Place.mk low (1 : Int) (0 : Int)) heights)
+def Vox.strips : Vox.Surface → Int → Bool → List Vox.Edge → Int → Int → Int → List Vox.Fraction :=
+  fun (s : Vox.Surface) (u : Int) (alone : Bool) (l : List Vox.Edge) (top j low : Int) => Vox.strips._unary s u alone l top (PSigma.mk j low)
+def Vox.strips._unary : Vox.Surface → Int → Bool → List Vox.Edge → Int → (_ : Int) ×' Int → List Vox.Fraction :=
+  fun (s : Vox.Surface) (u : Int) (alone : Bool) (l : List Vox.Edge) (top : Int) =>
+    WellFounded.Nat.fix (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j low : Int) => Int.toNat (HSub.hSub top low))
+      fun (_x : (_ : Int) ×' Int)
+        (a :
+          (y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j low : Int) => Int.toNat (HSub.hSub top low)) y _x →
+              List Vox.Fraction) =>
+      PSigma.casesOn (motive := fun (_x : (_ : Int) ×' Int) =>
+        ((y : (_ : Int) ×' Int) →
+            InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j low : Int) => Int.toNat (HSub.hSub top low)) y _x →
+              List Vox.Fraction) →
+          List Vox.Fraction)
+        _x
+        (fun (j low : Int)
+            (a :
+              (y : (_ : Int) ×' Int) →
+                InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j low : Int) => Int.toNat (HSub.hSub top low)) y
+                    (PSigma.mk j low) →
+                  List Vox.Fraction) =>
+          if h : Eq (Bool.and (Decidable.decide (LT.lt (0 : Int) u)) (Decidable.decide (LT.lt low top))) Bool.true then
+            List.cons (Vox.times (Vox.cell s j) (Vox.strip alone l low (HAdd.hAdd low u)))
+              (a (PSigma.mk (HAdd.hAdd j (1 : Int)) (HAdd.hAdd low u)) (Vox.strips._unary._proof_1 u top j low h))
+          else List.nil)
+        a
+theorem Vox.strips._unary._proof_1 : ∀ (u top j low : Int),
+    Eq (Bool.and (Decidable.decide (LT.lt (0 : Int) u)) (Decidable.decide (LT.lt low top))) Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2) (fun (x : (_ : Int) ×' Int) => PSigma.casesOn x fun (j low : Int) => Int.toNat (HSub.hSub top low))
+        (PSigma.mk (HAdd.hAdd j (1 : Int)) (HAdd.hAdd low u)) (PSigma.mk j low)
+def Vox.sum : Int → List Vox.Fraction → Vox.Fraction :=
+  fun (rounds : Int) (l : List Vox.Fraction) => Vox.sum._unary (PSigma.mk rounds l)
+def Vox.sum._unary : (_ : Int) ×' List Vox.Fraction → Vox.Fraction :=
+  WellFounded.Nat.fix (fun (x : (_ : Int) ×' List Vox.Fraction) => PSigma.casesOn x fun (rounds : Int) (l : List Vox.Fraction) => Int.toNat rounds)
+    fun (_x : (_ : Int) ×' List Vox.Fraction)
+      (a :
+        (y : (_ : Int) ×' List Vox.Fraction) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : Int) ×' List Vox.Fraction) => PSigma.casesOn x fun (rounds : Int) (l : List Vox.Fraction) => Int.toNat rounds) y _x →
+            Vox.Fraction) =>
+    PSigma.casesOn (motive := fun (_x : (_ : Int) ×' List Vox.Fraction) =>
+      ((y : (_ : Int) ×' List Vox.Fraction) →
+          InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+              (fun (x : (_ : Int) ×' List Vox.Fraction) => PSigma.casesOn x fun (rounds : Int) (l : List Vox.Fraction) => Int.toNat rounds) y _x →
+            Vox.Fraction) →
+        Vox.Fraction)
+      _x
+      (fun (rounds : Int) (l : List Vox.Fraction)
+          (a :
+            (y : (_ : Int) ×' List Vox.Fraction) →
+              InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+                  (fun (x : (_ : Int) ×' List Vox.Fraction) => PSigma.casesOn x fun (rounds : Int) (l : List Vox.Fraction) => Int.toNat rounds) y
+                  (PSigma.mk rounds l) →
+                Vox.Fraction) =>
+        if h : Eq (Decidable.decide (LT.lt (0 : Int) rounds)) Bool.true then
+          a (PSigma.mk (HSub.hSub rounds (1 : Int)) (Vox.by_two l)) (Vox.sum._unary._proof_1 rounds l h)
+        else Vox.one_by_one l)
+      a
+theorem Vox.sum._unary._proof_1 : ∀ (rounds : Int) (l : List Vox.Fraction),
+    Eq (Decidable.decide (LT.lt (0 : Int) rounds)) Bool.true →
+      InvImage (fun (x1 x2 : Nat) => LT.lt x1 x2)
+        (fun (x : (_ : Int) ×' List Vox.Fraction) => PSigma.casesOn x fun (rounds : Int) (l : List Vox.Fraction) => Int.toNat rounds)
+        (PSigma.mk (HSub.hSub rounds (1 : Int)) (Vox.by_two l)) (PSigma.mk rounds l)
+def Vox.times : Int → Vox.Fraction → Vox.Fraction :=
+  fun (k : Int) (f : Vox.Fraction) => Vox.Fraction.mk (HMul.hMul k (Vox.Fraction.n f)) (Vox.Fraction.d f)
+def Vox.toggled : Int → List Int → List Int :=
+  fun (part : Int) (odd : List Int) => List.brecOn odd (Vox.toggled._f part)
+def Vox.toggled._f : Int → (odd : List Int) → List.below odd → List Int :=
+  fun (part : Int) (odd : List Int) (f : List.below odd) =>
+    @Vox.toggled.match_1 (fun (odd : List Int) => List.below odd → List Int) odd (fun (_ : Unit) (x : List.below List.nil) => List.cons part List.nil)
+      (fun (p : Int) (later : List Int) (x : List.below (List.cons p later)) => ite (Eq (Decidable.decide (Eq p part)) Bool.true) later (List.cons p x.1)) f
+def Vox.toggled.match_1 [u_1] : (motive : List Int → Sort u_1) → (odd : List Int) → (Unit → motive List.nil) → ((p : Int) → (later : List Int) → motive (List.cons p later)) → motive odd :=
+  fun (motive : List Int → Sort u_1) (odd : List Int) (h_1 : Unit → motive List.nil) (h_2 : (p : Int) → (later : List Int) → motive (List.cons p later)) =>
+    List.casesOn odd (h_1 Unit.unit) fun (head : Int) (tail : List Int) => h_2 head tail
+def Vox.total : List Vox.Met → Vox.Fraction :=
+  fun (l : List Vox.Met) => List.brecOn l Vox.total._f
+def Vox.total._f : (l : List Vox.Met) → List.below l → Vox.Fraction :=
+  fun (l : List Vox.Met) (f : List.below l) =>
+    @Vox.total.match_1 (fun (l : List Vox.Met) => List.below l → Vox.Fraction) l (fun (_ : Unit) (x : List.below List.nil) => Vox.zero)
+      (fun (m : Vox.Met) (later : List Vox.Met) (x : List.below (List.cons m later)) => Vox.plus (Vox.Met.amount m) x.1) f
+def Vox.total.match_1 [u_1] : (motive : List Vox.Met → Sort u_1) →
+    (l : List Vox.Met) → (Unit → motive List.nil) → ((m : Vox.Met) → (later : List Vox.Met) → motive (List.cons m later)) → motive l :=
+  fun (motive : List Vox.Met → Sort u_1) (l : List Vox.Met) (h_1 : Unit → motive List.nil)
+      (h_2 : (m : Vox.Met) → (later : List Vox.Met) → motive (List.cons m later)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Vox.Met) (tail : List Vox.Met) => h_2 head tail
+def Vox.total_pixels : List Vox.Pixel → Vox.Fraction :=
+  fun (l : List Vox.Pixel) => List.brecOn l Vox.total_pixels._f
+def Vox.total_pixels._f : (l : List Vox.Pixel) → List.below l → Vox.Fraction :=
+  fun (l : List Vox.Pixel) (f : List.below l) =>
+    @Vox.total_pixels.match_1 (fun (l : List Vox.Pixel) => List.below l → Vox.Fraction) l (fun (_ : Unit) (x : List.below List.nil) => Vox.zero)
+      (fun (p : Vox.Pixel) (later : List Vox.Pixel) (x : List.below (List.cons p later)) => Vox.plus (Vox.Pixel.inside_it p) x.1) f
+def Vox.total_pixels.match_1 [u_1] : (motive : List Vox.Pixel → Sort u_1) →
+    (l : List Vox.Pixel) → (Unit → motive List.nil) → ((p : Vox.Pixel) → (later : List Vox.Pixel) → motive (List.cons p later)) → motive l :=
+  fun (motive : List Vox.Pixel → Sort u_1) (l : List Vox.Pixel) (h_1 : Unit → motive List.nil)
+      (h_2 : (p : Vox.Pixel) → (later : List Vox.Pixel) → motive (List.cons p later)) =>
+    List.casesOn l (h_1 Unit.unit) fun (head : Vox.Pixel) (tail : List Vox.Pixel) => h_2 head tail
+def Vox.upward : Int → Vox.Corner → Vox.Corner → Vox.Edge :=
+  fun (part : Int) (a b : Vox.Corner) =>
+    Vox.Edge.mk part (Vox.Corner.y a) (Vox.Corner.y b)
+      (HSub.hSub (HMul.hMul (Vox.Corner.x a) (HSub.hSub (Vox.Corner.y b) (Vox.Corner.y a)))
+        (HMul.hMul (Vox.Corner.y a) (HSub.hSub (Vox.Corner.x b) (Vox.Corner.x a))))
+      (HSub.hSub (Vox.Corner.x b) (Vox.Corner.x a)) (HSub.hSub (Vox.Corner.y b) (Vox.Corner.y a))
+def Vox.with_corner : Vox.Corner → Vox.Box → Vox.Box :=
+  fun (c : Vox.Corner) (b : Vox.Box) =>
+    @Vox.with_corner.match_1 (fun (b : Vox.Box) => Vox.Box) b (fun (_ : Unit) => Vox.Box.box (Vox.Corner.x c) (Vox.Corner.x c) (Vox.Corner.y c) (Vox.Corner.y c))
+      fun (west east south north : Int) =>
+      Vox.Box.box (Vox.least (Vox.Corner.x c) west) (Vox.most (Vox.Corner.x c) east) (Vox.least (Vox.Corner.y c) south) (Vox.most (Vox.Corner.y c) north)
+def Vox.with_corner.match_1 [u_1] : (motive : Vox.Box → Sort u_1) →
+    (b : Vox.Box) → (Unit → motive Vox.Box.nothing) → ((west east south north : Int) → motive (Vox.Box.box west east south north)) → motive b :=
+  fun (motive : Vox.Box → Sort u_1) (b : Vox.Box) (h_1 : Unit → motive Vox.Box.nothing)
+      (h_2 : (west east south north : Int) → motive (Vox.Box.box west east south north)) =>
+    @Vox.Box.casesOn (fun (x : Vox.Box) => motive x) b (h_1 Unit.unit) fun (x x_1 x_2 x_3 : Int) => h_2 x x_1 x_2 x_3
+def Vox.with_key : Int → List Int → List Int :=
+  fun (key : Int) (keys : List Int) => List.brecOn keys (Vox.with_key._f key)
+def Vox.with_key._f : Int → (keys : List Int) → List.below keys → List Int :=
+  fun (key : Int) (keys : List Int) (f : List.below keys) =>
+    @Vox.toggled.match_1 (fun (keys : List Int) => List.below keys → List Int) keys (fun (_ : Unit) (x : List.below List.nil) => List.cons key List.nil)
+      (fun (k : Int) (later : List Int) (x : List.below (List.cons k later)) =>
+        ite (Eq (Decidable.decide (LT.lt key k)) Bool.true) (List.cons key keys) (ite (Eq (Decidable.decide (Eq key k)) Bool.true) keys (List.cons k x.1)))
+      f
+def Vox.within : Int → Int → List Vox.Edge → List Vox.Edge :=
+  fun (low high : Int) (l : List Vox.Edge) => List.brecOn l (Vox.within._f low high)
+def Vox.within._f : Int → Int → (l : List Vox.Edge) → List.below l → List Vox.Edge :=
+  fun (low high : Int) (l : List Vox.Edge) (f : List.below l) =>
+    @Vox.ends.match_1 (fun (l : List Vox.Edge) => List.below l → List Vox.Edge) l (fun (_ : Unit) (x : List.below List.nil) => List.nil)
+      (fun (e : Vox.Edge) (later : List Vox.Edge) (x : List.below (List.cons e later)) =>
+        ite (Eq (Bool.and (Decidable.decide (LT.lt (Vox.Edge.low e) high)) (Decidable.decide (LT.lt low (Vox.Edge.high e)))) Bool.true) (List.cons e x.1) x.1)
+      f
+def Vox.zero : Vox.Fraction :=
+  Vox.Fraction.mk (0 : Int) (1 : Int)
+written by the translator, and in no statement: [Ground.Vox.fits, Ground.Vox.slack, Ground.Vox.sure, Vox.size, _private.AreaDefs.0.PSigma.casesOn._arg_pusher, _private.AreaDefs.0.Vox.size.match_1._arg_pusher, _private.AreaDefs.0.Vox.size.match_1.eq_1, _private.AreaDefs.0.Vox.size.match_1.eq_2, _private.AreaDefs.0.Vox.size.match_1.splitter]
+checksum with nothing left out: 91e905da1fc672f0fc60fc23059841817d4e1fc878569c36364a815c9199905e

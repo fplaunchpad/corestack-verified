@@ -162,7 +162,7 @@ A proof cannot show that an input was forgotten in every statement. `effects.py`
 - 15 in `run.ml`, `space` and `Fill.blank`, which are not proved, and `runner_test.py` or `examples.py` fails.
 - 21 in the sources or tools of `build.sh`, which ends: steps on trust, a theorem that is gone, stands in a comment, says less or need not be total, a definition that says nothing, a file off the list, an old compiled file, another compiler, solver, `voxc` or `fill.ml`.
 
-`lean/check.py breaks` has 18, and Lean rejects each. 14 are in `zone_area.ml`, such as other units, x and y changed or square centimetres, and 4 in a copy of `area_spec.ml`. The seven of the area above are among them.
+`lean/check.py breaks` has 22. Lean rejects 18 of them: 14 are in `zone_area.ml`, such as other units, x and y changed or square centimetres, and 4 in a copy of `area_spec.ml`. The seven of the area above are among them. In the other 4 Lean finds nothing wrong, and the comparison with [lean/Said.txt](lean/Said.txt) refuses them: a hidden notation, names of our own in the place of real ones, a statement that says less, and a second `more` behind a definition so deep that the translator drops what follows it. That file has the theorems and the translated definitions as Lean has read them, without notations and with the full names, and was read beside the files that it comes from.
 
 ## How unclear places were read
 

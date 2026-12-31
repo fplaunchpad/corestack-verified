@@ -1,0 +1,321 @@
+theorem Zone.slack_eq : Eq (HDiv.hDiv (Int.cast Vox.slack) (Int.cast Vox.unit_of)) 1e-12
+theorem Zone.none_bounds : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        LE.le
+          (abs
+            (HSub.hSub (HDiv.hDiv (Int.cast (HAdd.hAdd (Vox.first a) (Vox.second a))) (Int.cast Vox.unit_of))
+              (HMul.hMul (1000 : Real) (Zone.f (Zone.hectares a)))))
+          (HDiv.hDiv (Int.cast Vox.slack) (Int.cast Vox.unit_of))
+theorem Zone.metres_bounds : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        LE.le
+          (abs
+            (HSub.hSub (HDiv.hDiv (Int.cast (Vox.second a)) (Int.cast (HMul.hMul (1000 : Int) Vox.unit_of)))
+              (HMul.hMul (Zone.s (Zone.hectares a)) (Zone.large (Zone.hectares a)))))
+          (HDiv.hDiv (Int.cast Vox.slack) (Int.cast (HMul.hMul (1000 : Int) Vox.unit_of)))
+theorem Zone.second_bounds : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        ∀ (m : Int),
+          LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (Int.cast (HAdd.hAdd (Vox.first a) (HMul.hMul (HMul.hMul (1000 : Int) m) Vox.unit_of))) (Int.cast Vox.unit_of))
+                (HMul.hMul (1000 : Real) (HAdd.hAdd (HMul.hMul (HSub.hSub (1 : Real) (Zone.s (Zone.hectares a))) (Zone.small (Zone.hectares a))) (Int.cast m)))))
+            (HDiv.hDiv (Int.cast Vox.slack) (Int.cast Vox.unit_of))
+theorem Zone.none_right : ∀ {a : Int}, LE.le (1 : Int) a → LE.le a (HPow.hPow (10 : Int) (15 : Nat)) → ∀ (h : Vox.sure_none a), Eq (Vox.radius_none a) (Zone.radiusNone (Zone.hectares a))
+theorem Zone.second_right : ∀ {a : Int},
+    LE.le (1 : Int) a → LE.le a (HPow.hPow (10 : Int) (15 : Nat)) → ∀ (h : Vox.sure_second a), Eq (Vox.radius_second a) (Zone.radiusSecond (Zone.hectares a))
+theorem Zone.whole_right : ∀ {a : Int},
+    LE.le (1 : Int) a → LE.le a (HPow.hPow (10 : Int) (15 : Nat)) → ∀ (h : Vox.sure_whole a), Eq (Vox.radius_whole a) (Zone.radiusWhole (Zone.hectares a))
+theorem Zone.none_within : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        LE.le (abs (HSub.hSub (Int.cast (Vox.radius_none a)) (HMul.hMul (1000 : Real) (Zone.f (Zone.hectares a))))) (HAdd.hAdd (1 / 2 : Real) 1e-12)
+theorem Zone.whole_within : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        LE.le (abs (HSub.hSub (HDiv.hDiv (Int.cast (Vox.radius_whole a)) (1000 : Real)) (Zone.f (Zone.hectares a)))) (HAdd.hAdd (1 / 2 : Real) 1e-15)
+theorem Zone.second_within : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        And
+          (LE.le (abs (HSub.hSub (Int.cast (Vox.whole_metres a)) (HMul.hMul (Zone.s (Zone.hectares a)) (Zone.large (Zone.hectares a)))))
+            (HAdd.hAdd (1 / 2 : Real) 1e-15))
+          (LE.le
+            (abs
+              (HSub.hSub (Int.cast (Vox.radius_second a))
+                (HMul.hMul (1000 : Real)
+                  (HAdd.hAdd (HMul.hMul (HSub.hSub (1 : Real) (Zone.s (Zone.hectares a))) (Zone.small (Zone.hectares a))) (Int.cast (Vox.whole_metres a))))))
+            (HAdd.hAdd (1 / 2 : Real) 1e-12))
+theorem Zone.none_grows : ∀ {a b : Int}, LE.le (1 : Int) a → LE.le a b → LE.le b (HPow.hPow (10 : Int) (15 : Nat)) → LE.le (Vox.radius_none a) (Vox.radius_none b)
+theorem Zone.whole_grows : ∀ {a b : Int}, LE.le (1 : Int) a → LE.le a b → LE.le b (HPow.hPow (10 : Int) (15 : Nat)) → LE.le (Vox.radius_whole a) (Vox.radius_whole b)
+theorem Zone.radius_range : ∀ {a : Int},
+    LE.le (1 : Int) a →
+      LE.le a (HPow.hPow (10 : Int) (15 : Nat)) →
+        And (And (LE.le (1 : Int) (Vox.radius_none a)) (LE.le (Vox.radius_none a) (3000000 : Int)))
+          (And (And (LE.le (1 : Int) (Vox.radius_second a)) (LE.le (Vox.radius_second a) (3000000 : Int)))
+            (And (LE.le (1 : Int) (Vox.radius_whole a)) (LE.le (Vox.radius_whole a) (3000000 : Int))))
+theorem Zone.area_right : ∀ {r : Int} (h : Vox.sure_area r), Eq (Vox.zone_area r) (Zone.round (Zone.zoneArea r))
+theorem Zone.beyond_right : ∀ {r a : Int},
+    LE.le (1 : Int) r →
+      ∀ (h : Vox.sure_beyond r a), Iff (Vox.is_beyond r a) (LT.lt (HDiv.hDiv (HMul.hMul Real.pi (HPow.hPow (Int.cast r) (2 : Nat))) (100 : Real)) (Int.cast a))
+theorem Zone.east_right : ∀ {y r : Int},
+    LE.le (abs y) (60000000000 : Int) → ∀ (h : Vox.is_root y r) (c : Vox.sure_east y r), Eq (Vox.scale_east y r) (Zone.round (Zone.scaleEast (Zone.angle y)))
+theorem Zone.north_right : ∀ {y r : Int},
+    LE.le (abs y) (60000000000 : Int) → ∀ (h : Vox.is_root y r) (c : Vox.sure_north y r), Eq (Vox.scale_north y r) (Zone.round (Zone.scaleNorth (Zone.angle y)))
+theorem Zone.one_root : ∀ {y r t : Int} (h : Vox.is_root y r) (k : Vox.is_root y t), Eq r t
+theorem Zone.scales_within : ∀ {y r : Int},
+    LE.le (abs y) (60000000000 : Int) →
+      ∀ (h : Vox.is_root y r),
+        And
+          (LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (Int.cast (HMul.hMul (1000000000 : Int) (Vox.east_above y))) (Int.cast (HMul.hMul (1000000000 : Int) (Vox.east_below r))))
+                (Zone.scaleEast (Zone.angle y))))
+            1e-9)
+          (LE.le
+            (abs
+              (HSub.hSub (HDiv.hDiv (Int.cast (HMul.hMul (1000000000 : Int) Vox.north_above)) (Int.cast (HMul.hMul (1000000000 : Int) (Vox.north_below y r))))
+                (Zone.scaleNorth (Zone.angle y))))
+            1e-9)
+def Vox.above : Int → Int :=
+  fun (a : Int) => HMul.hMul (16 : Int) (HAdd.hAdd a (5000000 : Int))
+def Vox.angle : Int → Int :=
+  fun (y : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul y Vox.pi20) Vox.one) (HMul.hMul (180000000000 : Int) Vox.ten20)
+def Vox.axis : Int :=
+  (6378137000 : Int)
+def Vox.below : Int → Int → Int → Int :=
+  fun (n p d : Int) => ite (LE.le (HMul.hMul (HMul.hMul (7 : Int) p) d) (HMul.hMul (10 : Int) n)) (HMul.hMul p d) d
+def Vox.bracket : Int → Int → Int → Int :=
+  fun (k x y : Int) => HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul x y) (HMul.hMul k Vox.one))
+def Vox.clear : Int → Int → Int → Prop :=
+  fun (n d s : Int) =>
+    And
+      (Eq (HDiv.hDiv (HAdd.hAdd (HSub.hSub (HMul.hMul (2 : Int) n) (HMul.hMul (2 : Int) s)) d) (HMul.hMul (2 : Int) d))
+        (HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) n) d) (HMul.hMul (2 : Int) d)))
+      (Eq (HDiv.hDiv (HAdd.hAdd (HAdd.hAdd (HMul.hMul (2 : Int) n) (HMul.hMul (2 : Int) s)) d) (HMul.hMul (2 : Int) d))
+        (HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) n) d) (HMul.hMul (2 : Int) d)))
+def Vox.cosine : Int → Int :=
+  fun (v : Int) =>
+    have x := HDiv.hDiv (HMul.hMul v v) Vox.one;
+    have y13 := Vox.bracket (650 : Int) x Vox.one;
+    have y12 := Vox.bracket (552 : Int) x y13;
+    have y11 := Vox.bracket (462 : Int) x y12;
+    have y10 := Vox.bracket (380 : Int) x y11;
+    have y9 := Vox.bracket (306 : Int) x y10;
+    have y8 := Vox.bracket (240 : Int) x y9;
+    have y7 := Vox.bracket (182 : Int) x y8;
+    have y6 := Vox.bracket (132 : Int) x y7;
+    have y5 := Vox.bracket (90 : Int) x y6;
+    have y4 := Vox.bracket (56 : Int) x y5;
+    have y3 := Vox.bracket (30 : Int) x y4;
+    have y2 := Vox.bracket (12 : Int) x y3;
+    Vox.bracket (2 : Int) x y2
+def Vox.decay : Int → Int :=
+  fun (a : Int) =>
+    ite (LT.lt a (148000000 : Int))
+      (Vox.square
+        (Vox.square
+          (Vox.square
+            (Vox.square
+              (Vox.square (Vox.square (Vox.square (Vox.exponential (HDiv.hDiv (HMul.hMul (HSub.hSub (20000000 : Int) a) Vox.one) (256000000 : Int))))))))))
+      (0 : Int)
+def Vox.e_above : Int :=
+  HMul.hMul (1000000000 : Int) (HSub.hSub (HMul.hMul (2 : Int) Vox.flat) (1000000000 : Int))
+def Vox.e_below : Int :=
+  HMul.hMul Vox.flat Vox.flat
+def Vox.east_above : Int → Int :=
+  fun (y : Int) => HMul.hMul (HMul.hMul Vox.pi20 Vox.axis) (Vox.cosine (Vox.angle y))
+def Vox.east_below : Int → Int :=
+  fun (r : Int) => HMul.hMul (HMul.hMul (180 : Int) Vox.ten20) r
+def Vox.exponential : Int → Int :=
+  fun (x : Int) =>
+    have y26 := Vox.grow (26 : Int) x Vox.one;
+    have y25 := Vox.grow (25 : Int) x y26;
+    have y24 := Vox.grow (24 : Int) x y25;
+    have y23 := Vox.grow (23 : Int) x y24;
+    have y22 := Vox.grow (22 : Int) x y23;
+    have y21 := Vox.grow (21 : Int) x y22;
+    have y20 := Vox.grow (20 : Int) x y21;
+    have y19 := Vox.grow (19 : Int) x y20;
+    have y18 := Vox.grow (18 : Int) x y19;
+    have y17 := Vox.grow (17 : Int) x y18;
+    have y16 := Vox.grow (16 : Int) x y17;
+    have y15 := Vox.grow (15 : Int) x y16;
+    have y14 := Vox.grow (14 : Int) x y15;
+    have y13 := Vox.grow (13 : Int) x y14;
+    have y12 := Vox.grow (12 : Int) x y13;
+    have y11 := Vox.grow (11 : Int) x y12;
+    have y10 := Vox.grow (10 : Int) x y11;
+    have y9 := Vox.grow (9 : Int) x y10;
+    have y8 := Vox.grow (8 : Int) x y9;
+    have y7 := Vox.grow (7 : Int) x y8;
+    have y6 := Vox.grow (6 : Int) x y7;
+    have y5 := Vox.grow (5 : Int) x y6;
+    have y4 := Vox.grow (4 : Int) x y5;
+    have y3 := Vox.grow (3 : Int) x y4;
+    have y2 := Vox.grow (2 : Int) x y3;
+    Vox.grow (1 : Int) x y2
+def Vox.first : Int → Int :=
+  fun (a : Int) =>
+    HMul.hMul (HMul.hMul (10 : Int) (HSub.hSub Vox.one (Vox.weight a))) (HAdd.hAdd (HMul.hMul (12684 : Int) (Vox.log a)) (HMul.hMul (38357 : Int) Vox.one))
+def Vox.flat : Int :=
+  (298257223563 : Int)
+def Vox.grow : Int → Int → Int → Int :=
+  fun (k x y : Int) => HAdd.hAdd Vox.one (HDiv.hDiv (HMul.hMul x y) (HMul.hMul k Vox.one))
+def Vox.is_beyond : Int → Int → Prop :=
+  fun (r a : Int) => LE.le (HMul.hMul (HMul.hMul (HAdd.hAdd Vox.pi20 (1 : Int)) r) r) (HMul.hMul (HMul.hMul (100 : Int) Vox.ten20) a)
+def Vox.is_root : Int → Int → Prop :=
+  fun (y r : Int) =>
+    And (And (LE.le (0 : Int) r) (LE.le (HMul.hMul r r) (HMul.hMul (Vox.shrink y) Vox.one)))
+      (LT.lt (HMul.hMul (Vox.shrink y) Vox.one) (HMul.hMul (HAdd.hAdd r (1 : Int)) (HAdd.hAdd r (1 : Int))))
+def Vox.ln2 : Int :=
+  (693147180559945309417232121458176568 : Int)
+def Vox.log : Int → Int :=
+  fun (a : Int) =>
+    have n := Vox.above a;
+    have d0 := (100000000 : Int);
+    have d1 := Vox.below n (65536 : Int) d0;
+    have d2 := Vox.below n (256 : Int) d1;
+    have d3 := Vox.below n (16 : Int) d2;
+    have d4 := Vox.below n (4 : Int) d3;
+    have d5 := Vox.below n (2 : Int) d4;
+    have k :=
+      HAdd.hAdd
+        (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (Vox.power n (65536 : Int) d0 (16 : Int)) (Vox.power n (256 : Int) d1 (8 : Int))) (Vox.power n (16 : Int) d2 (4 : Int)))
+          (Vox.power n (4 : Int) d3 (2 : Int)))
+        (Vox.power n (2 : Int) d4 (1 : Int));
+    HAdd.hAdd (HMul.hMul (HSub.hSub k (4 : Int)) Vox.ln2) (Vox.series (HDiv.hDiv (HMul.hMul (HSub.hSub n d5) Vox.one) (HAdd.hAdd n d5)))
+def Vox.nearest : Int → Int → Int :=
+  fun (n d : Int) => HDiv.hDiv (HAdd.hAdd (HMul.hMul (2 : Int) n) d) (HMul.hMul (2 : Int) d)
+def Vox.north_above : Int :=
+  HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul Vox.pi20 Vox.axis) (HSub.hSub Vox.e_below Vox.e_above)) Vox.one) Vox.one
+def Vox.north_below : Int → Int → Int :=
+  fun (y r : Int) => HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (180 : Int) Vox.ten20) Vox.e_below) (Vox.shrink y)) r
+def Vox.odd : Int → Int → Int → Int :=
+  fun (k x y : Int) => HAdd.hAdd (HDiv.hDiv Vox.one k) (HDiv.hDiv (HMul.hMul x y) Vox.one)
+def Vox.one : Int :=
+  (1000000000000000000000000000000000000 : Int)
+def Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Vox.power : Int → Int → Int → Int → Int :=
+  fun (n p d k : Int) => ite (LE.le (HMul.hMul (HMul.hMul (7 : Int) p) d) (HMul.hMul (10 : Int) n)) k (0 : Int)
+def Vox.radius_none : Int → Int :=
+  fun (a : Int) => Vox.nearest (HAdd.hAdd (Vox.first a) (Vox.second a)) Vox.unit_of
+def Vox.radius_second : Int → Int :=
+  fun (a : Int) => Vox.nearest (HAdd.hAdd (Vox.first a) (HMul.hMul (HMul.hMul (1000 : Int) (Vox.whole_metres a)) Vox.unit_of)) Vox.unit_of
+def Vox.radius_whole : Int → Int :=
+  fun (a : Int) => HMul.hMul (1000 : Int) (Vox.nearest (HAdd.hAdd (Vox.first a) (Vox.second a)) (HMul.hMul (1000 : Int) Vox.unit_of))
+def Vox.scale_east : Int → Int → Int :=
+  fun (y r : Int) => Vox.nearest (HMul.hMul (1000000000 : Int) (Vox.east_above y)) (HMul.hMul (1000000000 : Int) (Vox.east_below r))
+def Vox.scale_north : Int → Int → Int :=
+  fun (y r : Int) => Vox.nearest (HMul.hMul (1000000000 : Int) Vox.north_above) (HMul.hMul (1000000000 : Int) (Vox.north_below y r))
+def Vox.second : Int → Int :=
+  fun (a : Int) => HMul.hMul (HMul.hMul (10 : Int) (Vox.weight a)) (HAdd.hAdd (HMul.hMul (14000 : Int) (Vox.log a)) (HMul.hMul (50000 : Int) Vox.one))
+def Vox.series : Int → Int :=
+  fun (z : Int) =>
+    have x := HDiv.hDiv (HMul.hMul z z) Vox.one;
+    have y33 := Vox.odd (33 : Int) x (0 : Int);
+    have y31 := Vox.odd (31 : Int) x y33;
+    have y29 := Vox.odd (29 : Int) x y31;
+    have y27 := Vox.odd (27 : Int) x y29;
+    have y25 := Vox.odd (25 : Int) x y27;
+    have y23 := Vox.odd (23 : Int) x y25;
+    have y21 := Vox.odd (21 : Int) x y23;
+    have y19 := Vox.odd (19 : Int) x y21;
+    have y17 := Vox.odd (17 : Int) x y19;
+    have y15 := Vox.odd (15 : Int) x y17;
+    have y13 := Vox.odd (13 : Int) x y15;
+    have y11 := Vox.odd (11 : Int) x y13;
+    have y9 := Vox.odd (9 : Int) x y11;
+    have y7 := Vox.odd (7 : Int) x y9;
+    have y5 := Vox.odd (5 : Int) x y7;
+    have y3 := Vox.odd (3 : Int) x y5;
+    have y1 := Vox.odd (1 : Int) x y3;
+    HDiv.hDiv (HMul.hMul (HMul.hMul (2 : Int) z) y1) Vox.one
+def Vox.shrink : Int → Int :=
+  fun (y : Int) =>
+    have c := Vox.cosine (Vox.angle y);
+    HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul Vox.e_above (HSub.hSub Vox.one (HDiv.hDiv (HMul.hMul c c) Vox.one))) Vox.e_below)
+def Vox.slack : Int :=
+  (1000000000000000000000000000000000000000000000000000000000000 : Int)
+def Vox.square : Int → Int :=
+  fun (x : Int) => HDiv.hDiv (HMul.hMul x x) Vox.one
+def Vox.sure_area : Int → Prop :=
+  fun (r : Int) => Vox.clear (HMul.hMul (HMul.hMul Vox.pi20 r) r) (HMul.hMul (100000000 : Int) Vox.ten20) (HMul.hMul r r)
+def Vox.sure_beyond : Int → Int → Prop :=
+  fun (r a : Int) =>
+    Or (LE.le (HMul.hMul (HMul.hMul (HAdd.hAdd Vox.pi20 (1 : Int)) r) r) (HMul.hMul (HMul.hMul (100 : Int) Vox.ten20) a))
+      (LE.le (HMul.hMul (HMul.hMul (100 : Int) Vox.ten20) a) (HMul.hMul (HMul.hMul Vox.pi20 r) r))
+def Vox.sure_east : Int → Int → Prop :=
+  fun (y r : Int) => Vox.clear (HMul.hMul (1000000000 : Int) (Vox.east_above y)) (HMul.hMul (1000000000 : Int) (Vox.east_below r)) (Vox.east_below r)
+def Vox.sure_none : Int → Prop :=
+  fun (a : Int) => Vox.clear (HAdd.hAdd (Vox.first a) (Vox.second a)) Vox.unit_of Vox.slack
+def Vox.sure_north : Int → Int → Prop :=
+  fun (y r : Int) => Vox.clear (HMul.hMul (1000000000 : Int) Vox.north_above) (HMul.hMul (1000000000 : Int) (Vox.north_below y r)) (Vox.north_below y r)
+def Vox.sure_second : Int → Prop :=
+  fun (a : Int) =>
+    And (Vox.clear (Vox.second a) (HMul.hMul (1000 : Int) Vox.unit_of) Vox.slack)
+      (Vox.clear (HAdd.hAdd (Vox.first a) (HMul.hMul (HMul.hMul (1000 : Int) (Vox.whole_metres a)) Vox.unit_of)) Vox.unit_of Vox.slack)
+def Vox.sure_whole : Int → Prop :=
+  fun (a : Int) => Vox.clear (HAdd.hAdd (Vox.first a) (Vox.second a)) (HMul.hMul (1000 : Int) Vox.unit_of) Vox.slack
+def Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Vox.unit_of : Int :=
+  HMul.hMul Vox.one Vox.one
+def Vox.weight : Int → Int :=
+  fun (a : Int) => HDiv.hDiv (HMul.hMul Vox.one Vox.one) (HAdd.hAdd Vox.one (Vox.decay a))
+def Vox.whole_metres : Int → Int :=
+  fun (a : Int) => Vox.nearest (Vox.second a) (HMul.hMul (1000 : Int) Vox.unit_of)
+def Vox.zone_area : Int → Int :=
+  fun (r : Int) => Vox.nearest (HMul.hMul (HMul.hMul Vox.pi20 r) r) (HMul.hMul (100000000 : Int) Vox.ten20)
+def Zone.angle : Int → Real :=
+  fun (y : Int) => HMul.hMul (HDiv.hDiv (Int.cast y) (HPow.hPow (10 : Real) (9 : Nat))) (HDiv.hDiv Real.pi (180 : Real))
+theorem Zone.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Zone.axis : Real :=
+  (6378137000 : Real)
+theorem Zone.axis._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136999 : Nat) (1 : Nat))
+def Zone.ecc : Real :=
+  HMul.hMul Zone.flattening (HSub.hSub (2 : Real) Zone.flattening)
+def Zone.f : Real → Real :=
+  fun (A : Real) => HAdd.hAdd (HMul.hMul (HSub.hSub (1 : Real) (Zone.s A)) (Zone.small A)) (HMul.hMul (Zone.s A) (Zone.large A))
+def Zone.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Zone.hectares : Int → Real :=
+  fun (a : Int) => HDiv.hDiv (Int.cast a) (HPow.hPow (10 : Real) (8 : Nat))
+theorem Zone.hectares._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Zone.large : Real → Real :=
+  fun (A : Real) => HAdd.hAdd (HMul.hMul (140 : Real) (Real.log (HAdd.hAdd A 5e-2))) (500 : Real)
+theorem Zone.large._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (139 : Nat) (1 : Nat))
+theorem Zone.large._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (499 : Nat) (1 : Nat))
+def Zone.radiusNone : Real → Int :=
+  fun (A : Real) => Zone.round (HMul.hMul (1000 : Real) (Zone.f A))
+theorem Zone.radiusNone._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+def Zone.radiusSecond : Real → Int :=
+  fun (A : Real) =>
+    Zone.round
+      (HMul.hMul (1000 : Real)
+        (HAdd.hAdd (HMul.hMul (HSub.hSub (1 : Real) (Zone.s A)) (Zone.small A)) (Int.cast (Zone.round (HMul.hMul (Zone.s A) (Zone.large A))))))
+def Zone.radiusWhole : Real → Int :=
+  fun (A : Real) => HMul.hMul (1000 : Int) (Zone.round (Zone.f A))
+def Zone.round : Real → Int :=
+  fun (v : Real) => Int.floor (HAdd.hAdd v (1 / 2 : Real))
+theorem Zone.round._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Zone.s : Real → Real :=
+  fun (A : Real) => HDiv.hDiv (1 : Real) (HAdd.hAdd (1 : Real) (Real.exp (HMul.hMul (-50 : Real) (HSub.hSub A 0.2))))
+theorem Zone.s._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (49 : Nat) (1 : Nat))
+def Zone.scaleEast : Real → Real :=
+  fun (φ : Real) => HDiv.hDiv (HMul.hMul (HMul.hMul (HDiv.hDiv Real.pi (180 : Real)) Zone.axis) (Real.cos φ)) (Real.sqrt (Zone.w φ))
+def Zone.scaleNorth : Real → Real :=
+  fun (φ : Real) =>
+    HDiv.hDiv (HMul.hMul (HMul.hMul (HDiv.hDiv Real.pi (180 : Real)) Zone.axis) (HSub.hSub (1 : Real) Zone.ecc)) (HMul.hMul (Zone.w φ) (Real.sqrt (Zone.w φ)))
+def Zone.small : Real → Real :=
+  fun (A : Real) => HAdd.hAdd (HMul.hMul 126.84 (Real.log (HAdd.hAdd A 5e-2))) 383.57
+def Zone.w : Real → Real :=
+  fun (φ : Real) => HSub.hSub (1 : Real) (HMul.hMul Zone.ecc (HPow.hPow (Real.sin φ) (2 : Nat)))
+def Zone.zoneArea : Int → Real :=
+  fun (r : Int) => HDiv.hDiv (HMul.hMul Real.pi (HPow.hPow (Int.cast r) (2 : Nat))) (HPow.hPow (10 : Real) (8 : Nat))
+written by the translator, and in no statement: []
+checksum with nothing left out: 80a7f8eecbecfaaf8f4b57e67f7d59706b575a3c6928994432cd2b379ff1ad71

@@ -2,6 +2,8 @@
 """Plants mistakes in copies of the layer for the ground area. Vox has to reject each of PLANTED and Lean each of LEAN.
 Those under FOUND are of code that no proof speaks of: there the program is built, and the edge cases or the figures of
 Chintamani have to find them. Needs build.sh, build_change.sh and build_relief.sh first, and lean/check.py keep for `lean`.
+SAID has statements that mean something else for Lean than for a reader, or that say less, with proofs that fit: Lean finds nothing
+wrong there, and lean/check.py has to refuse them because Lean reads something else than Said.txt; they run with `lean`.
 LAND is for change, and RELIEF for terrain and relief. Usage: breaks.py [WORKERS] [lean] [WORD OF A NAME...]"""
 import importlib.util, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
@@ -184,6 +186,23 @@ LEAN = {
  'every pixel counts': ('if counts r (col + n) then 1 else 0', 'if counts r (col + n) then 1 else 1'),
  'less than half a millionth': ('≤ 0.00000052 *', '≤ 0.0000005 *'),
 }
+# A new theorem in the place of the last one of Sums.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins no comment.
+LAST = '''theorem millionth (g : Grid) (s : Finset (ℤ × ℤ)) (h : ∀ p ∈ s, g.fits p.1) (hl : ∀ p ∈ s, 965700 ≤ g.area p.1) :
+    |∑ p ∈ s, g.ground p - ((∑ p ∈ s, g.area p.1 : ℤ) : ℝ)| ≤ 0.00000052 * ((∑ p ∈ s, g.area p.1 : ℤ) : ℝ)'''
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " ≤ " => fun _ _ => True\n\n/-- Less than a millionth. -/\n'
+OWN = '''namespace Own
+structure Grid where (d left top wide high : ℤ)
+def Grid.fits (_ : Grid) (_ : ℤ) : Prop := False
+def Grid.area (_ : Grid) (_ : ℤ) : ℤ := 0
+def Grid.ground (_ : Grid) (_ : ℤ × ℤ) : ℝ := 0
+'''
+MORE = 'example : ∀ (g : Grid) (s : Finset (ℤ × ℤ)), (∀ p ∈ s, g.fits p.1) → (∀ p ∈ s, 965700 ≤ g.area p.1) →'
+def instead(front, proof, name=LAST): return [('Sums', 'open Real\n', 'set_option linter.all false\nopen Real\n'), ('Sums', 'theorem millionth ', 'theorem millionth_ '), ('Sums', 'end Ground', f'{front}{name} := {proof}\nend Ground')]
+SAID = {
+ 'a notation behind //-': [*instead(HIDDEN, 'trivial'), ('Results', MORE, HIDDEN + MORE)],
+ 'a name in a name space of its own': [*instead(OWN, 'by simp [Grid.ground, Grid.area]\nend Own', LAST.replace('millionth', '_root_.Ground.millionth')), ('Results', MORE, 'namespace Ground.Own\n' + MORE)],
+ 'a statement says less': [('Sums', '965700 ≤ g.area p.1) :', '965700 ≤ g.area p.1) (_ : s.card = 1) :'), ('Results', MORE, MORE + ' s.card = 1 →')],
+}
 HALVES = (built, ORDER), (land, ORDER_LAND), (high, ORDER_HIGH)
 def vox(d, *a): return subprocess.run([native/'areas/voxc', '-w', '-a', '-O3', *a], cwd=d, capture_output=True, text=True)
 def change(p, name, a, b):
@@ -228,7 +247,13 @@ def lean():
     for name, (a, b) in LEAN.items():
         assert a in good, name; (work/'Sums.lean').write_text(good.replace(a, b)); wrong = c.ground.lean(work, 'Sums') or c.axioms(work)
         bad += not wrong; print('rejected   ' if wrong else 'ACCEPTED   ', 'Lean:', name, f'[{(re.findall(r"error[^:]*: ([^\n]*)", wrong) or ["?"])[0][:60]}]' if wrong else '', flush=True)
-    (work/'Sums.lean').write_text(good); return bad
+    for name, changes in SAID.items():
+        texts = {f: (here/f'lean/{f}.lean').read_text() for f in ('Sums', 'Results')}
+        for f, a, b in changes: assert texts[f].count(a) == 1, f'{name}: {a}'; texts[f] = texts[f].replace(a, b)
+        for f, s in texts.items(): (work/f'{f}.lean').write_text(s)
+        wrong = c.ground.lean(work, 'Sums') or c.axioms(work, work/'Results.lean') or c.looked(work); ok = 'something else than Said.txt' in wrong
+        bad += not ok; print('rejected   ' if ok else 'OTHER      ', 'Lean:', name, f'[{wrong[-90:] if ok else wrong[:600]}]', flush=True)
+    (work/'Results.lean').unlink(); (work/'Sums.lean').write_text(good); return bad
 if __name__ == '__main__':
     t0 = time.time(); bad = 0; words = sys.argv[1:]; workers = next((int(w) for w in words if w.isdigit()), 2); only = [w for w in words if not w.isdigit() and w != 'lean']
     chosen = lambda d: [c for c in d.items() if not only or any(w in c[0] for w in only)]; proofs, tests = chosen(PLANTED | INPUT | LAND | RELIEF), chosen(FOUND | FOUND_LAND); seen = []

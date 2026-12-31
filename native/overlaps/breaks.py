@@ -3,7 +3,9 @@ Lean has to reject those in the areas (LEAN), and the laws in Vox the others (VO
 them. BOTH and REVIEW have a mistake in the definition of reading or of the figures while the law beside it says the same or says less: the
 second statement, in words.ml, grammar.ml, plain.ml, direct.ml and places.ml, has to find it. EXAMPLES has mistakes that every statement shares: no proof can see them, and the
 examples have to. TRANSLATE has texts at which lean/translate.py has to stop, TRUSTED has steps without a proof, which native/trusted.py has to list, and RUNNER mistakes in run.ml that runner.sh has to find.
-Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|trusted|runner|lean] [NAME ...]"""
+SAID has statements and definitions that mean something else for Lean than for a reader, or that say less, with proofs that fit: Lean finds nothing wrong there,
+and lean/check.py has to refuse them because Lean reads something else than lean/Said.txt.
+Needs build.sh and `lean/check.py keep` first. usage: breaks.py [vox|both|examples|translate|trusted|runner|lean|said] [NAME ...]"""
 import os, pathlib, re, shutil, subprocess, sys, tempfile; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; built = native/'build/overlaps_proof'; sys.path.insert(0, str(here/'lean')); import check
@@ -355,6 +357,21 @@ RUNNER = {
  'the text from its end': ('String.fold_left (fun l c -> Char.code c :: l) []', '(fun s -> List.init (String.length s) (fun i -> Char.code s.[i]))'),
 }
 
+# Another theorem in the place of one of Results.lean, and what is put in front of it. The words `sound_pixels` are hidden there: `//-` begins no comment.
+R = 'Results'; PIXELS = 'theorem pixels_are_sound '; END = '\nend\nend Shapes\n'; DECIDE = 'let[@def] rec each_pixel '
+SOUND = '''theorem pixels_are_sound (s : Surface) {u : ℤ} (hu : 0 < u) {w : List (List (List Corner))} (h : shape_in u 6000 w = true) {g : Grid} (h1 : 0 < g.wide) (h2 : 0 < g.high) :
+    sound_pixels (Vox.area s u w) (pixels s u w g) = true'''
+def instead(front, proof): return [(R, PIXELS, 'theorem pixels_are_sound_ '), (R, END, f'\n{front} := {proof}{END}')]
+SAID = {
+ 'a notation behind //-': instead('/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal notation "sound_pixels" => fun (_ : Fraction) (_ : List Pixel) => true\n\n/-- The pixels are sound. -/\n'+SOUND, 'rfl'),
+ 'a name in a name space of its own': instead('namespace Own\ndef sound_pixels (_ : Fraction) (_ : List Pixel) : Bool := true\n'+SOUND.replace('pixels_are_sound', '_root_.Shapes.pixels_are_sound'), 'rfl\nend Own'),
+ 'a statement says less': [(R, '(h1 : 0 < g.wide) (h2 : 0 < g.high) :\n    sound_pixels', '(h1 : 0 < g.wide) (h2 : 0 < g.high) (_ : g.rows = 1) :\n    sound_pixels')],
+ 'a definition with the name decide': [(A, DECIDE, 'let[@def] decide (x : bool) : bool = x || true\n' + DECIDE), ('Layer', 'simp [each_pixel, a\'', 'simp [each_pixel, Vox.decide, a\''),
+   *((f, 're:\\bdecide \\(', 'Decidable.decide (') for f in ('Sums', 'Points', 'Section', 'Strips', 'Cells', 'Layer'))],
+ # The translator cuts lines by their depth, and drops what stands behind a deep one: the second `area` is not in Lean.
+ 'another area behind a deep definition': [(A, 're:\\Z', '\nlet[@def] deep (x : t) : t = ' + ''.join(f'if x = {i}Z then {i}Z else ' for i in range(17)) + 'x\nlet area (_ : surface) (_ : t) (_ : corner list list list) : fraction = zero ()\n')],
+}
+
 def changed(text, edits, name):
     for f, a, b in edits:
         if f != name: continue
@@ -426,15 +443,28 @@ def lean(edits):
             said, good = check.lean(t, f)
             if 'unknown module' in said or 'object file' in said: return 'NOT A PROOF ERROR '+said[:200]
             if not good: return f'{f}.lean: '+said.split('error: ')[1][:70].replace('\n', ' ')
+def said(edits):
+    """The proofs before the first one that is changed are taken as built."""
+    with tempfile.TemporaryDirectory(dir=built) as t:
+        t = pathlib.Path(t); spec = t/'area_spec.ml'; spec.write_text(changed(source(A), edits, A)); files = check.OURS[min([check.OURS.index(e[0]) for e in edits if e[0] in check.OURS] + [check.OURS.index(R)]):]
+        for f in ('Defs', 'Ellipsoid', 'Ground', 'AreaDefs', *check.OURS): shutil.copy2(built/f'lean/{f}.olean', t)
+        text, wrong = check.translated(here/'lean/translate.py', spec)
+        if text is None: return 'NOT Said.txt '+wrong
+        (t/'AreaDefs.lean').write_text(text)
+        for f in files: (t/f'{f}.lean').write_text(changed((here/f'lean/{f}.lean').read_text(), edits, f))
+        for f in [*(['AreaDefs'] if any(e[0] == A for e in edits) else []), *files]:
+            text, good = check.lean(t, f)
+            if not good: return f'NOT Said.txt {f}: '+text[:600]
+        got = check.looked(t); return got and ('' if 'something else than Said.txt' in got else 'NOT Said.txt ')+got[:160].replace('\n', ' ')
 
 if __name__ == '__main__':
-    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH | REVIEW, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'trusted': (TRUSTED, trusted), 'runner': (RUNNER, runner), 'lean': (LEAN, lean)}
+    KINDS = {'vox': (VOX | CODE, vox), 'both': (BOTH | REVIEW, both), 'examples': (EXAMPLES, examples), 'translate': (TRANSLATE, translate), 'trusted': (TRUSTED, trusted), 'runner': (RUNNER, runner), 'lean': (LEAN, lean), 'said': (SAID, said)}
     asked = [a for a in sys.argv[1:] if a in KINDS] or list(KINDS); only = [a for a in sys.argv[1:] if a not in KINDS]; bad = 0; n = 0
     assert vox([]) is None
     if 'lean' in asked: assert lean([]) is None
     for kind in asked:
         table, how = KINDS[kind]; table = {k: v for k, v in table.items() if not only or k in only}; good = 0
-        with ThreadPoolExecutor(2 if kind != 'lean' else 1) as pool:
+        with ThreadPoolExecutor(2 if kind not in ('lean', 'said') else 1) as pool:
             for name, got in zip(table, pool.map(how, table.values())):
                 n += 1; wrong = got is None or got.startswith('NOT'); bad += wrong; good += not wrong; print('ACCEPTED' if got is None else got if wrong else 'found   ', name, '--', got, flush=True)
         print(f'{kind}: {good} of {len(table)} found', flush=True)

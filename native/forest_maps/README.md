@@ -38,7 +38,7 @@ The definition is close to the code, so both could have the same mistake. So eve
 
 ### The real numbers, in Lean
 
-[lean/Results.lean](lean/Results.lean) says word for word what is proved, about `down`, `across` and the arctangent of real numbers, with π, the sine, the root and the logarithm of Mathlib.
+[lean/Results.lean](lean/Results.lean) says word for word what is proved, about `down`, `across` and the arctangent of real numbers, with π, the sine, the root and the logarithm of Mathlib. [lean/Said.txt](lean/Said.txt) has what the theorems and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `check.py` refuses any other text.
 
 - The two bounds of a length to the south are at most 10⁻⁹ mm apart, and of one to the east 10⁻⁷ mm. The rule asks for 10⁻⁶.
 - A row or column that is sure is the right one, and the only one. One that is not sure is off by no more than these lengths, and the middle is that close to a side. The same for "none". A row or column is given only when the middle is before the end of the source, for certain.
@@ -203,7 +203,7 @@ The statements that `build.sh` writes out are 230 lines more, and are not counte
 
 ## Mistakes that are rejected
 
-`breaks.py` plants 212 mistakes, and runs the 67 of BOTH a second time.
+`breaks.py` plants 215 mistakes, and runs the 67 of BOTH a second time.
 
 | Kind | Number | Rejected by |
 |---|---|---|
@@ -211,6 +211,7 @@ The statements that `build.sh` writes out are 230 lines more, and are not counte
 | CODE, in the code alone | 36 | Vox |
 | JOINT, in the definition, the code and the laws | 8 | Vox, in a later law or in a statement of `build.sh` |
 | LEAN, in the bounds or their proofs | 33 | Lean, or `lean/check.py` for a step on trust, an axiom, a missing result or another module |
+| SAID, a statement that hides a notation, has a name of its own in the place of a real one, or says less, with a proof that fits | 3 | `lean/check.py`, as Lean reads something else than `lean/Said.txt` |
 | RUNNER, in `run.ml` | 36 | `runner_test.py` |
 | TESTS, in proved code: the stack and the time | 5 | `runner_test.py` |
 | BUILD, a step on trust in each folder used, `trusted.py` that fails, sources, theorems, compiler, solver, library or calls that are not as they should be | 27 | `build.sh` |

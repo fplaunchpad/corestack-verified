@@ -1,12 +1,14 @@
 """Deliberate mistakes: in the contract, in the code, in the definition of the area, and the same one in two of them.
 Vox has to reject those under VOX, and Lean those under LEAN. FOUND has those that no proof speaks of: there the edge
 cases have to find it. The translator has to stop at the files under REFUSED.
+SAID has statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong there, and
+lean/check.py has to refuse them because Lean reads something else than Said.txt.
 Needs build.sh and lean/check.py first. Usage: breaks.py [WORKERS]"""
 import os, pathlib, re, shutil, subprocess, sys, tempfile, time; sys.dont_write_bytecode = True
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; native = here.parent; sys.path.insert(0, str(here/'lean')); import check
 built = native/'build/ground/vox'; ORDER = (here/'order.txt').read_text().split()
-S, A, K, F, E, G = 'ground_spec', 'ground_answer', 'ground_kernel', 'ground_facts', 'Ellipsoid', 'Ground'
+S, A, K, F, E, G, B, R = 'ground_spec', 'ground_answer', 'ground_kernel', 'ground_facts', 'Ellipsoid', 'Ground', 'Sphere', 'Results'
 VOX = {
  # the kinds of hole of a contract
  'refuses everything': [(K, '  if not (frame_exact i.frame) then', '  if true then')],
@@ -67,6 +69,17 @@ FOUND = {   # the first two stop the program with an error, and give no areas
  'the last row is not looked at': [(K, 'fault i i.rows) with', 'fault i (if i.rows > 0 then i.rows - 1 else 0)) with')],
  'another radius, in Vox and in Lean': [(S, '637_813_700Z', '637_813_800Z')],
 }
+# A new theorem in the place of the last one of Ground.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins no comment.
+LAST = 'theorem area_nearest {d n s w : ℤ} (h : Vox.fits d n s w) (hs : Vox.sure d n s w) (l : ℝ) :\n    |pixel d n s w l - Vox.area d n s w| ≤ 1 / 2 ∧\n      ∀ m : ℤ, |pixel d n s w l - Vox.area d n s w| ≤ |pixel d n s w l - m|'
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " ≤ " => fun (_ _ : ℝ) => True\n\n/-- The nearest one. -/\n'
+OWN = 'namespace Own\n/-- No whole number is nearer. -/\ndef Vox.sure (_ _ _ _ : ℤ) : Prop := False\n'
+MORE = 'theorem area_nearest '; SECOND = 'example : ∀ {d n s w : ℤ}, Vox.fits d n s w → Vox.sure d n s w → ∀ l : ℝ, '
+def instead(front, proof, name=LAST): return [(G, 'open Real\n', 'set_option linter.all false\nopen Real\n'), (G, MORE, 'theorem area_nearest_ '), (G, 'end Ground', f'{front}{name} := {proof}\nend Ground')]
+SAID = {
+ 'a notation behind //-': [*instead(HIDDEN, '⟨trivial, fun _ => trivial⟩'), (R, SECOND, 'section\n' + HIDDEN + SECOND), (R, '/-- Every pixel', 'end\n\n/-- Every pixel')],
+ 'a name in a name space of its own': [*instead(OWN, 'nomatch hs\nend Own', LAST.replace('area_nearest', '_root_.Ground.area_nearest')), (R, 'open Ground\n', 'open Ground\nnamespace Ground.Own\n')],
+ 'a statement says less': [(G, '(hs : Vox.sure d n s w) (l : ℝ) :', '(hs : Vox.sure d n s w) (l : ℝ) (_ : l = 0) :'), (R, SECOND, SECOND + 'l = 0 → ')],
+}
 REFUSED = {
  'a number of the machine': 'let[@def] f (x : t) = x + of_int 1',
  'another meaning of a sign': 'let ( + ) (x : t) (y : t) = x - y\nlet[@def] f (x : t) = x + 1Z',
@@ -76,7 +89,7 @@ REFUSED = {
  'a function of the library': 'let[@def] f (x : t) = neg x',
  'another module': 'open Stdlib\nlet[@def] f (x : t) = x',
 }
-def text(m): return here/'lean'/f'{m}.lean' if m in (E, G) else here/f'{m}.ml'
+def text(m): return here/'lean'/f'{m}.lean' if m in (E, G, B, R) else here/f'{m}.ml'
 def changed(t, changes, files):
     for m in files: shutil.copy(text(m), t)
     for m, a, b in changes:
@@ -99,11 +112,11 @@ def kind(out):
     for words, how in (('(counterexample', 'counterexample'), ('countermodel', 'counterexample'), ('could not be proved', 'no proof found'),
                        ('exceeded its resource limit', 'solver limit'), ('timed out', 'solver limit')):
         if words in out: return how
-def proved(t, changes):
-    changed(t, changes, [S, E, G]); defs, wrong = check.translate(t/f'{S}.ml')
+def proved(t, changes, files=(E, G)):
+    changed(t, changes, [S, *files]); defs, wrong = check.translate(t/f'{S}.ml')
     if defs is None: return 'translate', wrong
     (t/'Defs.lean').write_text(defs)
-    for m in ('Defs', E, G):
+    for m in ('Defs', *(m for m in files if m != R)):
         if m == E and all(c[0] != E for c in changes): os.link(native/'build/ground/lean/Ellipsoid.olean', t/'Ellipsoid.olean'); continue
         wrong = check.lean(t, m)
         if wrong: return m, wrong
@@ -114,6 +127,10 @@ def one(job):
         t = pathlib.Path(t)
         if how == 'vox': where, out = compiled(t, changes); good = kind(out)
         elif how == 'lean': where, out = proved(t, changes); good = where in (E, G) and 'error' in out and next(l for l in out.split('\n') if 'error' in l).split(': ', 1)[-1][:50]
+        elif how == 'said':
+            where, out = proved(t, changes, (E, G, B, R)); out = out or check.axioms(t, t/f'{R}.lean')
+            if not out: where, out = 'Said.txt', check.looked(t); good = 'something else than Said.txt' in out and out.strip().split('\n')[-1][-60:]
+            else: good = False
         elif how == 'found': where, out = compiled(t, changes, True); good = where == 'edges' and out
         else:
             (t/'a.ml').write_text('open Bigint\n'+changes); defs, out = check.translate(t/'a.ml'); where = ''; good = defs is None and out.strip().split('\n')[-1][:60]
@@ -122,11 +139,11 @@ if __name__ == '__main__':
     t0 = time.time(); had = (check.to/'done').exists(); check.unpack()
     if any(text(m).read_bytes() != (built/f'{m}.ml').read_bytes() for m in ORDER) or not (built/f'{F}.cmx').exists(): sys.exit('run build.sh first')
     if text(E).read_bytes() != (native/'build/ground/lean/Ellipsoid.lean').read_bytes(): sys.exit('run lean/check.py first')
-    jobs = [('lean', *c) for c in LEAN.items()]+[('vox', *c) for c in VOX.items()]+[('found', *c) for c in FOUND.items()]+[('refused', *c) for c in REFUSED.items()]
+    jobs = [('lean', *c) for c in LEAN.items()]+[('vox', *c) for c in VOX.items()]+[('found', *c) for c in FOUND.items()]+[('refused', *c) for c in REFUSED.items()]+[('said', *c) for c in SAID.items()]
     bad = 0
     with ThreadPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 2) as pool:
         for (how, *_), (name, good, where, out) in zip(jobs, pool.map(one, jobs)):
             bad += not good; print(f'{how:8}', 'rejected' if good else 'ACCEPTED' if not out else 'OTHER', name, f'[{where} {good}]' if good else out[:700])
     if not had: shutil.rmtree(check.to)
-    print(f'{len(jobs)-bad} of {len(jobs)} mistakes rejected or found: {len(VOX)} by Vox, {len(LEAN)} by Lean, {len(FOUND)} by the edge cases, {len(REFUSED)} by the translator; {time.time()-t0:.0f} s')
+    print(f'{len(jobs)-bad} of {len(jobs)} mistakes rejected or found: {len(VOX)} by Vox, {len(LEAN)} by Lean, {len(FOUND)} by the edge cases, {len(REFUSED)} by the translator, {len(SAID)} by Said.txt; {time.time()-t0:.0f} s')
     sys.exit(bad > 0)

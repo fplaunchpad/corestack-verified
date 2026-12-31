@@ -1,0 +1,288 @@
+theorem Forest.down_between : ∀ {y0 dy n : Int} (h0 : Forest.globe y0) (h1 : Forest.globe (HSub.hSub y0 (HMul.hMul n dy))),
+    And (LE.le (HDiv.hDiv (Int.cast (Ground.Vox.down_low y0 dy n)) (Int.cast Ground.Vox.down_parts)) (Forest.down y0 dy n))
+      (And (LE.le (Forest.down y0 dy n) (HDiv.hDiv (Int.cast (Ground.Vox.down_high y0 dy n)) (Int.cast Ground.Vox.down_parts)))
+        (LE.le
+          (HSub.hSub (HDiv.hDiv (Int.cast (Ground.Vox.down_high y0 dy n)) (Int.cast Ground.Vox.down_parts))
+            (HDiv.hDiv (Int.cast (Ground.Vox.down_low y0 dy n)) (Int.cast Ground.Vox.down_parts)))
+          (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat)))))
+theorem Forest.across_between : ∀ {dx n : Int},
+    LE.le (0 : Int) dx →
+      LE.le (0 : Int) n →
+        LE.le (HMul.hMul n dx) (HMul.hMul (360 : Int) (HPow.hPow (10 : Int) (15 : Nat))) →
+          And (LE.le (HDiv.hDiv (Int.cast (Ground.Vox.across_low dx n)) (Int.cast Ground.Vox.across_parts)) (Forest.across dx n))
+            (And (LE.le (Forest.across dx n) (HDiv.hDiv (Int.cast (Ground.Vox.across_high dx n)) (Int.cast Ground.Vox.across_parts)))
+              (LE.le
+                (HSub.hSub (HDiv.hDiv (Int.cast (Ground.Vox.across_high dx n)) (Int.cast Ground.Vox.across_parts))
+                  (HDiv.hDiv (Int.cast (Ground.Vox.across_low dx n)) (Int.cast Ground.Vox.across_parts)))
+                (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat)))))
+theorem Forest.row_near : ∀ {y0 dy last k v : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.row_is y0 dy last k v),
+    Or (And (Eq v (-1 : Int)) (LE.le (Forest.down y0 dy last) (HAdd.hAdd (Forest.mid k) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat))))))
+      (And (LE.le (0 : Int) v)
+        (And (LT.lt v last)
+          (And (LT.lt (Forest.mid k) (Forest.down y0 dy last))
+            (And (LE.le (Forest.down y0 dy v) (Forest.mid k))
+              (LT.lt (Forest.mid k) (HAdd.hAdd (Forest.down y0 dy (HAdd.hAdd v (1 : Int))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat)))))))))
+theorem Forest.row_right : ∀ {y0 dy last k v : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.row_is y0 dy last k v) (f : Ground.Vox.row_sure y0 dy last k v) (w : Int),
+    Iff (Forest.source (Forest.down y0 dy) last (Forest.mid k) w) (Eq w v)
+theorem Forest.row_doubt : ∀ {y0 dy last k v : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.row_is y0 dy last k v),
+    Not (Ground.Vox.row_sure y0 dy last k v) →
+      LE.le (abs (HSub.hSub (Forest.mid k) (Forest.down y0 dy (ite (Eq v (-1 : Int)) last (HAdd.hAdd v (1 : Int))))))
+        (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat)))
+theorem Forest.row_one : ∀ {y0 dy last k v w : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.row_is y0 dy last k v) (f : Ground.Vox.row_is y0 dy last k w), Eq v w
+theorem Forest.rows_count : ∀ {y0 dy last n : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.rows_are y0 dy last n),
+    And (LE.le n (Int.ceil (HDiv.hDiv (Forest.down y0 dy last) (25000 : Real))))
+      (And (LE.le (Forest.down y0 dy last) (HAdd.hAdd (HMul.hMul (25000 : Real) (Int.cast n)) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat)))))
+        (And (∀ (a : Ground.Vox.rows_sure y0 dy last n), Eq n (Int.ceil (HDiv.hDiv (Forest.down y0 dy last) (25000 : Real))))
+          (Not (Ground.Vox.rows_sure y0 dy last n) →
+            LE.le (abs (HSub.hSub (Forest.down y0 dy last) (HMul.hMul (25000 : Real) (Int.cast n)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (9 : Nat))))))
+theorem Forest.rows_one : ∀ {y0 dy last n m : Int} (h : Ground.Vox.rows_lie y0 dy last) (g : Ground.Vox.rows_are y0 dy last n) (f : Ground.Vox.rows_are y0 dy last m), Eq n m
+theorem Forest.column_near : ∀ {dx last k v : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.column_is dx last k v),
+    Or (And (Eq v (-1 : Int)) (LE.le (Forest.across dx last) (HAdd.hAdd (Forest.mid k) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat))))))
+      (And (LE.le (0 : Int) v)
+        (And (LT.lt v last)
+          (And (LT.lt (Forest.mid k) (Forest.across dx last))
+            (And (LE.le (Forest.across dx v) (Forest.mid k))
+              (LT.lt (Forest.mid k) (HAdd.hAdd (Forest.across dx (HAdd.hAdd v (1 : Int))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat)))))))))
+theorem Forest.column_right : ∀ {dx last k v : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.column_is dx last k v) (f : Ground.Vox.column_sure dx last k v) (w : Int),
+    Iff (Forest.source (Forest.across dx) last (Forest.mid k) w) (Eq w v)
+theorem Forest.column_doubt : ∀ {dx last k v : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.column_is dx last k v),
+    Not (Ground.Vox.column_sure dx last k v) →
+      LE.le (abs (HSub.hSub (Forest.mid k) (Forest.across dx (ite (Eq v (-1 : Int)) last (HAdd.hAdd v (1 : Int))))))
+        (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat)))
+theorem Forest.column_one : ∀ {dx last k v w : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.column_is dx last k v) (f : Ground.Vox.column_is dx last k w), Eq v w
+theorem Forest.column_floor : ∀ {dx last v : Int} {q : Real},
+    LT.lt (0 : Int) dx → LE.le (0 : Int) v → ∀ (h : Forest.source (Forest.across dx) last q v), Eq v (Int.floor (HDiv.hDiv q (Forest.across dx (1 : Int))))
+theorem Forest.columns_count : ∀ {dx last n : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.columns_are dx last n),
+    And (LE.le n (Int.ceil (HDiv.hDiv (Forest.across dx last) (25000 : Real))))
+      (And (LE.le (Forest.across dx last) (HAdd.hAdd (HMul.hMul (25000 : Real) (Int.cast n)) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat)))))
+        (And (∀ (a : Ground.Vox.columns_sure dx last n), Eq n (Int.ceil (HDiv.hDiv (Forest.across dx last) (25000 : Real))))
+          (Not (Ground.Vox.columns_sure dx last n) →
+            LE.le (abs (HSub.hSub (Forest.across dx last) (HMul.hMul (25000 : Real) (Int.cast n)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (7 : Nat))))))
+theorem Forest.columns_one : ∀ {dx last n m : Int} (h : Ground.Vox.columns_lie dx last) (g : Ground.Vox.columns_are dx last n) (f : Ground.Vox.columns_are dx last m), Eq n m
+theorem Forest.slope_right : ∀ {s n d : Int} (f : Ground.Vox.slope_fits n d) (g : Ground.Vox.slope_is s n d),
+    And (LE.le (HSub.hSub (Int.cast s) (1 / 2 : Real)) (Forest.slope n d))
+      (And (LT.lt (Forest.slope n d) (HAdd.hAdd (HAdd.hAdd (Int.cast s) (1 / 2 : Real)) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (6 : Nat)))))
+        (And (∀ (a : Ground.Vox.slope_sure s n d), LT.lt (Forest.slope n d) (HAdd.hAdd (Int.cast s) (1 / 2 : Real)))
+          (Not (Ground.Vox.slope_sure s n d) →
+            LE.le (abs (HSub.hSub (Forest.slope n d) (HAdd.hAdd (Int.cast s) (1 / 2 : Real)))) (HDiv.hDiv (1 : Real) (HPow.hPow (10 : Real) (6 : Nat))))))
+theorem Forest.slope_one : ∀ {s t n d : Int} (f : Ground.Vox.slope_fits n d) (g : Ground.Vox.slope_is s n d) (h : Ground.Vox.slope_is t n d), Eq s t
+theorem Forest.slope_only : ∀ {s m n d : Int},
+    And (LE.le (HSub.hSub (Int.cast s) (1 / 2 : Real)) (Forest.slope n d)) (LT.lt (Forest.slope n d) (HAdd.hAdd (Int.cast s) (1 / 2 : Real))) →
+      And (LE.le (HSub.hSub (Int.cast m) (1 / 2 : Real)) (Forest.slope n d)) (LT.lt (Forest.slope n d) (HAdd.hAdd (Int.cast m) (1 / 2 : Real))) → Eq m s
+theorem Forest.two_gradients : ∀ {a e g f : Int},
+    LT.lt (0 : Int) e →
+      LT.lt (0 : Int) f →
+        Eq
+          (HDiv.hDiv (Int.cast (HAdd.hAdd (HMul.hMul (HMul.hMul a f) (HMul.hMul a f)) (HMul.hMul (HMul.hMul g e) (HMul.hMul g e))))
+            (Int.cast (HMul.hMul (HMul.hMul e f) (HMul.hMul e f))))
+          (HAdd.hAdd (HPow.hPow (HDiv.hDiv (Int.cast a) (Int.cast e)) (2 : Nat)) (HPow.hPow (HDiv.hDiv (Int.cast g) (Int.cast f)) (2 : Nat)))
+theorem Forest.class_limits : ∀ {v V n c : Nat},
+    LT.lt (0 : Nat) V →
+      LE.le v V →
+        LE.le (1 : Nat) c →
+          LE.le c n →
+            And
+              (Iff
+                (LE.le (HPow.hPow (HSub.hSub (HMul.hMul (2 : Int) (Nat.cast V)) (Nat.cast v)) n)
+                  (HMul.hMul (HPow.hPow (2 : Int) (HSub.hSub (HAdd.hAdd n (1 : Nat)) c)) (HPow.hPow (Nat.cast V) n)))
+                (LE.le (HSub.hSub (3 : Real) (HPow.hPow (2 : Real) (HDiv.hDiv (HSub.hSub (HAdd.hAdd (Nat.cast n) (1 : Real)) (Nat.cast c)) (Nat.cast n))))
+                  (HAdd.hAdd (1 : Real) (HDiv.hDiv (Nat.cast v) (Nat.cast V)))))
+              (Iff
+                (LT.lt (HMul.hMul (HPow.hPow (2 : Int) (HSub.hSub n c)) (HPow.hPow (Nat.cast V) n))
+                  (HPow.hPow (HSub.hSub (HMul.hMul (2 : Int) (Nat.cast V)) (Nat.cast v)) n))
+                (LT.lt (HAdd.hAdd (1 : Real) (HDiv.hDiv (Nat.cast v) (Nat.cast V)))
+                  (HSub.hSub (3 : Real) (HPow.hPow (2 : Real) (HDiv.hDiv (HSub.hSub (Nat.cast n) (Nat.cast c)) (Nat.cast n))))))
+def Forest.across : Int → Int → Real :=
+  fun (dx n : Int) => HMul.hMul (HMul.hMul Forest.axis Forest.shrink) (Forest.angle (HMul.hMul n dx))
+def Forest.angle : Int → Real :=
+  fun (v : Int) => HMul.hMul (HDiv.hDiv (Int.cast v) (HPow.hPow (10 : Real) (15 : Nat))) (HDiv.hDiv Real.pi (180 : Real))
+theorem Forest.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+theorem Forest.angle._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
+def Forest.axis : Real :=
+  HMul.hMul (1000 : Real) Ground.radius
+theorem Forest.axis._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (999 : Nat) (1 : Nat))
+def Forest.down : Int → Int → Int → Real :=
+  fun (y0 dy n : Int) => HSub.hSub (Forest.north (Forest.angle y0)) (Forest.north (Forest.angle (HSub.hSub y0 (HMul.hMul n dy))))
+def Forest.e2 : Real :=
+  HMul.hMul Ground.flattening (HSub.hSub (2 : Real) Ground.flattening)
+theorem Forest.e2._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Forest.globe : Int → Prop :=
+  fun (v : Int) =>
+    And (LE.le (Neg.neg (HMul.hMul (90 : Int) (HPow.hPow (10 : Int) (15 : Nat)))) v) (LE.le v (HMul.hMul (90 : Int) (HPow.hPow (10 : Int) (15 : Nat))))
+def Forest.mid : Int → Real :=
+  fun (k : Int) => HAdd.hAdd (HMul.hMul (25000 : Real) (Int.cast k)) (12500 : Real)
+theorem Forest.mid._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (24999 : Nat) (1 : Nat))
+theorem Forest.mid._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (12499 : Nat) (1 : Nat))
+def Forest.north : Real → Real :=
+  fun (φ : Real) =>
+    HMul.hMul (HDiv.hDiv (HMul.hMul Forest.axis (HSub.hSub (1 : Real) Forest.e2)) (HMul.hMul (2 : Real) Forest.shrink))
+      (HAdd.hAdd (HDiv.hDiv (Real.sin φ) (HSub.hSub (1 : Real) (HMul.hMul Forest.e2 (HPow.hPow (Real.sin φ) (2 : Nat)))))
+        (HDiv.hDiv (Real.artanh (HMul.hMul (Real.sqrt Forest.e2) (Real.sin φ))) (Real.sqrt Forest.e2)))
+def Forest.shrink : Real :=
+  HDiv.hDiv (Real.cos (HDiv.hDiv Real.pi (6 : Real)))
+    (Real.sqrt (HSub.hSub (1 : Real) (HMul.hMul Forest.e2 (HPow.hPow (Real.sin (HDiv.hDiv Real.pi (6 : Real))) (2 : Nat)))))
+theorem Forest.shrink._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (5 : Nat) (1 : Nat))
+def Forest.slope : Int → Int → Real :=
+  fun (n d : Int) => HMul.hMul (HMul.hMul (Real.arctan (Real.sqrt (HDiv.hDiv (Int.cast n) (Int.cast d)))) (HDiv.hDiv (180 : Real) Real.pi)) (1000 : Real)
+def Forest.source : (Int → Real) → Int → Real → Int → Prop :=
+  fun (side : Int → Real) (last : Int) (p : Real) (v : Int) =>
+    Or (And (Eq v (-1 : Int)) (LE.le (side last) p))
+      (And (LE.le (0 : Int) v) (And (LT.lt v last) (And (LE.le (side v) p) (LT.lt p (side (HAdd.hAdd v (1 : Int)))))))
+def Ground.Vox.across_high : Int → Int → Int :=
+  fun (dx n : Int) => HMul.hMul (HMul.hMul n dx) (HAdd.hAdd Ground.Vox.wide_unit (1 : Int))
+def Ground.Vox.across_low : Int → Int → Int :=
+  fun (dx n : Int) => HMul.hMul (HMul.hMul n dx) Ground.Vox.wide_unit
+def Ground.Vox.across_parts : Int :=
+  HMul.hMul Ground.Vox.degree Ground.Vox.ten10
+def Ground.Vox.angle : Int → Int → Int :=
+  fun (d v : Int) => HDiv.hDiv (HMul.hMul (HMul.hMul v Ground.Vox.pi20) Ground.Vox.scale) (HMul.hMul (HMul.hMul (180 : Int) Ground.Vox.ten20) d)
+def Ground.Vox.bracket : Int → Int → Int → Int :=
+  fun (c xx y : Int) => HSub.hSub Ground.Vox.scale (HDiv.hDiv (HMul.hMul xx y) (HMul.hMul c Ground.Vox.scale))
+def Ground.Vox.column_is : Int → Int → Int → Int → Prop :=
+  fun (dx last k v : Int) =>
+    Or (And (Eq v (-1 : Int)) (LE.le (Ground.Vox.across_low dx last) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts)))
+      (And (LE.le (0 : Int) v)
+        (And (LT.lt v last)
+          (And (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts) (Ground.Vox.across_low dx last))
+            (And (LE.le (Ground.Vox.across_high dx v) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts))
+              (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts) (Ground.Vox.across_high dx (HAdd.hAdd v (1 : Int))))))))
+def Ground.Vox.column_sure : Int → Int → Int → Int → Prop :=
+  fun (dx last k v : Int) =>
+    Or (And (Eq v (-1 : Int)) (LE.le (Ground.Vox.across_high dx last) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts)))
+      (And (LE.le (0 : Int) v) (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.across_parts) (Ground.Vox.across_low dx (HAdd.hAdd v (1 : Int)))))
+def Ground.Vox.columns_are : Int → Int → Int → Prop :=
+  fun (dx last n : Int) =>
+    And (LE.le (1 : Int) n)
+      (And (LE.le (Ground.Vox.across_low dx last) (HMul.hMul n (HMul.hMul (25000 : Int) Ground.Vox.across_parts)))
+        (Or (Eq n (1 : Int)) (LT.lt (HMul.hMul (HSub.hSub n (1 : Int)) (HMul.hMul (25000 : Int) Ground.Vox.across_parts)) (Ground.Vox.across_low dx last))))
+def Ground.Vox.columns_lie : Int → Int → Prop :=
+  fun (dx last : Int) => And (LT.lt (0 : Int) dx) (And (LE.le (1 : Int) last) (LE.le (HMul.hMul last dx) (360000000000000000 : Int)))
+def Ground.Vox.columns_sure : Int → Int → Int → Prop :=
+  fun (dx last n : Int) => LE.le (Ground.Vox.across_high dx last) (HMul.hMul n (HMul.hMul (25000 : Int) Ground.Vox.across_parts))
+def Ground.Vox.degree : Int :=
+  (1000000000000000 : Int)
+def Ground.Vox.down_error : Int :=
+  HAdd.hAdd (HMul.hMul (13000 : Int) (HAdd.hAdd Ground.Vox.north_unit (1 : Int))) (HMul.hMul (3 : Int) Ground.Vox.scale)
+def Ground.Vox.down_high : Int → Int → Int → Int :=
+  fun (y0 dy n : Int) =>
+    HAdd.hAdd (HMul.hMul Ground.Vox.north_unit (HSub.hSub (Ground.Vox.place y0) (Ground.Vox.place (HSub.hSub y0 (HMul.hMul n dy))))) Ground.Vox.down_error
+def Ground.Vox.down_low : Int → Int → Int → Int :=
+  fun (y0 dy n : Int) =>
+    HSub.hSub (HMul.hMul Ground.Vox.north_unit (HSub.hSub (Ground.Vox.place y0) (Ground.Vox.place (HSub.hSub y0 (HMul.hMul n dy))))) Ground.Vox.down_error
+def Ground.Vox.down_parts : Int :=
+  HMul.hMul Ground.Vox.ten20 Ground.Vox.scale
+def Ground.Vox.e_above : Int :=
+  HSub.hSub (HMul.hMul (2000000000 : Int) Ground.Vox.flat) (1000000000000000000 : Int)
+def Ground.Vox.e_below : Int :=
+  HMul.hMul Ground.Vox.flat Ground.Vox.flat
+def Ground.Vox.flat : Int :=
+  (298257223563 : Int)
+def Ground.Vox.middle : Int → Int :=
+  fun (k : Int) => HAdd.hAdd (HMul.hMul (25000 : Int) k) (12500 : Int)
+def Ground.Vox.misses : Int → Int → Int → Prop :=
+  fun (s n d : Int) => LT.lt (HMul.hMul n (Ground.Vox.run_high s)) (HMul.hMul d (Ground.Vox.rise_low s))
+def Ground.Vox.north_unit : Int :=
+  (730941101711052250054019562244 : Int)
+def Ground.Vox.pi20 : Int :=
+  (314159265358979323846 : Int)
+def Ground.Vox.place : Int → Int :=
+  fun (v : Int) => Ground.Vox.zone (Ground.Vox.sine (Ground.Vox.angle Ground.Vox.degree v))
+def Ground.Vox.reaches : Int → Int → Int → Prop :=
+  fun (s n d : Int) => LE.le (HMul.hMul d (Ground.Vox.rise_high s)) (HMul.hMul n (Ground.Vox.run_low s))
+def Ground.Vox.rise : Int → Int :=
+  fun (s : Int) => Ground.Vox.sine (Ground.Vox.angle (2000 : Int) (HAdd.hAdd (HMul.hMul (2 : Int) s) (1 : Int)))
+def Ground.Vox.rise_high : Int → Int :=
+  fun (s : Int) => HMul.hMul (HAdd.hAdd (Ground.Vox.rise s) Ground.Vox.wave_error) (HAdd.hAdd (Ground.Vox.rise s) Ground.Vox.wave_error)
+def Ground.Vox.rise_low : Int → Int :=
+  fun (s : Int) => HMul.hMul (HSub.hSub (Ground.Vox.rise s) Ground.Vox.wave_error) (HSub.hSub (Ground.Vox.rise s) Ground.Vox.wave_error)
+def Ground.Vox.row_is : Int → Int → Int → Int → Int → Prop :=
+  fun (y0 dy last k v : Int) =>
+    Or (And (Eq v (-1 : Int)) (LE.le (Ground.Vox.down_low y0 dy last) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts)))
+      (And (LE.le (0 : Int) v)
+        (And (LT.lt v last)
+          (And (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts) (Ground.Vox.down_low y0 dy last))
+            (And (LE.le (Ground.Vox.down_high y0 dy v) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts))
+              (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts) (Ground.Vox.down_high y0 dy (HAdd.hAdd v (1 : Int))))))))
+def Ground.Vox.row_sure : Int → Int → Int → Int → Int → Prop :=
+  fun (y0 dy last k v : Int) =>
+    Or (And (Eq v (-1 : Int)) (LE.le (Ground.Vox.down_high y0 dy last) (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts)))
+      (And (LE.le (0 : Int) v) (LT.lt (HMul.hMul (Ground.Vox.middle k) Ground.Vox.down_parts) (Ground.Vox.down_low y0 dy (HAdd.hAdd v (1 : Int)))))
+def Ground.Vox.rows_are : Int → Int → Int → Int → Prop :=
+  fun (y0 dy last n : Int) =>
+    And (LE.le (1 : Int) n)
+      (And (LE.le (Ground.Vox.down_low y0 dy last) (HMul.hMul n (HMul.hMul (25000 : Int) Ground.Vox.down_parts)))
+        (Or (Eq n (1 : Int)) (LT.lt (HMul.hMul (HSub.hSub n (1 : Int)) (HMul.hMul (25000 : Int) Ground.Vox.down_parts)) (Ground.Vox.down_low y0 dy last))))
+def Ground.Vox.rows_lie : Int → Int → Int → Prop :=
+  fun (y0 dy last : Int) =>
+    And (LT.lt (0 : Int) dy)
+      (And (LE.le (1 : Int) last) (And (LE.le y0 (60000000000000000 : Int)) (LE.le (-60000000000000000 : Int) (HSub.hSub y0 (HMul.hMul last dy)))))
+def Ground.Vox.rows_sure : Int → Int → Int → Int → Prop :=
+  fun (y0 dy last n : Int) => LE.le (Ground.Vox.down_high y0 dy last) (HMul.hMul n (HMul.hMul (25000 : Int) Ground.Vox.down_parts))
+def Ground.Vox.run : Int → Int :=
+  fun (s : Int) => Ground.Vox.sine (Ground.Vox.angle (2000 : Int) (HSub.hSub (179999 : Int) (HMul.hMul (2 : Int) s)))
+def Ground.Vox.run_high : Int → Int :=
+  fun (s : Int) => HMul.hMul (HAdd.hAdd (Ground.Vox.run s) Ground.Vox.wave_error) (HAdd.hAdd (Ground.Vox.run s) Ground.Vox.wave_error)
+def Ground.Vox.run_low : Int → Int :=
+  fun (s : Int) => HMul.hMul (HSub.hSub (Ground.Vox.run s) Ground.Vox.wave_error) (HSub.hSub (Ground.Vox.run s) Ground.Vox.wave_error)
+def Ground.Vox.scale : Int :=
+  (1208925819614629174706176 : Int)
+def Ground.Vox.sine : Int → Int :=
+  fun (x : Int) =>
+    have xx := HDiv.hDiv (HMul.hMul x x) Ground.Vox.scale;
+    have y13 := Ground.Vox.bracket (702 : Int) xx Ground.Vox.scale;
+    have y12 := Ground.Vox.bracket (600 : Int) xx y13;
+    have y11 := Ground.Vox.bracket (506 : Int) xx y12;
+    have y10 := Ground.Vox.bracket (420 : Int) xx y11;
+    have y9 := Ground.Vox.bracket (342 : Int) xx y10;
+    have y8 := Ground.Vox.bracket (272 : Int) xx y9;
+    have y7 := Ground.Vox.bracket (210 : Int) xx y8;
+    have y6 := Ground.Vox.bracket (156 : Int) xx y7;
+    have y5 := Ground.Vox.bracket (110 : Int) xx y6;
+    have y4 := Ground.Vox.bracket (72 : Int) xx y5;
+    have y3 := Ground.Vox.bracket (42 : Int) xx y4;
+    have y2 := Ground.Vox.bracket (20 : Int) xx y3;
+    have y1 := Ground.Vox.bracket (6 : Int) xx y2;
+    HDiv.hDiv (HMul.hMul x y1) Ground.Vox.scale
+def Ground.Vox.slope_fits : Int → Int → Prop :=
+  fun (n d : Int) => And (LE.le (0 : Int) n) (And (LT.lt (0 : Int) d) (LE.le n (HMul.hMul (300000000 : Int) d)))
+def Ground.Vox.slope_is : Int → Int → Int → Prop :=
+  fun (s n d : Int) =>
+    And (LE.le (0 : Int) s)
+      (And (LE.le s (89999 : Int))
+        (And (Or (Eq s (0 : Int)) (Ground.Vox.reaches (HSub.hSub s (1 : Int)) n d)) (Or (Eq s (89999 : Int)) (Not (Ground.Vox.reaches s n d)))))
+def Ground.Vox.slope_sure : Int → Int → Int → Prop :=
+  fun (s n d : Int) => Ground.Vox.misses s n d
+def Ground.Vox.ten10 : Int :=
+  (10000000000 : Int)
+def Ground.Vox.ten20 : Int :=
+  (100000000000000000000 : Int)
+def Ground.Vox.term : Int → Int → Int → Int :=
+  fun (k u y : Int) =>
+    HAdd.hAdd (HDiv.hDiv (HMul.hMul (HAdd.hAdd k (1 : Int)) Ground.Vox.scale) (HAdd.hAdd (HMul.hMul (2 : Int) k) (1 : Int)))
+      (HDiv.hDiv (HMul.hMul u y) Ground.Vox.scale)
+def Ground.Vox.wave_error : Int :=
+  (6100 : Int)
+def Ground.Vox.wide_unit : Int :=
+  (964862802508965122 : Int)
+def Ground.Vox.zone : Int → Int :=
+  fun (s : Int) =>
+    have u := HDiv.hDiv (HMul.hMul (HMul.hMul Ground.Vox.e_above s) s) (HMul.hMul Ground.Vox.e_below Ground.Vox.scale);
+    have y10 := Ground.Vox.term (10 : Int) u (0 : Int);
+    have y9 := Ground.Vox.term (9 : Int) u y10;
+    have y8 := Ground.Vox.term (8 : Int) u y9;
+    have y7 := Ground.Vox.term (7 : Int) u y8;
+    have y6 := Ground.Vox.term (6 : Int) u y7;
+    have y5 := Ground.Vox.term (5 : Int) u y6;
+    have y4 := Ground.Vox.term (4 : Int) u y5;
+    have y3 := Ground.Vox.term (3 : Int) u y4;
+    have y2 := Ground.Vox.term (2 : Int) u y3;
+    have y1 := Ground.Vox.term (1 : Int) u y2;
+    have y0 := Ground.Vox.term (0 : Int) u y1;
+    HDiv.hDiv (HMul.hMul s y0) Ground.Vox.scale
+def Ground.flattening : Real :=
+  HDiv.hDiv (1 : Real) 298.257223563
+def Ground.radius : Real :=
+  (6378137 : Real)
+theorem Ground.radius._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (6378136 : Nat) (1 : Nat))
+written by the translator, and in no statement: [Ground.Vox.above, Ground.Vox.area, Ground.Vox.below, Ground.Vox.fits, Ground.Vox.radius, Ground.Vox.slack, Ground.Vox.sure]
+checksum with nothing left out: bb82d38c1c8e20de5e22f246bb541159fae2ebd57d641c5d0b0da473e2dd8206

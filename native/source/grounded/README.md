@@ -49,7 +49,7 @@ A row has an area exactly when neither holds (`limits`).
 - That is at most 0.5002 / a of the area, when no pixel has less than a cm². For pixels of 965,700 cm² and more, as in Chintamani, it is less than 0.00000052.
 - `number` and `Grid.sum` have the text of `number` and `Sum.area` in Vox, in [shared_sums.ml](../shared_sums.ml): row by row, the pixels that count times the area of one. `sum_those` proves that this is the sum over the pixels of the window that count, each once, and `sum_error` that it is within 0.5002 cm² for each of them.
 
-[lean/Results.lean](lean/Results.lean) has each statement word for word, so a weaker theorem of the same name is not taken.
+[lean/Results.lean](lean/Results.lean) has each statement word for word, so a weaker theorem of the same name is not taken. [lean/Said.txt](lean/Said.txt) has what the theorems and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `check.py` refuses any other text.
 
 The step from Vox to Lean is by reading: that these two definitions are those of Vox, with "counts" for "has code g", and that `Grid.north`, `Grid.fits` and `Grid.area` are those of native/ground. No program compares them.
 
@@ -126,7 +126,7 @@ The runner of `change` can take the area on a sphere. This layer has the ellipso
 - **`terrain` and `relief` on made-up input**: 1,500 and 750 watersheds, and 1,139 and 509 inputs with a fault, against their second programs with the same formula. None differs. 136 and 94 have a row without an area, and grid, row and limit are right in each refusal for it.
 - **Edges**: 17 for `whole`, 12 for `change`, 17 for `terrain` and 4 for `relief`, at and past the poles and with pixels at the limits of size.
 - **Pinned laws.** `build.sh` and `build_change.sh` write the statements of `limits`, `answer_is`, `input_is`, `reasons_hold`, `weather_apart`, `says`, `files_are` and `frame_is`, with the two of `change_facts.ml`, out once more and compile them against the laws. So a law that says less does not pass the build. [`emptied_laws.py`](../emptied_laws.py) gives each of the 10 the result `true`, one at a time: the build finds every one.
-- **`breaks.py`**: Vox rejects 121 planted mistakes, 26 of them in the part for `change` and 43 in that for `terrain` and `relief`, and Lean 9. Two that make a program stop are not a matter of the contract, and the tests find both.
+- **`breaks.py`**: Vox rejects 121 planted mistakes, 26 of them in the part for `change` and 43 in that for `terrain` and `relief`, and Lean 9. 3 more are statements that hide a notation, put names of their own in the place of real ones, or say less, each with a proof that fits; the comparison with `lean/Said.txt` refuses them. Two that make a program stop are not a matter of the contract, and the tests find both.
 - **Two reviews** made 40 changes each, half of them to definition and program together. Of these 80 the proofs reject 74. The other six are three programs that stop or never end, and three mistakes in the words of a refusal or in finding the images. The tests find all six.
 
 `run` takes 46 s for the 114 watersheds and `run_whole` 18 s, two at a time on a busy machine. The difference is the work on ground areas.

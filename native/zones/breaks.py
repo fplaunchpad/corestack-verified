@@ -5,6 +5,8 @@ proofs, and it has to be a law (one of LAWS) that fails. What is definition and 
 here too. CODE: in the code alone. TEXT: a real_spec.ml that Vox and lean/translate.py would read differently, which the translator
 has to refuse. RUNNER: in run.ml, and runner_test.py has to fail; this needs a finished build.sh. LEAN: in real_spec.ml, which is
 definition and code in one, and the proofs in Lean have to fail; these need `lean`, and the unpacked Mathlib of "lean/check.py keep".
+SAID runs with these: statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong there,
+and lean/check.py has to refuse them because Lean reads something else than lean/Said.txt.
 A proof that fails does not show that its law is false: the proof could be too weak for a law that still holds."""
 import os, pathlib, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -194,6 +196,20 @@ LEAN = {
  'hundredths of a hectare': ('(100_000_000Z * ten20 ())', '(1_000_000_000Z * ten20 ())'), 'beyond with pi / 10': ('<= 100Z * ten20 () * a\n', '<= 1000Z * ten20 () * a\n'),
 }
 
+# Another theorem in the place of the last one of Real.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins no comment.
+LAST = 'theorem one_root {y r t : ℤ} (h : Vox.is_root y r) (k : Vox.is_root y t) : r = t'
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n\n'
+OWN = 'namespace Own\ndef Vox.is_root (_ _ : ℤ) : Prop := False\n'
+ROOT = 'example : ∀ {y r t : ℤ}, Vox.is_root y r → Vox.is_root y t → r = t := Zone.one_root\n'
+# Lean says of each theorem on which axioms it rests, and check.py counts these lines, so the proof uses one.
+def by(proof): return f'(Classical.em True).elim (fun _ => {proof}) (fun _ => {proof})'
+def instead(front, proof, name=LAST): return [('Real', 'open Real\n', 'set_option linter.all false\nopen Real\n'), ('Real', 'theorem one_root ', 'theorem one_root_ '), ('Real', '\nend Zone\n', f'\n{front}{name} := {proof}\nend Zone\n')]
+SAID = {
+ 'a notation behind //-': [*instead(HIDDEN, by('trivial')), ('Results', ROOT, 'section\n' + HIDDEN + ROOT + 'end\n')],
+ 'a name in a name space of its own': [*instead(OWN, by('nomatch h') + '\nend Own', LAST.replace('one_root', '_root_.Zone.one_root')), ('Results', ROOT + 'end Results\n', 'end Results\nnamespace Zone.Own\n' + ROOT + 'end Zone.Own\n')],
+ 'a statement says less': [('Real', '(k : Vox.is_root y t) : r = t', '(k : Vox.is_root y t) (_ : y = 0) : r = t'), ('Results', 'Vox.is_root y t → r = t', 'Vox.is_root y t → y = 0 → r = t')],
+}
+
 def changed(name, changes):
     folder = built/'breaks'/re.sub(r'\W', '_', name); shutil.rmtree(folder, ignore_errors=True); (folder/'source').mkdir(parents=True)
     for f in here.glob('*.ml'): shutil.copy(f, folder/'source')
@@ -234,11 +250,20 @@ def lean(name, old, new):
     where = re.search(r'(\w+\.lean):(\d+)', r.stdout); shutil.rmtree(folder)
     return good, f'LEAN {name}: ' + (f'{where[1]} line {where[2]}' if good and where else r.stdout[:300])
 
+def said(name, changes):
+    folder = changed(name, []); files = {f: (here/f'lean/{f}.lean').read_text() for f in ('Real', 'Results')}
+    for f, old, new in changes:
+        if files[f].count(old) != 1: raise SystemExit(f'{name}: {f}.lean does not have "{old}" once')
+        files[f] = files[f].replace(old, new)
+    for f, s in files.items(): (folder/f'{f}.lean').write_text(s)
+    r = subprocess.run([sys.executable, '-I', here/'lean/check.py', 'keep', f'out={folder}/lean', *(f'{f}.lean={folder}/{f}.lean' for f in files)], capture_output=True, text=True); shutil.rmtree(folder)
+    good = r.returncode != 0 and 'something else than Said.txt' in r.stdout; return good, f'SAID {name}: ' + (next(l for l in r.stdout.splitlines() if 'Said.txt' in l)[:160] if good else r.stdout[-600:])
+
 if __name__ == '__main__':
     part = next((a for a in sys.argv[1:] if a != 'lean'), '')
     work = [(vox, 'BOTH', n, c) for n, c in BOTH.items()] + [(vox, 'CODE', n, c) for n, c in CODE.items()] + [(text, 'TEXT', n, c) for n, c in TEXT.items()] + [(runner, 'RUNNER', n, c) for n, c in RUNNER.items()]
-    if 'lean' in sys.argv: work = [(lean, n, a, b) for n, (a, b) in LEAN.items()]
-    work = [w for w in work if any(part in x for x in w[1:3])]
+    if 'lean' in sys.argv: work = [(lean, n, a, b) for n, (a, b) in LEAN.items()] + [(said, n, c) for n, c in SAID.items()]
+    work = [w for w in work if any(part in x for x in w[1:3] if isinstance(x, str))]
     with ThreadPoolExecutor(2) as pool:
         done = []
         for good, line in pool.map(lambda w: w[0](*w[1:]), work): done.append((good, line)); print(line, flush=True)

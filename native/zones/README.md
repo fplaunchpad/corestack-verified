@@ -4,7 +4,7 @@ The program finds the water bodies in yearly maps of land cover, with their pixe
 
     ./build.sh            # proves with Vox (about a minute), builds, runs 196 examples and the program 600 times on files
     ./build.sh lean       # the same, and the proofs in Lean (unpacks 3 GB and removes them)
-    python3 -I breaks.py  # deliberate mistakes, each of which has to be rejected (about 30 minutes; with `lean` the 17 in real_spec.ml)
+    python3 -I breaks.py  # deliberate mistakes, each of which has to be rejected (about 30 minutes; with `lean` the 17 in real_spec.ml and the 3 in the statements of Lean)
 
 Everything is built in `native/build/zones_proof`; the program is `build/zones` there.
 
@@ -48,7 +48,7 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 
 `laws.ml` proves in Vox that every zone that is given out has an area and a latitude in these ranges.
 
-**The step between Vox and Lean is not proved.** Both speak of the same file: `lean/translate.py` writes `real_spec.ml` in Lean, and Vox compiles it. The translator (about 100 lines) is trusted, and so is that the whole numbers of Vox and of Lean, with their division, are the same. All divisors are above 0. A comment could hide from Vox what the translator reads, so the translator takes only comments of plain letters and signs, without a quote or a comment inside, and `build.sh` runs it each time. `Results.lean` writes the formulas of the rule in the words of Lean. That these are the formulas of rule_1.md has to be read, as for every definition here.
+**The step between Vox and Lean is not proved.** Both speak of the same file: `lean/translate.py` writes `real_spec.ml` in Lean, and Vox compiles it. The translator (about 100 lines) is trusted, and so is that the whole numbers of Vox and of Lean, with their division, are the same. All divisors are above 0. A comment could hide from Vox what the translator reads, so the translator takes only comments of plain letters and signs, without a quote or a comment inside, and `build.sh` runs it each time. `Results.lean` writes the formulas of the rule in the words of Lean. That these are the formulas of rule_1.md has to be read, as for every definition here. [`Said.txt`](lean/Said.txt) has what the theorems and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text.
 
 ## What is trusted
 
@@ -76,7 +76,7 @@ Everything is built in `native/build/zones_proof`; the program is `build/zones` 
 |---|---|
 | Refuses everything | `right_is_accepted` for maps; the contract of an outline is an equation in both directions with `wrong`, and `refused_rightly`, `ring_far`, `wide_apart`, `few` say it in other words; for windows the laws `accepted`, `whole` and `refuse`. The files that are readable are exactly those of this page: `read_as_meant`, `only_meant` |
 | Empty after a refusal | An accepted run has its bodies: `numbers_used`, `no_more_numbers`. The lines of a refusal have their words and at most the number of the outline: `refusal_told`, `outline_told` |
-| Same mistake twice | The laws. `breaks.py` plants 99 mistakes in the definition and the code together, or in what is both at once, and 17 in `real_spec.ml`. It sees that a proof in a file of laws fails, which is not a proof that the law is false. Some laws only write the definition out once more, see "Not said". The words are held by the examples |
+| Same mistake twice | The laws. `breaks.py` plants 99 mistakes in the definition and the code together, or in what is both at once, and 17 in `real_spec.ml`. 3 more are statements that hide a notation, have a name of their own in the place of a real one, or say less, with proofs that fit; Lean finds nothing wrong in them, and the comparison with `lean/Said.txt` refuses them. It sees that a proof in a file of laws fails, which is not a proof that the law is false. Some laws only write the definition out once more, see "Not said". The words are held by the examples |
 | One direction | Walks, refusals, wide bodies, wet pixels, windows, forms of numbers and readable files are stated both ways |
 | Length or outside | The number of a place outside the map is -1 (`number_is`); the length of the numbers is that of the map (`found_right`) |
 | Empty hypothesis | The laws about bodies ask for `accepted`, and `right_is_accepted` shows when it holds. The examples run accepted inputs of every kind of job. They do not evaluate the laws. That an accepted input exists is shown by the examples, not by a proof |

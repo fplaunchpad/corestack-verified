@@ -4,6 +4,8 @@
 BOTH: the same mistake in the definition and in the code, so that they agree. The code has to pass its proofs, and one of the files of laws has to
 fail. CODE: in the code alone, and a proof has to fail. JOINT: the same mistake in the definition, in the code and in the laws, so that all of these
 agree; a later law has to fail, or a statement that build.sh writes out. LEAN: in the bounds or in their proofs, and lean/check.py has to fail.
+SAID: statements that mean something else for Lean than for a reader, or that say less, with proofs that fit. Lean finds nothing wrong there, and
+lean/check.py has to refuse them because Lean reads something else than lean/Said.txt.
 RUNNER: in run.ml, which is not proved, and runner_test.py has to fail. TESTS: in the code, where the proofs accept it, as they say nothing of the
 stack or the time; there a test has to fail. BUILD: a step taken on trust in a copy of the sources, trusted.py that fails, a theorem that is gone,
 says less or is not total, another compiler or solver, which build.sh has to refuse. SEEN: the mistakes of BOTH once more, without the laws, and one
@@ -162,6 +164,21 @@ def needing(changed):
     found = set(changed)
     while more := {m for m in TEXT if NEEDS[m] & found} - found: found |= more
     return [m for m in PROVED if m in found]
+# Another theorem in the place of `slope_one`, at the end of Bounds.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins
+# no comment.
+ONE = 'theorem slope_one {s t n d : ℤ} (f : Vox.slope_fits n d) (g : Vox.slope_is s n d) (h : Vox.slope_is t n d) : s = t'
+HIDDEN = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\nlocal infix:50 (priority := high) " = " => fun (_ _ : ℤ) => True\n\n'
+OWN = 'namespace Own\ndef Vox.slope_is (_ _ _ : ℤ) : Prop := False\n'
+ROOT = 'example : ∀ {s t n d : ℤ}, Vox.slope_fits n d → Vox.slope_is s n d → Vox.slope_is t n d → s = t := slope_one\n'
+# Lean says of each theorem on which axioms it rests, and check.py counts these lines, so the proof uses one.
+def by(proof): return f'(Classical.em True).elim (fun _ => {proof}) (fun _ => {proof})'
+def instead(front, proof, name=ONE): return [(W, 'open Real\n', 'set_option linter.all false\nopen Real\n'), (W, 'theorem slope_one ', 'theorem slope_one_ '), (W, '\nend Forest\n', f'\n{front}{name} := {proof}\nend Forest\n')]
+SAID = {
+ 'a notation behind //-': [*instead(HIDDEN, by('trivial')), (U, ROOT, 'section\n' + HIDDEN + ROOT + 'end\n')],
+ 'a name in a name space of its own': [*instead(OWN, by('nomatch g') + '\nend Own', ONE.replace('slope_one', '_root_.Forest.slope_one')), (U, ROOT, 'namespace Forest.Own\n' + ROOT + 'end Forest.Own\n')],
+ 'a statement says less': [(W, '(h : Vox.slope_is t n d) : s = t', '(h : Vox.slope_is t n d) (_ : n = 0) : s = t'), (U, 'Vox.slope_is t n d → s = t', 'Vox.slope_is t n d → n = 0 → s = t')],
+}
+
 def changed(name, changes, text=lambda f: TEXT[f]):
     texts = {}
     for file, old, new in changes:
@@ -251,14 +268,14 @@ def lean(kind, name, changes):
     folder = place(kind, name); shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True); words = []
     for f, s in changed(name, changes, lean_text).items(): (folder/f).write_text(s); words.append(f'{f}={folder/f}')
     r = subprocess.run([sys.executable, '-I', here/'lean/check.py', 'keep', f'out={folder/"lean"}', *words], capture_output=True, text=True); shutil.rmtree(folder)
-    said = [l for l in r.stdout.split('\n') if 'error' in l or 'axioms:' in l or 'opened' in l or 'sorry' in l]; good = r.returncode != 0 and r.stdout.strip().endswith('FAILED') and bool(said)
+    said = [l for l in r.stdout.split('\n') if ('something else than Said.txt' in l if kind == 'SAID' else 'error' in l or 'axioms:' in l or 'opened' in l or 'sorry' in l)]; good = r.returncode != 0 and r.stdout.strip().endswith('FAILED') and bool(said)
     return good, f'{kind} {name}: ' + ('Lean: ' + said[0][:110] if good else 'NOT REJECTED ' + (r.stdout+r.stderr)[-200:])
 if __name__ == '__main__':
     # The build has to be that of these files: every text is the same, and every object is newer than its text.
     for m in TEXT:
         if (here/f'{m}.ml').exists() and (here/f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
         if m != 'run' and not all((built/f'{m}.{e}').exists() and (built/f'{m}.{e}').stat().st_mtime >= (built/f'{m}.ml').stat().st_mtime for e in ('cmi', 'cmx', 'o')): sys.exit(f'{m} is not built to the end: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; KINDS = (('BOTH', BOTH, vox), ('CODE', CODE, vox), ('JOINT', JOINT, vox), ('RUNNER', RUNNER, runner), ('TESTS', TESTS, runner), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('SEEN', BOTH, seen))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; KINDS = (('BOTH', BOTH, vox), ('CODE', CODE, vox), ('JOINT', JOINT, vox), ('RUNNER', RUNNER, runner), ('TESTS', TESTS, runner), ('BUILD', BUILD, build), ('LEAN', LEAN, lean), ('SAID', SAID, lean), ('SEEN', BOTH, seen))
     work = [(f, k, n, c) for k, t, f in KINDS for n, c in t.items() if part == k or part not in [k for k, *_ in KINDS] and part in n]
     # Every text to change is there: seen before the first long run.
     for f, k, n, c in work:
