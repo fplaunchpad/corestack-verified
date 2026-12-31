@@ -121,11 +121,12 @@ let rec (hole_of_parts @ total) (n : t) (l : {l : loops list | right_parts l}) (
       hole_of_parts m rest (i - 1Z) p j r w; let s = start_of m rest (i - 1Z) in let q = Ring (hole_tag s (s + 1Z + j) r) in hole_tag_def s (s + 1Z + j) r; fits_def q g; same_tag_def (hole_tag s (s + 1Z + j) r) g;
       walls_told q g k.outer.pieces (of_holes n (n + 1Z) k.holes after) w; is_beyond_def q (n + 1Z + amount k.holes); no_such_hole q n (n + 1Z) k.holes after w ())
 
-(* {1 The walls by the height at which they begin} *)
+(* {1 The walls by the height at which they begin}  Those that begin at one height stand from the west to the east, so that the sweep puts each at the front of its row. *)
+let[@def] starts_first (a : marked) (b : marked) : bool = before a.line.from b.line.from && (not (before b.line.from a.line.from) || is_west a.line.wall.along b.line.wall.along a.line.from)
 let[@def] rec in_one (k : marked list) (l : marked list) : marked list =
   match k with
   | [] -> l
-  | a :: k_later -> (match l with [] -> k | b :: l_later -> ghost_ (how_many_def k; how_many_def l; Sweep_check.many_up k_later; Sweep_check.many_up l_later); if before a.line.from b.line.from then a :: in_one k_later (b :: l_later) else b :: in_one (a :: k_later) l_later)
+  | a :: k_later -> (match l with [] -> k | b :: l_later -> ghost_ (how_many_def k; how_many_def l; Sweep_check.many_up k_later; Sweep_check.many_up l_later); if starts_first a b then a :: in_one k_later (b :: l_later) else b :: in_one (a :: k_later) l_later)
 [@@decreases how_many k + how_many l]
 let[@def] rec in_one_by_two (l : marked list list) : marked list list = match l with [] -> [] | k :: later -> (match later with [] -> [ k ] | m :: rest -> in_one k m :: in_one_by_two rest)
 let[@def] rec all_in_one (l : marked list list) : marked list = match l with [] -> [] | k :: later -> in_one k (all_in_one later)
@@ -136,7 +137,7 @@ let[@def] by_height (l : marked list) : marked list = in_one_in 32Z (one_by_one 
 let[@def] rec turns_in (q : asked) (l : marked list list) (w : height_spot) : t = match l with [] -> 0Z | k :: later -> all_turns q k w + turns_in q later w
 let rec (in_one_kept @ total) (q : asked) (k : marked list) (l : marked list) (w : height_spot) : {u : unit | all_turns q (in_one k l) w = all_turns q k w + all_turns q l w} =
   in_one_def k l; all_turns_def q k w; all_turns_def q l w; all_turns_def q (in_one k l) w; how_many_def k; how_many_def l; 
-  match k with [] -> () | a :: k_later -> (match l with [] -> () | b :: l_later -> Sweep_check.many_up k_later; Sweep_check.many_up l_later; if before a.line.from b.line.from then in_one_kept q k_later l w else in_one_kept q k l_later w)
+  match k with [] -> () | a :: k_later -> (match l with [] -> () | b :: l_later -> Sweep_check.many_up k_later; Sweep_check.many_up l_later; if starts_first a b then in_one_kept q k_later l w else in_one_kept q k l_later w)
 [@@decreases how_many k + how_many l]
 let rec (by_two_kept @ total) (q : asked) (l : marked list list) (w : height_spot) : {u : unit | turns_in q (in_one_by_two l) w = turns_in q l w} =
   in_one_by_two_def l; turns_in_def q l w; turns_in_def q (in_one_by_two l) w; match l with [] -> () | k :: later -> turns_in_def q later w; (match later with [] -> () | m :: rest -> in_one_kept q k m w; by_two_kept q rest w)

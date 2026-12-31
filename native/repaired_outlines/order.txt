@@ -77,3 +77,7 @@ watershed_texts/same_laws
 kept_laws
 refused_laws
 square_laws
+reason_laws
+reply_corner_laws
+worked_parts
+worked_laws

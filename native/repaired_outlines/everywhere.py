@@ -17,7 +17,9 @@ let rec (turned_twice @ total) (l : outline option list) (m : outline option lis
   turned_on_def l m; turned_on_def m l; match l with [] -> () | o :: r -> let k = o :: m in turned_twice r k; turned_on_def k r
 let (there_and_back @ total) (l : outline option list) : {u : unit | turned (turned l) === l} = turned_def l; turned_def (turned l); turned_twice l []; turned_on_def [] l
 (* The words'''
-il = 'in_shapes__In_laws'
+il = 'in_shapes__In_laws'; sp, wy = 'part_spec', 'reason_laws'
+FREE = [(wy, 'not (passes_all (edges_for fill o) (walked fill o))}', 'not (passes_all (edges_for fill o) (walked fill o)) || true}'), (wy, '[] -> Rule_plain.reason_of fill (Some o) = 2Z | _ :: _ -> true}', '_ -> true}'),
+   (wy, 'not (passes_all (edges_for q.Asked_form.fill o) (walked q.Asked_form.fill o))}', 'not (passes_all (edges_for q.Asked_form.fill o) (walked q.Asked_form.fill o)) || true}'), (wy, '[] -> true | _ :: _ -> false)} =\n  Answer_laws', '[] -> true | _ :: _ -> false) || true} =\n  Answer_laws')]
 CHANGES = {
  ('no_question_gets_2', 'a line that is no question gets 3'): [(qs, 'Nothing -> Cell_spec.refuse 2Z', 'Nothing -> Cell_spec.refuse 3Z'), (ix, 'Nothing -> Cell_spec.refuse 2Z', 'Nothing -> Cell_spec.refuse 3Z'), (rp, 'alone a 2Z', 'alone a 3Z'), (rl, 'alone_is a 2Z', 'alone_is a 3Z'), (rl, 'refuse_def 2Z', 'refuse_def 3Z')],
  ('no_question_gets_2', 'a line that is no question gets 2 and a 0'): [(qs, 'Nothing -> Cell_spec.refuse 2Z', 'Nothing -> [ Some 2Z; Some 0Z ]'), (ix, 'Nothing -> Cell_spec.refuse 2Z', 'Nothing -> [ Some 2Z; Some 0Z ]'), (rp, 'alone a 2Z', 'size a = 2Z && gives a 0Z 2Z && gives a 1Z 0Z'),
@@ -78,4 +80,10 @@ CHANGES = {
  ('in_one_hole_only', 'two holes may have one point'): [(sl, 'goes_round_it r w = 0Z || goes_round_it v w = 0Z}', 'goes_round_it r w = 0Z || goes_round_it v w = 0Z || true}')],
  ('in_one_part_only', 'two parts may have one point'): [(sl, 'not (is_in_part p w && is_in_part v w)}', 'not (is_in_part p w && is_in_part v w) || true}')],
  ('one_corner_in_common', 'a ring may have two corners in common with those before it'): [(tc, ' && strictly true m)', ')'), (tl, '{u_ : unit | x === y}', '{u_ : unit | x === y || true}'), (tl, 'then () else (one_first true n x y; goes_before_def true x y; goes_before_def true y x)', 'then () else ()'), (rc, 'one_spot d.from_ b.from_)}', 'one_spot d.from_ b.from_) || true}'), (gl, 'Touch_check.one_spot d2 d)}', 'Touch_check.one_spot d2 d) || true}'), (sl, 'Touch_check.one_spot d2 d)}', 'Touch_check.one_spot d2 d) || true}')],
+ # When the reason is 3 and when it is 2: the laws of the files say nothing of it in the first three, and the last one says less of 2 alone.
+ ('reason_3_when_nothing_is_found', 'reason 3 for each outline'): [*FREE, (sp, 'Not_found -> None | Parts l -> Some (given_parts l)', 'Not_found -> None | Parts _ -> None')],
+ ('reason_3_when_nothing_is_found', 'reason 3 for each outline with a hole'): [*FREE, (sp, 'Not_found -> None | Parts l -> Some (given_parts l)', 'Not_found -> None | Parts l -> let k = given_parts l in if has_hole k then None else Some k'),
+   (sp, '(* The parts as they are given out, or None when they are not found. *)', 'let[@def] rec has_hole (l : Part_plain.part_ list) : bool = match l with [] -> false | p :: rest -> (match p with _ :: _ :: _ -> true | _ -> has_hole rest)')],
+ ('reason_3_when_nothing_is_found', 'reason 3 for an outline without an edge'): [*FREE, (sp, 'Not_found -> None | Parts l -> Some (given_parts l)', 'Not_found -> None | Parts l -> (match l with [] -> None | _ :: _ -> Some (given_parts l))')],
+ ('reason_of_an_outline', 'nothing is said of the reason of an outline without an edge'): [FREE[3]],
 }

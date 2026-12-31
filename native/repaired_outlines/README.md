@@ -2,7 +2,7 @@
 
 The [rule](../../experiments/coverage/chains/rule_3.md) in Vox: section 6, with sections 1 and 8. An outline that crosses itself, or that has parts and holes one over the other, is given out as parts, each an outer ring with its holes, in which no two edges cross and no ring passes a corner twice. A corner can be where two sides cross, so each is a pair of fractions.
 
-**A gap to know of first: reason 3.** How the parts are found is not proved. What is found is checked, and it is proved that what passes is right. An outline for which the check does not pass is left without polygons: it has an area, and it gets reason 3. **No such case is known**, in 59,942 made-up outlines with edges, of three generators by two authors, among them many with holes and squares that touch, but it is not proved that there is none. The build asks 1,440 outlines with corners at which four and more edges meet, holes that touch and all three `fill`, and none has reason 3.
+**A gap to know of first: reason 3. That every outline gets its polygons is argued on paper and tested, and no prover has proved it.** The parts are found by a walk along the edges. What it finds is checked, and it is proved that what passes is right. An outline for which the check does not pass has edges, and it is left without polygons: it gets reason 3. [An argument on paper](../../experiments/coverage/chains/walk_never_fails.md) goes through the walk line by line and says that this never comes. **No such case is known**, in 1,362,035 made-up outlines, 3,202 published ones and 12,808 that a reviewer made of these by moving corners. The build asks 1,440 outlines with corners at which four and more edges meet, holes that touch and all three `fill`, and none has reason 3. Two outlines are proved to get theirs, a square with each `fill` and a triangle with a hole (`a_square_gets_its_polygon`, `a_triangle_gets_its_hole`).
 
 ```
 native/repaired_outlines/build.sh                        # proves everything, links the program and tests it, about 7 min
@@ -34,7 +34,10 @@ The other five are on the parts. They are proved for every reply of the program,
 
 So a point is in S exactly when it is in one of the parts (`the_parts_are_the_outline`).
 
-**Two things about the polygons are not proved.** That *the inside of each part hangs together* follows from condition 9 by an argument on paper: the inside of an outer ring that passes no corner twice is in one piece, and each hole, taken away in that order, touches what is there already in one corner at most, and it takes two to cut a piece in two. And that *no other parts meet the conditions*: for 907,423 small shapes, with those counted that are others turned or mirrored, all possible answers were searched, and each shape has exactly one. There is an argument on paper that it is always so, which nobody has reviewed.
+**Two things about the polygons are argued on paper and not proved by a prover.** Both arguments are in [one_answer.md](../../experiments/coverage/chains/one_answer.md): a reviewer has checked them and written them out, and no prover has.
+
+- *The inside of each part hangs together.* It is in 1 + k pieces, where k is the number of independent circles in which the rings of the part touch. Condition 9 says that there is none.
+- *No other parts meet the conditions.* For 907,423 small shapes, with those counted that are others turned or mirrored, all possible answers were searched too, and each shape has exactly one.
 
 The rule asks for the first condition only at points on no line and on no edge. Here it holds at the others too, because places section 2 says for these as well whether an edge counts: an edge has its southern end and not its northern one, and a point on it is not to its west. So nothing is left open for a point on a line. In which set such points are makes no difference to an area.
 
@@ -55,7 +58,7 @@ The rule asks for the first condition only at points on no line and on no edge. 
 | a corner | the longitude and the latitude, each as a number above and a number below the line |
 | else | alone: `2` no question, `11` *Argument*, `12` *Size*, `13` *Range* |
 
-A reason is 0 for an outline that remains, 1 for `M`, 2 for one that has no edge and so no area, 3 for one with an area whose parts were not found. With 1, 2 and 3 the number of parts is 0.
+A reason is 0 for an outline that remains, 1 for `M`, 2 for one that has no edge and so no area, 3 for one with edges whose parts were not found. With 1, 2 and 3 the number of parts is 0.
 
 | Argument | | In the CoRE Stack code | We recommend |
 |---|---|---|---|
@@ -66,9 +69,13 @@ A reason is 0 for an outline that remains, 1 for `M`, 2 for one that has no edge
 - An outer ring runs against the clock and a hole with it, so S lies to the left of each edge. A ring begins with its corner of lowest latitude, and among those of the lowest longitude. The holes of a part, and the parts by their outer rings, are in the order of their first edges: by the latitude and the longitude of the first corner, and then of the second.
 - **Beside a library of shapes.** For 25,083 of these outlines, with 75,602 parts, shapely was given what this program gives, moved and scaled to whole numbers without loss. It calls each part valid, and the parts of an outline together too. 822 more had numbers too large for this. That was tested and not proved.
 - Each fraction is in lowest terms, with a number above 0 below the line. A whole number has 1 there.
-- Who stores the corners as 64-bit numbers moves those that are no such numbers. Two edges that nearly touch can then cross, and a part that is right with fractions can be one that a library calls not valid.
-- `side` can lose land: of a figure of eight it keeps one half.
-- **Beside the code.** The code repairs only an outline that is not valid. It leaves a valid one with its corners in the middle of a side, and here these go. `buffer(0)` has the points of `side`, but not always: of 25,835 made-up outlines that are not valid 5 had another area, and of 4 of these the library kept nothing. They have an outer ring without a size and a hole that runs the other way, or parts that lie on one another.
+- **Who stores the corners as 64-bit numbers** moves those that are no such numbers. Two edges that nearly touch can then cross, and a part that is right with fractions can be one that a library calls not valid. With `odd` this came for 285 of 12,808 outlines made of published ones by moving corners, and for none of the published ones.
+- `side` can lose land: of a figure of eight it keeps one half. **`odd`, which we recommend, can lose land too**: what is run round twice is out. A square run round twice has reason 2. So look at each shape for which `same` of the rule of the shapes is false.
+- **Beside the code.** The code repairs only an outline that is not valid. It leaves a valid one with its corners in the middle of a side, and here these go. In four more ways its answer is another one:
+  - *`buffer(0)` where a side passes a corner by a hair.* It has the points of `side` nearly always, but in two single rings of a review ([hair_crossings.json](../../experiments/coverage/reviews/repaired_outlines_4/hair_crossings.json)) its area is 0.9% too large and 0.19% too small. Of 25,835 made-up outlines that are not valid 5 had another area, and of 4 of these the library kept nothing: they have an outer ring without a size and a hole that runs the other way, or parts that lie on one another.
+  - *`make_valid` where a stretch is run twice.* `odd` has another area there for 1,191 of 1,654 outlines, by up to 97%. The square that is run round twice stays whole in the library.
+  - *Lines beside the polygons.* `make_valid` gives them for 3,091 of 8,786 outlines, and `computing/surface_water_bodies/clip_swb_local.py:35` cuts with what it gives. Here there are polygons only.
+  - *Layers of lines.* The same repair functions run on canals, drainage and rivers. This answer is for areas and says nothing of lines.
 - An outline with reason 0 or 3 has a point inside that is on none of its sides (`point_inside`, in Lean). All points near it are inside too, as only a side parts the points that are in from the rest, so reason 0 or 3 means that there is area. That last step is by reading. An outline with reason 2 has none (`without_edges_nothing_is_inside`).
 - A single ring of 10,000,000 corners is within the limits of the rule, and the program does not answer it with a stack of 1 GB: it ends with 3, as the stack is full. One corner 3,000,000 times is answered. No question is refused for this.
 - One outline out of the range refuses the whole question.
@@ -102,7 +109,10 @@ The second statement says by places where each number of the answer stands, and 
 | `the_parts_are_the_outline` | a point is in the outline when it is in one of the parts, and only then |
 | `there_is_a_part`, `nothing_is_empty`, `no_ring_is_empty` | with reason 0 there is a part, each part has an outer ring, and each ring an edge |
 | `lowest_corner_first`, `holes_in_order`, `parts_in_order` | where a ring begins, and the order |
-| `reason_of_an_outline` | 1 for `M`, 2 without an edge, 0 or 3 else, and 3 exactly when the check does not pass |
+| `reason_of_an_outline` | 1 exactly for `M`, 2 exactly without an edge, else 0 or 3 |
+| `reason_3_when_nothing_is_found` | 3 exactly when what the walk finds does not pass the check. Each word of the check has its equation, and of the walk nothing is said |
+| `a_square_gets_its_polygon`, `a_triangle_gets_its_hole` | the whole reply for two outlines, with reason 0: a square with each `fill`, and with `odd` a triangle out of which another one is cut |
+| `corners_in_lowest_terms` | no whole number above 1 divides both numbers of a fraction of the reply, and the one below the line is above 0 |
 | `parts_are_there`, `no_other_parts`, `values_of_a_corner` | where the counts and the 4 numbers of each corner stand |
 
 **The edges, for a reader.** The words of these laws are in [edge_plain.ml](edge_plain.ml). They speak of the numbers of the corners alone, not of the way in which the edges are found.
@@ -128,7 +138,7 @@ The second statement says by places where each number of the answer stands, and 
 | `corner_by_corner`, `ring_by_ring`, `part_by_part` | the x of the shape is the longitude and the y the latitude, and the first ring of a part is its first |
 | `which_ways`, `how_large`, `how_far` | the limits as numbers: 0, 1 and 2; 1,000,000 and 100,000,000; 180 and 60 degrees |
 | `hole_with_odd`, `hole_with_round`, `hole_with_side` | what a hole does in each way, and which direction a ring without an area has |
-| `met_questions`, `met_inside`, `met_edges`, `met_corner`, `met_neighbours`, `met_off` | what the laws ask for exists, for each `fill`: a question that is not refused, with each number of outlines that the rule allows; an outline with a point inside; two edges that meet; a point at which exactly one edge ends and one begins, as condition 4 has it; two neighbours; and a question with the answer 13 |
+| `met_questions`, `met_inside`, `met_edges`, `met_corner`, `met_neighbours`, `met_off`, `met_parts` | what the laws ask for exists, for each `fill`: a question that is not refused, with each number of outlines that the rule allows; an outline with a point inside; two edges that meet; a point at which exactly one edge ends and one begins, as condition 4 has it; two neighbours; a question with the answer 13; and one whose first outline has reason 0 |
 
 **How the parts are found.** Around each corner the edges are sorted by their direction. An edge that comes in is followed by the one that goes out next to it, with points of S between the two, and where a corner is met again the loop since then is a ring of its own ([part_walk.ml](part_walk.ml)). **Nothing is proved of this walk but that it ends.** [part_spec.ml](part_spec.ml) puts the check together, and the laws are about what passes it:
 
@@ -139,7 +149,7 @@ The second statement says by places where each number of the answer stands, and 
 | [part_laws.ml](part_laws.ml), [once_laws.ml](once_laws.ml), [given_laws.ml](given_laws.ml) | the edges are compared with the list of all edges: condition 5; and what passes, said of the corners that are given |
 | [sum_laws.ml](sum_laws.ml), [first_laws.ml](first_laws.ml), [reply_laws.ml](reply_laws.ml) | the points of all parts together, the order, and all of it about the numbers of a reply |
 
-**How the edges are found.** The outline is cut at each height at which a side begins, ends or crosses another ([border_spec.ml](border_spec.ml)). Between two of them no side crosses another, and the places where S begins or ends are walls. At a height the walls from below and from above meet: a wall goes on, or it ends or begins, with level edges between. All that is said of the edges is said by counts at one point ([count_laws.ml](count_laws.ml)): the turns, the ends less the beginnings, the edges that have the point, those that end there, and those of one direction. The laws about the shape and the refusals are in [kept_laws.ml](kept_laws.ml), [refused_laws.ml](refused_laws.ml) and [written_laws.ml](written_laws.ml), and [square_laws.ml](square_laws.ml) works out the edges of one square for `met_corner`. Each count is added up from height to height ([border_laws.ml](border_laws.ml)), and [arrow_laws.ml](arrow_laws.ml) shows that it is the count of the edges with their fractions.
+**How the edges are found.** The outline is cut at each height at which a side begins, ends or crosses another ([border_spec.ml](border_spec.ml)). Between two of them no side crosses another, and the places where S begins or ends are walls. At a height the walls from below and from above meet: a wall goes on, or it ends or begins, with level edges between. All that is said of the edges is said by counts at one point ([count_laws.ml](count_laws.ml)): the turns, the ends less the beginnings, the edges that have the point, those that end there, and those of one direction. The laws about the shape and the refusals are in [kept_laws.ml](kept_laws.ml), [refused_laws.ml](refused_laws.ml) and [written_laws.ml](written_laws.ml), and [square_laws.ml](square_laws.ml) works out the edges of one square for `met_corner`. [reason_laws.ml](reason_laws.ml) has the laws about the reasons 2 and 3, and [worked_laws.ml](worked_laws.ml) the two outlines that get their polygons. The 74 steps of these are in [worked_parts.ml](worked_parts.ml). [worked_out.py](worked_out.py) has written them, and has to write them anew when a definition changes that they name. The proof does not rest on it. Each count is added up from height to height ([border_laws.ml](border_laws.ml)), and [arrow_laws.ml](arrow_laws.ml) shows that it is the count of the edges with their fractions.
 
 ## One list only
 
@@ -175,7 +185,7 @@ Lean asks less of a list than Vox proves: condition 1 only at the points on no e
 
 ## Words and holes
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each word of the format, of the second statement, of the nine conditions and of the laws for a reader, 197 in all, and `marks.py` holds each against the text of its definition, sign by sign.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each word of the format, of the second statement, of the nine conditions and of the laws for a reader, among them those of the check, 289 in all, and `marks.py` holds each against the text of its definition, sign by sign.
 
 | Kind of hole | What is done | What is left |
 |---|---|---|
@@ -192,8 +202,8 @@ Lean asks less of a list than Vox proves: condition 1 only at the points on no e
 - In one proof, that the program gives the only list that meets the four conditions: the two halves are above.
 - That each corner of the answer is a corner of the outline or a crossing of two of its sides. The rule says that this follows from the conditions.
 - Anything about points whose coordinates are no fractions.
-- That the walk finds parts that pass the check for every outline, so that reason 3 never comes.
-- That the inside of a part hangs together, and that no other parts meet the conditions: see above.
+- That every outline gets its polygons. That the walk finds parts that pass the check is proved for two outlines, tested for many, and argued on paper for all.
+- That the inside of a part hangs together, and that no other parts meet the conditions: argued on paper, see above.
 - That the 9 conditions are what a library calls valid. That was tested.
 - Anything about the code of the CoRE Stack. It works with 64-bit numbers, and here all numbers are whole numbers or fractions of any size, so its corners can be others where sides cross.
 - That the area of the parts is the area of S by [native/overlaps](../overlaps/README.md).
@@ -215,17 +225,17 @@ On an arm64 Mac with 24 GB, one question in a file:
 | all its 114 watersheds, 56,876 corners | 7 s | |
 | its 2,676 water bodies, 90,985 corners | 10 s | |
 | its water body that is not valid, 97 corners | 0.01 s | |
-| a ragged ring of 10,000 corners | 6.6 s | 0.2 GB |
-| a staircase of 10,000 corners; of 40,002 | 1.5 s; 6.4 s | |
+| a ragged ring of 10,000 corners; one that is more jagged | 6.7 s; 42 s | 0.2 GB |
+| a staircase of 10,000 corners; of 40,002 | 1.5 s; 6.1 s | |
 | a comb of 1,000 corners, all of whose edges cross the same strip | 2.6 s | |
-| 5,000 parts; 20,002 | 4.8 s; 54 s | 0.2 GB for the second |
-| 5,000 holes; 20,002 | 5.2 s; 52 s | 0.2 GB for the second |
-| 1,000 squares, each inside the one before | 28 s | |
-| a ring of 300 corners by chance | 21 s | |
+| 5,000 parts; 20,002 | 3.1 s; 23 s | 0.2 GB for the second |
+| 5,000 holes; 20,002 | 3.4 s; 25 s | 0.2 GB for the second |
+| 1,000 squares, each inside the one before | 27 s | |
+| a ring of 300 corners by chance | 20 to 35 s | |
 | 1,000,000 outlines, most of them `M` | 1.3 s | 0.4 GB |
 | 100,000 outlines, a square each | 10.7 s | 0.4 GB |
 
-The time grows faster than the size: four times as many parts took eleven times as long. A star of 400 sides that all but go through one point was stopped after 100 s: each of its sides crosses most of the others. The limit of 100,000,000 parts, rings and corners was not reached: only the proof speaks of it.
+The time grows faster than the size: four times as many parts took seven times as long. A star of 400 sides that all but go through one point was stopped after 100 s: each of its sides crosses most of the others. The limit of 100,000,000 parts, rings and corners was not reached: only the proof speaks of it.
 
 ## Tested
 
@@ -236,25 +246,26 @@ These show no more than what was asked. What is proved stands above.
 - `effects.py`: each number of 24 questions is changed alone. Each has an effect on an answer but the first word and the counts.
 - `against_reference.py` compares each reply with programs in [reference/repaired_outlines](../../reference/repaired_outlines) that were written from the words of the rule alone, by two other authors. The whole reply has to be that of `parts.py`, which finds the parts in another way, from the cells of S that hang together. Its parts also have to meet conditions 5 to 9 and the order by `check_parts.py`, and have the points of S. 10,000 outlines that are hard to part were asked, each with all three `fill` (seeds 11, 21, 31, 41 and 51), and for the seeds 11 and 21 also 1,000 questions of `made_up.py` and its 7 large ones. None differs. Those with more than 120 edges, 50, were not asked of `check_parts.py`. The build asks 400 outlines, each with all three `fill`, and 100 questions, and holds the other programs by their checksums.
 - `runner_test.py` and `long_lines.py`: files, exit codes, bytes, and long lists, among them 20,002 parts, 20,002 holes and 40,002 corners in which the first is another one. Each wait has a limit.
-- `breaks.py`: 412 deliberate mistakes. Each is refused, and the reason is said. The three with another compiler, solver or interpreter need the known ones, so they are not run with `OTHER_VOX`. 4 harmless changes are accepted.
+- `breaks.py`: 425 deliberate mistakes. Each is refused, and the reason is said. The three with another compiler, solver or interpreter need the known ones, so they are not run with `OTHER_VOX`. 4 harmless changes are accepted.
 
 | Kind | | |
 |---|---|---|
 | in the definition | 66 | among them the square without its level edges, straight corners that are left in, and a first corner that is given twice |
 | in the check of the parts | 30 | each lets more through, such as an empty ring, and a proof has to fail |
 | in the walk | 4 | all proofs hold, as nothing is proved of it, and the check has to refuse what it finds: with the farthest turn at a corner the examples 6.11 and 6.12 get reason 3 |
+| in the walk, for the two outlines that are worked out | 4 | such as a walk that finds nothing. All other proofs hold, and [worked_parts.ml](worked_parts.ml) has to fail |
 | in the quicker code | 2 | |
 | a weaker second statement | 17 | |
 | in the words of the four conditions | 21 | |
 | in both statements alike | 51 | |
-| in the words of the laws too, [everywhere.py](everywhere.py) | 35 | |
+| in the words of the laws too, [everywhere.py](everywhere.py) | 39 | |
 | in `model.py`; in `run.ml` | 43; 6 | an answer by hand has to find each, or `runner_test.py` |
 | for the comparison with the other programs | 3 | one in our walk and two in `parts.py`, and `against_reference.py` has to find each |
-| in what build.sh relies on | 84 | |
+| in what build.sh relies on | 89 | |
 | in what Lean checks | 50 | |
 
 - Of the 51 that are made alike, 22 are changes with which all proofs of the first version held. A reviewer found them, for example an answer from only the last 10,001 parts. With 3 more of that kind they have to fail in one of the laws for a reader, not in the equations alone. Four of the 25 need more things than any test asks, such as a limit of 10,000,000, and are refused by the proofs alone.
-- 23 of the 35 of `everywhere.py` are of a second reviewer. The proofs of the files are changed with them and fit, and `contract.ml` takes each. `readers.ml` or `whole.ml` has to refuse each with a counterexample, in the law that is named there. 6 of the others make the law of one of the conditions 5 to 9 say less.
+- 23 of the 39 of `everywhere.py` are of a second reviewer, and 3 of a third one: a program that gives reason 3 to each outline, to each with a hole, or to each without an edge. The proofs of the files are changed with them and fit, and `contract.ml` takes each. `readers.ml` or `whole.ml` has to refuse each with a counterexample, in the law that is named there. 6 more make the law of one of the conditions 5 to 9 say less.
 - `lean/mistakes.py`, which `breaks.py` runs too, has the 50 for Lean: 19 in the words of Vox, 12 in the statements, 10 ways around a proof, 2 that `Look.lean` has to find alone, and 7 that the translator has to stop at. **Many of the 19 are refused because a step of a proof stops fitting.** That does not show that the statement is false with them.
 
 ## Reused
