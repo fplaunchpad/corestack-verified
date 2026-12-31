@@ -94,7 +94,8 @@ for i in '''aet-random-forest'''.split(): where[i] = ('proved', 'image_places')
 for i in '''cropping-frequency-nearest-centroid'''.split(): where[i] = ('proved', 'image_chains_2')
 for i in '''monthly-composite-mean'''.split(): where[i] = ('proved', 'image_places')
 for i in '''invalid-geometry-repair'''.split(): where[i] = ('proved', 'repaired_outlines')
-PARTLY = {149, 296}    # joins.csv and counted.csv say what each lacks
+for i in '''osm-buffer-and-top-waterbodies'''.split(): where[i] = ('proved', 'outline_figures')
+PARTLY = {149}    # joins.csv and counted.csv say what each lacks
 known = {e['id'] for e in entries}
 joins = {int(r['number']) for r in csv.DictReader(open(pathlib.Path(__file__).with_name('joins.csv'))) if r['verdict'] == 'partly'} - {11}
 assert not set(where) - known, set(where) - known
