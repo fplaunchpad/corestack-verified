@@ -50,13 +50,13 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 4fe2994653661ac83006e34e95366f7ea1b8a790521cba554c4fdde6c1e26890 raster_gaps/marks.py
 57d4b287905940bdbc08ab21f6955fa93be64331455eb3b7675c6b8689700652 raster_gaps/model.py
 e094e3ba2c71faf6f677e42684516d857b8837999dba7ba2080376647ba43ebf raster_gaps/examples.py
 85ab412db5d08b32615a7f007e017ff2caac34a5471a991d675049426e68d138 raster_gaps/effects.py
 485fbf836a0cc22cc85fa2f22da067f23de5f9d8db82de491b8389c69aa905e5 raster_gaps/runner_test.py
-517b452199392dbc348ff46d30de06add62d3ab6440133bfc1064a5e1d93af28 raster_gaps/breaks.py
+93cc40ba5bc4cbd9dfdfe0922db2731c5bb3df6ec14b81db72268c5cf46fe5a7 raster_gaps/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -713,7 +713,8 @@ cp raster_gaps/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml p
 told="Question_spec.reply"
 "$python" -I -B $native/raster_gaps/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml root_plain.ml rule_plain.ml json_plain.ml -- text_spec.ml text_laws.ml token_spec.ml json_spec.ml token_laws.ml json_laws.ml member_laws.ml line_laws.ml heart_laws.ml -- $told
 # said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/raster_gaps/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
+# json_program.ml is among the files with statements, as run.ml asks `Json_program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/raster_gaps/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml json_program.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml json_program.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Only what stands in front of plain in order.txt is linked: the definition, the code, and what their proofs name.
 cmx=($(for m in $files; do [ "$m" = watershed_texts/plain ] && break; echo "${m##*/}.cmx"; done))

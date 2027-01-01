@@ -76,7 +76,7 @@ The calendar, the choice of the pixels and their weights are inputs. On Earth En
 
 ## Proved
 
-**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. All proved code is total: it ends and raises nothing, as long as there is memory and stack. All numbers are of any size, so there is no bound to prove for the sums.
+**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. All proved code is total: it ends and raises nothing, as long as there is memory and stack. All numbers are of any size, so there is no bound to prove for the sums. What ties the program that runs to this is the type of `Program.next`, which [run.ml](run.ml) asks for one line after the other and which `said.txt` has in full: the lines from a place on are the one that it gives and then those from the later place on, which is further on in the input, and it ends only where no line is left. `Program.first` is the start of the input. The loop in `run.ml` that asks it and writes each line is read and tested, and not proved.
 
 **The format** (`written_is_read`, `read_is_written`). A question is read from a line exactly when the line is the one that is written for it. So no line has two questions.
 
@@ -149,7 +149,7 @@ An order is given by places: each thing is put at its place among the later ones
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 291 words of the format, the second statement and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
-**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 27 types that they reach, the names of the 227 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. One word has no equation and stands there with its definition: `code_of`, which is a step on trust. After a wanted change the new text is `native/build/image_scores/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 26 types that they reach, all types and laws of `program.ml`, the names of the 227 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. One word has no equation and stands there with its definition: `code_of`, which is a step on trust. After a wanted change the new text is `native/build/image_scores/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -164,7 +164,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of 804 words of twelve questions alone. Each place of a line leads to another answer in one of them, but for a day outside all windows.
 - `long_lines.py`: 37 runs with lines as long as the rule allows, or longer by one, see below.
 - `runner_test.py`: 429 runs. Each of the 256 bytes at four places of a line, files, pipes, names, signals, a full disk, a full stack, each number of four questions with a power of two added, and 130,000,000 lines.
-- `breaks.py` plants 258 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
+- `breaks.py` plants 262 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found. 3 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -172,7 +172,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the second statement, which then says less | 25 | a law |
 | in both alike, or in the format, which both share | 53 | `words.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
-| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| in the statements, or in a type or a word of them, so that they say less or could | 19 | `marks.py` or `said.py`. All proofs hold |
 | steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 37 | `build.sh` |
 
   A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Four of these are among the 53, and an example finds each: a half of the condition that goes down, a spread over n in place of n - 1 for two years, a mean that is rounded before the scale, and, with `flat` = `zero`, a cell without rain in all past years that is left out of the flat weight. The second review found the last two, and that their proofs can be mended. It found three more that one law alone refuses. They have an example too: a spread over n for each cell and a score for a dry cell with `flat` = `none` (`one_cell`), and an `always` that needs an image (`none_behind`).

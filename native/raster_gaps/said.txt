@@ -1,4 +1,4 @@
-The types that the statements reach, 17.
+The types that the statements reach, 16.
 
 In Gaps_spec: type asked = {
   low : Bigint.t;
@@ -9,7 +9,6 @@ In Gaps_spec: type asked = {
   wide : Bigint.t;
   high : Bigint.t;
 }
-In Json_program: type place = { from : int; }
 In Json_spec: type got_member = { member : member; behind : Token_spec.token list; }
 In Json_spec: type got_rows = {
   rows : Bigint.t option list list;
@@ -609,6 +608,60 @@ val for_lean :
                     ((Rule_plain.nearest l i j q) === (Bigint.of_int 0))))))}
   @@ total
 
+All laws of json_program.ml.
+
+module View = Vox_string_view
+val ended_on :
+  (m : Token_spec.mode) ->
+  (pile : Token_spec.token list) ->
+  (l : Token_spec.token list) @ ghost ->
+  {o : Token_spec.token list
+    | (Json_spec.onto o l) === (Json_spec.onto pile (Token_spec.ended m l))}
+  @@ total
+val read :
+  (s : string) ->
+  (i : {i : int | 0 <= i}) ->
+  (e : {e : int | (i <= e) && (e <= (Iarray.length (View.contents s)))}) ->
+  (m : Token_spec.mode) ->
+  (pile : Token_spec.token list) ->
+  {o : Token_spec.token list
+    | o ===
+        (Json_spec.onto pile
+           (Token_spec.tokens_from m (Text_spec.chars (View.contents s) i e)))}
+  @@ total
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Token_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | let b = View.contents s in
+      match r with
+      | Done ->
+          (Json_spec.line_answers (Text_spec.lines_from b p.from)) === []
+      | Line (t, later) ->
+          ((Json_spec.line_answers (Text_spec.lines_from b p.from)) === (t ::
+             (Json_spec.line_answers (Text_spec.lines_from b later.from))))
+            && ((is_place b later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 19.
 
 Bigint.( * )
@@ -635,6 +688,7 @@ Checksums.
 
 the types of contract.ml: 3216151a71f11b971a1750293936bf4ec802ee7ce5a9fe44480a3917f43c9660
 the types of premises.ml: ed3bdf202cb92e8c9d990433f96188b212c3354874e133d03a31d5349505eec9
+the types of json_program.ml: 7365bb42fae5c4cea70c7efd9c8d25f07d69ec8c5ec365a8c316968bddcfaccd
 the types of words.ml: c1950adeb83345034745a802927b46da3bd12c1a2cd279c47df930da160df1d6
 the types of letters.ml: 5e1bc6da1cee514cf817a729a04643e267060f2b42e2b3c0a8090ff3850d71f0
 the definitions of the words: ccf78c1c7241a04669c5b5536f250e8438e880d45bbace291deebaafe09785f2

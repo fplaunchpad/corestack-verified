@@ -70,7 +70,7 @@ run_sum=$(shasum -a 256 village_indicators/run.ml)
 # marks.py and said.py could end without an error and look at nothing. These are the checksums of the texts that were read.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "${file##*/} is another one: $sum"; exit 1; }; done <<END
 4ba568a110f490d85d1773602d9a93d52a5da8d30b30aa0da705951c83216ac1 village_indicators/marks.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_indicators/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
@@ -858,7 +858,8 @@ cp village_indicators/run.ml $out/; cd $out; written="contract.ml words.ml lette
 # second statement has its equation above, and so has each of the laws on missing values.
 "$python" -I -B $native/village_indicators/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml cell_spec.ml rule_spec.ml question_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml heart_laws.ml -- -- program.ml
 # said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/village_indicators/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
+# program.ml is among the files with statements, as run.ml asks `Program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/village_indicators/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml program.ml -- words.ml letters.ml -- -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml program.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.

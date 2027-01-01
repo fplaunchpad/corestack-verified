@@ -59,7 +59,7 @@ The published table of 13 figures and 8 patterns stands in [examples.py](example
 
 ## Proved
 
-**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. All proved code is total. Numbers are of any size.
+**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. All proved code is total. Numbers are of any size. What ties the program that runs to this is the type of `Program.next`, which [run.ml](run.ml) asks for one line after the other and which `said.txt` has in full: the lines from a place on are the one that it gives and then those from the later place on, which is further on in the input, and it ends only where no line is left. `Program.first` is the start of the input. The loop in `run.ml` that asks it and writes each line is read and tested, and not proved.
 
 **One answer only** (`no_other`, `no_other_values`). Two answers that are right for a line are equal, those that refuse too.
 
@@ -116,7 +116,9 @@ And for lists of any length, with one more thing put in at any place:
 - The patterns that hold, that are unknown and that fail are together those that count (`counted_together`), and with `fails` none is unknown.
 - With `unrated` = `blank` a class with the code 4 gives the figure of a blank name, and `Not Accessed` has this code (`unrated_is_blank`, `not_accessed_is`).
 
-**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 487 words, and `marks.py` holds each against the text of its definition. The statements of the contract use seven names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on what no line says; `code_of`, held by the two laws on names; `engine_of`, held by `read_is_line` and `written_as_read`; `engine_figures`, held by the laws on figures; and `figure_of`, of which `unrated_is_blank` says only that two names give the same.
+**What the words mean.** `words.ml` and `letters.ml` have an equation for each of 579 words, and `marks.py` holds each against the text of its definition. The statements of the contract use six names of the definition without an equation: `reply`, held by `right_values` and `each_beginning`; `amount_of` and `list_at`, held by the laws on what no line says; `code_of`, held by the two laws on names; `engine_of`, held by `read_is_line` and `written_as_read`; and `engine_figures`, held by the laws on figures.
+
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 35 types that they reach, all types and laws of `program.ml`, the names of the 490 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. The six words with a star are an exception, those just named: their definitions are neither in it nor in its checksums. One word has no equation and no star and stands there with its definition: `code_of` of native/zones, the character as a number, which is a step on trust. After a wanted change the new text is `native/build/pattern_engine/said.txt`, and `said_whole.txt` beside it has in full what has a checksum only.
 
 **The laws are about something** (`premises.ml` in build.sh). For each whole number from -10^14 to 10^14 there is a line with one watershed, one figure and one pattern that is answered. There are rows of the same length for any row, and rows of any number of years. And there is a question of the shape that `written_as_read` asks for, with one watershed, one column and one name, for any lists, layers, figures and table.
 
@@ -150,7 +152,7 @@ The lists of villages are proved in native/village_texts and native/village_chai
 - `effects.py` changes each of 435 words of its questions alone. Each leads to another answer, but for those that are listed there with the reason.
 - `runner_test.py`: 53 runs from file to file, among them 100,000 watersheds and one more. native/watershed_texts tries pipes, signals and settings with the same `run.ml`.
 - `against_reference.py` compares the program with [a second one](../../reference/pattern_engine/README.md), which another author wrote from the words of the rule alone. For the seeds 1, 4, 5 and 9 and 2,000 questions of each kind 32,208 answers were compared, 15,380 of them refusals by name, and 0 differ. 592 more were left out, as this format cannot write them. `build.sh` runs 200 of each kind.
-- `breaks.py` plants 304 mistakes. 8 more changes are no mistake and are accepted.
+- `breaks.py` plants 329 mistakes. 8 more changes are no mistake and are accepted.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -159,8 +161,9 @@ The lists of villages are proved in native/village_texts and native/village_chai
 | in the second statement, which then says less | 34 | a law |
 | in both statements and the laws between them alike | 50 | a statement of the contract that is false for a question written out, a law for a reader, `words.ml`, and an answer written out |
 | the same, with the files between compiled on trust | 8 | the same without `words.ml` |
+| in the statements, or in a type or a word of them, so that they say less or could | 21 | `marks.py` or `said.py`. All proofs hold |
 | in `model.py` | 16 | `examples.py` |
-| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another compiler, solver or interpreter | 33 | `build.sh` |
+| steps on trust, false laws, laws that are not total or say less, hidden words, a changed file of another folder, emptied tests, a function without its kind, another text of the statements, another compiler, solver or interpreter | 37 | `build.sh` |
 
 For each mistake in the definition the program was also built without the laws, as if the mistake were in all statements alike. An answer that is written out in `examples.py` finds each.
 

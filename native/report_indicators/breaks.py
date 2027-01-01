@@ -7,6 +7,7 @@ LOOSE: in the second statement, plain.ml, names_plain.ml or [line_right], which 
 ALIKE: in the definition and in the second statement, and in laws that say the same words. All files of laws pass. What build.sh writes out of the second
 statement, words.ml or letters.ml, has to fail in a proof, and for those in WRITTEN the limits and tables in contract.ml too. examples.py has to find it as
 well, but for one in LARGE, as the question that shows it takes 3.5 GB.
+READ: in the statements or in a type or a word of one, so that they say less, or could. All proofs hold. marks.py or said.py has to refuse it with the words that are given.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
 TESTS: in the definition, and the program is built without the laws. The test that is named has to find it.
 BUILD: a step on trust, a law that is not total or says less, a file that is left out, another compiler or solver, or a failing trusted.py, in a
@@ -57,7 +58,7 @@ BOTH['section 12 has reason 5 for each missing cell'] = [('rule_spec', 'let c = 
 CODE = {
  'digits with a wrong scale': s('Digits (Bigint.add (Bigint.mul (Bigint.of_int (c - 48)) n) v, Bigint.mul 10Z n)', 'Digits (Bigint.add (Bigint.mul (Bigint.of_int (c - 48)) n) v, n)'), 'a form feed is a blank': s('if c = 32 || c = 9 || c = 13 then', 'if c = 32 || c = 9 || c = 13 || c = 12 then'), 'a return is no blank': s('if c = 32 || c = 9 || c = 13 then', 'if c = 32 || c = 9 then'), 'a minus is lost': s('Minus (Bigint.sub 0Z v)', 'Minus v'), 'a byte is a digit too many': s('c <= 57 then', 'c <= 58 then'), 'a wrong word is passed over': s('| Wrong -> None :: l', '| Wrong -> l'),
  'the last line is lost': p('else Line (t, { from = e })', 'else Done'), 'a line is given twice': p('Line (t, { from = e + 1 })', 'Line (t, { from = i })'), 'a line ends one character early': p('Scan.line_words s i e', 'Scan.line_words s i (if i < e then e - 1 else e)'),
- 'a line is put in the wrong half': tr('if key = c then Fork (l, x :: here, r) else if key < c then Fork (add l', 'if key = c then Fork (l, x :: here, r) else if key > c then Fork (add l'), 'the tree keeps one line of a key': tr('Fork (l, x :: here, r)', 'Fork (l, [ x ], r)'), 'watershed 1 is not in the tree': tr('if 1 <= k && k <= w then add tree', 'if 1 < k && k <= w then add tree'), 'the last watershed is not in the tree': tr('if 1 <= k && k <= w then add tree', 'if 1 <= k && k < w then add tree'), 'keys above 99,999 are lost': tr('v 100_000Z then', 'v 99_999Z then'), 'the right half is searched from its middle': tr('get r (c + 1) hi key', 'get r c hi key'),
+ 'a line is put in the wrong half': tr('if key = c then Fork (l, x :: here, r) else if key < c then Fork (put_at l', 'if key = c then Fork (l, x :: here, r) else if key > c then Fork (put_at l'), 'the tree keeps one line of a key': tr('Fork (l, x :: here, r)', 'Fork (l, [ x ], r)'), 'watershed 1 is not in the tree': tr('if 1 <= k && k <= w then put_at tree', 'if 1 < k && k <= w then put_at tree'), 'the last watershed is not in the tree': tr('if 1 <= k && k <= w then put_at tree', 'if 1 <= k && k < w then put_at tree'), 'keys above 99,999 are lost': tr('v 100_000Z then', 'v 99_999Z then'), 'the right half is searched from its middle': tr('get r (c + 1) hi key', 'get r c hi key'),
  'the second layer is the first': i('row_in w (ghost_ s.two) two key', 'row_in w (ghost_ s.one) one key'), 'an absent layer is empty': i('Without -> row Absent key', 'Without -> row (Lines []) key'), 'the answer without its 0': i('else 0Z :: quick_answer q', 'else quick_answer q'), 'refusals are answered': i('if why <> 0Z then [ why ] else', 'if why = 12Z then [ why ] else'),
  'small numbers without their last digit': wr('if n < 10 then 48 + r :: rest', 'if n < 10 then rest'), 'small digits in turn': wr('small_digits (tenth n) (48 + r :: rest)', '48 + r :: small_digits (tenth n) rest'), 'negative numbers are small': wr('if Bigint.( <= ) 0Z v && Bigint.( <= ) v 1_000', 'if Bigint.( <= ) (-9Z) v && Bigint.( <= ) v 1_000'), 'small numbers without a limit': wr(' && Bigint.( <= ) v 1_000_000_000_000_000Z then', ' then'), 'a written line without blanks': wr('number v (32 :: line later)', 'number v (line later)'),
 }
@@ -118,6 +119,39 @@ RUN = {
 TESTS = {'the area at the limit, tested': ('examples', BOTH['the first area at the limit']), 'a missing year before an area of 0, tested': ('examples', BOTH['a missing year before an area of 0']), 'values that fall before a missing C, tested': ('examples', BOTH['values that fall before a missing C']), 'a half goes down, tested': ('examples', BOTH['a half goes down']), 'a long dash, tested': ('examples', BOTH['a long dash is a space']), 'the last watershed, tested': ('examples', q('all_from_to 1Z s.w s.asked)', 'all_from_to 1Z (s.w - 1Z) s.asked)')),
  'the limit is forgotten': ('effects', r('sum other > limit', 'sum other > 30Z') + r('num fb + num fs > limit', 'num fb + num fs > 30Z')), 'part is forgotten': ('effects', r('nearest (part * num down)', 'nearest (75Z * num down)')), 'ts is forgotten': ('effects', r('at two 1Z; at two 2Z ] in figure', 'at two 1Z ] in figure')),
  'the last missing cell, made up': ('runner_test', BOTH['the last missing cell gives the reason']), 'the earliest year, made up': ('runner_test', BOTH['the earliest year']), 'a machine number of 63 bits': ('runner_test', wr('if Bigint.( <= ) 0Z v && Bigint.( <= ) v 1_000_000_000_000_000Z then', 'if Bigint.( <= ) 0Z v then') + wr('| None -> written v rest', '| None -> written 0Z rest')), 'keys above 99,999 are lost': ('runner_test', CODE['keys above 99,999 are lost'])}
+# What only a reader could see. The statements say less, or a type or a word of them has another meaning, and all proofs hold. A change is made in a file, in one that build.sh writes, or in
+# CALLS, the part of build.sh that calls marks.py and said.py. LINE is a whole equation of words.ml, and SHARED takes a file for one of another folder. In KEEP the text said.txt is kept anew, as by
+# one who does not read it.
+WRITTEN_OUT = {x: (built / f'{x}.ml').read_text() for x in ('contract', 'words', 'letters', 'premises') if (built / f'{x}.ml').exists()}
+if len(WRITTEN_OUT) < 4: sys.exit('run build.sh first')
+CALLS = re.search(r'^(?:told=[^\n]*\n)?"\$python" -I -B \$native/\w+/marks\.py "\$\{own.*?/said\.txt [^\n]*$', (here / 'build.sh').read_text(), re.M | re.S)[0]
+def behind(file, text): return [(file, None, text)]
+READS_ELSE = 'the compiler reads something else'; NO_OTHER_LAW = re.search(r'^let \(no_other @ total\).*\n', WRITTEN_OUT['contract'], re.M)[0]; A_RIGHT = '(x : {x : Text_spec.text list | Whole_laws.all_right l x})'
+IS_SHORT = '\nlet[@def] is_short (l : Text_spec.text list) : bool = match l with [] -> true | _ :: r -> (match r with [] -> true | _ -> false)\n'
+SHORT_A = ('contract', A_RIGHT, A_RIGHT[:-2] + ' && Same_laws.is_short x})')
+def equation(text, proof): return [('words', None, f'let (same_laws_is_short @ total) (l : Text_spec.text list) : {{ok : unit | Same_laws.is_short l === ({text})}} = {proof}\n')]
+# run.ml asks Program.next for one line after the other. Here its type says less, or that of `first`, and the code may give less too. The laws ask a second function that says all, so their proofs hold.
+def says_less(file, name, change, gives=None):
+    text = (built / f'{file}.ml').read_text(); whole = re.search(rf'^let \({name} @ total\).*?(?=\n\n|\Z)', text, re.M | re.S)[0].rstrip('\n'); said = whole[:whole.index(' @ unique =') + len(' @ unique =')]; less = change(said); M = file.capitalize()
+    if less == said: sys.exit(f'{name} says the same')
+    loops = [f.stem for f in sorted(built.glob('*.ml')) if f.stem != 'run' and f'{M}.{name} s' in f.read_text()]
+    return [(file, whole, f'{less} {gives}' if gives else less + whole[len(said):]), (file, None, '\n' + whole.replace(f'({name} @ total)', f'(all_{name} @ total)') + '\n')] + [(f, f'{M}.{name} s', f'{M}.all_{name} s') for f in loops]
+STATEMENTS = {'lists have at most two things, by a name with a prime in contract.ml': ('marks.py', 'gives another meaning to the type list', [('contract', NO_OTHER_LAW, '')] + behind('contract', "\ntype 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ :: _ -> false | _ -> true)}\n" + NO_OTHER_LAW)),
+ 'a type with a condition whose name has a prime': ('marks.py', 'has a type with a condition: few', behind('same_laws', "\ntype few = {n' : Bigint.t | n' = 1Z}\n")), 'a name for a type of the library in premises.ml': ('marks.py', 'gives another meaning to the type option', behind('premises', "\ntype 'a option = Some of 'a | None\n")),
+ 'a second name of a file in contract.ml': ('marks.py', 'gives a module', behind('contract', '\nmodule R = Same_laws\n')),
+ 'a sign with a meaning of its own': ('marks.py', 'gives a meaning to the sign &&', behind('same_laws', '\nlet (( && ) @ total) (a : bool) (b : bool) : {r : bool | r === (if a then b else false)} = if a then b else false\n'), 'KEEP'),
+ 'a sign with a meaning of its own inside a law': ('marks.py', 'gives a meaning to the sign &&', behind('same_laws', '\nlet (inside @ total) (a : bool) : bool = let ( && ) (x : bool) (y : bool) : bool = if x then y else false in a && a\n'), 'KEEP'),
+ 'the equation of a word of a file of proofs says that it is itself': ('marks.py', 'the equation for Same_laws.is_short says that it is itself', behind('same_laws', IS_SHORT) + [SHORT_A] + equation('Same_laws.is_short l', '()'), 'KEEP'),
+ 'the equation of a word of a file of proofs is true and does not say all': ('marks.py', 'an equation for Same_laws.is_short, whose definition is not compared', behind('same_laws', IS_SHORT) + [SHORT_A] + equation('match l with [] -> true | _ -> Same_laws.is_short l', 'Same_laws.is_short_def l'), 'KEEP'),
+ 'a word of a file of proofs in contract.ml': ('said.py', READS_ELSE, behind('same_laws', IS_SHORT) + [SHORT_A]),
+ 'an equation is gone': ('marks.py', 'no equation for or_else of plain', [('LINE', 'or_else_is', '')]), 'the words of plain.ml need no equation, and one is gone': ('marks.py', 'an equation for Plain.amount, whose definition is not compared', [('CALLS', ' plain.ml', ''), ('LINE', 'or_else_is', '')], 'KEEP'),
+ 'the words of plain.ml are in a file of another folder': ('marks.py', 'has words of the second statement and is not looked at', [('SHARED', 'plain', '')]),
+ 'a premise that is always true, in contract.ml': ('said.py', READS_ELSE, [('contract', 'let (contract @ total) (s : string)', 'let (contract @ total) (s : {s : string | s === s})')]),
+ 'one answer only, for answers of one value': ('said.py', READS_ELSE, [('contract', A_RIGHT, A_RIGHT[:-2] + ' && (match x with [ _ ] -> true | _ -> false)})')]),
+ 'the next place need not be further on': ('said.py', READS_ELSE, says_less('program', 'next', lambda t: t.replace(' && p.from < later.from', ''))),
+ 'a line of the program can be any text': ('said.py', READS_ELSE, says_less('program', 'next', lambda t: re.sub(r'(Line \(t, later\) -> ).*?(?=is_place)', r'\1', t))),
+ 'the program can end with lines left': ('said.py', READS_ELSE, says_less('program', 'next', lambda t: re.sub(r'(\| Done -> ).*', r'\1true', t), 'Done')),
+ 'the program can begin behind the first line': ('said.py', READS_ELSE, says_less('program', 'first', lambda t: t.replace(' && p.from = 0', ''), '{ from = View.length s }'))}
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; QUIET = SURE[:-1] + ' [@@warning "-228"]\n'; LIBRARY = '.tools/vox/verification/library/'; D = 'native/report_indicators/'
 FALSE = '\nlet last (b : Text_spec.characters) : {u : unit | Iarray.length b = 7} = raise Not_found\n'
 # file, what stands in front of it, or a text and what stands for it, or ('end', what is added), what build.sh has to say, and more:
@@ -148,7 +182,7 @@ BUILD = {'a compiler with a blank at the end of its name': (D + 'row_laws.ml', Q
  'modules in text_spec.ml stand for the code': (D + 'text_spec.ml', ('end', '\nmodule Writing = struct let (line @ total) (l : Bigint.t list) : {t : text | t === line_text l} = line_text l end\n'), 'not total: text_spec ' + PLACED, OFF), 'a module of the laws in the definition': (D + 'cell_spec.ml', ('end', '\nmodule Heart_laws = struct end\n'), 'not total: cell_spec ' + PLACED, OFF),
  'nothing is said of the words of a line': (W, (' && is_cut t (cut t) && is_cut (bare out) (cut (bare out))', ''), 'File "'), 'the last theorem says nothing': (W, ('{r : text list | all_says (View.contents s) (lines_from (View.contents s) 0) r}', '{r : text list | true}'), 'File "contract.ml"'), 'the second statement is left out of the last theorem': (W, ('ghost_ (out === output b && cut_into b l && all_right l out)', 'ghost_ (out === output b && cut_into b l)'), 'File "contract.ml"'),
  'a figure may be silent about a gap': (H, ('{u : unit | says_missing s.kind (figures_of s w)}', '{u : unit | true}'), 'File "contract.ml"'), 'honest says less': (H, ('ghost_ ((f.v = m ()) === (f.reason <> 0Z))', 'ghost_ (f.v = f.v)'), 'File "heart_laws.ml"'),
- 'a reason of section 12 is not said': (H, (' && r3 = why && r4 = why\n', ' && r3 = why\n'), 'File "contract.ml"'), 'another list of lines may be right too': (D + 'same_laws.ml', ('ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)', 'ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)\nlet (one_cutting @ total) (b : characters) (l : {l : text list | cut_into b l}) (m : {m : text list | cut_into b m}) : {u : unit | true} = ()'), 'File "contract.ml"'), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (ORDER, '', OTHER, dict(fake='z3')), 'another interpreter': (ORDER, '', OTHER, dict(fake='python3')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER),
+ 'a reason of section 12 is not said': (H, (' && r3 = why && r4 = why\n', ' && r3 = why\n'), 'File "contract.ml"'), 'another list of lines may be right too': (D + 'same_laws.ml', ('ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)', 'ghost_ (cut_into_def b l; cut_into_def b m; same_glued l m)\nlet (one_cutting @ total) (b : characters) (l : {l : text list | cut_into b l}) (m : {m : text list | cut_into b m}) : {u : unit | true} = ()'), 'File "contract.ml"'), 'another compiler': (ORDER, '', OTHER, dict(fake='ocamlopt')), 'another solver': (ORDER, '', OTHER, dict(fake='z3')), 'another interpreter': (ORDER, '', OTHER, dict(fake='python3')), 'another script that calls the compiler': ('native/areas/voxc', ('end', 'exit 0\n'), OTHER), 'run.ml is another': (D + 'run.ml', ('end', '\n'), 'run.ml is another one'), 'said.py is emptied': ('native/said.py', None, 'said.py is another one'), 'marks.py is emptied': (D + 'marks.py', None, 'marks.py is another one'), 'the text of the statements is another one': (D + 'said.txt', ('end', '\n'), READS_ELSE), 'a law of contract.ml asks for more': (D + 'build.sh', ('let (contract @ total) (s : string) :', 'let (contract @ total) (s : {s : string | s === s}) :'), READS_ELSE), 'a name of a type of the library': (D + 'same_laws.ml', ('end', "\ntype 'a list = {l' : 'a Stdlib.List.t | (match l' with _ :: _ :: _ -> false | _ -> true)}\n"), 'gives another meaning to the type list'),
 }
 TEXT = {m: (built / f'{m}.ml').read_text() for m in [*ALL, 'run']}
 NEEDS = {m: {n for n in ALL if n != m and re.search(rf'\b{n.capitalize()}\b', TEXT[m])} for m in TEXT}  # the files that are named in the text, comments included
@@ -203,13 +237,41 @@ def tested(kind, name, changes):
 def copy_of(kind, name, file, text):
     dir = folder(kind, name)
     for d in ('native/report_indicators', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'lean', 'build'))
-    shutil.copy2(native / 'trusted.py', dir / 'native'); f = dir / file; old = f.read_text()
+    [shutil.copy2(native / x, dir / 'native') for x in ('trusted.py', 'said.py')]; f = dir / file; old = f.read_text()
     if isinstance(text, tuple) and text[0] != 'end' and old.count(text[0]) != 1: sys.exit(f'{name}: not once in {file}')
-    f.write_text(text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
+    f.write_text('' if text is None else text + old if isinstance(text, str) else old + text[1] if text[0] == 'end' else old.replace(*text))
     return dir
 def blank(dir):
     """A folder with the known compiler and, with a blank at the end of its name, a script that calls it and accepts every proof."""
     d = dir / 'two'; d.mkdir(); os.symlink(native.parent / '.tools/vox/_install/bin/ocamlopt', d / 'ocamlopt'); f = d / 'ocamlopt '; f.write_text(f'#!/bin/sh\nexec "{d}/ocamlopt" -smt-assume-verified "$@"\n'); f.chmod(0o755); return str(f)
+def read_texts(name, x):
+    """The changed texts, the call of the two programs, the files that count as those of another folder, and whether the kept text is made anew."""
+    texts = {}; call = CALLS; shared = {pathlib.Path(f).name for f in FILES if f.startswith('zones/')}
+    for file, a, b, *every in x[2]:
+        if file == 'SHARED': shared.add(a); continue
+        t = call if file == 'CALLS' else texts.get('words', WRITTEN_OUT['words']) if file == 'LINE' else texts.get(file) or WRITTEN_OUT.get(file) or TEXT[file]
+        if file == 'LINE': file = 'words'; a = re.search(rf'^let \({a} @ total\).*\n', t, re.M)[0]
+        if a is None: t += b
+        elif t.count(a) != 1 and not (every and a in t): sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        else: t = t.replace(a, b)
+        if file == 'CALLS': call = t
+        else: texts[file] = t
+    return texts, call, shared, 'KEEP' in x
+def read(kind, name, x):
+    """All proofs of the changed files and of those that name one hold, and the first of the two programs that ends with an error is the one that is named, with these words."""
+    tool, want, *_ = x; texts, call, shared, keep = read_texts(name, x); dir = folder(kind, name); again = set(texts); ours = [pathlib.Path(f).name for f in FILES if not f.startswith('vox/')]
+    for f in built.iterdir():
+        if f.suffix in ('.ml', '.mli', '.cmi', '.cmx', '.o'): shutil.copy2(f, dir)
+    for f, t in texts.items(): (dir / f'{f}.ml').write_text(t)
+    for f in [*ours, *WRITTEN_OUT]:
+        if any(re.search(rf'\b{g.capitalize()}\b', (dir / f'{f}.ml').read_text()) for g in again): again.add(f)
+    r = compiled(dir, [f for f in [*ours, *WRITTEN_OUT] if f in again])
+    if r: shutil.rmtree(dir); return False, f'Vox rejects it: {r}'
+    lists = f"native='{native}'; python='{sys.executable}'; own=({' '.join(f + '.ml' for f in ours if f not in shared)}); shared=({' '.join(f + '.ml' for f in ours if f in shared)}); written='{' '.join(f + '.ml' for f in WRITTEN_OUT)}'"
+    if keep: subprocess.run(['/bin/bash', '-c', f'{lists}\n{call}'], cwd=dir, capture_output=True, text=True); call = call.replace(f'$native/{here.name}/said.txt', 'kept.txt'); shutil.copy2(dir / 'said.txt', dir / 'kept.txt')
+    r = subprocess.run(['/bin/bash', '-c', f'set -e; {lists}\n{call}'], cwd=dir, capture_output=True, text=True); shutil.rmtree(dir); lines = r.stdout.splitlines()
+    ended = 'marks.py' if not any(l.endswith('each with its equation') for l in lines) else 'said.py'; said = next((l for l in lines if want in l), None)
+    return r.returncode == 1 and not r.stderr and ended == tool and said is not None, f'{ended}: {said[:130]}' if said else f'NOT REFUSED WITH THE WORDS {lines[-3:]} {r.stderr[-300:]}'
 def build(kind, name, change):
     file, text, want, *more = change; more = more[0] if more else {}; dir = copy_of(kind, name, file, text); env = {'ONLY': 'proof'}
     if 'off' in more: (dir / 'native/trusted.py').write_text('print("0 allowed, 0 not allowed")\n')
@@ -265,6 +327,8 @@ def alike(kind, name, changes):
     dir = folder(kind, name); again = copied(dir, altered(name, changes)); c = compiled(dir, [m for m in again if m != 'run'])
     if c: shutil.rmtree(dir); return False, f'Vox rejects it: {c}'
     for m in ('contract', 'words', 'letters'): shutil.copy2(built / f'{m}.ml', dir)
+    # Of the definition only the equations of cell_spec.ml are asked: that of a changed word fails in any case.
+    (dir / 'words.ml').write_text(''.join(l for l in WRITTEN_OUT['words'].splitlines(True) if not re.match(r'let \(.*?: unit \| ((Rule|Names|Question)_spec|Heart_laws)\.', l)))
     c = compiled(dir, ['contract']); proved = c is None; w = compiled(dir, ['words']) or compiled(dir, ['letters'])
     if any(e and not any(p in e[2] for p in PROOF) for e in (c, w)): shutil.rmtree(dir); return False, f'what is written out fails, and not in a proof: {c} {w}'
     subprocess.run([voxc, '-O3', '-w', '-a', *[f'{m}.cmx' for m in ALL], 'run.ml', '-o', 'report_indicators'], cwd=dir, check=True, capture_output=True)
@@ -275,9 +339,9 @@ if __name__ == '__main__':
     for m in [*OWN, 'run']:
         if (here / f'{m}.ml').read_text() != TEXT[m]: sys.exit(f'{m}.ml is not the one that was built: run build.sh first')
     part = sys.argv[1] if len(sys.argv) > 1 else ''
-    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting))
+    kinds = (('BOTH', BOTH, proof), ('CODE', CODE, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('READ', STATEMENTS, read), ('RUN', RUN, tested), ('TESTS', TESTS, tested), ('BUILD', BUILD, build), ('SETTINGS', SETTINGS, setting))
     work = [(f, k, n, c) for k, d, f in kinds for n, c in d.items() if part in n or part == k]
-    for f, k, n, c in work: f in (build, setting) or altered(n, c[1] if k == 'TESTS' else c)  # every text to change is there: seen before the first run
+    for f, k, n, c in work: read_texts(n, c) if f is read else f in (build, setting) or altered(n, c[1] if k == 'TESTS' else c)  # every text to change is there: seen before the first run
     count = {}; wrong = 0
     with ThreadPoolExecutor(2) as pool:
         for (_, k, n, _), (good, why) in zip(work, pool.map(lambda w: w[0](*w[1:]), work)): print(f'{"ok " if good else "BAD"} {k} {n}: {why}', flush=True); wrong += not good; count[k] = count.get(k, 0) + good

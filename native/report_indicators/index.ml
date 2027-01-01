@@ -13,14 +13,14 @@ let rec (row_told @ total) (key : t) (l : line list) (j : t) (n : t) : {u : unit
 [@@decreases if j < n then n - j else 0Z]
 
 type indexed = Without | Kept of tree
-let[@def] index (w : wide) (layer : layer) : indexed = match layer with Absent -> Without | Lines l -> Kept (grow w l)
-let (row_in @ total) (w : wide) (layer : layer @ ghost) (i : {i : indexed | i === index w layer}) (key : {k : t | 1Z <= k && k <= of_int w}) (n : t) : {r : cell list | r === row layer key 0Z n} =
+let[@def] index (w : {w : int | is_wide w}) (layer : layer) : indexed = match layer with Absent -> Without | Lines l -> Kept (grow w l)
+let (row_in @ total) (w : {w : int | is_wide w}) (layer : layer @ ghost) (i : {i : indexed | i === index w layer}) (key : {k : t | 1Z <= k && k <= of_int w}) (n : t) : {r : cell list | r === row layer key 0Z n} =
   ghost_ (index_def w layer; match layer with Absent -> () | Lines l -> grow_told w l key; row_told key l 0Z n);
   match i with Without -> row Absent key 0Z n | Kept tree -> row (Lines (get tree 1 w (place_of key))) key 0Z n
 
 (* {1 The answer} *)
 
-let rec (figures_quick @ total) (s : section) (w : {w : wide | of_int w = s.w}) (ys : {ys : t list | ys === numbers s.ys}) (one : {i : indexed | i === index w s.one}) (two : {i : indexed | i === index w s.two})
+let rec (figures_quick @ total) (s : section) (w : {w : {w : int | is_wide w} | of_int w = s.w}) (ys : {ys : t list | ys === numbers s.ys}) (one : {i : indexed | i === index w s.one}) (two : {i : indexed | i === index w s.two})
     (l : {l : t list | all_from_to 1Z s.w l}) : {r : t list | r === all_figures s l} =
   ghost_ (all_figures_def s l; all_from_to_def 1Z s.w l);
   match l with

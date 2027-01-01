@@ -59,7 +59,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 
 ## Proved
 
-**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. So each cell of each raster that is not refused, up to 4,000 by 4,000, has the value and the mark of the rule. All proved code is total: it ends and raises nothing, as long as there is memory and stack. Numbers are of any size.
+**The program** (`contract` in [build.sh](build.sh)). For each file it gives one line for each line, and each is right by the second statement for the line in its place. So each cell of each raster that is not refused, up to 4,000 by 4,000, has the value and the mark of the rule. All proved code is total: it ends and raises nothing, as long as there is memory and stack. Numbers are of any size. What ties the program that runs to this is the type of `Json_program.next`, which [run.ml](run.ml) asks for one line after the other and which `said.txt` has in full: the lines from a place on are the one that it gives and then those from the later place on, which is further on in the input, and it ends only where no line is left. `Json_program.first` is the start of the input. The loop in `run.ml` that asks it and writes each line is read and tested, and not proved.
 
 **The second statement** uses no word and no type of the definition of the rule:
 
@@ -94,7 +94,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 
 **What the words mean.** `words.ml` and `letters.ml` have an equation for each of 214 words of the second statement, the format and the laws, and `marks.py` holds each against the text of its definition, sign by sign.
 
-**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 17 types that they reach, the names of the 168 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Four words have no equation and stand there with their definitions: `all_cells`, `some_wide` and `is_wide`, which only `premises.ml` names, and `code_of`, which is a step on trust. After a wanted change the new text is `native/build/raster_gaps/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 16 types that they reach, all types and laws of `json_program.ml`, the names of the 168 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word with a star is an exception, the answer to a question: its definition is neither in it nor in its checksums. `right_values` and `no_other_values` say what it is. Four words have no equation and stand there with their definitions: `all_cells`, `some_wide` and `is_wide`, which only `premises.ml` names, and `code_of`, which is a step on trust. After a wanted change the new text is `native/build/raster_gaps/said.txt`, and `said_whole.txt` beside it has in full what the checksums stand for.
 
 None of this says that the rule is right, or that both statements read it right.
 
@@ -109,7 +109,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of the 35 members and cells of two questions alone. Each leads to another answer but for those that are listed.
 - `runner_test.py`: 432 runs. Files, pipes, names, signals, a full disk, a full stack, all bytes, and 25,000,000 lines.
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. Each run adds 60 questions that are made in `against_reference.py` and answered by both, with five or six cells of a quarter at one distance, as the other author has few of them. None differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
-- `breaks.py` plants 250 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
+- `breaks.py` plants 254 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -118,7 +118,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in the second statement or in the premise, which then says less | 19 | a law |
 | in both alike, or in what both share: the format and `root_plain.ml` | 47 | `words.ml` or `letters.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
-| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| in the statements, or in a type or a word of them, so that they say less or could | 19 | `marks.py` or `said.py`. All proofs hold |
 | steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 43 | `build.sh` |
 | in `root_plain.ml`, or in the statements and proofs of Lean | 23 | `lean/check.py` |
 | in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less, a condition that nothing meets | 4 | `lean/check.py`, by `lean/Said.txt` |

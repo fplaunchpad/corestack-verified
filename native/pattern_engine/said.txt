@@ -1,0 +1,1338 @@
+The types that the statements reach, 35.
+
+In Asked_plain: type stock = {
+  of_columns : Bigint.t;
+  of_names : Bigint.t;
+  of_layers : Bigint.t;
+}
+In Cell_spec: type cell = { v : Bigint.t option; why : Bigint.t; }
+In Engine_spec: type column = { years : Bigint.t; rows_ : Cell_spec.cell list list; }
+In Engine_spec: type counts = {
+  some_c : Bigint.t;
+  some_n : Bigint.t;
+  some_v : Bigint.t;
+  some_f : Bigint.t;
+  some_p : Bigint.t;
+}
+In Engine_spec: type engine = {
+  columns_ : column list;
+  names_ : Names_spec.name list list;
+  lists_ : Layers_spec.lists;
+  values_ : Layers_spec.values list;
+  wanted_ : Reduce_spec.wanted list;
+  table : Pattern_spec.pattern list;
+}
+In Engine_spec: type figures_read =
+    Figures of Reduce_spec.wanted list * Word_spec.word list
+  | No_figures
+In Engine_spec: type sizes = {
+  columns_there : Bigint.t;
+  names_there : Bigint.t;
+  values_there : Bigint.t;
+}
+In Figure_plain: type asked = {
+  w : Bigint.t;
+  unknown : Bigint.t;
+  unrated_ : Bigint.t;
+  crit_ : Bigint.t;
+  q : Engine_spec.engine;
+}
+In Grid_plain: type item = Number of Bigint.t | Figure of Bigint.t * Bigint.t * Bigint.t
+In Latest_spec: type split = Split of Word_spec.word list * Word_spec.word list | Short
+In Layers_spec: type bag = Blank | Full of Word_spec.word list
+In Layers_spec: type list_line = { watershed : Word_spec.word; bag : bag; }
+In Layers_spec: type listed = Listed of Word_spec.word list | Unlisted of Bigint.t
+In Layers_spec: type lists = No_lists | Lists of list_line list
+In Layers_spec: type value_line = { village : Word_spec.word; amount : Word_spec.word; }
+In Layers_spec: type values = No_layer | Layer of value_line list
+In Names_spec: type name = Unnamed of Word_spec.word | Text of Word_spec.word list
+In Pattern_spec: type condition = {
+  figure_ : Word_spec.word;
+  op : Word_spec.word;
+  up_ : Word_spec.word;
+  down_ : Word_spec.word;
+}
+In Pattern_spec: type conditions_read =
+    Conditions of condition list * Word_spec.word list
+  | No_conditions
+In Pattern_spec: type entry = One of value | Any of value list | Absent of Bigint.t
+In Pattern_spec: type fraction = { up : Bigint.t; down : Bigint.t; }
+In Pattern_spec: type pattern = { counted : Word_spec.word; conditions : condition list; }
+In Pattern_spec: type table_read = Table of pattern list * Word_spec.word list | No_table
+In Pattern_spec: type value = { f : fraction option; r : Bigint.t; }
+In Reduce_spec: type given = {
+  unrated : Bigint.t;
+  crit : Bigint.t;
+  values : Layers_spec.values list;
+}
+In Reduce_spec: type own = {
+  rows : Cell_spec.cell list list;
+  names : Names_spec.name list;
+  villages : Layers_spec.listed;
+}
+In Reduce_spec: type wanted = {
+  kind : Word_spec.word;
+  gaps : Word_spec.word;
+  extra : Word_spec.word;
+  columns : Word_spec.word list;
+}
+In Rows_plain: type row = {
+  x : Bigint.t;
+  x_step : Bigint.t;
+  y : Bigint.t;
+  y_step : Bigint.t;
+  n : Bigint.t;
+}
+In Rows_spec: type exact = { top : Bigint.t; under : Bigint.t; lack : Bigint.t; }
+In Rows_spec: type pair = { x : Cell_spec.cell; y : Cell_spec.cell; }
+In Rows_spec: type quotients = { above : Bigint.t; below : Bigint.t; m : Bigint.t; }
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 490. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Asked_laws.all_told
+Asked_laws.columns_told
+Asked_laws.rows_told
+Asked_plain.above_it
+Asked_plain.all_different
+Asked_plain.all_names_right
+Asked_plain.all_names_size
+Asked_plain.amounts_right
+Asked_plain.arguments_right
+Asked_plain.below_it
+Asked_plain.between
+Asked_plain.cell_is_right
+Asked_plain.cells_are_right
+Asked_plain.columns_are_right
+Asked_plain.columns_for
+Asked_plain.conditions_are_right
+Asked_plain.each_between
+Asked_plain.each_of_years
+Asked_plain.equal_to
+Asked_plain.figure_is_right
+Asked_plain.figures_are_right
+Asked_plain.going_down
+Asked_plain.going_up
+Asked_plain.has_number
+Asked_plain.is_a_key
+Asked_plain.is_direction
+Asked_plain.is_divisor
+Asked_plain.is_shaped
+Asked_plain.is_the_mark
+Asked_plain.known_numbers
+Asked_plain.laid_before
+Asked_plain.layers_right
+Asked_plain.list_keys_right
+Asked_plain.lists_have_size
+Asked_plain.long
+Asked_plain.named_for
+Asked_plain.names_are_right
+Asked_plain.names_have_size
+Asked_plain.ranges_right
+Asked_plain.rows_are_right
+Asked_plain.rows_as_long
+Asked_plain.same_values
+Asked_plain.sizes_right
+Asked_plain.spread_of
+Asked_plain.stands_out
+Asked_plain.strange
+Asked_plain.table_has_size
+Asked_plain.table_is_right
+Asked_plain.the_number
+Asked_plain.verdict
+Asked_plain.with_zeros
+Asked_plain.write_amounts
+Asked_plain.write_cells
+Asked_plain.write_columns
+Asked_plain.write_conditions
+Asked_plain.write_layers
+Asked_plain.write_list_lines
+Asked_plain.write_lists
+Asked_plain.write_named
+Asked_plain.write_names
+Asked_plain.write_question
+Asked_plain.write_rows
+Asked_plain.write_table
+Asked_plain.write_wanted
+Asked_plain.years_have_size
+Asked_plain.years_of_column
+Cell_spec.are_cells
+Cell_spec.count
+Cell_spec.is_cell
+Cell_spec.is_from_to
+Cell_spec.known
+Cell_spec.missing
+Cell_spec.num
+Cell_spec.number
+Cell_spec.one_if
+Cell_spec.over
+Cell_spec.words
+Close_laws.is_answered
+Engine_spec.all_among
+Engine_spec.all_names
+Engine_spec.all_short_names
+Engine_spec.among
+Engine_spec.are_wanted
+Engine_spec.columns_fit
+Engine_spec.engine_figures *
+Engine_spec.engine_of *
+Engine_spec.is_right_key
+Engine_spec.is_second
+Engine_spec.is_wanted
+Engine_spec.layers_fit
+Engine_spec.list_keys
+Engine_spec.lists_short
+Engine_spec.none_twice
+Engine_spec.right_arguments
+Engine_spec.right_columns
+Engine_spec.right_extra
+Engine_spec.right_number
+Engine_spec.right_ranges
+Engine_spec.right_sizes
+Engine_spec.right_years
+Engine_spec.rows_fit
+Engine_spec.same_years
+Engine_spec.short_lines
+Engine_spec.some_odd
+Engine_spec.things
+Engine_spec.value_lines
+Engine_spec.wanted_of
+Engine_spec.years_at
+Figure_plain.all_are_known
+Figure_plain.all_cells
+Figure_plain.all_known_cells
+Figure_plain.all_known_sum
+Figure_plain.amount_meets
+Figure_plain.amount_together
+Figure_plain.behind
+Figure_plain.cell_number
+Figure_plain.column_number
+Figure_plain.compared
+Figure_plain.counted_
+Figure_plain.counted_open
+Figure_plain.counted_that_fail
+Figure_plain.counted_that_hold
+Figure_plain.each_has
+Figure_plain.each_line
+Figure_plain.each_list
+Figure_plain.entry_number
+Figure_plain.figure_asked
+Figure_plain.first_open
+Figure_plain.fits
+Figure_plain.given_of
+Figure_plain.gives_number
+Figure_plain.has_line
+Figure_plain.has_list
+Figure_plain.holding
+Figure_plain.if_so
+Figure_plain.is_among
+Figure_plain.is_asked
+Figure_plain.is_divided
+Figure_plain.is_for
+Figure_plain.is_given
+Figure_plain.is_known
+Figure_plain.is_list
+Figure_plain.is_open
+Figure_plain.is_the_number
+Figure_plain.is_turn
+Figure_plain.it_holds
+Figure_plain.it_is_open
+Figure_plain.known_beside
+Figure_plain.known_cells
+Figure_plain.known_sum
+Figure_plain.known_years
+Figure_plain.left_open
+Figure_plain.many
+Figure_plain.many_beside
+Figure_plain.meets
+Figure_plain.met
+Figure_plain.name_in
+Figure_plain.name_number
+Figure_plain.names_of_it
+Figure_plain.no_odd
+Figure_plain.no_value
+Figure_plain.one_meets
+Figure_plain.one_silent
+Figure_plain.one_village_meets
+Figure_plain.one_village_silent
+Figure_plain.one_year_more
+Figure_plain.open_reason
+Figure_plain.opening
+Figure_plain.own_of_it
+Figure_plain.quotients_down
+Figure_plain.quotients_many
+Figure_plain.quotients_up
+Figure_plain.reason_among
+Figure_plain.row_in
+Figure_plain.row_number
+Figure_plain.rows_in
+Figure_plain.rows_of_it
+Figure_plain.said
+Figure_plain.said_in_all
+Figure_plain.said_of_all
+Figure_plain.said_of_each
+Figure_plain.same_as_they_stand
+Figure_plain.somewhere
+Figure_plain.value_meets
+Figure_plain.village_meets
+Figure_plain.village_silent
+Figure_plain.wanted_number
+Figure_plain.watershed_number
+Figure_plain.year_amount
+Figure_plain.year_known
+Figure_plain.years_at_least
+Grid_plain.shows
+Grid_spec.as_cell
+Grid_spec.exactly
+Latest_spec.split
+Layers_spec.amount_of *
+Layers_spec.different
+Layers_spec.list_at *
+Layers_spec.seen_in
+Lines_plain.all_names_there
+Lines_plain.bad_columns_
+Lines_plain.bad_extra
+Lines_plain.bad_key
+Lines_plain.bad_layers
+Lines_plain.bad_lines
+Lines_plain.bad_list_key
+Lines_plain.bad_number
+Lines_plain.bad_wanted
+Lines_plain.bad_wanteds
+Lines_plain.bad_years
+Lines_plain.beyond
+Lines_plain.can_be_read
+Lines_plain.column_at
+Lines_plain.column_end
+Lines_plain.columns_end
+Lines_plain.columns_stand
+Lines_plain.divides
+Lines_plain.engine_argument
+Lines_plain.engine_range
+Lines_plain.engine_size
+Lines_plain.how_many_lists
+Lines_plain.how_many_things
+Lines_plain.is_layer
+Lines_plain.is_length
+Lines_plain.layer_at
+Lines_plain.layer_end
+Lines_plain.layers_at
+Lines_plain.layers_end
+Lines_plain.layers_stand
+Lines_plain.list_end
+Lines_plain.lists_at
+Lines_plain.lists_end
+Lines_plain.lists_stand
+Lines_plain.long_list
+Lines_plain.lowest
+Lines_plain.name_place
+Lines_plain.names_at
+Lines_plain.once_more
+Lines_plain.parts_stand
+Lines_plain.patterns_at
+Lines_plain.repeated
+Lines_plain.some_strange
+Lines_plain.uneven
+Lines_plain.wanted_at
+Lines_plain.wanted_end
+Lines_plain.wanteds_at
+Lines_plain.wanteds_end
+Lines_plain.wanteds_stand
+Lines_plain.wrong_conditions
+Lines_plain.wrong_table
+Lines_plain.years_in
+Maps_spec.code_of
+Marked_spec.as_value
+Names_plain.aquifer_code
+Names_plain.bad_letters
+Names_plain.class_code
+Names_plain.code_at
+Names_plain.code_reason
+Names_plain.is_gap
+Names_plain.is_letter
+Names_plain.is_name
+Names_plain.is_spelled
+Names_plain.name_end
+Names_plain.names_end
+Names_plain.names_fit
+Names_plain.says_nothing
+Names_plain.some_bad_name
+Names_plain.some_long_name
+Names_plain.spells
+Names_spec.are_letters
+Names_spec.are_names
+Names_spec.code_of *
+Names_spec.short_names
+Pattern_plain.bad_fraction
+Pattern_plain.bad_lengths
+Pattern_plain.greatest
+Pattern_plain.hundred_to
+Pattern_plain.pattern_end
+Pattern_plain.table_end
+Pattern_plain.table_fits
+Pattern_spec.are_conditions
+Pattern_spec.conditions_of
+Pattern_spec.how_many_conditions
+Pattern_spec.is_condition
+Pattern_spec.is_table
+Pattern_spec.none_long
+Pattern_spec.table_of
+Pattern_spec.ten_to
+Patterns_plain.against
+Patterns_plain.alike
+Patterns_plain.all_alike
+Patterns_plain.alone_
+Patterns_plain.amount_place
+Patterns_plain.amount_why
+Patterns_plain.asks
+Patterns_plain.code_why
+Patterns_plain.engine_items
+Patterns_plain.engine_says
+Patterns_plain.fails_in
+Patterns_plain.first_silent
+Patterns_plain.first_unclear
+Patterns_plain.fulfilled
+Patterns_plain.fulfils
+Patterns_plain.held_somewhere
+Patterns_plain.holds_at
+Patterns_plain.home_of
+Patterns_plain.intensity
+Patterns_plain.is_fulfilled
+Patterns_plain.known_in
+Patterns_plain.lack_in
+Patterns_plain.list_home
+Patterns_plain.list_why
+Patterns_plain.number_top
+Patterns_plain.number_under
+Patterns_plain.number_why
+Patterns_plain.one_fails
+Patterns_plain.one_fulfils
+Patterns_plain.other_list
+Patterns_plain.other_value
+Patterns_plain.pattern_items
+Patterns_plain.places_held
+Patterns_plain.places_unclear
+Patterns_plain.row_place
+Patterns_plain.same_lists
+Patterns_plain.skipping
+Patterns_plain.sum_in
+Patterns_plain.tehsil_items
+Patterns_plain.unclear
+Patterns_plain.unclear_in
+Patterns_plain.unknown_why
+Patterns_plain.value_home
+Patterns_plain.watershed_items
+Patterns_plain.year_lack
+Patterns_plain.year_sum
+Patterns_plain.years_known
+Patterns_plain.years_lack
+Patterns_plain.years_reaching
+Plain.alone
+Plain.amount
+Plain.bad_argument
+Plain.bad_cell
+Plain.flag
+Plain.gives
+Plain.is_mark
+Plain.is_nearest
+Plain.is_number
+Plain.is_quotient
+Plain.no_answer_if
+Plain.number_at
+Plain.or_else
+Plain.out
+Plain.outside
+Plain.satisfies
+Plain.settled
+Plain.size
+Plain.some_bad
+Plain.why
+Plain.word_at
+Question_spec.reply *
+Reason_plain.each_blank
+Reason_plain.each_blank_list
+Reason_plain.first_gap_among
+Reason_plain.first_gap_beside
+Reason_plain.first_gap_in
+Reason_plain.first_gap_of_year
+Reason_plain.first_gap_of_years
+Reason_plain.first_village_gap
+Reason_plain.has_code
+Reason_plain.has_reason
+Reason_plain.layer_in
+Reason_plain.made_plain
+Reason_plain.or_no_answer
+Reason_plain.small_letter
+Reason_plain.spaced_once
+Reason_plain.why_missing
+Reason_plain.why_no_amount
+Reason_plain.why_no_list
+Reduce_spec.amounts_of
+Reduce_spec.before
+Reduce_spec.figure_of
+Reduce_spec.first_of
+Reduce_spec.is_there
+Reduce_spec.joined
+Reduce_spec.later_years
+Reduce_spec.name_at
+Reduce_spec.one_year
+Reduce_spec.rated
+Reduce_spec.row_at
+Reduce_spec.rows_at
+Reduce_spec.second_of
+Reduce_spec.single_figure
+Reduce_spec.values_at
+Reduce_spec.village_figure
+Reduce_spec.year_tests
+Rows_plain.falls
+Rows_plain.has_quotient
+Rows_plain.higher
+Rows_plain.is_clear
+Rows_plain.lack_from
+Rows_plain.lacks
+Rows_plain.level
+Rows_plain.lower
+Rows_plain.quotient_count
+Rows_plain.quotient_total
+Rows_plain.rises
+Rows_plain.row_why
+Rows_plain.seen
+Rows_plain.shared
+Rows_plain.sharing
+Rows_plain.spread
+Rows_plain.tie
+Rows_plain.tied
+Rows_plain.trend
+Rows_plain.trend_why
+Rows_plain.used_from
+Rows_plain.weight
+Rows_plain.worth
+Rows_plain.worths
+Rows_plain.x_at
+Rows_plain.y_at
+Rows_spec.answered
+Rows_spec.beside
+Rows_spec.first_gap_of
+Rows_spec.gap_of
+Rows_spec.lead
+Rows_spec.leads
+Rows_spec.length
+Rows_spec.mean_of
+Rows_spec.product_sum
+Rows_spec.quotients
+Rows_spec.ratios_of
+Rows_spec.running
+Rows_spec.same_as
+Rows_spec.single
+Rows_spec.ties
+Rows_spec.total_of
+Rows_spec.trend_of
+Rows_spec.trend_sign
+Rows_spec.used_pairs
+Rows_spec.values
+Rows_spec.why_pairs
+Rows_spec.y_sum
+Rule_plain.engine_right
+Rule_plain.is_engine
+Rule_plain.right
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Value_laws.as_words
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 1, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val answered : Word_spec.word list -> Bigint.t option list -> bool @@ total
+val answered_def :
+  (l : Word_spec.word list) ->
+  (a : Bigint.t option list) ->
+  {u : unit
+    | (answered l a) ===
+        ((Plain.is_number l (Bigint.of_int 0)) &&
+           ((Bigint.(=) (Plain.number_at l (Bigint.of_int 0))
+               (Bigint.of_int 5))
+              &&
+              ((Plain.is_number l (Bigint.of_int 1)) &&
+                 ((Bigint.(=) (Plain.number_at l (Bigint.of_int 1))
+                     (Bigint.of_int 315))
+                    &&
+                    ((Rule_plain.right l a) &&
+                       (Plain.gives a (Bigint.of_int 0) (Bigint.of_int 0)))))) :
+        bool)}
+  @@ total
+val is_the_same :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | answered l a}) ->
+  {u : unit | Close_laws.is_answered l a} @@ total
+val asks_one :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  {x : Figure_plain.asked | Figure_plain.is_asked l x} @@ total
+val whole_answer :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | answered l a}) ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  {u : unit
+    | a === ((Some (Bigint.of_int 0)) ::
+        (Figure_plain.said_in_all x.Figure_plain.unknown
+           (x.Figure_plain.q).Engine_spec.table
+           (Engine_spec.engine_figures x.Figure_plain.w
+              x.Figure_plain.unrated_ x.Figure_plain.crit_ x.Figure_plain.q)))}
+  @@ total
+val each_figure :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i x.Figure_plain.w)}) ->
+  (f : {f : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) f) &&
+             (Bigint.(<=) f (Plain.number_at l (Bigint.of_int 9)))}) ->
+  {u : unit
+    | let g =
+        Figure_plain.wanted_number f (x.Figure_plain.q).Engine_spec.wanted_ in
+      (Bigint.(=) (Cell_spec.number g.Reduce_spec.kind) (Bigint.of_int 8)) ||
+        (Figure_plain.fits (Figure_plain.given_of x)
+           (Figure_plain.own_of_it x i) g (Figure_plain.figure_asked x i f))}
+  @@ total
+val each_village_figure :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i x.Figure_plain.w)}) ->
+  (f : {f : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) f) &&
+             (Bigint.(<=) f (Plain.number_at l (Bigint.of_int 9)))}) ->
+  (c : Pattern_spec.condition) ->
+  {u : unit
+    | let g =
+        Figure_plain.wanted_number f (x.Figure_plain.q).Engine_spec.wanted_ in
+      (Bigint.(<>) (Cell_spec.number g.Reduce_spec.kind) (Bigint.of_int 8))
+        ||
+        (let values =
+           Reduce_spec.values_at (x.Figure_plain.q).Engine_spec.values_
+             (Reduce_spec.first_of g.Reduce_spec.columns) in
+         match ((Layers_spec.list_at (x.Figure_plain.q).Engine_spec.lists_
+                   (Bigint.(+) (Bigint.of_int 1) i)),
+                 (Figure_plain.figure_asked x i f))
+         with
+         | (Layers_spec.Listed e, Pattern_spec.Any v) ->
+             ((Figure_plain.one_meets c v) ===
+                (Figure_plain.one_village_meets values c e))
+               &&
+               ((Figure_plain.one_silent v) ===
+                  (Figure_plain.one_village_silent values e))
+         | (Layers_spec.Unlisted r, Pattern_spec.Absent s) ->
+             (Bigint.(=) r s) && (Bigint.(<>) r (Bigint.of_int 0))
+         | _ -> false)}
+  @@ total
+val amount_of_lines :
+  (l : {l : Layers_spec.value_line list | Figure_plain.no_odd l}) ->
+  (k : Bigint.t) ->
+  (v : Bigint.t) ->
+  {u : unit
+    | ((Layers_spec.amount_of (Layers_spec.Layer l) k) ===
+         (Cell_spec.known v))
+        === ((Figure_plain.has_line k l) && (Figure_plain.each_line k v l))}
+  @@ total
+val list_of_lines :
+  (l : Layers_spec.list_line list) ->
+  (k : Bigint.t) ->
+  (e : Word_spec.word list) ->
+  {u : unit
+    | ((Layers_spec.list_at (Layers_spec.Lists l) k) ===
+         (Layers_spec.Listed e))
+        === ((Figure_plain.has_list k l) && (Figure_plain.each_list k e l))}
+  @@ total
+val condition_more :
+  (x : Pattern_spec.entry list) ->
+  (front : Pattern_spec.condition list) ->
+  (c : Pattern_spec.condition) ->
+  (back : Pattern_spec.condition list) ->
+  {u : unit
+    | let l = Figure_plain.behind front back in
+      let more = Figure_plain.behind front (c :: back) in
+      ((Figure_plain.it_holds x more) ===
+         ((Figure_plain.it_holds x l) && (Figure_plain.meets x c)))
+        &&
+        ((Bigint.(=) (Figure_plain.met x more)
+            (Bigint.(+) (Figure_plain.met x l)
+               (Figure_plain.if_so (Figure_plain.meets x c))))
+           &&
+           (Bigint.(=) (Figure_plain.left_open x more)
+              (Bigint.(+) (Figure_plain.left_open x l)
+                 (Figure_plain.if_so (Figure_plain.is_open x c)))))}
+  @@ total
+val conditions_in_any_order :
+  (unknown : Bigint.t) ->
+  (x : Pattern_spec.entry list) ->
+  (front : Pattern_spec.condition list) ->
+  (c : Pattern_spec.condition) ->
+  (d : Pattern_spec.condition) ->
+  (back : Pattern_spec.condition list) ->
+  {u : unit
+    | let l = Figure_plain.behind front (c :: d :: back) in
+      let m = Figure_plain.behind front (d :: c :: back) in
+      (Bigint.(=) (Figure_plain.met x l) (Figure_plain.met x m)) &&
+        (((Figure_plain.it_holds x l) === (Figure_plain.it_holds x m)) &&
+           ((Figure_plain.it_is_open unknown x l) ===
+              (Figure_plain.it_is_open unknown x m)))}
+  @@ total
+val counted_together :
+  (unknown : Bigint.t) ->
+  (x : Pattern_spec.entry list) ->
+  (l : Pattern_spec.pattern list) ->
+  {u : unit
+    | let a = Figure_plain.counted_that_hold x l in
+      let b = Figure_plain.counted_open unknown x l in
+      let c = Figure_plain.counted_that_fail unknown x l in
+      (Bigint.(=) (Bigint.(+) (Bigint.(+) a b) c) (Figure_plain.counted_ l))
+        &&
+        ((Bigint.(<=) (Bigint.of_int 0) a) &&
+           ((Bigint.(<=) (Bigint.of_int 0) b) &&
+              ((Bigint.(<=) (Bigint.of_int 0) c) &&
+                 ((Bigint.(=) unknown (Bigint.of_int 0)) ||
+                    (Bigint.(=) b (Bigint.of_int 0))))))}
+  @@ total
+val watershed_more :
+  (unknown : Bigint.t) ->
+  (c : Pattern_spec.condition list) ->
+  (front : Pattern_spec.entry list list) ->
+  (x : Pattern_spec.entry list) ->
+  (back : Pattern_spec.entry list list) ->
+  {u : unit
+    | let l = Figure_plain.behind front back in
+      let more = Figure_plain.behind front (x :: back) in
+      (Bigint.(=) (Figure_plain.holding c more)
+         (Bigint.(+) (Figure_plain.holding c l)
+            (Figure_plain.if_so (Figure_plain.it_holds x c))))
+        &&
+        ((Bigint.(=) (Figure_plain.opening unknown c more)
+            (Bigint.(+) (Figure_plain.opening unknown c l)
+               (Figure_plain.if_so (Figure_plain.it_is_open unknown x c))))
+           &&
+           ((Figure_plain.somewhere c more) ===
+              ((Figure_plain.somewhere c l) || (Figure_plain.it_holds x c))))}
+  @@ total
+val others_stay :
+  (unknown : Bigint.t) ->
+  (table : Pattern_spec.pattern list) ->
+  (front : Pattern_spec.entry list list) ->
+  (back : Pattern_spec.entry list list) ->
+  (rest : Bigint.t option list) ->
+  {u : unit
+    | (Figure_plain.said_of_each unknown table
+         (Figure_plain.behind front back) rest)
+        ===
+        (Figure_plain.said_of_each unknown table front
+           (Figure_plain.said_of_each unknown table back rest))}
+  @@ total
+val watersheds_in_any_order :
+  (unknown : Bigint.t) ->
+  (table : Pattern_spec.pattern list) ->
+  (front : Pattern_spec.entry list list) ->
+  (x : Pattern_spec.entry list) ->
+  (y : Pattern_spec.entry list) ->
+  (back : Pattern_spec.entry list list) ->
+  {u : unit
+    | (Figure_plain.said_of_all unknown table
+         (Figure_plain.behind front (x :: y :: back)))
+        ===
+        (Figure_plain.said_of_all unknown table
+           (Figure_plain.behind front (y :: x :: back)))}
+  @@ total
+val village_more :
+  (values : Layers_spec.values) ->
+  (c : Pattern_spec.condition) ->
+  (front : Word_spec.word list) ->
+  (w : Word_spec.word) ->
+  (back : Word_spec.word list) ->
+  {u : unit
+    | let l = Figure_plain.behind front back in
+      let more = Figure_plain.behind front (w :: back) in
+      ((Figure_plain.one_village_meets values c more) ===
+         ((Figure_plain.one_village_meets values c l) ||
+            (Figure_plain.village_meets values c w)))
+        &&
+        ((Figure_plain.one_village_silent values more) ===
+           ((Figure_plain.one_village_silent values l) ||
+              (Figure_plain.village_silent values w)))}
+  @@ total
+val village_twice :
+  (values : Layers_spec.values) ->
+  (c : Pattern_spec.condition) ->
+  (front : Word_spec.word list) ->
+  (w : Word_spec.word) ->
+  (back : {b : Word_spec.word list
+            | match w with
+              | Word_spec.Word (Some v) ->
+                  (Bigint.(<) v (Bigint.of_int 1)) ||
+                    (Figure_plain.is_among v (Figure_plain.behind front b))
+              | _ -> true}) ->
+  {u : unit
+    | let l = Figure_plain.behind front back in
+      let more = Figure_plain.behind front (w :: back) in
+      ((Figure_plain.one_village_meets values c more) ===
+         (Figure_plain.one_village_meets values c l))
+        &&
+        ((Figure_plain.one_village_silent values more) ===
+           (Figure_plain.one_village_silent values l))}
+  @@ total
+val year_more :
+  (front : Cell_spec.cell list) ->
+  (c : Cell_spec.cell) ->
+  (back : Cell_spec.cell list) ->
+  {u : unit
+    | let l = Figure_plain.behind front back in
+      let more = Figure_plain.behind front (c :: back) in
+      (Bigint.(=) (Figure_plain.known_cells more)
+         (Bigint.(+) (Figure_plain.known_cells l)
+            (Figure_plain.if_so (Figure_plain.is_known c))))
+        &&
+        ((Bigint.(=) (Figure_plain.known_sum more)
+            (Bigint.(+) (Figure_plain.known_sum l)
+               (if Figure_plain.is_known c
+                then Cell_spec.num c
+                else Bigint.of_int 0)))
+           &&
+           (Bigint.(=) (Figure_plain.many more)
+              (Bigint.(+) (Figure_plain.many l) (Bigint.of_int 1))))}
+  @@ total
+val year_of_share_more :
+  (a : Cell_spec.cell list) ->
+  (b : {b : Cell_spec.cell list
+         | Bigint.(=) (Figure_plain.many a) (Figure_plain.many b)}) ->
+  (x : Cell_spec.cell) ->
+  (y : Cell_spec.cell) ->
+  (c : Cell_spec.cell list) ->
+  (d : Cell_spec.cell list) ->
+  {u : unit
+    | let l = Figure_plain.behind a c in
+      let m = Figure_plain.behind b d in
+      let p = Figure_plain.behind a (x :: c) in
+      let q = Figure_plain.behind b (y :: d) in
+      let one = Figure_plain.is_divided x y in
+      (Bigint.(=) (Figure_plain.quotients_many p q)
+         (Bigint.(+) (Figure_plain.quotients_many l m)
+            (Figure_plain.if_so one)))
+        &&
+        ((Bigint.(=) (Figure_plain.quotients_down p q)
+            (Bigint.( * ) (if one then Cell_spec.num y else Bigint.of_int 1)
+               (Figure_plain.quotients_down l m)))
+           &&
+           (Bigint.(=) (Figure_plain.quotients_up p q)
+              (if one
+               then
+                 Bigint.(+)
+                   (Bigint.( * ) (Cell_spec.num x)
+                      (Figure_plain.quotients_down l m))
+                   (Bigint.( * ) (Cell_spec.num y)
+                      (Figure_plain.quotients_up l m))
+               else Figure_plain.quotients_up l m)))}
+  @@ total
+val year_of_years_more :
+  (limit : Bigint.t) ->
+  (n : {n : Bigint.t | Bigint.(<=) (Bigint.of_int 0) n}) ->
+  (l : {l : Cell_spec.cell list list | Figure_plain.each_has n l}) ->
+  (c : {c : Cell_spec.cell list
+         | Bigint.(=) (Figure_plain.many c) (Figure_plain.many l)}) ->
+  {u : unit
+    | let m = Figure_plain.one_year_more l c in
+      (Bigint.(=)
+         (Figure_plain.known_years m (Bigint.(+) n (Bigint.of_int 1)))
+         (Bigint.(+) (Figure_plain.known_years l n)
+            (Figure_plain.if_so (Figure_plain.all_are_known c))))
+        &&
+        (Bigint.(=)
+           (Figure_plain.years_at_least limit m
+              (Bigint.(+) n (Bigint.of_int 1)))
+           (Bigint.(+) (Figure_plain.years_at_least limit l n)
+              (Figure_plain.if_so
+                 ((Figure_plain.all_are_known c) &&
+                    (Bigint.(<=) limit (Figure_plain.amount_together c))))))}
+  @@ total
+val unrated_is_blank :
+  (q : {q : Reduce_spec.given
+         | Bigint.(=) q.Reduce_spec.unrated (Bigint.of_int 1)}) ->
+  (f : {f : Reduce_spec.wanted
+         | (Bigint.(=) (Cell_spec.number f.Reduce_spec.kind)
+              (Bigint.of_int 7))
+             &&
+             (Bigint.(=) (Cell_spec.number f.Reduce_spec.extra)
+                (Bigint.of_int 1))}) ->
+  (own : Reduce_spec.own) ->
+  (other : Reduce_spec.own) ->
+  {u : unit
+    | (not
+         (((Names_spec.code_of (Bigint.of_int 1)
+              (Reduce_spec.name_at own.Reduce_spec.names
+                 (Reduce_spec.first_of f.Reduce_spec.columns)))
+             === (Cell_spec.known (Bigint.of_int 4)))
+            &&
+            ((Names_spec.code_of (Bigint.of_int 1)
+                (Reduce_spec.name_at other.Reduce_spec.names
+                   (Reduce_spec.first_of f.Reduce_spec.columns)))
+               === (Cell_spec.missing (Bigint.of_int 4)))))
+        ||
+        ((Reduce_spec.figure_of q own f) ===
+           (Reduce_spec.figure_of q other f))}
+  @@ total
+val not_accessed_is :
+  unit ->
+  {u : unit
+    | ((Names_spec.code_of (Bigint.of_int 1)
+          (Names_spec.Text
+             (Value_laws.as_words
+                [Bigint.of_int 78;
+                Bigint.of_int 111;
+                Bigint.of_int 116;
+                Bigint.of_int 32;
+                Bigint.of_int 65;
+                Bigint.of_int 99;
+                Bigint.of_int 99;
+                Bigint.of_int 101;
+                Bigint.of_int 115;
+                Bigint.of_int 115;
+                Bigint.of_int 101;
+                Bigint.of_int 100])))
+         === (Cell_spec.known (Bigint.of_int 4)))
+        &&
+        ((Names_spec.code_of (Bigint.of_int 1) (Names_spec.Text [])) ===
+           (Cell_spec.missing (Bigint.of_int 4)))}
+  @@ total
+val each_trend :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i x.Figure_plain.w)}) ->
+  (f : {f : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) f) &&
+             (Bigint.(<=) f (Plain.number_at l (Bigint.of_int 9)))}) ->
+  {u : unit
+    | let g =
+        Figure_plain.wanted_number f (x.Figure_plain.q).Engine_spec.wanted_ in
+      (Bigint.(<>) (Cell_spec.number g.Reduce_spec.kind) (Bigint.of_int 2))
+        ||
+        (match Figure_plain.figure_asked x i f with
+         | Pattern_spec.One { Pattern_spec.f = Some d;_} ->
+             (Asked_plain.is_direction x.Figure_plain.crit_
+                (Asked_plain.known_numbers
+                   (Figure_plain.row_in
+                      (Figure_plain.own_of_it x i).Reduce_spec.rows
+                      (Figure_plain.column_number (Bigint.of_int 1)
+                         g.Reduce_spec.columns))) d.Pattern_spec.up)
+               && (Bigint.(=) d.Pattern_spec.down (Bigint.of_int 1))
+         | Pattern_spec.One { Pattern_spec.f = None;_} -> true
+         | Pattern_spec.Any _ | Pattern_spec.Absent _ -> false)}
+  @@ total
+val each_reason :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i x.Figure_plain.w)}) ->
+  (f : {f : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) f) &&
+             (Bigint.(<=) f (Plain.number_at l (Bigint.of_int 9)))}) ->
+  {u : unit
+    | let g =
+        Figure_plain.wanted_number f (x.Figure_plain.q).Engine_spec.wanted_ in
+      (Bigint.(=) (Cell_spec.number g.Reduce_spec.kind) (Bigint.of_int 8)) ||
+        (Reason_plain.has_reason (Figure_plain.figure_asked x i f)
+           (Reason_plain.why_missing (Figure_plain.given_of x)
+              (Figure_plain.own_of_it x i) g))}
+  @@ total
+val each_village_reason :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  (i : {i : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) i) &&
+             (Bigint.(<) i x.Figure_plain.w)}) ->
+  (f : {f : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 1) f) &&
+             (Bigint.(<=) f (Plain.number_at l (Bigint.of_int 9)))}) ->
+  {u : unit
+    | let g =
+        Figure_plain.wanted_number f (x.Figure_plain.q).Engine_spec.wanted_ in
+      (Bigint.(<>) (Cell_spec.number g.Reduce_spec.kind) (Bigint.of_int 8))
+        ||
+        (let values =
+           Reduce_spec.values_at (x.Figure_plain.q).Engine_spec.values_
+             (Reduce_spec.first_of g.Reduce_spec.columns) in
+         let lists = (x.Figure_plain.q).Engine_spec.lists_ in
+         match ((Layers_spec.list_at lists (Bigint.(+) (Bigint.of_int 1) i)),
+                 (Figure_plain.figure_asked x i f))
+         with
+         | (Layers_spec.Unlisted _, Pattern_spec.Absent r) ->
+             Bigint.(=) r
+               (Reason_plain.why_no_list lists
+                  (Bigint.(+) (Bigint.of_int 1) i))
+         | (Layers_spec.Listed e, Pattern_spec.Any v) ->
+             Bigint.(=) (Figure_plain.reason_among v)
+               (Reason_plain.first_village_gap values e)
+         | _ -> false)}
+  @@ total
+val each_watershed_once :
+  (w : {w : Bigint.t | Bigint.(<=) (Bigint.of_int 0) w}) ->
+  (unrated : Bigint.t) ->
+  (crit : Bigint.t) ->
+  (q : Engine_spec.engine) ->
+  {u : unit
+    | Bigint.(=)
+        (Asked_plain.long (Engine_spec.engine_figures w unrated crit q)) w}
+  @@ total
+val read_as_written :
+  (l : Word_spec.word list) ->
+  {a : Bigint.t option list | answered l a} ->
+  (x : {x : Figure_plain.asked | Figure_plain.is_asked l x}) ->
+  {u : unit
+    | match l with
+      | _::_::_::_::_::_::(Word_spec.Word (Some c))::(Word_spec.Word (Some
+          n))::(Word_spec.Word (Some v))::(Word_spec.Word (Some
+          f))::(Word_spec.Word (Some p))::rest ->
+          let q = x.Figure_plain.q in
+          let w = x.Figure_plain.w in
+          (rest === (Asked_plain.write_question q)) &&
+            ((Asked_plain.is_shaped w q) &&
+               ((Bigint.(=) (Asked_plain.long q.Engine_spec.columns_) c) &&
+                  (((Bigint.(=) w (Bigint.of_int 0)) ||
+                      (Bigint.(=) (Asked_plain.long q.Engine_spec.names_) n))
+                     &&
+                     ((Bigint.(=) (Asked_plain.long q.Engine_spec.values_) v)
+                        &&
+                        ((Bigint.(=) (Asked_plain.long q.Engine_spec.wanted_)
+                            f)
+                           &&
+                           (Bigint.(=) (Asked_plain.long q.Engine_spec.table)
+                              p))))))
+      | _ -> false}
+  @@ total
+val written_as_read :
+  (w : Bigint.t) ->
+  (q : {q : Engine_spec.engine | Asked_plain.is_shaped w q}) ->
+  (n : {n : Bigint.t
+         | (Bigint.(=) w (Bigint.of_int 0)) ||
+             (Bigint.(=) n (Asked_plain.long q.Engine_spec.names_))}) ->
+  {u : unit
+    | (Engine_spec.engine_of w
+         {
+           Engine_spec.some_c = (Asked_plain.long q.Engine_spec.columns_);
+           Engine_spec.some_n = n;
+           Engine_spec.some_v = (Asked_plain.long q.Engine_spec.values_);
+           Engine_spec.some_f = (Asked_plain.long q.Engine_spec.wanted_);
+           Engine_spec.some_p = (Asked_plain.long q.Engine_spec.table)
+         } (Asked_plain.write_question q))
+        === (Some q)}
+  @@ total
+val each_beginning :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  {u : unit
+    | match l with
+      | (Word_spec.Word (Some five))::(Word_spec.Word (Some entry))::w::tail
+          ->
+          if
+            not
+              ((Bigint.(=) five (Bigint.of_int 5)) &&
+                 (Bigint.(=) entry (Bigint.of_int 315)))
+          then Plain.alone a (Bigint.of_int 2)
+          else
+            if Asked_plain.strange [w]
+            then Plain.alone a (Bigint.of_int 2)
+            else
+              if
+                not
+                  (Asked_plain.between (Bigint.of_int 0) w
+                     (Bigint.of_int 100000))
+              then Plain.alone a (Bigint.of_int 11)
+              else
+                if Asked_plain.strange tail
+                then Plain.alone a (Bigint.of_int 2)
+                else
+                  (match tail with
+                   | unknown::unrated::crit::(Word_spec.Word (Some
+                       c))::(Word_spec.Word (Some n))::(Word_spec.Word (Some
+                       v))::(Word_spec.Word (Some f))::(Word_spec.Word (Some
+                       p))::rest ->
+                       if
+                         (Bigint.(<) c (Bigint.of_int 0)) ||
+                           ((Bigint.(<) n (Bigint.of_int 0)) ||
+                              ((Bigint.(<) v (Bigint.of_int 0)) ||
+                                 ((Bigint.(<) f (Bigint.of_int 0)) ||
+                                    (Bigint.(<) p (Bigint.of_int 0)))))
+                       then Plain.alone a (Bigint.of_int 2)
+                       else
+                         (match Engine_spec.engine_of
+                                  (Asked_plain.the_number w)
+                                  {
+                                    Engine_spec.some_c = c;
+                                    Engine_spec.some_n = n;
+                                    Engine_spec.some_v = v;
+                                    Engine_spec.some_f = f;
+                                    Engine_spec.some_p = p
+                                  } rest
+                          with
+                          | None -> Plain.alone a (Bigint.of_int 2)
+                          | Some q ->
+                              let k =
+                                Asked_plain.verdict w unknown unrated crit
+                                  {
+                                    Asked_plain.of_columns = c;
+                                    Asked_plain.of_names = n;
+                                    Asked_plain.of_layers = v
+                                  } f p q in
+                              if Bigint.(=) k (Bigint.of_int 0)
+                              then
+                                Plain.gives a (Bigint.of_int 0)
+                                  (Bigint.of_int 0)
+                              else Plain.alone a k)
+                   | _ -> Plain.alone a (Bigint.of_int 2))
+      | _ -> Plain.alone a (Bigint.of_int 2)}
+  @@ total
+val layer_of_its_number :
+  (l : Layers_spec.values list) ->
+  (columns : Word_spec.word list) ->
+  {u : unit
+    | (Reduce_spec.values_at l (Reduce_spec.first_of columns)) ===
+        (Reason_plain.layer_in l
+           (Figure_plain.column_number (Bigint.of_int 1) columns))}
+  @@ total
+val no_amount_without_lines :
+  (values : {v : Layers_spec.values
+              | match v with
+                | Layers_spec.No_layer -> true
+                | Layers_spec.Layer l -> Figure_plain.no_odd l}) ->
+  (k : Bigint.t) ->
+  {u : unit
+    | let a = Layers_spec.amount_of values k in
+      if Bigint.(=) a.Cell_spec.why (Bigint.of_int 0)
+      then
+        match values with
+        | Layers_spec.No_layer -> false
+        | Layers_spec.Layer l ->
+            (Figure_plain.has_line k l) &&
+              (Figure_plain.each_line k (Cell_spec.num a) l)
+      else Bigint.(=) a.Cell_spec.why (Reason_plain.why_no_amount values k)}
+  @@ total
+val no_list_without_lines :
+  (lists : Layers_spec.lists) ->
+  (k : Bigint.t) ->
+  {u : unit
+    | match Layers_spec.list_at lists k with
+      | Layers_spec.Listed e ->
+          (match lists with
+           | Layers_spec.No_lists -> false
+           | Layers_spec.Lists l ->
+               (Figure_plain.has_list k l) && (Figure_plain.each_list k e l))
+      | Layers_spec.Unlisted r ->
+          Bigint.(=) r (Reason_plain.why_no_list lists k)}
+  @@ total
+val code_of_name :
+  (table : Bigint.t) ->
+  (l : Word_spec.word list) ->
+  {u : unit
+    | Reason_plain.has_code table (Reason_plain.made_plain l)
+        (Names_spec.code_of table (Names_spec.Text l))}
+  @@ total
+val code_of_none :
+  (table : Bigint.t) ->
+  (w : Word_spec.word) ->
+  {u : unit
+    | (Names_spec.code_of table (Names_spec.Unnamed w)) ===
+        (Cell_spec.missing (Cell_spec.number w))}
+  @@ total
+val read_is_line :
+  (w : Bigint.t) ->
+  (k : Engine_spec.counts) ->
+  (l : Word_spec.word list) ->
+  {u : unit
+    | match Engine_spec.engine_of w k l with
+      | None -> true
+      | Some q ->
+          (not (Asked_laws.columns_told q.Engine_spec.columns_)) ||
+            (l === (Asked_plain.write_question q))}
+  @@ total
+
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
+What they take from the libraries, 20.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.length
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 1eb9948343c11f56ac376e6a1e1a305a532a7fb07c7aeb61e302b1c995a6ae7f
+the types of premises.ml: d840967c21e63027caf08901eb6c1184837fc3fdf297ddd6de29c2b01101d6ae
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
+the types of words.ml: 61fd0adeb06496483590d23886462b91ed6706f9512ceec342332272cb9cc99f
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: 6431a7a1b241bd36cfa84a93b410a669b521aa8ab34ce78e127ae6bb45447f01

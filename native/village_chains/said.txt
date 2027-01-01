@@ -1,5 +1,9 @@
-The types that the statements reach, 6.
+The types that the statements reach, 23.
 
+In Cell_spec: type bag = Blank | Full of Bigint.t list
+In Cell_spec: type figure = { v : Bigint.t; why : Bigint.t; }
+In Cell_spec: type layer = Absent | Lines of line list
+In Cell_spec: type line = { nums : Bigint.t list; one : bag; two : bag; odd : bool; }
 In Plain: type view = {
   l : Bigint.t option list;
   p : Bigint.t;
@@ -7,13 +11,46 @@ In Plain: type view = {
   h : Bigint.t;
   key : Bigint.t;
 }
-In Program: type place = { from : int; }
+In Question_spec: type bag_read = Bag of Cell_spec.bag * bool * word list | No_bag
+In Question_spec: type layer_read = Layer of Cell_spec.layer * word list | No_layer
+In Question_spec: type line_read = Line of Cell_spec.line * word list | No_line
+In Question_spec: type lines_read = Lines_of of Cell_spec.line list * word list | No_lines
+In Question_spec: type question = {
+  kind : Bigint.t;
+  a : Bigint.t;
+  b : Bigint.t;
+  c : Bigint.t;
+  d : Bigint.t;
+  e : Bigint.t;
+  odd_ : bool;
+  table1 : Cell_spec.layer;
+  table2 : Cell_spec.layer;
+  table3 : Cell_spec.layer;
+}
+In Question_spec: type range =
+    Always of Bigint.t * Bigint.t
+  | With_gaps of Bigint.t * Bigint.t
+  | From of Bigint.t
+In Question_spec: type split = Split of word list * word list | Short
 In Question_spec: type word = Bigint.t option
+In Rule_spec: type fraction = { over_ : Bigint.t; under : Bigint.t; }
+In Rule_spec: type mark = { of_ : Cell_spec.figure; k : Bigint.t; n : Bigint.t; }
+In Rule_spec: type period = { days : span; value : Cell_spec.figure; }
+In Rule_spec: type span = { first : Bigint.t; behind : Bigint.t; }
+In Rule_spec: type village = {
+  number : Bigint.t;
+  p : Cell_spec.figure;
+  a : Cell_spec.figure;
+  b : Cell_spec.figure;
+  level : Cell_spec.figure;
+}
 In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
 In Text_spec: type characters = char iarray
 In Text_spec: type text = int list
+In Words_spec: type date = Date of Bigint.t * Bigint.t * Bigint.t | No_date
+In Words_spec: type front = Front of Bigint.t * Bigint.t list | Not
 
-The words that they reach, 210. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+The words that they reach, 396. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
 
 Ask_plain.alone
 Ask_plain.first_lack
@@ -25,6 +62,32 @@ Ask_plain.some_odd_line
 Ask_plain.some_wrong_cell
 Ask_plain.worth
 Ask_plain.worth_cells
+Cell_spec.all_same
+Cell_spec.all_same_bags
+Cell_spec.bag_cell
+Cell_spec.bags_found
+Cell_spec.cell
+Cell_spec.count
+Cell_spec.field
+Cell_spec.first_missing
+Cell_spec.found
+Cell_spec.gap_reason
+Cell_spec.how_many
+Cell_spec.is_in
+Cell_spec.key
+Cell_spec.known
+Cell_spec.knowns
+Cell_spec.length
+Cell_spec.lines_in
+Cell_spec.m
+Cell_spec.missing
+Cell_spec.nearest
+Cell_spec.one_if
+Cell_spec.over
+Cell_spec.plain
+Cell_spec.put
+Cell_spec.same_bag
+Cell_spec.same_list
 Chain_plain.right
 Chain_plain.right_in
 Chain_spec.chain_reply *
@@ -148,6 +211,49 @@ Plain_texts.reads
 Plain_texts.records_compared
 Plain_texts.says
 Plain_texts.small_of
+Question_spec.all_different
+Question_spec.all_from_to
+Question_spec.all_short
+Question_spec.answer
+Question_spec.are_texts
+Question_spec.arguments
+Question_spec.arguments_right
+Question_spec.asked
+Question_spec.bag_of
+Question_spec.bag_right
+Question_spec.bags_of
+Question_spec.block
+Question_spec.blocks
+Question_spec.dates_right
+Question_spec.fits
+Question_spec.from_to
+Question_spec.has_texts
+Question_spec.in_order
+Question_spec.is_empty
+Question_spec.is_formed
+Question_spec.is_kind
+Question_spec.is_odd
+Question_spec.is_short
+Question_spec.is_text
+Question_spec.is_there
+Question_spec.layer_of
+Question_spec.line_of
+Question_spec.lines_of
+Question_spec.lines_right
+Question_spec.most_in_bag
+Question_spec.most_lines
+Question_spec.number
+Question_spec.numbers
+Question_spec.numbers_of
+Question_spec.numbers_right
+Question_spec.odd_among
+Question_spec.range_of
+Question_spec.ranges_right
+Question_spec.read
+Question_spec.refusal
+Question_spec.reply
+Question_spec.sizes_right
+Question_spec.split
 Reach_plain.classes
 Reach_plain.first_class
 Reach_plain.from_class
@@ -171,6 +277,82 @@ Reach_plain.some_unpaired
 Reach_plain.some_wrong_distance
 Reach_plain.to_class
 Reach_plain.why_group
+Rule_spec.acres
+Rule_spec.all_marks
+Rule_spec.begins_in
+Rule_spec.by_days_sum
+Rule_spec.class_by_number
+Rule_spec.class_of
+Rule_spec.common
+Rule_spec.counted
+Rule_spec.day_number
+Rule_spec.days_before
+Rule_spec.different
+Rule_spec.each_level
+Rule_spec.each_mark
+Rule_spec.each_share
+Rule_spec.each_watershed
+Rule_spec.entries
+Rule_spec.fish
+Rule_spec.groups_answer
+Rule_spec.how_often
+Rule_spec.insert
+Rule_spec.is_counted
+Rule_spec.is_marked
+Rule_spec.is_present
+Rule_spec.is_stress
+Rule_spec.keys_of
+Rule_spec.known_days
+Rule_spec.known_sum
+Rule_spec.larger
+Rule_spec.largest
+Rule_spec.last_known
+Rule_spec.left_out
+Rule_spec.level_of
+Rule_spec.levels
+Rule_spec.mark
+Rule_spec.marked
+Rule_spec.marks_answer
+Rule_spec.marks_of
+Rule_spec.mixture
+Rule_spec.once
+Rule_spec.patterns_answer
+Rule_spec.people
+Rule_spec.percent
+Rule_spec.period
+Rule_spec.periods
+Rule_spec.place_in
+Rule_spec.places
+Rule_spec.presence
+Rule_spec.present
+Rule_spec.put_class
+Rule_spec.ranks_in
+Rule_spec.record_keys
+Rule_spec.schools
+Rule_spec.score
+Rule_spec.season
+Rule_spec.season_figure
+Rule_spec.seasons
+Rule_spec.settlements
+Rule_spec.share_key
+Rule_spec.share_keys
+Rule_spec.shares_answer
+Rule_spec.side_numbers
+Rule_spec.smaller
+Rule_spec.sorted
+Rule_spec.square_km
+Rule_spec.status_answer
+Rule_spec.stresses
+Rule_spec.stresses_in
+Rule_spec.submitted
+Rule_spec.tally
+Rule_spec.total
+Rule_spec.values
+Rule_spec.village
+Rule_spec.villages
+Rule_spec.without_list
+Rule_spec.without_number
+Rule_spec.year_end
 Text_laws.after
 Text_laws.append
 Text_laws.bare
@@ -189,6 +371,8 @@ Text_laws.sort_of
 Text_laws.stands_for
 Text_laws.stop_of
 Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
 Text_spec.at
 Text_spec.blank
 Text_spec.chars
@@ -206,6 +390,45 @@ Text_spec.words_of
 Text_spec.written
 Whole_laws.all_there
 Whole_laws.kept
+Words_spec.all_characters
+Words_spec.behind_sign
+Words_spec.class_by_name
+Words_spec.date_of
+Words_spec.end_off
+Words_spec.end_spaces_off
+Words_spec.form_a
+Words_spec.form_b
+Words_spec.four_digits
+Words_spec.front_off
+Words_spec.front_spaces_off
+Words_spec.is_character
+Words_spec.is_date
+Words_spec.is_figure_sign
+Words_spec.is_leap
+Words_spec.is_nameless
+Words_spec.joined
+Words_spec.kind_from
+Words_spec.kind_name
+Words_spec.kind_of
+Words_spec.may_follow
+Words_spec.month_days
+Words_spec.month_from
+Words_spec.month_name
+Words_spec.month_word
+Words_spec.name_key
+Words_spec.no_data
+Words_spec.one_space
+Words_spec.or_date
+Words_spec.order
+Words_spec.plain_sign
+Words_spec.plain_signs
+Words_spec.record_key
+Words_spec.short_number
+Words_spec.small_letter
+Words_spec.tidy
+Words_spec.two_digits
+Words_spec.year_number
+Words_spec.year_of
 Works_plain.all_villages_say
 Works_plain.bad_limits
 Works_plain.level
@@ -1235,15 +1458,82 @@ val marked_answered :
   {u : unit | Bigint.(=) (Plain.out a (Bigint.of_int 0)) (Bigint.of_int 0)}
   @@ total
 
-What they take from the libraries, 19.
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
+All laws of chain_program.ml.
+
+module View = Vox_string_view
+val next_line :
+  (s : string) ->
+  (p : {p : Program.place
+         | Program.is_place (View.contents s) p.Program.from}) @ unique ->
+  {r : Program.step
+    | match r with
+      | Program.Done ->
+          (Chain_text.reply_lines
+             (Text_spec.lines_from (View.contents s) p.Program.from))
+            === []
+      | Program.Line (t, later) ->
+          ((Chain_text.reply_lines
+              (Text_spec.lines_from (View.contents s) p.Program.from))
+             === (t ::
+             (Chain_text.reply_lines
+                (Text_spec.lines_from (View.contents s) later.Program.from))))
+            &&
+            ((Program.is_place (View.contents s) later.Program.from) &&
+               (p.Program.from < later.Program.from))} @ unique
+  @@ total
+
+What they take from the libraries, 23.
 
 Bigint.( * )
 Bigint.(+)
 Bigint.(-)
+Bigint.(/)
 Bigint.(<)
 Bigint.(<=)
 Bigint.(<>)
 Bigint.(=)
+Bigint.(>)
+Bigint.(>=)
+Bigint.(~-)
 Bigint.add
 Bigint.div
 Bigint.modulo
@@ -1261,6 +1551,8 @@ Checksums.
 
 the types of contract.ml: 73d9375a3703869dd147c04bdef2e209f404b3311e5f2f914b22f8ff2ff09e4f
 the types of premises.ml: b62b2547b076ca1e27aa6b0720f450d636b2a76293bcee7928777397f5f210c9
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
+the types of chain_program.ml: 52f118c896d299bda85ac5c95cb00ef264f3d3653834e6e396e8ee65f3f2e6ea
 the types of words.ml: af4665ceac065d4fa89f41c006b221cafba328a2d065da4c568d7666f8d7ff4d
 the types of letters.ml: f83fb90efe6f528a5fbc052df1e6c5379ab2650758f727df66a9c9da96aa2907
-the definitions of the words: b34475f76ba05405e8b858c46d5a7d9b5b885a535edcf4623d73f958798fb642
+the definitions of the words: d54ab852060a8b692ee5432c4990bb2913f17e509d9c024a07d9182ccb3f61e7

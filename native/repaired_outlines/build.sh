@@ -56,13 +56,13 @@ groups=$(echo $files | tr ' ' '\n' | sed -n 's/^\(In_[a-z_]*\):.*/\1/p' | sort -
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 ceeab47ec824adace54ce29ba7f6d4f7d291cc0cab7561ac90ed58adad8b8e36 repaired_outlines/marks.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 9486df46dd96217dd8310b34a6e8f3cbf01b579bf9c3a19f6dda394c5e32960c repaired_outlines/model.py
 57141e4651fcf0e0a1b84eb938ca163ef1fc0b73f8ff3b2208aedd9aec0c73df repaired_outlines/examples.py
 3a2551e4f8b2a700d4db45242586cbd95938b943b17f4136a8c2a2f040f78d83 repaired_outlines/effects.py
 e82abaa2b35c058e60bbf721e90c4081e51f9aa9d26e9e2a543bd05e63d111b5 repaired_outlines/runner_test.py
 4e5c5d623ab913fcf2924b3f50678f8d8de31ed7a562cf0b49339e7450a77828 repaired_outlines/long_lines.py
-d3ddbe4d2620ec3724b5b71d4f57f2200c727eecb33dc6b72659928433c5c640 repaired_outlines/breaks.py
+075d660c9398f937451e220d529ba8eeffacde1b34afa1b6a51408454d5ee9db repaired_outlines/breaks.py
 b3d64346286fd42602c58e714752b4ba9bbd97f46a38cac1ca8c6b6db497233b repaired_outlines/everywhere.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
@@ -1173,8 +1173,9 @@ told="Question_spec.reply Reading.question_in Land_spec.many Edge_spec.repaired 
   area_spec.ml asked_form.ml border_spec.ml edge_spec.ml first_laws.ml in_shapes__Cell_spec.ml in_shapes__Shape_spec.ml kept_laws.ml land_spec.ml part_check.ml part_spec.ml plain.ml question_spec.ml refused_laws.ml reply_laws.ml ring_check.ml row_check.ml sum_laws.ml sweep_check.ml text_laws.ml text_spec.ml touch_check.ml whole_laws.ml written_laws.ml -- \
   $told
 # said.txt is what the compiler reads in the statements, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/repaired_outlines/said.txt "${own[@]}" "${shared[@]}" -- contract.ml readers.ml whole.ml only_one.ml premises.ml -- words.ml letters.ml -- $told -- \
-  Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- only_one.ml edge_plain.ml one_spec.ml -- only_one.ml
+# program.ml is among the files with statements, as run.ml asks `Program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/repaired_outlines/said.txt "${own[@]}" "${shared[@]}" -- contract.ml readers.ml whole.ml only_one.ml premises.ml program.ml -- words.ml letters.ml -- $told -- \
+  Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- only_one.ml program.ml edge_plain.ml one_spec.ml -- only_one.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py, runner_test.py and long_lines.py did not run"; finish; }
 # What stands in front of text_laws is linked: the definition, the code, and the statements and laws that its proofs name.
 cmx=($(for g in $groups; do echo i${g#I}.cmx; done; for m in $files; do [ "$m" = watershed_texts/text_laws ] && break; echo "$(name $m).cmx"; done)); $voxc $strict "${cmx[@]}" run.ml -o repaired_outlines

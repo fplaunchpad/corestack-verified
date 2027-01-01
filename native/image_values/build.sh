@@ -50,14 +50,14 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 aa787b94cafbe51f2433588294026cf9e42514c90c8e08746a6a4b11be4fbd5f image_values/marks.py
 5186b1aaf190a1263e9f9040fb53253b61389f5a19e2f9b95f7c09557c3bc4b9 image_values/model.py
 74a7917953c9e8307bdde37ac1fcf7a2d7d838d8e95390739bae77c6382bddc1 image_values/examples.py
 24392a6789737a41fd25bc828f8185943ed0daf62412177ad43ffb4ab3148087 image_values/effects.py
 6ee923b1012ac1e5e5972927a9f0b544b9636a1edb20982854f8c93fc3b9b94d image_values/runner_test.py
 fbcee6504be4cf71ff90f0737112f042520efcdba12d911f8d4554618c1c1412 image_values/against_reference.py
-a285312526218e88d9192c8ae89326195f7cb47549db03e2c04d8c60a4aa7f7e image_values/breaks.py
+32b22ea37f92b5376e9e177b8a46bc0290720c7f5953c884500f9174cc1c1503 image_values/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -644,7 +644,8 @@ cp image_values/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml 
 told="Question_spec.reply"
 "$python" -I -B $native/image_values/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml root_plain.ml plain_values.ml rule_plain.ml tanh_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml bit_laws.ml heart_laws.ml -- $told
 # said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/image_values/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
+# program.ml is among the files with statements, as run.ml asks `Program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/image_values/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml program.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml program.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

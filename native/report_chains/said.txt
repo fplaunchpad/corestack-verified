@@ -1,9 +1,8 @@
-The types that the statements reach, 9.
+The types that the statements reach, 8.
 
 In Grid_plain: type item = Number of Bigint.t | Figure of Bigint.t * Bigint.t * Bigint.t
 In Marked_plain: type condition = { open_ : Bigint.t; met : bool; }
 In Marked_plain: type part = { lack_ : Bigint.t; marked : bool; area : Bigint.t; }
-In Program: type place = { from : int; }
 In Rows_plain: type row = {
   x : Bigint.t;
   x_step : Bigint.t;
@@ -434,6 +433,45 @@ val mean_there :
                  (Figure_plain.land_sum l side k (Bigint.of_int 8) n false))))}
   @@ total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 20.
 
 Bigint.( * )
@@ -461,6 +499,7 @@ Checksums.
 
 the types of contract.ml: 537f02f1d7fd5c87d28cab3366c95809fd93a6f9062624f76ad89f053550c06d
 the types of premises.ml: 7a02685280498816b2fd8d437fead8b203754d6dd8042c6032ce4aa7aebf36bd
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 434039b370bf3a4a3f058efb9d285ad83764bdd41cb38ce2160c2f408c8c0564
 the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
 the definitions of the words: bef29489e06e6973db364425c5d349b9723d683e510204d5faa7516182d941c5

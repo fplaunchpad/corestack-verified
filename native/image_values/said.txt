@@ -1,4 +1,4 @@
-The types that the statements reach, 22.
+The types that the statements reach, 21.
 
 In Asked_spec: type band = {
   x : Bigint.t option;
@@ -53,7 +53,6 @@ In Asked_spec: type test = {
 }
 In Asked_spec: type weighted = { w : Bigint.t; of_band : band; }
 In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
-In Program: type place = { from : int; }
 In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
 In Text_spec: type characters = char iarray
 In Text_spec: type text = int list
@@ -602,6 +601,45 @@ val as_in_images :
            (if zeroed then Bigint.of_int 1 else Bigint.of_int 0) x y)}
   @@ total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 20.
 
 Bigint.( * )
@@ -629,6 +667,7 @@ Checksums.
 
 the types of contract.ml: 6a190313f39a64e2de7551098f6812e54bfc9d3693dfd07f73782b18d1899b81
 the types of premises.ml: 59c83465b19e994f7860a45c440667dfbc54142a0a3399e164f8896ac075d3c0
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 955dd49dacf3d9b45ac43170da1a811cbc8d779de81859ca16c81e11fd8bb9e6
 the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
 the definitions of the words: c1fc9e206afbbe2765bc13879996ab5cbb6b0772d15477b14eb27df9227f595d

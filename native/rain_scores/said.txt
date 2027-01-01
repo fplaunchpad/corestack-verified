@@ -1,4 +1,4 @@
-The types that the statements reach, 20.
+The types that the statements reach, 19.
 
 In Asked_spec: type cells_asked = { each : rain_asked; all_needed : bool; fine : Bigint.t; }
 In Asked_spec: type day_rain = { day : Bigint.t; rain : Bigint.t option list; }
@@ -41,7 +41,6 @@ In One_laws: type from_lean = {
     (how : Bigint.t) -> {u : unit | Proved_spec.is_one a b x l k why m how}
     @@ total;
 }
-In Program: type place = { from : int; }
 In Reader_laws: type dry_from_lean = {
   dry :
     (a : Bigint.t) ->
@@ -806,6 +805,45 @@ val a_cell_more :
                | None -> true)))}
   @@ total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 19.
 
 Bigint.( * )
@@ -832,6 +870,7 @@ Checksums.
 
 the types of contract.ml: 03cb2846245f7ed4cc8e307edc3fb11b8f7b80538a5c5b55cedd14e197c58baf
 the types of premises.ml: c6e800a2345ea87fdf5ecb877321b4f10caa083f81d32482bae96391e4aa9240
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 98295a071bf98da61480cd9429445cfeb9489a081340b5fc20f0c16d2b37dcaa
 the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
 the definitions of the words: d5f31e15cde526e8f4398a10f5dd8322a40c53a2d01d578f2003ede934bee63e

@@ -1,0 +1,909 @@
+The types that the statements reach, 12.
+
+In Crops_plain: type field = {
+  no_field : Bigint.t;
+  once_ : Bigint.t;
+  twice : Bigint.t;
+  thrice : Bigint.t;
+  all_land : Bigint.t;
+}
+In Crops_plain: type grade = { no_grade : Bigint.t; grade : Bigint.t; }
+In Grid_plain: type item = Number of Bigint.t | Figure of Bigint.t * Bigint.t * Bigint.t
+In Marked_plain: type condition = { open_ : Bigint.t; met : bool; }
+In Marked_plain: type part = { lack_ : Bigint.t; marked : bool; area : Bigint.t; }
+In Rows_plain: type row = {
+  x : Bigint.t;
+  x_step : Bigint.t;
+  y : Bigint.t;
+  y_step : Bigint.t;
+  n : Bigint.t;
+}
+In Seasons_plain: type season = {
+  group : Bigint.t;
+  no_weeks : Bigint.t;
+  no_rain : Bigint.t;
+  rain : Bigint.t;
+  no_runoff : Bigint.t;
+  runoff : Bigint.t;
+  no_change : Bigint.t;
+  change : Bigint.t;
+}
+In Surface_plain: type loss = {
+  reason : Bigint.t;
+  before : Bigint.t;
+  gone : Bigint.t;
+  years : Bigint.t;
+}
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+In Word_spec: type word = Word of Bigint.t option | Odd
+
+The words that they reach, 550. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Advice_plain.advice_argument
+Advice_plain.advice_items
+Advice_plain.advice_range
+Advice_plain.advice_reason
+Advice_plain.advice_says
+Advice_plain.farm_items
+Advice_plain.farm_reason
+Advice_plain.farm_share
+Advice_plain.is_farmed
+Advice_plain.is_hilly
+Advice_plain.is_settled
+Apart_plain.apart_argument
+Apart_plain.apart_range
+Apart_plain.apart_says
+Apart_plain.bad_form
+Apart_plain.first_values
+Apart_plain.mix_line
+Apart_plain.tehsil_mean
+Apart_plain.tehsil_row
+Apart_plain.values_from
+Apart_plain.words_from
+Bodies_plain.all_body_items
+Bodies_plain.bodies_argument
+Bodies_plain.bodies_range
+Bodies_plain.bodies_says
+Bodies_plain.body_items
+Bodies_plain.body_reason
+Bodies_plain.body_size
+Bodies_plain.body_trend
+Bodies_plain.body_years
+Bodies_plain.falling_bodies
+Bodies_plain.first_untold
+Bodies_plain.known_bodies
+Bodies_plain.large_bodies
+Bodies_plain.told_bodies
+Circle_plain.below
+Circle_plain.circle_question
+Circle_plain.circle_range
+Circle_plain.circle_says
+Circle_plain.is_compactness
+Circle_plain.square
+Circle_plain.surely_fits
+Circle_plain.surely_not
+Circle_spec.climb
+Circle_spec.compactness
+Circle_spec.fits
+Crops_plain.all_crop_items
+Crops_plain.common_grade
+Crops_plain.crop_items
+Crops_plain.crops_argument
+Crops_plain.crops_range
+Crops_plain.crops_says
+Crops_plain.crops_size
+Crops_plain.field_at
+Crops_plain.fields
+Crops_plain.fields_reason
+Crops_plain.first_no_field
+Crops_plain.first_no_grade
+Crops_plain.grade_at
+Crops_plain.grade_items
+Crops_plain.graded
+Crops_plain.grades
+Crops_plain.has_quorum
+Crops_plain.land_of
+Crops_plain.land_total
+Crops_plain.two_crops
+Crops_plain.unused_land
+Crops_plain.used_fields
+Crops_plain.with_grade
+Drought_plain.ahead_by
+Drought_plain.bad_year
+Drought_plain.beside_say
+Drought_plain.drop_reason
+Drought_plain.drought_argument
+Drought_plain.drought_question
+Drought_plain.drought_range
+Drought_plain.drought_says
+Drought_plain.drought_size
+Drought_plain.fall
+Drought_plain.first_lack
+Drought_plain.first_week
+Drought_plain.group_at
+Drought_plain.group_figures_say
+Drought_plain.has_part
+Drought_plain.is_drought
+Drought_plain.lack
+Drought_plain.part_count
+Drought_plain.part_says
+Drought_plain.part_total
+Drought_plain.reason_of
+Drought_plain.shared_divisor
+Drought_plain.sign_of
+Drought_plain.total
+Drought_plain.used_count
+Drought_plain.uses
+Drought_plain.year_count
+Entry_plain.right_entry
+Grid_plain.bad_amounts
+Grid_plain.bad_areas
+Grid_plain.bad_column
+Grid_plain.bad_in_watersheds
+Grid_plain.grid_question
+Grid_plain.once_size
+Grid_plain.shows
+Grid_plain.watershed_size
+Grid_plain.yearly_size
+Ground_plain.change_trend
+Ground_plain.changes
+Ground_plain.ground_argument
+Ground_plain.ground_items
+Ground_plain.ground_range
+Ground_plain.ground_reason
+Ground_plain.ground_says
+Ground_plain.ground_state
+Ground_plain.ground_steps
+Ground_plain.trend_reason
+Group_plain.group_argument
+Group_plain.group_question
+Group_plain.group_range
+Group_plain.group_says
+Group_plain.group_size
+Group_plain.hit_count
+Landform_plain.bad_shares
+Landform_plain.form_codes
+Landform_plain.form_item
+Landform_plain.form_items
+Landform_plain.form_reason
+Landform_plain.form_shares
+Landform_plain.landform_argument
+Landform_plain.landform_range
+Landform_plain.landform_says
+Largest_plain.ahead
+Largest_plain.chosen_say
+Largest_plain.is_ahead
+Largest_plain.is_chosen
+Largest_plain.is_large
+Largest_plain.large_count
+Largest_plain.largest_argument
+Largest_plain.largest_question
+Largest_plain.largest_range
+Largest_plain.largest_says
+Largest_plain.largest_size
+Largest_plain.same_behind
+Largest_plain.smaller
+Latest_plain.again
+Latest_plain.all_absent
+Latest_plain.all_filled
+Latest_plain.bad_columns
+Latest_plain.can_be_year
+Latest_plain.cells_at
+Latest_plain.column_says
+Latest_plain.columns_say
+Latest_plain.fills
+Latest_plain.is_filled
+Latest_plain.is_year_of
+Latest_plain.latest_argument
+Latest_plain.latest_question
+Latest_plain.latest_range
+Latest_plain.latest_says
+Latest_plain.latest_size
+Latest_plain.none_from
+Latest_plain.own_cell
+Latest_plain.some_bad_sum
+Latest_plain.some_empty_sum
+Latest_plain.some_fills
+Latest_plain.sum_end
+Latest_plain.sum_reason
+Latest_plain.sum_total
+Latest_plain.sums_at
+Latest_plain.sums_fit
+Latest_plain.sums_say
+Maps_spec.code_of
+Marked_plain.both_hold
+Marked_plain.both_reason
+Marked_plain.first_unused
+Marked_plain.is_false
+Marked_plain.is_true
+Marked_plain.marked_area
+Marked_plain.marked_items
+Marked_plain.parts_reason
+Marked_plain.used_area
+Marked_plain.used_parts
+Mix_plain.differ_reason
+Mix_plain.differs
+Mix_plain.equal_count
+Mix_plain.in_front_of
+Mix_plain.is_ranked
+Mix_plain.leaders_say
+Mix_plain.leads_over
+Mix_plain.mix_argument
+Mix_plain.mix_question
+Mix_plain.mix_range
+Mix_plain.mix_says
+Mix_plain.mix_size
+Mix_plain.same_part
+Mix_plain.same_parts
+Mix_plain.tehsil_total
+Mix_plain.threshold
+Mix_plain.watershed_total
+Names_plain.aquifer_code
+Names_plain.bad_letters
+Names_plain.class_code
+Names_plain.code_at
+Names_plain.code_reason
+Names_plain.is_gap
+Names_plain.is_letter
+Names_plain.is_name
+Names_plain.is_spelled
+Names_plain.name_end
+Names_plain.name_says
+Names_plain.names_argument
+Names_plain.names_end
+Names_plain.names_fit
+Names_plain.names_question
+Names_plain.names_range
+Names_plain.names_say
+Names_plain.names_says
+Names_plain.names_size
+Names_plain.says_nothing
+Names_plain.some_bad_name
+Names_plain.some_long_name
+Names_plain.spells
+Numbers_spec.bracket
+Numbers_spec.is_round
+Numbers_spec.log_of
+Numbers_spec.log_two
+Numbers_spec.longer
+Numbers_spec.pi_high
+Numbers_spec.pi_low
+Numbers_spec.pi_unit
+Numbers_spec.series
+Numbers_spec.ten
+Numbers_spec.term
+Numbers_spec.turns
+Numbers_spec.two_terms
+Numbers_spec.unit_of
+Numbers_spec.verdict
+Parts_plain.is_share
+Parts_plain.left_over
+Parts_plain.parts_argument
+Parts_plain.parts_question
+Parts_plain.parts_range
+Parts_plain.parts_says
+Parts_plain.parts_size
+Parts_plain.shares_say
+Pattern_plain.bad_conditions
+Pattern_plain.bad_entries
+Pattern_plain.bad_entry
+Pattern_plain.bad_fraction
+Pattern_plain.bad_lengths
+Pattern_plain.bad_table
+Pattern_plain.bad_value
+Pattern_plain.bad_values
+Pattern_plain.bad_watersheds
+Pattern_plain.condition_words
+Pattern_plain.entries_fit
+Pattern_plain.entry_end
+Pattern_plain.entry_fits
+Pattern_plain.figure_at
+Pattern_plain.first_mark
+Pattern_plain.first_open
+Pattern_plain.greatest
+Pattern_plain.hectare
+Pattern_plain.holding
+Pattern_plain.hundred_to
+Pattern_plain.in_full
+Pattern_plain.is_met
+Pattern_plain.is_single
+Pattern_plain.is_wrong
+Pattern_plain.kind_words
+Pattern_plain.kinds_fit
+Pattern_plain.left_open
+Pattern_plain.long_lists
+Pattern_plain.looks_at
+Pattern_plain.meets
+Pattern_plain.met_count
+Pattern_plain.one_is_wrong
+Pattern_plain.open_reason
+Pattern_plain.pattern_argument
+Pattern_plain.pattern_end
+Pattern_plain.pattern_question
+Pattern_plain.pattern_range
+Pattern_plain.pattern_reason
+Pattern_plain.pattern_says
+Pattern_plain.pattern_size
+Pattern_plain.pattern_words
+Pattern_plain.patterns_say
+Pattern_plain.published_words
+Pattern_plain.some_long_list
+Pattern_plain.some_meets
+Pattern_plain.table_at
+Pattern_plain.table_end
+Pattern_plain.table_fits
+Pattern_plain.watershed_end
+Pattern_plain.watershed_says
+Pattern_plain.watersheds_at
+Pattern_plain.watersheds_fit
+Pattern_plain.watersheds_say
+Plain.alone
+Plain.amount
+Plain.bad_argument
+Plain.bad_cell
+Plain.first_why
+Plain.flag
+Plain.gives
+Plain.is_figure
+Plain.is_figure_that
+Plain.is_mark
+Plain.is_nearest
+Plain.is_none
+Plain.is_number
+Plain.is_quotient
+Plain.known_count
+Plain.known_total
+Plain.no_answer_if
+Plain.number_at
+Plain.or_else
+Plain.out
+Plain.outside
+Plain.satisfies
+Plain.settled
+Plain.size
+Plain.some_bad
+Plain.value
+Plain.why
+Plain.why_list
+Plain.word_at
+Question_spec.reply *
+Rain_plain.bad_limit
+Rain_plain.class_items
+Rain_plain.mean_items
+Rain_plain.misses
+Rain_plain.rain_argument
+Rain_plain.rain_class_at
+Rain_plain.rain_count
+Rain_plain.rain_range
+Rain_plain.rain_reason
+Rain_plain.rain_says
+Rain_plain.rain_sum
+Rain_plain.rain_years
+Risk_plain.all_risk_items
+Risk_plain.is_at_risk
+Risk_plain.is_shrinking
+Risk_plain.little_left
+Risk_plain.rabi_in_whole
+Risk_plain.ratio_reason
+Risk_plain.ratio_top
+Risk_plain.ratio_under
+Risk_plain.risk_argument
+Risk_plain.risk_items
+Risk_plain.risk_parts
+Risk_plain.risk_range
+Risk_plain.risk_reason
+Risk_plain.risk_says
+Risk_plain.risk_size
+Risk_plain.shrink_reason
+Risk_plain.surface_trend
+Risk_plain.whole_surface
+Rows_plain.entry_step
+Rows_plain.falls
+Rows_plain.has_quotient
+Rows_plain.higher
+Rows_plain.is_clear
+Rows_plain.is_fraction
+Rows_plain.is_frequent
+Rows_plain.lack_from
+Rows_plain.lacks
+Rows_plain.level
+Rows_plain.line_row
+Rows_plain.lower
+Rows_plain.none_before
+Rows_plain.products
+Rows_plain.quotient_count
+Rows_plain.quotient_total
+Rows_plain.rises
+Rows_plain.row_reason
+Rows_plain.row_says
+Rows_plain.row_top
+Rows_plain.row_under
+Rows_plain.row_why
+Rows_plain.rows_argument
+Rows_plain.rows_question
+Rows_plain.rows_range
+Rows_plain.rows_say
+Rows_plain.rows_says
+Rows_plain.rows_size
+Rows_plain.seen
+Rows_plain.shared
+Rows_plain.sharing
+Rows_plain.some_negative
+Rows_plain.spread
+Rows_plain.tie
+Rows_plain.tied
+Rows_plain.trend
+Rows_plain.trend_why
+Rows_plain.used_from
+Rows_plain.weight
+Rows_plain.weights
+Rows_plain.worth
+Rows_plain.worths
+Rows_plain.x_at
+Rows_plain.y_at
+Rule_plain.right
+Rule_plain.right_in
+Seasons_plain.all_rain
+Seasons_plain.all_seasons
+Seasons_plain.bad_season
+Seasons_plain.change_total
+Seasons_plain.counting
+Seasons_plain.counts_for
+Seasons_plain.direction
+Seasons_plain.first_lacking
+Seasons_plain.first_no_weeks
+Seasons_plain.in_group
+Seasons_plain.is_dry
+Seasons_plain.is_wet
+Seasons_plain.lacking
+Seasons_plain.own_seasons
+Seasons_plain.rain_total
+Seasons_plain.reason_for
+Seasons_plain.runoff_item
+Seasons_plain.runoff_parts
+Seasons_plain.runoff_total
+Seasons_plain.season_at
+Seasons_plain.season_items
+Seasons_plain.seasons_argument
+Seasons_plain.seasons_from
+Seasons_plain.seasons_range
+Seasons_plain.seasons_says
+Seasons_plain.ungrouped
+Seasons_plain.wet_years
+Side_plain.alike
+Side_plain.among
+Side_plain.is_side
+Side_plain.side_argument
+Side_plain.side_question
+Side_plain.side_range
+Side_plain.side_says
+Stress_plain.all_stress_items
+Stress_plain.class_at
+Stress_plain.class_reason
+Stress_plain.extraction_code
+Stress_plain.extraction_reason
+Stress_plain.first_area
+Stress_plain.is_hard
+Stress_plain.is_not_safe
+Stress_plain.is_sinking
+Stress_plain.is_stressed
+Stress_plain.next_names
+Stress_plain.stress_argument
+Stress_plain.stress_items
+Stress_plain.stress_open
+Stress_plain.stress_parts
+Stress_plain.stress_question
+Stress_plain.stress_range
+Stress_plain.stress_reason
+Stress_plain.stress_says
+Stress_plain.stress_size
+Stress_plain.stress_trend
+Stress_plain.stress_wrong_size
+Stress_plain.stress_years
+Surface_plain.all_in_year
+Surface_plain.fall_items
+Surface_plain.harder_item
+Surface_plain.has_surface
+Surface_plain.is_by_area
+Surface_plain.is_drought_year
+Surface_plain.kharif_reason
+Surface_plain.kharif_row
+Surface_plain.kharif_trend
+Surface_plain.latest_from
+Surface_plain.loss_items
+Surface_plain.loss_of
+Surface_plain.never_a_layer
+Surface_plain.no_layer_at
+Surface_plain.own_area
+Surface_plain.own_season
+Surface_plain.own_surface
+Surface_plain.own_years
+Surface_plain.share_item
+Surface_plain.share_reason
+Surface_plain.some_filled_at
+Surface_plain.surface_argument
+Surface_plain.surface_at
+Surface_plain.surface_items
+Surface_plain.surface_range
+Surface_plain.surface_reason
+Surface_plain.surface_says
+Surface_plain.surface_size
+Surface_plain.surface_value
+Surface_plain.water_year
+Surface_plain.water_years
+Surface_plain.year_items
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.is_letter
+Text_laws.meaning
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.value_text
+Text_spec.word_in
+Text_spec.words_of
+Text_spec.written
+Water_plain.column_of
+Water_plain.is_state
+Water_plain.row_of
+Water_plain.water_argument
+Water_plain.water_question
+Water_plain.water_range
+Water_plain.water_says
+Weighted_plain.drought_item
+Weighted_plain.weighted_argument
+Weighted_plain.weighted_item
+Weighted_plain.weighted_items
+Weighted_plain.weighted_range
+Weighted_plain.weighted_says
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 4, with their definitions.
+
+In Circle_spec: val climb : Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t -> Bigint.t @@ total
+val climb_def :
+  (p : Bigint.t) ->
+  (a : Bigint.t) ->
+  (k : Bigint.t) ->
+  (step : Bigint.t) ->
+  {u : unit
+    | (climb p a k step) ===
+        (if Bigint.(<=) step (Bigint.of_int 0)
+         then k
+         else
+           climb p a
+             (if fits p a (Bigint.(+) k step) then Bigint.(+) k step else k)
+             (Bigint.(/) step (Bigint.of_int 2)) : Bigint.t)}
+  @@ total
+In Circle_spec: val compactness : Bigint.t -> Bigint.t -> Bigint.t @@ total
+val compactness_def :
+  (p : Bigint.t) ->
+  (a : Bigint.t) ->
+  {u : unit
+    | (compactness p a) ===
+        (climb p a (Bigint.of_int 0)
+           (Bigint.add
+              (Bigint.mul (Bigint.of_int 17) (Bigint.of_int 1000000000))
+              (Bigint.of_int 179869184)) : Bigint.t)}
+  @@ total
+In Circle_spec: val fits : Bigint.t -> Bigint.t -> Bigint.t -> bool @@ total
+val fits_def :
+  (p : Bigint.t) ->
+  (a : Bigint.t) ->
+  (k : Bigint.t) ->
+  {u : unit
+    | (fits p a k) ===
+        (Bigint.(<=)
+           (Bigint.( * )
+              (Bigint.( * )
+                 (Bigint.( * )
+                    (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) k)
+                       (Bigint.of_int 1))
+                    (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) k)
+                       (Bigint.of_int 1))) a) (Numbers_spec.pi_high ()))
+           (Bigint.( * )
+              (Bigint.( * ) (Bigint.( * ) (Bigint.of_int 100) p) p)
+              (Numbers_spec.pi_unit ())) : bool)}
+  @@ total
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+
+All laws of contract.ml.
+
+val text_of : int list -> Text_spec.text @@ total
+val parts_of_text : Text_spec.text -> int list @@ total
+val characters_of : char iarray -> Text_spec.characters @@ total
+val word_of :
+  (v' : Bigint.t option option) ->
+  {w : Word_spec.word
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val parts_of_word :
+  (w : Word_spec.word) ->
+  {v' : Bigint.t option option
+    | w ===
+        (match v' with | Some v -> Word_spec.Word v | None -> Word_spec.Odd)}
+  @@ total
+val place_of : int -> Program.place @ unique @@ total
+val sort_is : Text_laws.sort -> bool @@ total
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | (0 <= p.Program.from) &&
+             (p.Program.from <= (Iarray.length (Vox_string_view.contents s)))}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val right_values :
+  (l : Word_spec.word list) ->
+  {u : unit | Rule_plain.right l (Question_spec.reply l)} @@ total
+val no_other_values :
+  (l : Word_spec.word list) ->
+  (a : {a : Bigint.t option list | Rule_plain.right l a}) ->
+  (b : {b : Bigint.t option list | Rule_plain.right l b}) ->
+  {u : unit | a === b} @@ total
+val one_compactness :
+  (p : {p : Bigint.t
+         | (Bigint.(<=) (Bigint.of_int 0) p) &&
+             (Bigint.(<=) p
+                (Bigint.add
+                   (Bigint.mul (Bigint.of_int 10) (Bigint.of_int 1000000000))
+                   (Bigint.of_int 0)))}) ->
+  (a : {a : Bigint.t | Bigint.(<=) (Bigint.of_int 1) a}) ->
+  (j : Bigint.t) ->
+  {u : unit
+    | (Numbers_spec.is_round p a (Circle_spec.compactness p a)) &&
+        (((Numbers_spec.is_round p a j) ===
+            (j === (Circle_spec.compactness p a)))
+           &&
+           ((Circle_plain.is_compactness p a j) ===
+              (Numbers_spec.is_round p a j)))}
+  @@ total
+val mark_or_number :
+  (a : Bigint.t option list) ->
+  (o : Bigint.t) ->
+  (reason : Bigint.t) ->
+  (v : {v : Bigint.t | Plain.is_figure a o reason v}) ->
+  {u : unit
+    | ((Plain.out a (Bigint.(+) o (Bigint.of_int 1))) === (Some reason)) &&
+        ((Plain.out a o) ===
+           (if Bigint.(=) reason (Bigint.of_int 0) then Some v else None))}
+  @@ total
+val published_table :
+  (kind : Bigint.t) ->
+  (unknown : Word_spec.word) ->
+  (watersheds : Word_spec.word) ->
+  (rest : Word_spec.word list) ->
+  {ok : unit
+    | (Pattern_plain.in_full ((Word_spec.Word (Some kind)) :: unknown ::
+         watersheds :: rest))
+        ===
+        (if Bigint.(=) kind (Bigint.of_int 120)
+         then (Word_spec.Word (Some (Bigint.of_int 12))) :: unknown ::
+           watersheds :: (Word_spec.Word (Some (Bigint.of_int 13))) ::
+           (Word_spec.Word (Some (Bigint.of_int 8))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.neg (Bigint.of_int 1)))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word (Some (Bigint.of_int 5))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 4))) ::
+           (Word_spec.Word (Some (Bigint.of_int 5))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 5))) ::
+           (Word_spec.Word (Some (Bigint.of_int 4))) ::
+           (Word_spec.Word (Some (Bigint.of_int 30))) ::
+           (Word_spec.Word (Some (Bigint.of_int 100))) ::
+           (Word_spec.Word (Some (Bigint.of_int 6))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.neg (Bigint.of_int 1)))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 7))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word
+              (Some
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 3) (Bigint.of_int 1000000000))
+                    (Bigint.of_int 0))))
+           :: (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 8))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word
+              (Some
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 3) (Bigint.of_int 1000000000))
+                    (Bigint.of_int 0))))
+           :: (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 9))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word
+              (Some
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 5) (Bigint.of_int 1000000000))
+                    (Bigint.of_int 0))))
+           :: (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 10))) ::
+           (Word_spec.Word (Some (Bigint.of_int 5))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 2))) ::
+           (Word_spec.Word (Some (Bigint.of_int 11))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word (Some (Bigint.of_int 17))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 12))) ::
+           (Word_spec.Word (Some (Bigint.of_int 3))) ::
+           (Word_spec.Word (Some (Bigint.of_int 33))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 0))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) ::
+           (Word_spec.Word (Some (Bigint.of_int 13))) ::
+           (Word_spec.Word (Some (Bigint.of_int 4))) ::
+           (Word_spec.Word (Some (Bigint.of_int 100))) ::
+           (Word_spec.Word (Some (Bigint.of_int 1))) :: rest
+         else (Word_spec.Word (Some kind)) :: unknown :: watersheds :: rest)}
+  @@ total
+
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
+What they take from the libraries, 20.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.length
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 5181147e23ba9cc23afb14efb18a9a1590519811d147e8104ac7a071324812c1
+the types of premises.ml: 310931ac3980ca1e5d83400316a25ebf75926d70daf36bf0cabf8b2bfe6a3973
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
+the types of words.ml: 3d6357bddf76bc8ccd9f891ac06c240efebfa6cae94859056a3e59b4a687d650
+the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
+the definitions of the words: c88dd678ae5f20629e296fd2b71a999f2c78a39d7a12594d5e9e754d318bec7d

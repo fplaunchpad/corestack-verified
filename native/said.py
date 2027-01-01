@@ -4,6 +4,7 @@ said.py KEPT FILE.ml ... -- STATED.ml ... -- HELD.ml ... -- FILE.NAME ... -- LIB
 It runs in the folder where build.sh compiles, on the files that are there. The files STATED have the statements, HELD have the equations of the words, and FILE.NAME ... are words that
 stand in statements without an equation, as other laws say what they are. LIBRARY ... are the modules from which else a name may come. The files IN_FULL stand in the text with all their
 laws, or with the definitions of their words. In a statement of the files STRICT each word needs an equation.
+A file STATED holds laws, types and words, and may give another file a short name, `module View = Vox_string_view`, which is in the text.
 The compiler prints the type of each law of a file, and that is all that the law says: each name with the file that it comes from, whatever is opened there or has a second name. In the
 same way it prints each type, and for each word with [@def] the law `name_def`, which has the text of its definition. From the statements this goes on to each type and each word that
 they name, to those that these name, and so on, until only names of the compiler and of its libraries are left.
@@ -33,8 +34,9 @@ def items(m):
         h = re.match(r"(val|type|external|and) (?:\([^()]*\) |[+-]?'\w+ )?([\w'/]+|\( ?\S+ ?\))", t)
         if h and h[1] == 'and' and before != 'type': h = None
         before = 'type' if h and h[1] in ('type', 'and') else ''
-        key = ('type' if before else 'val', h[2].replace(' ', '')) if h else ('other', t.split('\n')[0])
-        if key in found or not h and FILE[m] in STATED: bad.append(f'{m} has a name twice, or something that is no type and no value: {key[1]}')
+        short = re.fullmatch(r'module (\w+) = (\w+)\s*', t)
+        key = ('type' if before else 'val', h[2].replace(' ', '')) if h else ('short', short[1]) if short else ('other', t.split('\n')[0])
+        if key in found or not h and not short and FILE[m] in STATED: bad.append(f'{m} has a name twice, or something that is no type and no value: {key[1]}')
         found[key] = t.rstrip() + '\n'
     if '...' in r.stdout: bad.append(f'the compiler does not print all of {m}')
     return found
@@ -52,8 +54,9 @@ types, words, far, library = {}, {}, {}, set()  # `far` has the words that are n
 def full(o, n): return f'{o}.{n}'
 def names(m, text):
     """The types and words that the text of the file [m] names. A name without a file is one of [m] when it has such a one, and else a name inside the text or one of the compiler. The
-    parts of a record come with its type. The file of a group is written as In_x.Name."""
+    parts of a record come with its type. The file of a group is written as In_x.Name. A short name that [m] gives to a file stands for that file."""
     for path, n in NAME.findall(without_modes(re.sub(r'^(?:val|type|external|and) [^\n]*?(?=[:=]|\n)', '', text, flags=re.M))):
+        if short := items(m).get(('short', path.split('.')[0])): path = '.'.join([short.split()[-1], *path.split('.')[1:]])
         o = '__'.join(path.rstrip('.').split('.')) if path else m
         if o not in FILE:
             if path.rstrip('.') not in LIBRARY: bad.append(f'{m} names {path}{n}, which is in no file and in no library that is known here')

@@ -49,7 +49,7 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 492bd108599dad56d670db1576733e0ce0001f32c6fade0344de67636126a812 rain_scores/marks.py
 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
 ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/examples.py
@@ -58,7 +58,7 @@ ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/exa
 942fe7d3b7a7e9c8b04544e8ca349615cb9fb9900247c7c018d6fccde9a39ab6 rain_scores/real.py
 26ad0d3c30807a0f2db2af3b36b98917606bbfcec1ab99986131bb1b096a96ea rain_scores/runner_test.py
 39ee3373578426a13567976c949c559c0daffcf6c31c6e644fb6d1b5186b95b0 rain_scores/long_lines.py
-9549964d2fa27cb4ef9da91706568dd1ca14747398eca5828e86cec8212b9648 rain_scores/breaks.py
+2fcb4bcc8399e899091cb92ca39eedc159f9015f3591b6e6ac15d53f68198a7c rain_scores/breaks.py
 3cdc1e698d726e68930e6ca1ab426c4e6a2de8c52398eae1ed85d7ec3cddf999 rain_scores/against_reference.py
 6c0d877d70c01b578bc82b636588a79020147aa6502a8e54b749d4ad118aaf36 ../reference/image_scores/image_scores.py
 bc99ef52e884b8bf794278d0e47dcd54f7036e77d1242a121c9331665dc3a1f7 ../reference/image_scores/made_up.py
@@ -725,7 +725,8 @@ cp rain_scores/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml p
 told="Question_spec.reply Question_spec.answer Bounds_spec.is_question Bounds_spec.is_answer Bounds_spec.no_shape Bounds_spec.some_open Bounds_spec.past_count Bounds_spec.wet_count Bounds_spec.wet_total Bounds_spec.most Bounds_spec.wet_least Bounds_spec.wet_gap"
 "$python" -I -B $native/rain_scores/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml common_plain.ml plain_range.ml plain_rain.ml plain_cells.ml plain_limits.ml plain_gamma.ml plain_area.ml rule_plain.ml proved_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml asked_spec.ml asking_spec.ml reading_laws.ml turned_laws.ml reader_laws.ml -- $told
 # said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/rain_scores/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
+# program.ml is among the files with statements, as run.ml asks `Program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/rain_scores/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml program.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml program.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and none of the tests did run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only what stands in front of text_laws in order.txt is linked: the definition, the code, and the statements and laws that its proofs name.

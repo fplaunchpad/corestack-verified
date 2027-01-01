@@ -79,9 +79,9 @@ let rec (total_is @ total) (l : word list) (i : t) (e : {e : t list | nums l i e
   nums_def l i e; length_def e; Refusal_laws.length_up e; added_def l i (i + length e); total_def e; match e with [] -> () | _ :: r -> Refusal_laws.length_up r; total_is l (i + 1Z) r
 let rec (labels_are @ total) (l : word list) (k : t) (i : t) (e : {e : t list | nums l i e}) : {u : unit | within l i (i + length e) k k = labels k e} =
   nums_def l i e; length_def e; Refusal_laws.length_up e; within_def l i (i + length e) k k; labels_def k e; match e with [] -> () | v :: r -> Refusal_laws.length_up r; one_if_def (v = k); labels_are l k (i + 1Z) r
-let rec (others_are @ total) (l : word list) (i : t) (e : {e : t list | nums l i e}) : {u : unit | length e - within l i (i + length e) 0Z 3Z = other_labels e} =
+let rec (other_labels_are @ total) (l : word list) (i : t) (e : {e : t list | nums l i e}) : {u : unit | length e - within l i (i + length e) 0Z 3Z = other_labels e} =
   nums_def l i e; length_def e; Refusal_laws.length_up e; within_def l i (i + length e) 0Z 3Z; other_labels_def e;
-  match e with [] -> () | v :: r -> Refusal_laws.length_up r; one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z); others_are l (i + 1Z) r
+  match e with [] -> () | v :: r -> Refusal_laws.length_up r; one_if_def (v <> 0Z && v <> 1Z && v <> 2Z && v <> 3Z); other_labels_are l (i + 1Z) r
 
 let (upstream_told @ total) (l : word list) (x : {x : view | x.f = -1Z && x.l === l}) (y : {y : view | y.f = 1Z}) (one : {r : cell list | is_row x 0Z r && places r = 1Z}) (two : {r : cell list | is_row y 0Z r && places r = 1Z}) (a : t list)
     (o : {o : t | outs a o (water_and_fire (number_at l 1Z) x.key one two)}) : {u : unit | upstream_says l x y a o} =
@@ -107,7 +107,7 @@ let (weeks_told @ total) (l : word list) (x : {x : view | x.f = -1Z && x.l === l
   let f (v : t) : {f : figure | f === figure_if [ c ] season v} = figure_if [ c ] season v in
   let p4 = put (f (other_labels e)) [] in let p3 = put (f (labels 3Z e)) p4 in let p2 = put (f (labels 2Z e)) p3 in let p1 = put (f (labels 1Z e)) p2 in
   put_told a o (f (labels 0Z e)) p1; put_told a (o + 2Z) (f (labels 1Z e)) p2; put_told a (o + 4Z) (f (labels 2Z e)) p3; put_told a (o + 6Z) (f (labels 3Z e)) p4; put_told a (o + 8Z) (f (other_labels e)) [];
-  (if c.why = 0Z then begin labels_are l 0Z i e; labels_are l 1Z i e; labels_are l 2Z i e; labels_are l 3Z i e; others_are l i e; length_def e; (match e with [] -> () | _ :: r -> Refusal_laws.length_up r) end else ());
+  (if c.why = 0Z then begin labels_are l 0Z i e; labels_are l 1Z i e; labels_are l 2Z i e; labels_are l 3Z i e; other_labels_are l i e; length_def e; (match e with [] -> () | _ :: r -> Refusal_laws.length_up r) end else ());
   let one (v : t) : {u : unit | let g = f v in g.reason = reason && g.v = (if reason = 0Z then v else gone ())} =
     figure_if_def [ c ] season v; first_missing_def [ c ]; first_missing_def []; none_def c.why; none_def 5Z; known_def v; ignore (f v : figure) in
   one (labels 0Z e); one (labels 1Z e); one (labels 2Z e); one (labels 3Z e); one (other_labels e);

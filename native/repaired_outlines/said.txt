@@ -1,4 +1,4 @@
-The types that the statements reach, 42.
+The types that the statements reach, 41.
 
 In Area_spec: type corner = { x : Bigint.t; y : Bigint.t; }
 In Area_spec: type fraction = { n : Bigint.t; d : Bigint.t; }
@@ -53,7 +53,6 @@ In Part_walk: type answer = {
   heights : In_shapes.Cell_spec.item list;
 }
 In Part_walk: type found = { part : Part_check.loops; places : Bigint.t list; }
-In Program: type place = { from : int; }
 In Refused_laws: type at = { o_ : Bigint.t; p_ : Bigint.t; r_ : Bigint.t; c_ : Bigint.t; }
 In Refused_laws: type tally = {
   outlines : Bigint.t;
@@ -1573,6 +1572,45 @@ val not_bent_other :
   {u : unit | not (One_spec.same_edges (square_list ()) (parted_list ()))} @@
   total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 The definitions of the words of edge_plain.ml.
 
 In Edge_plain: val all_in_order : Edge_spec.arrow list -> bool @@ total
@@ -1941,6 +1979,7 @@ the types of readers.ml: e8843e8c261ea5b6738ef5248183f4030da6b07dfe3737b7e4e43ff
 the types of whole.ml: 9c7bcc2c982af9d220044f6611647c16c8b4cc1cef2908cef55b8cd88f3b101f
 the types of only_one.ml: 612b2903949c4f46a1bed2643aed782282e5f835bf92f362c62980b1015fda47
 the types of premises.ml: d4011d0fc53cfccfec49b1dab9fb4b6ae4abcabb33d76f884c58cc62ba4954a2
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 00e0cba00fdf7aa0275b46adb3606a65556d901ace1d0375507909fad5052560
 the types of letters.ml: 78d4b5cafb0b785b84d00d9cbee274afa2ab3d1aaf9a3624ee78cb67760ded6f
 the definitions of the words: 9865fa10f7832f74eac8cea2bd53e49d13b2619484680719333350be2a6745ae

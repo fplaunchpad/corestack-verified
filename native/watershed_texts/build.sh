@@ -49,7 +49,7 @@ finish() {
 # The files and their order. A file more, with the name of a module of OCaml, or one less could change what the others say.
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec word_spec cell_spec numbers_spec group_spec circle_spec side_spec largest_spec mix_spec parts_spec drought_spec water_spec latest_spec pattern_spec rows_spec names_spec grid_spec ground_spec rain_spec bodies_spec marked_spec stress_spec risk_spec seasons_spec surface_spec crops_spec advice_spec weighted_spec landform_spec apart_spec entry_spec question_spec text_spec sorting index scan writing program text_laws plain place_laws group_plain group_laws circle_plain circle_laws side_plain side_laws largest_plain largest_laws mix_plain mix_laws parts_plain parts_laws drought_plain drought_laws water_plain water_laws latest_plain latest_laws pattern_plain pattern_read_laws pattern_laws rows_plain rows_laws names_plain names_laws grid_plain grid_laws ground_plain ground_laws rain_plain rain_laws bodies_plain bodies_laws marked_plain marked_laws stress_plain stress_laws risk_plain risk_laws seasons_plain seasons_laws surface_plain surface_laws crops_plain crops_laws advice_plain advice_laws weighted_plain weighted_laws landform_plain landform_laws apart_plain apart_laws entry_plain entry_laws rule_plain rule_laws whole_laws same_laws"
 [ "$(tr '\n' ' ' < watershed_texts/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
-# The tests, marks.py and trusted.py can end without an error and look at nothing, so each has the checksum of the text that was read. numbers_spec.ml has the bounds of pi and
+# The tests, marks.py, said.py and trusted.py can end without an error and look at nothing, so each has the checksum of the text that was read. numbers_spec.ml has the bounds of pi and
 # the logarithms: this is the text that Lean was run on, also when it is not run here.
 while read -r known file; do sum=$(shasum -a 256 "watershed_texts/$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 9f607fae21e12422ed81447c89b3757e556513b7094f76d830b50ddafb84a15a examples.py
@@ -59,6 +59,7 @@ e7f12fe14f27fb07bd8a1f61cf46090a38714a278c7bfa01942509fc03d5dc48 runner_test.py
 afe506a452d77036412aff65539fa40e9a8575e6b87b8965619975acae70e688 model.py
 d95d314e75955932588d3b390a8f2c4a4d6f8a10a153f80e5f0ee58c178011da marks.py
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e ../trusted.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 ../said.py
 bb5cde7dfae1511f5611d4eb76738d2989bd1fb52c21c303cc9a7fb6447cf953 numbers_spec.ml
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
@@ -67,10 +68,10 @@ compiled=$(echo '^native/watershed_texts/'; grep '^zones/' watershed_texts/order
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / watershed_texts/order.txt) run; do echo $m.ml; done; for m in against_entries against_reference breaks effects entries examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
+known=$(for m in $(grep -v / watershed_texts/order.txt) run; do echo $m.ml; done; for m in against_entries against_reference breaks effects entries examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo said.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A watershed_texts | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
 strange=$(ls -A watershed_texts/lean | grep -v -x -E '(Asked|Logarithms|Results)\.lean|Said\.txt|check\.py|__pycache__' || true); [ -z "$strange" ] || { echo "a file of lean that build.sh does not know: $strange"; exit 1; }
-for f in watershed_texts watershed_texts/lean zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#watershed_texts/#' watershed_texts/order.txt) watershed_texts/run.ml watershed_texts/{marks,model,examples,entries,effects,runner_test}.py watershed_texts/lean/{Asked,Logarithms,Results}.lean watershed_texts/lean/{Said.txt,check.py}; do
+for f in watershed_texts watershed_texts/lean zones areas trusted.py said.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#watershed_texts/#' watershed_texts/order.txt) watershed_texts/run.ml watershed_texts/said.txt watershed_texts/{marks,model,examples,entries,effects,runner_test}.py watershed_texts/lean/{Asked,Logarithms,Results}.lean watershed_texts/lean/{Said.txt,check.py}; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
@@ -964,7 +965,11 @@ done
 cp watershed_texts/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
 # Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the second statement has its
 # equation above. Question_spec.reply is the one name of the definition that they use without one: [right_values] and [no_other_values] hold it.
-"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- numbers_spec.ml plain.ml *_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- Question_spec.reply
+told="Question_spec.reply"
+"$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- numbers_spec.ml plain.ml *_plain.ml -- text_spec.ml text_laws.ml whole_laws.ml -- $told
+# said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
+# program.ml is among the files with statements, as run.ml asks `Program.next` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/watershed_texts/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml program.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml program.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.

@@ -1,4 +1,4 @@
-The types that the statements reach, 26.
+The types that the statements reach, 24.
 
 In Cell_spec: type cell = { value : value; why : Bigint.t; }
 In Cell_spec: type figure = { v : Bigint.t; reason : Bigint.t; }
@@ -12,8 +12,6 @@ In Plain: type view = {
   f : Bigint.t;
   key : Bigint.t;
 }
-In Program: type place = { from : int; }
-In Program: type step = Done | Line of Text_spec.text @@ aliased * place
 In Question_spec: type layer_read = Layer of Cell_spec.layer * word list | No_layer
 In Question_spec: type line_read = Line of Cell_spec.line * word list | No_line
 In Question_spec: type lines_read = Lines_of of Cell_spec.line list * word list | No_lines
@@ -74,7 +72,7 @@ In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
 In Text_spec: type characters = char iarray
 In Text_spec: type text = int list
 
-The words that they reach, 256. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+The words that they reach, 255. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
 
 Cell_spec.all_same
 Cell_spec.cell
@@ -203,7 +201,6 @@ Plain.weighs
 Plain.why
 Plain.why_features
 Plain.wrong
-Program.is_place
 Question_spec.all_from_to
 Question_spec.answer
 Question_spec.from_to
@@ -894,6 +891,45 @@ val any_place : (from : int) -> {r : Program.place | r.Program.from = from}
 val any_step : Text_spec.text -> Program.place -> Program.step list @@ total
 val forms_of_steps : Program.step -> int @@ total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 20.
 
 Bigint.( * )
@@ -921,6 +957,7 @@ Checksums.
 
 the types of contract.ml: ca195ad137465e57edfb46d5a7b4ea25f0967fa7dbaf1465d0b38d18337df5b0
 the types of premises.ml: 200bfd181a218d90a28b5e1c3096153f05ce7e82b2c82238490e68f3bde35daf
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 8b791fd150d33adcebe22d6e3136e83c9b2ae82d156e998f869a67c5455c8f69
 the types of letters.ml: 596344d15917ef755d817824d1c3a0752c06b4227d84983ffa5384d7f3eba177
-the definitions of the words: e9613e8f022692b0a8a38f3e023a6da5b1c16cffaae05a5e242085afd2883670
+the definitions of the words: fd558fe1b13ba78777a28bf8f08fd37386cea3f9efa4bd60a441858617c138fb

@@ -1,0 +1,1495 @@
+The types that the statements reach, 20.
+
+In Cell_spec: type cell = { value : value; why : Bigint.t; }
+In Cell_spec: type figure = { v : Bigint.t; reason : Bigint.t; }
+In Cell_spec: type layer = Absent | Lines of line list
+In Cell_spec: type line = { key : Bigint.t; fields : value list; odd : bool; }
+In Cell_spec: type value = Blank | Num of Bigint.t | Entries of Bigint.t list
+In Names_spec: type entry = { name : Bigint.t list; code : Bigint.t; }
+In Plain: type view = {
+  l : Bigint.t option list;
+  p : Bigint.t;
+  f : Bigint.t;
+  key : Bigint.t;
+}
+In Question_spec: type column = Column of Bigint.t list | No_column
+In Question_spec: type layer_read = Layer of Cell_spec.layer * word list | No_layer
+In Question_spec: type line_read = Line of Cell_spec.line * word list | No_line
+In Question_spec: type lines_read = Lines_of of Cell_spec.line list * word list | No_lines
+In Question_spec: type question =
+    Section of section
+  | Name of Bigint.t * Bigint.t list * bool
+  | Landform of Bigint.t * bool
+  | Reads of Bigint.t list * Bigint.t list * bool
+  | Writes of bool * Bigint.t * Bigint.t list * bool
+In Question_spec: type section = {
+  kind : Bigint.t;
+  a : Bigint.t;
+  b : Bigint.t;
+  w : Bigint.t;
+  asked : Bigint.t list;
+  n : Bigint.t;
+  ys : word list;
+  one : Cell_spec.layer;
+  two : Cell_spec.layer;
+}
+In Question_spec: type split = Split of word list * word list | Short
+In Question_spec: type word = Bigint.t option
+In Rule_spec: type fraction = { up : Bigint.t; down : Bigint.t; }
+In Rule_spec: type taken = No_year | Year of Bigint.t * Bigint.t
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+
+The words that they reach, 300. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Cell_spec.all_same
+Cell_spec.at
+Cell_spec.cell
+Cell_spec.entries
+Cell_spec.field
+Cell_spec.figure
+Cell_spec.figure_if
+Cell_spec.first_missing
+Cell_spec.found
+Cell_spec.gap_reason
+Cell_spec.is_in
+Cell_spec.known
+Cell_spec.known_sum
+Cell_spec.knowns
+Cell_spec.length
+Cell_spec.m
+Cell_spec.missing
+Cell_spec.nearest
+Cell_spec.none
+Cell_spec.num
+Cell_spec.one_if
+Cell_spec.places
+Cell_spec.read_marks
+Cell_spec.row
+Cell_spec.same_list
+Cell_spec.same_value
+Cell_spec.sum
+Cell_spec.write_marks
+Heart_laws.all_honest
+Heart_laws.honest
+Heart_laws.rests_on
+Heart_laws.says_missing
+Maps_spec.code_of
+Names_plain.accessed_
+Names_plain.alluvial_
+Names_plain.alluvium_
+Names_plain.and_
+Names_plain.answer_says
+Names_plain.aquifer_code
+Names_plain.assessed_
+Names_plain.broad_
+Names_plain.capital
+Names_plain.clay_
+Names_plain.critical_
+Names_plain.data_
+Names_plain.drainage_code
+Names_plain.drained_
+Names_plain.excessively_
+Names_plain.exploited_
+Names_plain.fits
+Names_plain.groundwater_code
+Names_plain.hard_
+Names_plain.heavy_
+Names_plain.hills_
+Names_plain.hilly_
+Names_plain.imperfectly_
+Names_plain.is_gap
+Names_plain.is_sign
+Names_plain.landform_says
+Names_plain.loam_
+Names_plain.loamy_
+Names_plain.moderately_
+Names_plain.mostly_
+Names_plain.name_says
+Names_plain.no_
+Names_plain.not_
+Names_plain.over_
+Names_plain.plains_
+Names_plain.poorly_
+Names_plain.reads_as
+Names_plain.rock_
+Names_plain.safe_
+Names_plain.sand_
+Names_plain.sandy_
+Names_plain.semi_
+Names_plain.silt_
+Names_plain.silty_
+Names_plain.slopes_
+Names_plain.sloppy_
+Names_plain.small
+Names_plain.somewhat_
+Names_plain.texture_code
+Names_plain.valleys_
+Names_plain.very_
+Names_plain.well_
+Names_spec.aquifer
+Names_spec.code_in
+Names_spec.code_of_name
+Names_spec.drainage
+Names_spec.end_off
+Names_spec.front_off
+Names_spec.groundwater
+Names_spec.landform_name
+Names_spec.no_data
+Names_spec.one_space
+Names_spec.plain_sign
+Names_spec.plain_signs
+Names_spec.table
+Names_spec.texture
+Names_spec.tidy
+Plain.added
+Plain.amount
+Plain.bad_first
+Plain.bad_layer
+Plain.bad_second
+Plain.bad_value
+Plain.behind_layer
+Plain.behind_line
+Plain.behind_lines
+Plain.block
+Plain.block_says
+Plain.blocks_say
+Plain.comes_again
+Plain.end_entry
+Plain.ever_says
+Plain.field_differs
+Plain.first_entry
+Plain.first_layer
+Plain.first_shape
+Plain.first_why
+Plain.gone
+Plain.has_area
+Plain.has_second
+Plain.highest
+Plain.home
+Plain.is_accepted
+Plain.is_figure
+Plain.is_nearest
+Plain.is_question
+Plain.is_quotient
+Plain.is_refused
+Plain.is_watershed_line
+Plain.known_count
+Plain.known_total
+Plain.last_line
+Plain.last_low
+Plain.last_ones
+Plain.loss_says
+Plain.none_holds
+Plain.number_at
+Plain.nutrient_says
+Plain.odd_at
+Plain.or_else
+Plain.out
+Plain.outside
+Plain.pairs_fine
+Plain.reads_say
+Plain.runs_differ
+Plain.second_layer
+Plain.second_shape
+Plain.seen
+Plain.shares_say
+Plain.size
+Plain.some_bad
+Plain.some_bad_entry
+Plain.some_bad_line
+Plain.some_fall
+Plain.some_gone
+Plain.some_long
+Plain.some_odd_word
+Plain.some_other
+Plain.some_outside
+Plain.some_twice
+Plain.stair
+Plain.stands_in
+Plain.streams_say
+Plain.too_large
+Plain.trees_say
+Plain.turn_of
+Plain.upstream_says
+Plain.weeks_say
+Plain.why
+Plain.why_list
+Plain.why_years
+Plain.within
+Plain.worse_says
+Plain.writes_say
+Plain.wrong
+Plain.year_back
+Question_spec.all_figures
+Question_spec.all_from_to
+Question_spec.answer
+Question_spec.arguments
+Question_spec.cells_of_first
+Question_spec.cells_of_second
+Question_spec.column
+Question_spec.entries_right
+Question_spec.fields_of_first
+Question_spec.fields_of_second
+Question_spec.figures_of
+Question_spec.first_right
+Question_spec.from_to
+Question_spec.has
+Question_spec.how_many
+Question_spec.is_empty
+Question_spec.is_odd
+Question_spec.is_section
+Question_spec.is_zero
+Question_spec.join
+Question_spec.largest
+Question_spec.layer_of
+Question_spec.layer_right
+Question_spec.layer_small
+Question_spec.line_of
+Question_spec.lines_of
+Question_spec.lines_right
+Question_spec.lines_short
+Question_spec.longest
+Question_spec.number
+Question_spec.number_right
+Question_spec.numbers
+Question_spec.read
+Question_spec.refusal
+Question_spec.reply
+Question_spec.second_right
+Question_spec.section_of
+Question_spec.some_odd
+Question_spec.split
+Question_spec.twice
+Question_spec.two_layers
+Question_spec.value_of
+Question_spec.value_right
+Question_spec.value_short
+Question_spec.values_of
+Question_spec.values_right
+Question_spec.values_short
+Question_spec.words
+Row_laws.all_up
+Rule_spec.against_mean
+Rule_spec.alone
+Rule_spec.cropped_share
+Rule_spec.different
+Rule_spec.ever_cropped
+Rule_spec.falls
+Rule_spec.figures
+Rule_spec.fires
+Rule_spec.is_low
+Rule_spec.labels
+Rule_spec.low_yield
+Rule_spec.lows
+Rule_spec.mean_share
+Rule_spec.mean_trees
+Rule_spec.nutrient
+Rule_spec.other_labels
+Rule_spec.percent_of
+Rule_spec.put
+Rule_spec.share_low
+Rule_spec.shares
+Rule_spec.streams
+Rule_spec.taken
+Rule_spec.total
+Rule_spec.tree_shares
+Rule_spec.trees
+Rule_spec.upstream
+Rule_spec.water_and_fire
+Rule_spec.weeks
+Rule_spec.with_last
+Rule_spec.worse
+Rule_spec.worse_area
+Rule_spec.years_of
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.words_of
+Text_spec.written
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 1, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+
+All laws of contract.ml.
+
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | Program.is_place (Vox_string_view.contents s) p.Program.from}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val words_of_a_line :
+  (t : Text_spec.text) ->
+  (x : {x : Text_spec.text | Whole_laws.line_right t x}) ->
+  {u : unit
+    | (Text_laws.is_cut t (Text_spec.cut t)) &&
+        (Text_laws.is_cut (Text_laws.bare x)
+           (Text_spec.cut (Text_laws.bare x)))}
+  @@ total
+val rounded :
+  (a : Bigint.t) ->
+  (b : {b : Bigint.t | Bigint.(<) (Bigint.of_int 0) b}) ->
+  {u : unit
+    | let r = Cell_spec.nearest a b in
+      (Bigint.(<) (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) a) b)
+         (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) r b)))
+        &&
+        (Bigint.(<=) (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) r b))
+           (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) a) b))}
+  @@ total
+val honest_is :
+  (f : Cell_spec.figure) ->
+  {u : unit
+    | (Heart_laws.honest f) ===
+        ((f.Cell_spec.v ===
+            (Bigint.neg
+               (Bigint.add
+                  (Bigint.mul (Bigint.of_int 1000) (Bigint.of_int 1000000000))
+                  (Bigint.of_int 0))))
+           === (not (f.Cell_spec.reason === (Bigint.of_int 0))))}
+  @@ total
+val rests_on_is :
+  (l : Cell_spec.cell list) ->
+  (f : Cell_spec.figure) ->
+  {u : unit
+    | (Heart_laws.rests_on l f) ===
+        ((Heart_laws.honest f) &&
+           (if Bigint.(=) (Cell_spec.first_missing l) (Bigint.of_int 0)
+            then
+              (Bigint.(=) f.Cell_spec.reason (Bigint.of_int 0)) ||
+                (Bigint.(=) f.Cell_spec.reason (Bigint.of_int 5))
+            else f.Cell_spec.reason === (Cell_spec.first_missing l)))}
+  @@ total
+val first_missing_is :
+  (c : Cell_spec.cell) ->
+  (l : Cell_spec.cell list) ->
+  {u : unit
+    | ((Cell_spec.first_missing []) = (Bigint.of_int 0)) &&
+        ((Cell_spec.first_missing (c :: l)) ===
+           (if Bigint.(=) c.Cell_spec.why (Bigint.of_int 0)
+            then Cell_spec.first_missing l
+            else c.Cell_spec.why))}
+  @@ total
+val all_honest_is :
+  (v : Bigint.t) ->
+  (r : Bigint.t) ->
+  (l : Bigint.t list) ->
+  {u : unit
+    | ((Heart_laws.all_honest (v :: r :: l)) ===
+         (((v ===
+              (Bigint.neg
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 1000)
+                       (Bigint.of_int 1000000000)) (Bigint.of_int 0))))
+             === (not (r === (Bigint.of_int 0))))
+            && (Heart_laws.all_honest l)))
+        && (not (Heart_laws.all_honest [v]))}
+  @@ total
+val says_missing_is :
+  (kind : Bigint.t) ->
+  (v : Bigint.t) ->
+  (r : Bigint.t) ->
+  (k : Bigint.t) ->
+  (n : Bigint.t) ->
+  (l : Bigint.t list) ->
+  {u : unit
+    | ((Heart_laws.says_missing kind (v :: r :: k :: n :: l)) ===
+         (if
+            (Bigint.(=) kind (Bigint.of_int 6)) ||
+              (Bigint.(=) kind (Bigint.of_int 9))
+          then (Heart_laws.all_honest [v; r]) && (Heart_laws.all_honest l)
+          else
+            if Bigint.(=) kind (Bigint.of_int 11)
+            then Heart_laws.all_honest [v; r]
+            else Heart_laws.all_honest (v :: r :: k :: n :: l)))
+        &&
+        (((Heart_laws.says_missing kind [v; r; k]) ===
+            ((Bigint.(=) kind (Bigint.of_int 11)) &&
+               (Heart_laws.all_honest [v; r])))
+           &&
+           (((Heart_laws.says_missing (Bigint.of_int 2) [v; r]) ===
+               (Heart_laws.all_honest [v; r]))
+              &&
+              ((Heart_laws.says_missing (Bigint.of_int 10) [v; r]) ===
+                 (Heart_laws.all_honest [v; r]))))}
+  @@ total
+val no_silent_gap :
+  (l : Bigint.t option list) ->
+  (s : {s : Question_spec.section
+         | ((Question_spec.read l) === (Some (Question_spec.Section s))) &&
+             (Bigint.(=) (Question_spec.refusal (Question_spec.Section s))
+                (Bigint.of_int 0))}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | Heart_laws.says_missing s.Question_spec.kind
+        (Question_spec.figures_of s w)}
+  @@ total
+val section_3 :
+  (second : Bigint.t) ->
+  (limit : Bigint.t) ->
+  (one : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  (two : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  {u : unit
+    | (Heart_laws.rests_on
+         [Cell_spec.at one (Bigint.of_int 0);
+         Cell_spec.at one (Bigint.of_int 1);
+         Cell_spec.at two (Bigint.of_int 0);
+         Cell_spec.at two (Bigint.of_int 1);
+         Cell_spec.at two (Bigint.of_int 2)] (Rule_spec.worse_area one two))
+        &&
+        (Heart_laws.rests_on ((Cell_spec.at one (Bigint.of_int 0)) ::
+           (Cell_spec.at one (Bigint.of_int 1)) ::
+           (if Bigint.(=) second (Bigint.of_int 1)
+            then
+              [Cell_spec.at two (Bigint.of_int 0);
+              Cell_spec.at two (Bigint.of_int 1);
+              Cell_spec.at two (Bigint.of_int 2)]
+            else [Cell_spec.at two (Bigint.of_int 3)]))
+           (Rule_spec.low_yield second limit one two))}
+  @@ total
+val section_4 :
+  (c : {c : Cell_spec.cell | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  {u : unit | Heart_laws.rests_on [c] (Rule_spec.alone c)} @@ total
+val section_4_part :
+  (part : {p : Bigint.t | Bigint.(<=) (Bigint.of_int 0) p}) ->
+  (two : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  {u : unit
+    | let down = Cell_spec.at two (Bigint.of_int 0) in
+      Heart_laws.rests_on [down]
+        (Cell_spec.figure [down]
+           (Cell_spec.nearest (Bigint.( * ) part (Cell_spec.num down))
+              (Bigint.of_int 100)))}
+  @@ total
+val section_6_cropped :
+  (area : {c : Cell_spec.cell
+            | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  (c : {c : Cell_spec.cell | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  {u : unit | Heart_laws.rests_on [area; c] (Rule_spec.cropped_share area c)}
+  @@ total
+val section_8 :
+  (edge : Bigint.t) ->
+  (t : Bigint.t) ->
+  (one : {l : Cell_spec.cell list
+           | (Row_laws.all_up l) &&
+               (Bigint.(=) (Cell_spec.places l) (Bigint.of_int 11))}) ->
+  (c : {c : Cell_spec.cell | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  {u : unit
+    | let x = Rule_spec.share_low edge t one in
+      let j = Rule_spec.lows edge t one in
+      let rises = not (Rule_spec.falls one) in
+      let more = Rule_spec.with_last one c in
+      (Heart_laws.rests_on one
+         (Cell_spec.figure_if one rises
+            (Cell_spec.nearest
+               (Bigint.( * ) (Bigint.of_int 100) x.Rule_spec.up)
+               x.Rule_spec.down)))
+        &&
+        ((Heart_laws.rests_on one
+            (Cell_spec.figure_if one rises (Rule_spec.percent_of j)))
+           &&
+           ((Heart_laws.rests_on one
+               (Cell_spec.figure_if one rises
+                  (Rule_spec.percent_of (Bigint.(+) j (Bigint.of_int 1)))))
+              &&
+              (Heart_laws.rests_on more
+                 (Cell_spec.figure_if more rises
+                    (Cell_spec.nearest
+                       (Bigint.( * ) x.Rule_spec.up (Cell_spec.num c))
+                       (Bigint.( * ) (Bigint.of_int 100) x.Rule_spec.down))))))}
+  @@ total
+val gaps :
+  (gaps : Bigint.t) ->
+  (l : Cell_spec.cell list) ->
+  {u : unit
+    | let why = Cell_spec.gap_reason gaps l in
+      if Bigint.(=) (Cell_spec.places l) (Bigint.of_int 0)
+      then Bigint.(=) why (Bigint.of_int 5)
+      else
+        if
+          (Bigint.(=) gaps (Bigint.of_int 1)) &&
+            (Bigint.(<=) (Bigint.of_int 1) (Cell_spec.knowns l))
+        then Bigint.(=) why (Bigint.of_int 0)
+        else
+          (Bigint.(=) why (Cell_spec.first_missing l)) &&
+            ((Bigint.(<>) gaps (Bigint.of_int 1)) ||
+               (Bigint.(<>) why (Bigint.of_int 0)))}
+  @@ total
+val section_6_mean :
+  (gaps : Bigint.t) ->
+  (area : {c : Cell_spec.cell
+            | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  (years : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  {u : unit
+    | let f = Rule_spec.mean_share gaps area years in
+      (Heart_laws.honest f) &&
+        (f.Cell_spec.reason ===
+           (if Bigint.(<>) area.Cell_spec.why (Bigint.of_int 0)
+            then area.Cell_spec.why
+            else
+              if Bigint.(=) (Cell_spec.num area) (Bigint.of_int 0)
+              then Bigint.of_int 5
+              else Cell_spec.gap_reason gaps years))}
+  @@ total
+val section_9_mean :
+  (gaps : Bigint.t) ->
+  (years : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  {u : unit
+    | let f = Rule_spec.mean_trees gaps years in
+      (Heart_laws.honest f) &&
+        (f.Cell_spec.reason === (Cell_spec.gap_reason gaps years))}
+  @@ total
+val section_9_share :
+  (gaps : Bigint.t) ->
+  (years : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  (c : {c : Cell_spec.cell | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  {u : unit
+    | let f = Rule_spec.against_mean gaps years c in
+      let gap = Cell_spec.gap_reason gaps years in
+      (Heart_laws.honest f) &&
+        (f.Cell_spec.reason ===
+           (if Bigint.(<>) gap (Bigint.of_int 0)
+            then gap
+            else
+              if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+              then c.Cell_spec.why
+              else
+                if Bigint.(=) (Cell_spec.known_sum years) (Bigint.of_int 0)
+                then Bigint.of_int 5
+                else Bigint.of_int 0))}
+  @@ total
+val section_7_upstream :
+  (w : Bigint.t) ->
+  (c : Cell_spec.cell) ->
+  {u : unit
+    | let f = Rule_spec.upstream w c in
+      (Heart_laws.honest f) &&
+        (f.Cell_spec.reason ===
+           (if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+            then c.Cell_spec.why
+            else
+              if
+                Cell_spec.is_in
+                  (Bigint.neg
+                     (Bigint.add
+                        (Bigint.mul (Bigint.of_int 1000)
+                           (Bigint.of_int 1000000000)) (Bigint.of_int 0)))
+                  (Cell_spec.entries c)
+              then Bigint.of_int 4
+              else Bigint.of_int 0))}
+  @@ total
+val section_7_fires :
+  (quiet : Bigint.t) ->
+  (c : {c : Cell_spec.cell | Bigint.(<=) (Bigint.of_int 0) (Cell_spec.num c)}) ->
+  {u : unit
+    | let f = Rule_spec.fires quiet c in
+      (Heart_laws.honest f) &&
+        (f.Cell_spec.reason ===
+           (if
+              (Bigint.(=) quiet (Bigint.of_int 1)) &&
+                (Bigint.(=) c.Cell_spec.why (Bigint.of_int 4))
+            then Bigint.of_int 0
+            else c.Cell_spec.why))}
+  @@ total
+val section_10 :
+  (h : {h : Bigint.t | Bigint.(<=) (Bigint.of_int 0) h}) ->
+  (c : {c : Cell_spec.cell | Question_spec.value_right h c.Cell_spec.value}) ->
+  {u : unit
+    | match Rule_spec.streams [c] with
+      | v::reason::[] ->
+          ((v ===
+              (Bigint.neg
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 1000)
+                       (Bigint.of_int 1000000000)) (Bigint.of_int 0))))
+             === (not (reason === (Bigint.of_int 0))))
+            &&
+            (reason ===
+               (if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+                then c.Cell_spec.why
+                else
+                  if
+                    Cell_spec.is_in
+                      (Bigint.neg
+                         (Bigint.add
+                            (Bigint.mul (Bigint.of_int 1000)
+                               (Bigint.of_int 1000000000)) (Bigint.of_int 0)))
+                      (Cell_spec.entries c)
+                  then Bigint.of_int 4
+                  else Bigint.of_int 0))
+      | _ -> false}
+  @@ total
+val section_11 :
+  (latest : Bigint.t) ->
+  (e : Bigint.t) ->
+  (ys : Bigint.t list) ->
+  (one : {l : Cell_spec.cell list | Row_laws.all_up l}) ->
+  {u : unit
+    | match Rule_spec.ever_cropped latest e ys one with
+      | v::reason::year::[] ->
+          ((v ===
+              (Bigint.neg
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 1000)
+                       (Bigint.of_int 1000000000)) (Bigint.of_int 0))))
+             === (not (reason === (Bigint.of_int 0))))
+            &&
+            ((reason ===
+                (match Rule_spec.taken latest e ys (Rule_spec.years_of one)
+                 with
+                 | Rule_spec.Year (_, _) -> Bigint.of_int 0
+                 | Rule_spec.No_year ->
+                     (Cell_spec.at one (Bigint.of_int 0)).Cell_spec.why))
+               &&
+               ((reason === (Bigint.of_int 0)) ||
+                  (year ===
+                     (Bigint.neg
+                        (Bigint.add
+                           (Bigint.mul (Bigint.of_int 1000)
+                              (Bigint.of_int 1000000000)) (Bigint.of_int 0))))))
+      | _ -> false}
+  @@ total
+val reasons_2 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 2)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      match Question_spec.figures_of s w with
+      | _::r::[] -> r === (Cell_spec.at one (Bigint.of_int 0)).Cell_spec.why
+      | _ -> false}
+  @@ total
+val reasons_3 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 3)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::area::_::flag::[] ->
+          (area ===
+             (Cell_spec.first_missing
+                [Cell_spec.at one (Bigint.of_int 0);
+                Cell_spec.at one (Bigint.of_int 1);
+                Cell_spec.at two (Bigint.of_int 0);
+                Cell_spec.at two (Bigint.of_int 1);
+                Cell_spec.at two (Bigint.of_int 2)]))
+            &&
+            (flag ===
+               (Cell_spec.first_missing ((Cell_spec.at one (Bigint.of_int 0))
+                  :: (Cell_spec.at one (Bigint.of_int 1)) ::
+                  (if Bigint.(=) s.Question_spec.a (Bigint.of_int 1)
+                   then
+                     [Cell_spec.at two (Bigint.of_int 0);
+                     Cell_spec.at two (Bigint.of_int 1);
+                     Cell_spec.at two (Bigint.of_int 2)]
+                   else [Cell_spec.at two (Bigint.of_int 3)]))))
+      | _ -> false}
+  @@ total
+val reasons_4 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 4)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::up::_::down::_::farm::_::part::[] ->
+          (up === (Cell_spec.at one (Bigint.of_int 0)).Cell_spec.why) &&
+            ((down === (Cell_spec.at two (Bigint.of_int 0)).Cell_spec.why) &&
+               ((farm === (Cell_spec.at two (Bigint.of_int 1)).Cell_spec.why)
+                  &&
+                  (part ===
+                     (Cell_spec.at two (Bigint.of_int 0)).Cell_spec.why)))
+      | _ -> false}
+  @@ total
+val reasons_6 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 6)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::share::_::_::_::cropped::[] ->
+          let area = Cell_spec.at one (Bigint.of_int 0) in
+          let c = Cell_spec.at two (Bigint.of_int 0) in
+          (share ===
+             (if Bigint.(<>) area.Cell_spec.why (Bigint.of_int 0)
+              then area.Cell_spec.why
+              else
+                if Bigint.(=) (Cell_spec.num area) (Bigint.of_int 0)
+                then Bigint.of_int 5
+                else
+                  Cell_spec.gap_reason s.Question_spec.a
+                    (Rule_spec.years_of one)))
+            &&
+            (cropped ===
+               (if Bigint.(<>) area.Cell_spec.why (Bigint.of_int 0)
+                then area.Cell_spec.why
+                else
+                  if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+                  then c.Cell_spec.why
+                  else
+                    if Bigint.(=) (Cell_spec.num area) (Bigint.of_int 0)
+                    then Bigint.of_int 5
+                    else Bigint.of_int 0))
+      | _ -> false}
+  @@ total
+val reasons_7 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 7)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::upstream_::_::fires_::[] ->
+          let c = Cell_spec.at one (Bigint.of_int 0) in
+          let d = Cell_spec.at two (Bigint.of_int 0) in
+          (upstream_ ===
+             (if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+              then c.Cell_spec.why
+              else
+                if
+                  Cell_spec.is_in
+                    (Bigint.neg
+                       (Bigint.add
+                          (Bigint.mul (Bigint.of_int 1000)
+                             (Bigint.of_int 1000000000)) (Bigint.of_int 0)))
+                    (Cell_spec.entries c)
+                then Bigint.of_int 4
+                else Bigint.of_int 0))
+            &&
+            (fires_ ===
+               (if
+                  (Bigint.(=) s.Question_spec.a (Bigint.of_int 1)) &&
+                    (Bigint.(=) d.Cell_spec.why (Bigint.of_int 4))
+                then Bigint.of_int 0
+                else d.Cell_spec.why))
+      | _ -> false}
+  @@ total
+val reasons_8 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 8)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::percent::_::low::_::high::_::area::[] ->
+          let missing = Cell_spec.first_missing one in
+          let c = Cell_spec.at two (Bigint.of_int 0) in
+          let fall =
+            if Rule_spec.falls one then Bigint.of_int 5 else Bigint.of_int 0 in
+          let why =
+            if Bigint.(<>) missing (Bigint.of_int 0) then missing else fall in
+          (percent === why) &&
+            ((low === why) &&
+               ((high === why) &&
+                  (area ===
+                     (if Bigint.(<>) missing (Bigint.of_int 0)
+                      then missing
+                      else
+                        if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+                        then c.Cell_spec.why
+                        else fall))))
+      | _ -> false}
+  @@ total
+val reasons_9 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 9)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      let two =
+        Cell_spec.row s.Question_spec.two w (Bigint.of_int 0)
+          (Question_spec.cells_of_second s.Question_spec.kind) in
+      match Question_spec.figures_of s w with
+      | _::mean::_::_::_::loss::_::gain::[] ->
+          let gap = Cell_spec.gap_reason s.Question_spec.a one in
+          let d = Cell_spec.at two (Bigint.of_int 0) in
+          let g = Cell_spec.at two (Bigint.of_int 1) in
+          let nothing =
+            if Bigint.(=) (Cell_spec.known_sum one) (Bigint.of_int 0)
+            then Bigint.of_int 5
+            else Bigint.of_int 0 in
+          (mean === gap) &&
+            ((loss ===
+                (if Bigint.(<>) gap (Bigint.of_int 0)
+                 then gap
+                 else
+                   if Bigint.(<>) d.Cell_spec.why (Bigint.of_int 0)
+                   then d.Cell_spec.why
+                   else nothing))
+               &&
+               (gain ===
+                  (if Bigint.(<>) gap (Bigint.of_int 0)
+                   then gap
+                   else
+                     if Bigint.(<>) g.Cell_spec.why (Bigint.of_int 0)
+                     then g.Cell_spec.why
+                     else nothing)))
+      | _ -> false}
+  @@ total
+val reasons_10 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 10)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      match Question_spec.figures_of s w with
+      | _::r::[] ->
+          let c = Cell_spec.at one (Bigint.of_int 0) in
+          r ===
+            (if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+             then c.Cell_spec.why
+             else
+               if
+                 Cell_spec.is_in
+                   (Bigint.neg
+                      (Bigint.add
+                         (Bigint.mul (Bigint.of_int 1000)
+                            (Bigint.of_int 1000000000)) (Bigint.of_int 0)))
+                   (Cell_spec.entries c)
+               then Bigint.of_int 4
+               else Bigint.of_int 0)
+      | _ -> false}
+  @@ total
+val reasons_11 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 11)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      match Question_spec.figures_of s w with
+      | _::r::_::[] ->
+          r ===
+            ((match Rule_spec.taken s.Question_spec.a s.Question_spec.b
+                      (Question_spec.numbers s.Question_spec.ys)
+                      (Rule_spec.years_of one)
+              with
+              | Rule_spec.Year (_, _) -> Bigint.of_int 0
+              | Rule_spec.No_year ->
+                  (Cell_spec.at one (Bigint.of_int 0)).Cell_spec.why))
+      | _ -> false}
+  @@ total
+val reasons_12 :
+  (s : {s : Question_spec.section
+         | Bigint.(=) s.Question_spec.kind (Bigint.of_int 12)}) ->
+  (w : Bigint.t) ->
+  {u : unit
+    | let one =
+        Cell_spec.row s.Question_spec.one w (Bigint.of_int 0)
+          (Question_spec.cells_of_first s.Question_spec.kind
+             s.Question_spec.n) in
+      match Question_spec.figures_of s w with
+      | _::r0::_::r1::_::r2::_::r3::_::r4::[] ->
+          let c = Cell_spec.at one (Bigint.of_int 0) in
+          let why =
+            if Bigint.(<>) c.Cell_spec.why (Bigint.of_int 0)
+            then c.Cell_spec.why
+            else
+              (match Cell_spec.entries c with
+               | [] -> Bigint.of_int 5
+               | _ -> Bigint.of_int 0) in
+          (r0 === why) &&
+            ((r1 === why) && ((r2 === why) && ((r3 === why) && (r4 === why))))
+      | _ -> false}
+  @@ total
+val refused_section :
+  (s : Question_spec.section) ->
+  {u : unit
+    | let why = Question_spec.refusal (Question_spec.Section s) in
+      let k = s.Question_spec.kind in
+      let argument =
+        not
+          ((Question_spec.first_right k s.Question_spec.a) &&
+             ((Question_spec.second_right k s.Question_spec.b) &&
+                (Question_spec.all_from_to (Bigint.of_int 1)
+                   s.Question_spec.w s.Question_spec.asked))) in
+      let size =
+        (Bigint.(<) (Bigint.of_int 100000) s.Question_spec.w) ||
+          ((Bigint.(<) (Bigint.of_int 100) s.Question_spec.n) ||
+             ((not (Question_spec.layer_small k s.Question_spec.one)) ||
+                ((not (Question_spec.layer_small k s.Question_spec.two)) ||
+                   (Question_spec.twice s.Question_spec.ys)))) in
+      let range =
+        (not
+           (Question_spec.all_from_to (Bigint.of_int 2000)
+              (Bigint.of_int 2100) (Question_spec.numbers s.Question_spec.ys)))
+          ||
+          ((not
+              (Question_spec.layer_right k (Bigint.of_int 1)
+                 s.Question_spec.one))
+             ||
+             (not
+                (Question_spec.layer_right k (Bigint.of_int 2)
+                   s.Question_spec.two))) in
+      why ===
+        (if argument
+         then Bigint.of_int 11
+         else
+           if size
+           then Bigint.of_int 12
+           else if range then Bigint.of_int 13 else Bigint.of_int 0)}
+  @@ total
+val refused_name :
+  (table : Bigint.t) ->
+  (text : Bigint.t list) ->
+  (odd : bool) ->
+  {u : unit
+    | ((Question_spec.refusal (Question_spec.Name (table, text, odd))) ===
+         (if
+            (Bigint.(<) table (Bigint.of_int 1)) ||
+              (Bigint.(<) (Bigint.of_int 4) table)
+          then Bigint.of_int 11
+          else if odd then Bigint.of_int 13 else Bigint.of_int 0))
+        &&
+        ((Question_spec.refusal (Question_spec.Landform (table, odd))) ===
+           (if odd then Bigint.of_int 13 else Bigint.of_int 0))}
+  @@ total
+val refused_column :
+  (marks : Bigint.t list) ->
+  (l : Bigint.t list) ->
+  (odd : bool) ->
+  (marked : bool) ->
+  (mark : Bigint.t) ->
+  {u : unit
+    | ((Question_spec.refusal (Question_spec.Reads (marks, l, odd))) ===
+         (if
+            Cell_spec.is_in
+              (Bigint.neg
+                 (Bigint.add
+                    (Bigint.mul (Bigint.of_int 1000)
+                       (Bigint.of_int 1000000000)) (Bigint.of_int 0))) marks
+          then Bigint.of_int 11
+          else if odd then Bigint.of_int 13 else Bigint.of_int 0))
+        &&
+        ((Question_spec.refusal (Question_spec.Writes (marked, mark, l, odd)))
+           ===
+           (if
+              marked &&
+                (Bigint.(=) mark
+                   (Bigint.neg
+                      (Bigint.add
+                         (Bigint.mul (Bigint.of_int 1000)
+                            (Bigint.of_int 1000000000)) (Bigint.of_int 0))))
+            then Bigint.of_int 11
+            else
+              if odd
+              then Bigint.of_int 13
+              else
+                if marked && (Cell_spec.is_in mark l)
+                then Bigint.of_int 14
+                else Bigint.of_int 0))}
+  @@ total
+val arguments_are :
+  (v : Bigint.t) ->
+  {u : unit
+    | let choice =
+        (Bigint.(=) v (Bigint.of_int 0)) || (Bigint.(=) v (Bigint.of_int 1)) in
+      ((Question_spec.first_right (Bigint.of_int 3) v) === choice) &&
+        (((Question_spec.first_right (Bigint.of_int 6) v) === choice) &&
+           (((Question_spec.first_right (Bigint.of_int 7) v) === choice) &&
+              (((Question_spec.first_right (Bigint.of_int 8) v) === choice)
+                 &&
+                 (((Question_spec.first_right (Bigint.of_int 9) v) === choice)
+                    &&
+                    (((Question_spec.first_right (Bigint.of_int 11) v) ===
+                        choice)
+                       &&
+                       (((Question_spec.first_right (Bigint.of_int 4) v) ===
+                           ((Bigint.(<=) (Bigint.of_int 0) v) &&
+                              (Bigint.(<=) v (Bigint.of_int 100))))
+                          &&
+                          (((Question_spec.second_right (Bigint.of_int 3) v)
+                              ===
+                              ((Bigint.(<=) (Bigint.of_int 0) v) &&
+                                 (Bigint.(<=) v
+                                    (Bigint.add
+                                       (Bigint.mul (Bigint.of_int 100000)
+                                          (Bigint.of_int 1000000000))
+                                       (Bigint.of_int 0)))))
+                             &&
+                             (((Question_spec.second_right (Bigint.of_int 8)
+                                  v)
+                                 ===
+                                 ((Bigint.(<=) (Bigint.of_int 0) v) &&
+                                    (Bigint.(<=) v
+                                       (Bigint.add
+                                          (Bigint.mul (Bigint.of_int 1)
+                                             (Bigint.of_int 1000000000))
+                                          (Bigint.of_int 0)))))
+                                &&
+                                ((Question_spec.second_right
+                                    (Bigint.of_int 11) v)
+                                   ===
+                                   ((Bigint.(<=) (Bigint.of_int 2000) v) &&
+                                      (Bigint.(<=) v (Bigint.of_int 2100))))))))))))}
+  @@ total
+val sizes_are :
+  (k : Bigint.t) ->
+  (x : Cell_spec.line) ->
+  (l : Cell_spec.line list) ->
+  (v : Cell_spec.value) ->
+  (e : Bigint.t list) ->
+  (f : Cell_spec.value list) ->
+  {u : unit
+    | ((Question_spec.layer_small k (Cell_spec.Lines l)) ===
+         ((Bigint.(<=) (Question_spec.how_many l) (Bigint.of_int 10000000))
+            && (Question_spec.lines_short k l)))
+        &&
+        (((Question_spec.how_many (x :: l)) ===
+            (Bigint.(+) (Bigint.of_int 1) (Question_spec.how_many l)))
+           &&
+           (((Question_spec.lines_short k (x :: l)) ===
+               ((Question_spec.values_short k x.Cell_spec.fields) &&
+                  (Question_spec.lines_short k l)))
+              &&
+              (((Question_spec.values_short k (v :: f)) ===
+                  ((Question_spec.value_short k v) &&
+                     (Question_spec.values_short k f)))
+                 &&
+                 ((Question_spec.value_short k (Cell_spec.Entries e)) ===
+                    (Bigint.(<=) (Cell_spec.length e)
+                       (if Bigint.(=) k (Bigint.of_int 12)
+                        then Bigint.of_int 60
+                        else Bigint.of_int 1000))))))}
+  @@ total
+val ranges_are :
+  (j : {j : Bigint.t | Bigint.(<=) (Bigint.of_int 0) j}) ->
+  {u : unit
+    | let area =
+        Bigint.add
+          (Bigint.mul (Bigint.of_int 100000) (Bigint.of_int 1000000000))
+          (Bigint.of_int 0) in
+      ((Question_spec.largest (Bigint.of_int 2) (Bigint.of_int 1) j) ===
+         (Bigint.neg (Bigint.of_int 1)))
+        &&
+        (((Question_spec.largest (Bigint.of_int 3) (Bigint.of_int 1) j) ===
+            area)
+           &&
+           (((Question_spec.largest (Bigint.of_int 3) (Bigint.of_int 2) j)
+               === area)
+              &&
+              (((Question_spec.largest (Bigint.of_int 4) (Bigint.of_int 1) j)
+                  === area)
+                 &&
+                 (((Question_spec.largest (Bigint.of_int 4) (Bigint.of_int 2)
+                      j)
+                     === area)
+                    &&
+                    (((Question_spec.largest (Bigint.of_int 6)
+                         (Bigint.of_int 1) j)
+                        === area)
+                       &&
+                       (((Question_spec.largest (Bigint.of_int 6)
+                            (Bigint.of_int 2) j)
+                           === area)
+                          &&
+                          (((Question_spec.largest (Bigint.of_int 7)
+                               (Bigint.of_int 1) j)
+                              === (Bigint.neg (Bigint.of_int 1)))
+                             &&
+                             (((Question_spec.largest (Bigint.of_int 7)
+                                  (Bigint.of_int 2) j)
+                                 ===
+                                 (Bigint.add
+                                    (Bigint.mul (Bigint.of_int 1)
+                                       (Bigint.of_int 1000000000))
+                                    (Bigint.of_int 0)))
+                                &&
+                                (((Question_spec.largest (Bigint.of_int 8)
+                                     (Bigint.of_int 1) j)
+                                    ===
+                                    (Bigint.add
+                                       (Bigint.mul (Bigint.of_int 1)
+                                          (Bigint.of_int 1000000000))
+                                       (Bigint.of_int 0)))
+                                   &&
+                                   (((Question_spec.largest (Bigint.of_int 8)
+                                        (Bigint.of_int 2) j)
+                                       === area)
+                                      &&
+                                      (((Question_spec.largest
+                                           (Bigint.of_int 9)
+                                           (Bigint.of_int 1) j)
+                                          === area)
+                                         &&
+                                         (((Question_spec.largest
+                                              (Bigint.of_int 9)
+                                              (Bigint.of_int 2) j)
+                                             === area)
+                                            &&
+                                            (((Question_spec.largest
+                                                 (Bigint.of_int 10)
+                                                 (Bigint.of_int 1) j)
+                                                ===
+                                                (Bigint.add
+                                                   (Bigint.mul
+                                                      (Bigint.of_int 10)
+                                                      (Bigint.of_int
+                                                         1000000000))
+                                                   (Bigint.of_int 0)))
+                                               &&
+                                               (((Question_spec.largest
+                                                    (Bigint.of_int 11)
+                                                    (Bigint.of_int 1) j)
+                                                   ===
+                                                   (if
+                                                      Bigint.(=) j
+                                                        (Bigint.of_int 0)
+                                                    then
+                                                      Bigint.add
+                                                        (Bigint.mul
+                                                           (Bigint.of_int 10)
+                                                           (Bigint.of_int
+                                                              1000000000))
+                                                        (Bigint.of_int 0)
+                                                    else area))
+                                                  &&
+                                                  ((Question_spec.largest
+                                                      (Bigint.of_int 12)
+                                                      (Bigint.of_int 1) j)
+                                                     ===
+                                                     (Bigint.neg
+                                                        (Bigint.of_int 1)))))))))))))))))}
+  @@ total
+val ranges_hold :
+  (k : Bigint.t) ->
+  (which : Bigint.t) ->
+  (j : Bigint.t) ->
+  (h : Bigint.t) ->
+  (v : Bigint.t) ->
+  (x : Cell_spec.line) ->
+  (l : Cell_spec.line list) ->
+  (c : Cell_spec.value) ->
+  (f : Cell_spec.value list) ->
+  (e : Bigint.t list) ->
+  {u : unit
+    | let fits =
+        (Bigint.(<) h (Bigint.of_int 0)) ||
+          ((Bigint.(<=) (Bigint.of_int 0) v) && (Bigint.(<=) v h)) in
+      ((Question_spec.lines_right k which (x :: l)) ===
+         ((not x.Cell_spec.odd) &&
+            ((Bigint.(<=) (Bigint.of_int 1) x.Cell_spec.key) &&
+               ((Question_spec.values_right k which (Bigint.of_int 0)
+                   x.Cell_spec.fields)
+                  && (Question_spec.lines_right k which l)))))
+        &&
+        (((Question_spec.values_right k which j (c :: f)) ===
+            ((Question_spec.value_right (Question_spec.largest k which j) c)
+               &&
+               (Question_spec.values_right k which
+                  (Bigint.(+) j (Bigint.of_int 1)) f)))
+           &&
+           ((Question_spec.value_right h Cell_spec.Blank) &&
+              (((Question_spec.value_right h (Cell_spec.Num v)) === fits) &&
+                 (((Question_spec.value_right h (Cell_spec.Entries e)) ===
+                     (Question_spec.entries_right h e))
+                    &&
+                    ((Question_spec.entries_right h (v :: e)) ===
+                       (((Bigint.(=) v
+                            (Bigint.neg
+                               (Bigint.add
+                                  (Bigint.mul (Bigint.of_int 1000)
+                                     (Bigint.of_int 1000000000))
+                                  (Bigint.of_int 0))))
+                           || fits)
+                          && (Question_spec.entries_right h e)))))))}
+  @@ total
+val signs_are :
+  (c : Bigint.t) ->
+  {u : unit
+    | (Names_spec.plain_sign c) ===
+        (if
+           (Bigint.(<=) (Bigint.of_int 65) c) &&
+             (Bigint.(<=) c (Bigint.of_int 90))
+         then Bigint.(+) c (Bigint.of_int 32)
+         else
+           if
+             (Bigint.(=) c (Bigint.of_int 9)) ||
+               ((Bigint.(=) c (Bigint.of_int 10)) ||
+                  ((Bigint.(=) c (Bigint.of_int 13)) ||
+                     ((Bigint.(=) c (Bigint.of_int 45)) ||
+                        (Bigint.(=) c (Bigint.of_int 95)))))
+           then Bigint.of_int 32
+           else c)}
+  @@ total
+val codes : Names_spec.entry list -> Bigint.t list @@ total
+val codes_def :
+  (l : Names_spec.entry list) ->
+  {u : unit
+    | (codes l) ===
+        (match l with
+         | [] -> []
+         | e::later -> (e.Names_spec.code) :: (codes later) : Bigint.t list)}
+  @@ total
+val rest : Names_spec.entry list -> Names_spec.entry list @@ total
+val rest_def :
+  (l : Names_spec.entry list) ->
+  {u : unit
+    | (rest l) ===
+        (match l with | [] -> [] | _::later -> later : Names_spec.entry list)}
+  @@ total
+val tables_are :
+  unit ->
+  {u : unit
+    | ((codes (Names_spec.table (Bigint.of_int 1))) ===
+         [Bigint.of_int 0; Bigint.of_int 1; Bigint.of_int 1])
+        &&
+        (((codes (Names_spec.table (Bigint.of_int 2))) ===
+            [Bigint.of_int 0;
+            Bigint.of_int 1;
+            Bigint.of_int 2;
+            Bigint.of_int 3;
+            Bigint.of_int 4;
+            Bigint.of_int 4])
+           &&
+           (((codes (Names_spec.table (Bigint.of_int 3))) ===
+               [Bigint.of_int 0;
+               Bigint.of_int 0;
+               Bigint.of_int 1;
+               Bigint.of_int 1;
+               Bigint.of_int 2;
+               Bigint.of_int 2;
+               Bigint.of_int 3])
+              &&
+              ((codes (Names_spec.table (Bigint.of_int 4))) ===
+                 [Bigint.of_int 0;
+                 Bigint.of_int 0;
+                 Bigint.of_int 0;
+                 Bigint.of_int 1;
+                 Bigint.of_int 1;
+                 Bigint.of_int 1;
+                 Bigint.of_int 2;
+                 Bigint.of_int 2;
+                 Bigint.of_int 2;
+                 Bigint.of_int 3;
+                 Bigint.of_int 3;
+                 Bigint.of_int 3;
+                 Bigint.of_int 3])))}
+  @@ total
+val names_are :
+  (n : Bigint.t) ->
+  (text : Bigint.t list) ->
+  {u : unit
+    | let t = Names_spec.tidy text in
+      (Names_spec.code_of_name n text) ===
+        (if (t === []) || (Cell_spec.same_list t (Names_spec.no_data ()))
+         then Cell_spec.none (Bigint.of_int 4)
+         else Names_spec.code_in (Names_spec.table n) t)}
+  @@ total
+val percents_are :
+  unit ->
+  {u : unit
+    | ((Rule_spec.percent_of (Bigint.of_int 0)) === (Bigint.of_int 0)) &&
+        (((Rule_spec.percent_of (Bigint.of_int 1)) === (Bigint.of_int 5)) &&
+           (((Rule_spec.percent_of (Bigint.of_int 2)) === (Bigint.of_int 10))
+              &&
+              (((Rule_spec.percent_of (Bigint.of_int 3)) ===
+                  (Bigint.of_int 20))
+                 &&
+                 (((Rule_spec.percent_of (Bigint.of_int 4)) ===
+                     (Bigint.of_int 30))
+                    &&
+                    (((Rule_spec.percent_of (Bigint.of_int 5)) ===
+                        (Bigint.of_int 40))
+                       &&
+                       (((Rule_spec.percent_of (Bigint.of_int 6)) ===
+                           (Bigint.of_int 50))
+                          &&
+                          (((Rule_spec.percent_of (Bigint.of_int 7)) ===
+                              (Bigint.of_int 60))
+                             &&
+                             (((Rule_spec.percent_of (Bigint.of_int 8)) ===
+                                 (Bigint.of_int 70))
+                                &&
+                                (((Rule_spec.percent_of (Bigint.of_int 9))
+                                    === (Bigint.of_int 80))
+                                   &&
+                                   (((Rule_spec.percent_of (Bigint.of_int 10))
+                                       === (Bigint.of_int 90))
+                                      &&
+                                      (((Rule_spec.percent_of
+                                           (Bigint.of_int 11))
+                                          === (Bigint.of_int 95))
+                                         &&
+                                         ((Rule_spec.percent_of
+                                             (Bigint.of_int 12))
+                                            === (Bigint.of_int 100)))))))))))))}
+  @@ total
+
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
+What they take from the libraries, 21.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.(>)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.length
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: 6a5913df512687ac2c2f186c0937d8f30ef1580ae1dcdc2221f0db97d5620889
+the types of premises.ml: 420871ccd53e5bbbbe194c5b4d25c4aaf790d02afef10e2be4ecee8365d44d42
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
+the types of words.ml: c0304e428b691623216f53eedcf54b34ca8010b052200b4a6b6308567472cc15
+the types of letters.ml: 685a382d9bc2261886e7ddc1e51ada18b12e3d8bcc9a78b4cb31a6d606fb0c20
+the definitions of the words: abced2d4008a4ef5379c5fdc016528ea8a833c98e12c58b00aedfea1793354c1

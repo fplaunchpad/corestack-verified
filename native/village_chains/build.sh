@@ -49,13 +49,13 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # and is held in the same way. marks.py is that of native/watershed_texts.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+63381d2231e9ce164bbe4b1d5253c366e2fecd8f6e60c018905ccdbced79a369 said.py
 d95d314e75955932588d3b390a8f2c4a4d6f8a10a153f80e5f0ee58c178011da watershed_texts/marks.py
 c39bc1262706b4bfcc3b81697056ba5ac24d0ea2b8911f5e796cb5498d2e662f village_chains/model.py
 c1656c9bb9beebfb6d4c8ba6290bb2ee1e81a41c2b4306a5bd3dd882295b295d village_chains/examples.py
 2b6c294cda4eb5621300c0c33a0e34f091edff9bd23b549ab02c5c4257558086 village_chains/effects.py
 e494c9dbe00034af58b8c26f2d8bd125197968e94da6c4cf2d814c7bd00db39a village_chains/runner_test.py
-a662fc610d34f61cca50e8d534de91451bf227cf0b7c41ba0e057a5b73871570 village_chains/breaks.py
+6e8a6398b53b37f0bc587ca212584035c62d28eb355e7c3aeeb39a57b9368f09 village_chains/breaks.py
 END
 # against_reference.py asks a program that another author wrote from the words of the rule. It may be missing; when it is here, it has this checksum.
 reference=2cacc0817b70a6505e62da340b0068600d87712eb7dc22fc88857052a3b00d65
@@ -461,7 +461,8 @@ cp village_chains/run.ml $out/; cd $out; written="contract.ml words.ml letters.m
 told="Chain_spec.chain_reply"
 "$python" -I -B $native/watershed_texts/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- {cell_spec,words_spec,rule_spec,question_spec,text_spec,plain,plain_texts,plain_answers}.ml ask_plain.ml works_plain.ml reach_plain.ml homes_plain.ml marked_plain.ml chain_plain.ml figure_plain.ml -- text_laws.ml whole_laws.ml chain_text.ml chain_whole.ml -- $told
 # said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
-"$python" -I -B $native/said.py $native/village_chains/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
+# program.ml and chain_program.ml are among the files with statements, as run.ml asks `Chain_program.next_line` for each line: its type says what that gives.
+"$python" -I -B $native/said.py $native/village_chains/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml program.ml chain_program.ml -- words.ml letters.ml -- $told -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml program.ml chain_program.ml
 # Which lines only join finished steps: each function has to be in glue.txt.
 "$python" -I -B -X pycache_prefix=$out/none $native/report_chains/glue.py village_chains
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }

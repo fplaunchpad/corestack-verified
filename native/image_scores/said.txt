@@ -1,4 +1,4 @@
-The types that the statements reach, 27.
+The types that the statements reach, 26.
 
 In Asked_spec: type cells_asked = { each : rain_asked; all_needed : bool; fine : Bigint.t; }
 In Asked_spec: type clouds = Last | Never | All
@@ -69,7 +69,6 @@ In Asked_spec: type window = { from : Bigint.t; behind : Bigint.t; }
 In Common_plain: type check = { code : Bigint.t; holds_ : bool; }
 In Plain_green: type part = { over_ : Bigint.t; under_ : Bigint.t; }
 In Plain_green: type which = First | Second
-In Program: type place = { from : int; }
 In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
 In Text_spec: type characters = char iarray
 In Text_spec: type text = int list
@@ -855,6 +854,45 @@ val order_of_cell_years :
         === (Green_heart.reply_to (Asked_spec.Cells q))}
   @@ total
 
+All laws of program.ml.
+
+module View = Vox_string_view
+val end_of :
+  (s : string) ->
+  (i : {i : int | (0 <= i) && (i <= (Iarray.length (View.contents s)))}) ->
+  {e : int
+    | (e = (Text_spec.line_end (View.contents s) i)) &&
+        ((i <= e) && (e <= (Iarray.length (View.contents s))))}
+  @@ total
+type place = { from : int; }
+type step = Done | Line of Text_spec.text @@ aliased * place
+val is_place : Text_spec.characters -> int -> bool @@ total
+val is_place_def :
+  (b : Text_spec.characters) ->
+  (i : int) ->
+  {u : unit | (is_place b i) === ((0 <= i) && (i <= (Iarray.length b)))} @@
+  total
+val first :
+  (s : string) ->
+  {p : place | (is_place (View.contents s) p.from) && (p.from = 0)} @ unique
+  @@ total
+val next :
+  (s : string) ->
+  (p : {p : place | is_place (View.contents s) p.from}) @ unique ->
+  {r : step
+    | match r with
+      | Done ->
+          (Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+            === []
+      | Line (t, later) ->
+          ((Text_spec.answers (Text_spec.lines_from (View.contents s) p.from))
+             === (t ::
+             (Text_spec.answers
+                (Text_spec.lines_from (View.contents s) later.from))))
+            &&
+            ((is_place (View.contents s) later.from) && (p.from < later.from))} @ unique
+  @@ total
+
 What they take from the libraries, 19.
 
 Bigint.( * )
@@ -881,6 +919,7 @@ Checksums.
 
 the types of contract.ml: 12efdd036cc12530a9faf4354e55141236e6e848e76ea66c90d1a3e8851591c0
 the types of premises.ml: 9e5632a761fe72437f016fe2f3d6feedae48df003d48f8d874c6f1e41bd4dada
+the types of program.ml: eaf45fd5dd5832c6174a53185e6c203510891e89ed667777e659c2f4e00cf693
 the types of words.ml: 88ef0fcbc1029fc57b63c0133ab9a3885270fde6f4570d7666f805881d15cca0
 the types of letters.ml: 20bdb2d4626f3490b660c3ef8f828b7e782b481183bc5492c37e8ab85718df63
 the definitions of the words: 8bc9bd8bce51a4f0dab52453483a15822dcda00d9f6573731ee597787c49e974
