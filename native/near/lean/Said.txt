@@ -70,18 +70,10 @@ theorem Near.ends_are_nearest : ∀ {ax ay bx by_ cx cy dx dy : Int},
             (Or (LE.le (HDiv.hDiv (Int.cast (Vox.off_above cx cy ax ay bx by_)) (Int.cast (Vox.off_below cx cy ax ay bx by_))) (Near.gap px py qx qy))
               (LE.le (HDiv.hDiv (Int.cast (Vox.off_above dx dy ax ay bx by_)) (Int.cast (Vox.off_below dx dy ax ay bx by_))) (Near.gap px py qx qy))))
 theorem Near.touch_iff : ∀ (ax ay bx by_ cx cy dx dy : Int),
-    Iff (Near.Touch ax ay bx by_ cx cy dx dy)
+    Iff (Vox.touch ax ay bx by_ cx cy dx dy)
       (Exists fun (x : Real) =>
         Exists fun (y : Real) =>
           And (Near.On (Int.cast ax) (Int.cast ay) (Int.cast bx) (Int.cast by_) x y) (Near.On (Int.cast cx) (Int.cast cy) (Int.cast dx) (Int.cast dy) x y))
-theorem Near.touch_scaled : ∀ {kx ky : Int},
-    LT.lt (0 : Int) kx →
-      LT.lt (0 : Int) ky →
-        ∀ (ax ay bx by_ cx cy dx dy : Int),
-          Iff
-            (Near.Touch (HMul.hMul ax kx) (HMul.hMul ay ky) (HMul.hMul bx kx) (HMul.hMul by_ ky) (HMul.hMul cx kx) (HMul.hMul cy ky) (HMul.hMul dx kx)
-              (HMul.hMul dy ky))
-            (Near.Touch ax ay bx by_ cx cy dx dy)
 theorem Near.nearest_root : ∀ {n d r : Int},
     LE.le (0 : Int) n →
       LT.lt (0 : Int) d → ∀ (h : Vox.is_nearest_root n d r), Eq r (Int.floor (HAdd.hAdd (Real.sqrt (HDiv.hDiv (Int.cast n) (Int.cast d))) (1 / 2 : Real)))
@@ -90,10 +82,6 @@ def Near.On : Real → Real → Real → Real → Real → Real → Prop :=
     Exists fun (s : Real) =>
       And (LE.le (0 : Real) s)
         (And (LE.le s (1 : Real)) (And (Eq x (HAdd.hAdd ax (HMul.hMul s (HSub.hSub bx ax)))) (Eq y (HAdd.hAdd ay (HMul.hMul s (HSub.hSub by_ ay))))))
-def Near.Touch : Int → Int → Int → Int → Int → Int → Int → Int → Prop :=
-  fun (ax ay bx by_ cx cy dx dy : Int) =>
-    Or (Vox.crossing ax ay bx by_ cx cy dx dy)
-      (Or (Vox.on_side ax ay cx cy dx dy) (Or (Vox.on_side bx by_ cx cy dx dy) (Or (Vox.on_side cx cy ax ay bx by_) (Vox.on_side dx dy ax ay bx by_))))
 def Near.angle : Int → Int → Real :=
   fun (d y : Int) => HMul.hMul (HDiv.hDiv (Int.cast y) (Int.cast d)) (HDiv.hDiv Real.pi (180 : Real))
 theorem Near.angle._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (179 : Nat) (1 : Nat))
@@ -217,9 +205,13 @@ def Vox.sure_north : Int → Int → Prop :=
   fun (w r : Int) => Vox.clear (HMul.hMul Vox.billion Vox.north_above) (HMul.hMul Vox.billion (Vox.north_below w r)) (Vox.north_below w r)
 def Vox.ten20 : Int :=
   (100000000000000000000 : Int)
+def Vox.touch : Int → Int → Int → Int → Int → Int → Int → Int → Prop :=
+  fun (ax ay bx by_ cx cy dx dy : Int) =>
+    Or (Or (Or (Or (Vox.crossing ax ay bx by_ cx cy dx dy) (Vox.on_side ax ay cx cy dx dy)) (Vox.on_side bx by_ cx cy dx dy)) (Vox.on_side cx cy ax ay bx by_))
+      (Vox.on_side dx dy ax ay bx by_)
 def Vox.turn : Int → Int → Int → Int → Int → Int → Int :=
   fun (px py ax ay bx by_ : Int) => HSub.hSub (HMul.hMul (HSub.hSub bx ax) (HSub.hSub py ay)) (HMul.hMul (HSub.hSub by_ ay) (HSub.hSub px ax))
 def Vox.within : Int → Int → Int → Int → Prop :=
   fun (limit u n d : Int) => LE.le n (HMul.hMul (HMul.hMul (HMul.hMul (HMul.hMul (1000 : Int) limit) u) (HMul.hMul (HMul.hMul (1000 : Int) limit) u)) d)
 written by the translator, and in no statement: []
-checksum with nothing left out: bc7e56221d3fa385d921ab130f46dc92640fd7f2dfecc4ef5d8842abf1d94879
+checksum with nothing left out: 15e06ced03c26360d6e05c6dd7053d49df4fe3921a6c2527076c514997f98183

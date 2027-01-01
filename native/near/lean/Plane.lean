@@ -347,10 +347,6 @@ theorem ends_are_nearest {ax ay bx by_ cx cy dx dy : ℤ} (h : ¬ Vox.crossing a
   · exact Or.inr (Or.inr (Or.inl ((off_least _ _ _ _ _ _ o).trans k)))
   · exact Or.inr (Or.inr (Or.inr ((off_least _ _ _ _ _ _ o).trans k)))
 
-/-- What ../shape_spec.ml takes for two sides that touch. -/
-def Touch (ax ay bx by_ cx cy dx dy : ℤ) : Prop :=
-  Vox.crossing ax ay bx by_ cx cy dx dy ∨ Vox.on_side ax ay cx cy dx dy ∨ Vox.on_side bx by_ cx cy dx dy ∨ Vox.on_side cx cy ax ay bx by_ ∨ Vox.on_side dx dy ax ay bx by_
-
 theorem gap_zero {px py x y : ℝ} (h : gap px py x y = 0) : px = x ∧ py = y := by
   unfold gap at h
   have a := sq_nonneg (px - x); have b := sq_nonneg (py - y)
@@ -367,8 +363,8 @@ theorem off_zero {px py ax ay bx by_ : ℤ} (h : Vox.off_above px py ax ay bx by
   obtain ⟨rfl, rfl⟩ := gap_zero g; exact o
 
 /-- Two sides touch exactly when they have a point in common. -/
-theorem touch_iff (ax ay bx by_ cx cy dx dy : ℤ) : Touch ax ay bx by_ cx cy dx dy ↔ ∃ x y : ℝ, On ax ay bx by_ x y ∧ On cx cy dx dy x y := by
-  simp only [Touch, on_side_iff]
+theorem touch_iff (ax ay bx by_ cx cy dx dy : ℤ) : Vox.touch ax ay bx by_ cx cy dx dy ↔ ∃ x y : ℝ, On ax ay bx by_ x y ∧ On cx cy dx dy x y := by
+  simp only [Vox.touch, or_assoc, on_side_iff]
   constructor
   · rintro (h | h | h | h | h)
     · exact crossing_meets h
@@ -393,20 +389,6 @@ theorem touch_iff (ax ay bx by_ cx cy dx dy : ℤ) : Touch ax ay bx by_ cx cy dx
     · exact Or.inr (Or.inr (Or.inl (null k)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (null k))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (null k))))
-
-/-- So touching does not depend on the scales. -/
-theorem touch_scaled {kx ky : ℤ} (hx : 0 < kx) (hy : 0 < ky) (ax ay bx by_ cx cy dx dy : ℤ) :
-    Touch (ax * kx) (ay * ky) (bx * kx) (by_ * ky) (cx * kx) (cy * ky) (dx * kx) (dy * ky) ↔ Touch ax ay bx by_ cx cy dx dy := by
-  have x0 : (0:ℝ) < kx := by exact_mod_cast hx
-  have y0 : (0:ℝ) < ky := by exact_mod_cast hy
-  have down {ax ay bx by_ : ℤ} {x y : ℝ} (h : On ((ax * kx : ℤ) : ℝ) ((ay * ky : ℤ) : ℝ) ((bx * kx : ℤ) : ℝ) ((by_ * ky : ℤ) : ℝ) x y) : On ax ay bx by_ (x / kx) (y / ky) := by
-    obtain ⟨s, s0, s1, e, f⟩ := h
-    exact ⟨s, s0, s1, by rw [e]; push_cast; field_simp, by rw [f]; push_cast; field_simp⟩
-  have up {ax ay bx by_ : ℤ} {x y : ℝ} (h : On ax ay bx by_ x y) : On ((ax * kx : ℤ) : ℝ) ((ay * ky : ℤ) : ℝ) ((bx * kx : ℤ) : ℝ) ((by_ * ky : ℤ) : ℝ) (x * kx) (y * ky) := by
-    obtain ⟨s, s0, s1, e, f⟩ := h
-    exact ⟨s, s0, s1, by rw [e]; push_cast; ring, by rw [f]; push_cast; ring⟩
-  rw [touch_iff, touch_iff]
-  exact ⟨fun ⟨_, _, h1, h2⟩ => ⟨_, _, down h1, down h2⟩, fun ⟨_, _, h1, h2⟩ => ⟨_, _, up h1, up h2⟩⟩
 
 /-! ## The nearest whole number to a root -/
 

@@ -209,7 +209,7 @@ let (no_overlap_told @ total) (body : outline) (s : {s : shape | not (overlap bo
 (* {1 Touching} *)
 
 let (sides_touch @ total) (s : side) (r : side) : {u : unit | Stdlib.( = ) (touches_side s r) (shares_point s r)} =
-  touches_side_def s r; shares_point_def s r; cross_def s r; crosses_def s r; on_side_def s.a r; on_side_def s.b r; on_side_def r.a s; on_side_def r.b s; lies_on_def s.a r; lies_on_def s.b r; lies_on_def r.a s; lies_on_def r.b s
+  touches_side_def s r; shares_point_def s r; crosses_def s r; Number_spec.touch_def s.a.x s.a.y s.b.x s.b.y r.a.x r.a.y r.b.x r.b.y; lies_on_def s.a r; lies_on_def s.b r; lies_on_def r.a s; lies_on_def r.b s
 let rec (touch_one @ total) (s : side) (m : side list) : {j : t | if touches_one s m then (match item m j with Some r -> shares_point s r | None -> false) else true} =
   ghost_ (touches_one_def s m; item_def m 0Z);
   match m with

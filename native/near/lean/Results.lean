@@ -60,12 +60,8 @@ example : ∀ {ax ay bx by_ cx cy dx dy : ℤ}, Vox.crossing ax ay bx by_ cx cy 
 example : ∀ {ax ay bx by_ cx cy dx dy : ℤ}, ¬ Vox.crossing ax ay bx by_ cx cy dx dy → ∀ {px py qx qy : ℝ}, On ax ay bx by_ px py → On cx cy dx dy qx qy →
     (Vox.off_above ax ay cx cy dx dy : ℝ) / Vox.off_below ax ay cx cy dx dy ≤ gap px py qx qy ∨ (Vox.off_above bx by_ cx cy dx dy : ℝ) / Vox.off_below bx by_ cx cy dx dy ≤ gap px py qx qy ∨
     (Vox.off_above cx cy ax ay bx by_ : ℝ) / Vox.off_below cx cy ax ay bx by_ ≤ gap px py qx qy ∨ (Vox.off_above dx dy ax ay bx by_ : ℝ) / Vox.off_below dx dy ax ay bx by_ ≤ gap px py qx qy := Near.ends_are_nearest
-/-- Two sides touch exactly when they have a point in common, and that does not depend on the scales. -/
-def Touch (ax ay bx by_ cx cy dx dy : ℤ) : Prop :=
-  Vox.crossing ax ay bx by_ cx cy dx dy ∨ Vox.on_side ax ay cx cy dx dy ∨ Vox.on_side bx by_ cx cy dx dy ∨ Vox.on_side cx cy ax ay bx by_ ∨ Vox.on_side dx dy ax ay bx by_
-example : ∀ ax ay bx by_ cx cy dx dy : ℤ, Touch ax ay bx by_ cx cy dx dy ↔ ∃ x y : ℝ, On ax ay bx by_ x y ∧ On cx cy dx dy x y := Near.touch_iff
-example : ∀ {kx ky : ℤ}, 0 < kx → 0 < ky → ∀ ax ay bx by_ cx cy dx dy : ℤ,
-    Touch (ax * kx) (ay * ky) (bx * kx) (by_ * ky) (cx * kx) (cy * ky) (dx * kx) (dy * ky) ↔ Touch ax ay bx by_ cx cy dx dy := Near.touch_scaled
+/-- Two sides touch exactly when they have a point in common. -/
+example : ∀ ax ay bx by_ cx cy dx dy : ℤ, Vox.touch ax ay bx by_ cx cy dx dy ↔ ∃ x y : ℝ, On ax ay bx by_ x y ∧ On cx cy dx dy x y := Near.touch_iff
 /-- The distance that is given out is the nearest whole number to the root, a half up. -/
 example : ∀ {n d r : ℤ}, 0 ≤ n → 0 < d → Vox.is_nearest_root n d r → r = nearest √((n:ℝ) / d) := Near.nearest_root
 end Results
@@ -88,5 +84,4 @@ end Results
 #print axioms Near.crossing_meets
 #print axioms Near.ends_are_nearest
 #print axioms Near.touch_iff
-#print axioms Near.touch_scaled
 #print axioms Near.nearest_root

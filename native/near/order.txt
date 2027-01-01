@@ -22,6 +22,7 @@ place_laws
 shape_laws
 plain_bodies
 body_laws
+touching_laws
 plain_rules
 rule_laws
 best_laws

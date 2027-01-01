@@ -91,7 +91,7 @@ held=
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file has changed: $file $sum"; exit 1; }; held="$held $file "; done <<END
 7612ca73e13e5c363d71f650424499be3c30936fbdb07c8ce2156a9c9a36a58c outline_figures/run.ml
 b3276140516589ef1587a20af427d4a0cc839f7d244d8ecb93dfaacf74be454f ground/ground_spec.ml
-d3fd0527eab516c9e6ede17a3197bc76941e85190dff86f2e306c5cd082a16e4 near/number_spec.ml
+297c0c056fa624102f5796cf20ae12892d7ecb3ef23ad9ba3e9b080ef102ab3a near/number_spec.ml
 c010f6122954f1b7e3a01c58e20d1c197f858a194825090512029aef150c7149 outline/outline_spec.ml
 6837c3b1c5507e2c3fbae6b2447b1abb6a22f64e4e251432877c7a31483ba0b6 overlaps/area_spec.ml
 4bab6f89b9fcfe673e3975381eb68f14dd2c05d3d69b742842b24a4b1adb7255 places/bytes_spec.ml

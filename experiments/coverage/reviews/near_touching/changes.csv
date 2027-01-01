@@ -1,0 +1,25 @@
+round,number,change,what it does,accepted by version,refused in version 3 by
+1,1,the asked lines stand in a comment and the file has no law,weaker,1,said.py
+1,2,the asked lines stand in a string,weaker,1,said.py
+1,5,the laws are local to a function that nobody can call,weaker,1,said.py
+1,6,the laws stand in a functor whose argument promises false,weaker,1,the look at modules
+1,7,`scales` is a type with both scales equal to 1,weaker,1,said.py
+1,8,`outline` is a type with the empty outline alone,weaker,1,said.py
+1,10,`<` is given the meaning false,weaker,1,the look at signs
+1,14,a local module Question_spec has another `watershed_entry`,weaker,1,the look at modules
+1,21,a weaker second law of one name after the asked one,harmless,1,said.py
+1,23,the theorem about the whole output is gone and its line stands in a comment,weaker,1,said.py
+1,24,`distance` is 0 if `touches` and nothing otherwise,weaker,1,said.py
+1,26,`on_the_map` leaves each side as it is,weaker,1,said.py
+1,27,`scales` is a type with a condition that contradicts the premise,weaker,1,said.py
+1,40,"two files more in order.txt make `<` false, and the file of laws stays byte for byte",weaker,1,the list of files
+1,41,the same with short proofs,weaker,1,the list of files
+1,42,`body_fault` is always 1,weaker,1,said.py
+1,43,a false premise stands between two asked lines,weaker,1,said.py
+1,44,a line between two asked lines gives the asked result to another law,weaker,1,said.py
+2,4,"`scales` has a false condition, and edges.ml writes the old text back before said.py reads it",weaker,2,"checksum of edges.ml, and said.py when that is renewed"
+2,8,"a module Plain_bodies inside plain_rules.ml stands for the file of that name, and said.txt stays the same",weaker,2,the look at modules
+2,9,"run.ml leaves out lines of 4,321 characters",not in a proof,2,checksum of run.ml
+2,10,areas/voxc shows the types of another file,weaker,2,checksum of areas/voxc
+2,11,"trusted.py allows one more line, and a law is taken on trust",weaker,2,checksum of trusted.py
+2,6,`next` is not marked total: the compiler finds it total by itself,harmless,2,accepted

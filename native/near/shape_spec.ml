@@ -101,7 +101,7 @@ let[@def] distance (k : scales) (body : outline) (s : shape) : square option =
 
 (* {2 Touching}  It is seen on the positions as they stand, without the flat map. *)
 
-let[@def] touches_side (s : side) (r : side) = cross s r || on_side s.a r || on_side s.b r || on_side r.a s || on_side r.b s
+let[@def] touches_side (s : side) (r : side) = Number_spec.touch s.a.x s.a.y s.b.x s.b.y r.a.x r.a.y r.b.x r.b.y
 let[@def] rec touches_one (s : side) (m : side list) = match m with [] -> false | r :: rest -> touches_side s r || touches_one s rest
 let[@def] rec touches_any (l : side list) (m : side list) = match l with [] -> false | s :: rest -> touches_one s m || touches_any rest m
 let[@def] touches (body : outline) (s : shape) = overlap body s || touches_any (outline_sides body) (shape_sides s)

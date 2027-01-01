@@ -57,6 +57,7 @@ let types ?(partial = "0") ?(pick = "0") ?(unnamed = "0") ?(limit = 500) rivers 
 let none = "-1 -1 -1 -1 -1 -1 -1 -1"
 
 let () =
+  check "3, as a river: apart and given 0 mm" (words [ "2"; n e9; "500"; "0"; "0"; "0"; counted [ words [ "0"; "7"; "8"; "9"; runs [ [ p9 0 1_000_001; p9 2_000_000 1_000_001 ] ] ] ]; "0"; outlines [ q9 ] ]) "0 1 1 0 1 0 7 8 9 -1 -1 -1 0 1";
   check "6" (types (Some [ feature 500_000 ]) (Some [])) "0 1 1 0 1 0 7 8 9 -1 -1 -1 500000 1";
   check "7" (types (Some [ feature 500_001 ]) (Some [])) ("0 1 1 0 3 " ^ none ^ " 1");
   check "8" (types (Some [ feature 400_000 ]) (Some [ feature 50_000 ])) "0 1 1 0 1 0 7 8 9 -1 -1 -1 400000 1";

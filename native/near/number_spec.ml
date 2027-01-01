@@ -97,6 +97,9 @@ let[@def] ray_meets (px : t) (py : t) (ax : t) (ay : t) (bx : t) (by_ : t) =
 let[@def] opposite (s : t) (r : t) = (s < 0Z && 0Z < r) || (r < 0Z && 0Z < s)
 let[@def] crossing (ax : t) (ay : t) (bx : t) (by_ : t) (cx : t) (cy : t) (dx : t) (dy : t) =
   opposite (turn ax ay cx cy dx dy) (turn bx by_ cx cy dx dy) && opposite (turn cx cy ax ay bx by_) (turn dx dy ax ay bx by_)
+(* They touch when they cross, or an end of one lies on the other. *)
+let[@def] touch (ax : t) (ay : t) (bx : t) (by_ : t) (cx : t) (cy : t) (dx : t) (dy : t) =
+  crossing ax ay bx by_ cx cy dx dy || on_side ax ay cx cy dx dy || on_side bx by_ cx cy dx dy || on_side cx cy ax ay bx by_ || on_side dx dy ax ay bx by_
 
 (* {1 A distance}  [n] / [d] is the square of a distance, and [d] is above 0. *)
 

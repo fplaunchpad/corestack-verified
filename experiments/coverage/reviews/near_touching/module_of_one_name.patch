@@ -1,0 +1,232 @@
+--- a/native/near/plain_rules.ml
++++ b/native/near/plain_rules.ml
+@@ -13,6 +13,10 @@
+ 
+ (* {1 Lines and features that are refused}  Item [i] is the first that is, for [f]. No item before it is, and none at all when [f] is 0. *)
+ 
++module Plain_bodies = struct
++  let (shape_refused @ total) (u : t) (s : shape) (f : t) (v : place) (v' : place) : {r : bool | r === true} = true
++end
++open Plain_bodies
+ let[@def] line_refused (u : t) (lines : runs list) (f : t) (i : t) (v : place) (any : any) =
+   (f = 0Z || (match item lines i with Some l -> shape_refused u (Line l) f v any.v' | None -> false))
+   && (match item lines any.n' with Some l -> (f <> 0Z && i <= any.n') || shape_refused u (Line l) 0Z v any.v' | None -> true)
+@@ -20,6 +24,10 @@
+   (f = 0Z || (match item l i with Some g -> shape_refused u g.shape f v any.v' | None -> false))
+   && (match item l any.n' with Some g -> (f <> 0Z && i <= any.n') || shape_refused u g.shape 0Z v any.v' | None -> true)
+ 
++let (line_refused_easy @ total) (u : t) (l : runs list) (f : t) (i : t) (v : place) (any : any) : {w : unit | line_refused u l f i v any === (f = 0Z || (match item l i with Some _ -> true | None -> false))} =
++  line_refused_def u l f i v any; (match item l i with Some g -> let _ = shape_refused u (Line g) f v any.v' in () | None -> ()); (match item l any.n' with Some g -> let _ = shape_refused u (Line g) 0Z v any.v' in () | None -> ())
++let (feature_refused_easy @ total) (u : t) (l : feature list) (f : t) (i : t) (v : place) (any : any) : {w : unit | feature_refused u l f i v any === (f = 0Z || (match item l i with Some _ -> true | None -> false))} =
++  feature_refused_def u l f i v any; (match item l i with Some g -> let _ = shape_refused u (g.shape) f v any.v' in () | None -> ()); (match item l any.n' with Some g -> let _ = shape_refused u (g.shape) 0Z v any.v' in () | None -> ())
+ (* {1 Section 3}  The body touches line [i], for the reason [why], or it touches none. *)
+ 
+ let[@def] touches_says (body : outline) (lines : runs list) (touch : t) (i : t) (why : common) (any : any) =
+--- a/native/near/plain_answers.ml
++++ b/native/near/plain_answers.ml
+@@ -5,7 +5,6 @@
+ open Question_spec
+ open Plain_shapes
+ open Plain_bodies
+-open Plain_rules
+ 
+ (* What is left of a list after its first [n] items. *)
+ let[@def] rec after_first (l : 'a list) (n : t) : 'a list = if n <= 0Z then l else match l with [] -> [] | _ :: rest -> after_first rest (n - 1Z)
+@@ -16,7 +15,7 @@
+ let[@def] bad_limit (limit : t) = limit < 0Z || 10_000Z < limit
+ let[@def] no_size (g : grid) = g.dx <= 0Z || g.dy <= 0Z
+ let[@def] odd_map (maps : codes list) (w : fault_place) = match item maps 0Z, item maps w.n with Some m, Some c -> m.c_rows <> c.c_rows || m.c_cols <> c.c_cols | _ -> false
+-let[@def] bad_need (need : t) (maps : codes list) = need <= 0Z || map_count maps < need
++let[@def] bad_need (need : t) (maps : codes list) = need <= 0Z || Plain_rules.map_count maps < need
+ let[@def] list_of (s : shares) (which : t) : t list = if which = 1Z then s.k else if which = 2Z then s.kr else s.krz
+ let[@def] is_there (v : t option) = match v with Some _ -> true | None -> false
+ (* A year has a share in one of the lists and not in another. *)
+@@ -54,16 +53,16 @@
+ (* {1 The numbers for one body}  What shows them to be right: places in the body, in a list of lines or features, and what the
+    distances are measured with. [root] is the root under the scales, or in section 6 the list that decides. *)
+ 
+-type proof = { a : place; b : place; i : t; v : place; why : common; centre : corner; k : scales; root : t; river : match_ option; canal : match_ option; near : square; to_river : gap; to_canal : gap; seen1 : seen; seen2 : seen }
+-type others = { any : any; seen : seen }
++type proof = { a : place; b : place; i : t; v : place; why : common; centre : corner; k : scales; root : t; river : match_ option; canal : match_ option; near : square; to_river : Plain_rules.gap; to_canal : Plain_rules.gap; seen1 : Plain_rules.seen; seen2 : Plain_rules.seen }
++type others = { any : Plain_rules.any; seen : Plain_rules.seen }
+ 
+ let[@def] truth (b : bool) = if b then 1Z else 0Z
+ 
+ (* why, touch *)
+ let[@def] drainage_row (u : t) (lines : runs list) (body : outline) (why : t) (touch : t) (z : proof) (o : others) =
+   let x = o.any in
+-  if why = 0Z then body_refused u body 0Z z.a z.b x.v' x.w' && line_refused u lines 0Z z.i z.v x && touches_says body lines touch z.i z.why x
+-  else touch = -1Z && (body_refused u body why z.a z.b x.v' x.w' || (body_refused u body 0Z z.a z.b x.v' x.w' && line_refused u lines why z.i z.v x))
++  if why = 0Z then body_refused u body 0Z z.a z.b x.v' x.w' && Plain_rules.line_refused u lines 0Z z.i z.v x && Plain_rules.touches_says body lines touch z.i z.why x
++  else touch = -1Z && (body_refused u body why z.a z.b x.v' x.w' || (body_refused u body 0Z z.a z.b x.v' x.w' && Plain_rules.line_refused u lines why z.i z.v x))
+ 
+ (* The distance [mm] is that of the match in millimetres. *)
+ let[@def] is_length (u : t) (d : square) (mm : t) = rounds_root d.above (d.below * (u * u)) mm
+@@ -73,9 +72,9 @@
+ let[@def] listed_items (f : features) : feature list = match f with Present l -> l | Absent -> []
+ let[@def] is_present (f : features) = match f with Present _ -> true | Absent -> false
+ (* [z.why] is what in the two shapes the distance is that of. *)
+-let[@def] kind_number (q : types) (body : outline) (r : type_row) (z : proof) (x : any) : bool @ ghost = ghost_ (
++let[@def] kind_number (q : types) (body : outline) (r : type_row) (z : proof) (x : Plain_rules.any) : bool @ ghost = ghost_ (
+   let far (m : match_) = distance_says z.k body m.feature.shape (Some m.far) z.why x.v' x.in' x.i' x.j' && is_length q.t_unit m.far r.mm in
+-  let says (kind : kind) = kind_says q.partial (is_present q.rivers) (is_present q.canals) z.river z.canal kind in
++  let says (kind : kind) = Plain_rules.kind_says q.partial (is_present q.rivers) (is_present q.canals) z.river z.canal kind in
+   if r.kind = 1Z then (match z.river with Some m -> says (River m) && r.index = m.index && r.r1 = m.feature.f1 && r.r2 = m.feature.f2 && r.r3 = m.feature.f3 && r.c1 = -1Z && r.c2 = -1Z && r.c3 = -1Z && far m | None -> false)
+   else if r.kind = 2Z then (match z.canal with Some m -> says (Canal m) && r.index = m.index && r.r1 = -1Z && r.r2 = -1Z && r.r3 = -1Z && r.c1 = m.feature.f1 && r.c2 = m.feature.f2 && r.c3 = m.feature.f3 && far m | None -> false)
+   else no_match r && (if r.kind = 3Z then says Individual else r.kind = 0Z && says Unknown))
+@@ -84,22 +83,22 @@
+   let u = q.t_unit in let x = o.any in let rivers = listed_items q.rivers in let canals = listed_items q.canals in
+   let own (f : t) = centred_refused u body f z.a z.b x.v' x.w' z.centre in
+   if r.why = 0Z then
+-    own 0Z && feature_refused u rivers 0Z z.i z.v x && feature_refused u canals 0Z z.i z.v x && are_scales 1_000_000_000Z z.centre.y z.k z.root
+-    && match_says z.k u q.t_limit q.pick q.unnamed body rivers z.river j z.to_river x && match_says z.k u q.t_limit q.pick q.unnamed body canals z.canal j z.to_canal x
++    own 0Z && Plain_rules.feature_refused u rivers 0Z z.i z.v x && Plain_rules.feature_refused u canals 0Z z.i z.v x && are_scales 1_000_000_000Z z.centre.y z.k z.root
++    && Plain_rules.match_says z.k u q.t_limit q.pick q.unnamed body rivers z.river j z.to_river x && Plain_rules.match_says z.k u q.t_limit q.pick q.unnamed body canals z.canal j z.to_canal x
+     && kind_number q body r z x && r.sure = truth z.k.sure
+   else
+     r.kind = -1Z && no_match r && r.sure = -1Z
+-    && (own r.why || (own 0Z && (feature_refused u rivers r.why z.i z.v x || (feature_refused u rivers 0Z z.i z.v x && feature_refused u canals r.why z.i z.v x)))))
++    && (own r.why || (own 0Z && (Plain_rules.feature_refused u rivers r.why z.i z.v x || (Plain_rules.feature_refused u rivers 0Z z.i z.v x && Plain_rules.feature_refused u canals r.why z.i z.v x)))))
+ 
+ (* why, order, catchment, fits. A missing number is -1, and no number that is there is. *)
+ let[@def] number_or_none (v : t) : t option = if v = -1Z then None else Some v
+-let[@def] outline_of (small : grid) (b : Rule_spec.body) : outline = match b with Drawn o -> o | Pixels l -> tiles small l
++let[@def] outline_of (small : grid) (b : Rule_spec.body) : outline = match b with Drawn o -> o | Pixels l -> Plain_rules.tiles small l
+ let[@def] largest_row (q : largest) (b : Rule_spec.body) (why : t) (order : t) (catchment : t) (fits : t) (z : proof) (o : others) : bool @ ghost = ghost_ (
+   let x = o.any in let own (f : t) = body_refused q.l_unit (outline_of q.small b) f z.a z.b x.v' x.w' in
+   let mismatch = (match b, q.fineness with Drawn _, Fine -> true | _ -> false) in
+   if why = 0Z then
+-    own 0Z && not mismatch && largest_says q.fineness q.small q.orders b (number_or_none order) z.seen1 o.seen && largest_says q.fineness q.small q.catchments b (number_or_none catchment) z.seen2 o.seen
+-    && fits_says (number_or_none order) (number_or_none catchment) fits
++    own 0Z && not mismatch && Plain_rules.largest_says q.fineness q.small q.orders b (number_or_none order) z.seen1 o.seen && Plain_rules.largest_says q.fineness q.small q.catchments b (number_or_none catchment) z.seen2 o.seen
++    && Plain_rules.fits_says (number_or_none order) (number_or_none catchment) fits
+   else order = -1Z && catchment = -1Z && fits = -1Z && (own why || (own 0Z && mismatch && why = 17Z)))
+ 
+ (* why, part, place, x, y, distance, sure *)
+@@ -107,39 +106,39 @@
+ let[@def] corner_says (u : t) (parts : parts) (body : outline) (r : corner_row) (z : proof) (o : others) : bool @ ghost = ghost_ (
+   let x = o.any in let own (f : t) = centred_refused u body f z.a z.b x.v' x.w' z.centre in
+   if r.why = 0Z then
+-    let f = { part = r.part; place = r.place; corner = { x = r.x; y = r.y }; away = corner_gap z.k u z.centre { x = r.x; y = r.y } } in
+-    own 0Z && are_scales 1_000_000_000Z z.centre.y z.k z.root && farthest_says z.k u parts z.centre body f x.i' x.j'
++    let f = { part = r.part; place = r.place; corner = { x = r.x; y = r.y }; away = Plain_rules.corner_gap z.k u z.centre { x = r.x; y = r.y } } in
++    own 0Z && are_scales 1_000_000_000Z z.centre.y z.k z.root && Plain_rules.farthest_says z.k u parts z.centre body f x.i' x.j'
+     && is_length (1_000_000_000Z * u) { above = f.away; below = 1Z } r.mm && r.sure = truth z.k.sure
+   else own r.why && r.part = -1Z && r.place = -1Z && r.x = -1Z && r.y = -1Z && r.mm = -1Z && r.sure = -1Z)
+ 
+ (* how, reaches, sure, distance, row, column, x, y *)
+ type water_row = { how : t; reaches : t; sure : t; mm : t; row : t; col : t; x : t; y : t }
+-let[@def] water_row_says (q : water_near) (r : water_row) (z : proof) (x : any) : bool @ ghost = ghost_ (
++let[@def] water_row_says (q : water_near) (r : water_row) (z : proof) (x : Plain_rules.any) : bool @ ghost = ghost_ (
+   match item q.maps 0Z with
+   | None -> false
+   | Some m ->
+     let u = q.w_unit in
+-    let says (f : found) = water_says z.k q.w_grid u q.w_point q.w_limit q.need q.maps m.c_rows m.c_cols f x.i' x.j' in
++    let says (f : found) = Plain_rules.water_says z.k q.w_grid u q.w_point q.w_limit q.need q.maps m.c_rows m.c_cols f x.i' x.j' in
+     are_scales u q.w_point.y z.k z.root && r.sure = truth z.k.sure
+-    && (r.reaches = 0Z || r.reaches = 1Z) && reaches_says z.k q.w_grid u q.w_point q.w_limit m.c_rows m.c_cols (r.reaches = 1Z)
++    && (r.reaches = 0Z || r.reaches = 1Z) && Plain_rules.reaches_says z.k q.w_grid u q.w_point q.w_limit m.c_rows m.c_cols (r.reaches = 1Z)
+     && (if r.how = 1Z then says (Here { row = r.row; col = r.col }) && r.mm = 0Z && r.x = 2Z * q.w_point.x && r.y = 2Z * q.w_point.y
+         else if r.how = 2Z then
+-          let away = middle_gap z.k q.w_grid q.w_point r.row r.col in let c = twice_middle q.w_grid r.row r.col in
++          let away = Plain_rules.middle_gap z.k q.w_grid q.w_point r.row r.col in let c = Plain_rules.twice_middle q.w_grid r.row r.col in
+           says (Near { w_row = r.row; w_col = r.col; w_away = away }) && is_length (2Z * u) { above = away; below = 1Z } r.mm && r.x = c.x && r.y = c.y
+         else r.how = 0Z && says None_near && r.mm = -1Z && r.row = -1Z && r.col = -1Z && r.x = -1Z && r.y = -1Z))
+ 
+ (* index, why, distance *)
+-let[@def] shed_says (k : scales) (u : t) (p : corner) (limit : t) (o : outline) (why : t) (mm : t) (z : proof) (x : any) : bool @ ghost = ghost_ (
++let[@def] shed_says (k : scales) (u : t) (p : corner) (limit : t) (o : outline) (why : t) (mm : t) (z : proof) (x : Plain_rules.any) : bool @ ghost = ghost_ (
+   if why = 0Z then
+     body_refused u o 0Z z.a z.b x.v' x.w'
+-    && distance_says k o (Line [ [ p ] ]) (Some z.near) z.why x.v' x.in' x.i' x.j' && in_metres limit u z.near && is_length u z.near mm
++    && distance_says k o (Line [ [ p ] ]) (Some z.near) z.why x.v' x.in' x.i' x.j' && Plain_rules.in_metres limit u z.near && is_length u z.near mm
+   else mm = -1Z && body_refused u o why z.a z.b x.v' x.w')
+-let[@def] watershed_row (q : watersheds) (index : t) (why : t) (mm : t) (z : proof) (x : any) : bool @ ghost = ghost_ (
++let[@def] watershed_row (q : watersheds) (index : t) (why : t) (mm : t) (z : proof) (x : Plain_rules.any) : bool @ ghost = ghost_ (
+   match item q.watersheds index with Some o -> shed_says z.k q.s_unit q.s_point q.s_limit o why mm z x | None -> false)
+ 
+ (* {1 All numbers of an answer}  What is asked about, each any number: [n] of a body, or of an entry of section 9;
+    [m] of a watershed; [f] of a river or canal that may be nearer. [z] shows the answer to be right for these three, and is the same for
+-   all places [o] that are then tried. The numbers of body [n] begin after those of the [n] bodies before it, and after the last body
++   all places [o] that are then tried. The numbers of body [n] begin after those of the [n] bodies Plain_rules.before it, and after the last body
+    comes nothing. *)
+ 
+ type numbers = { body_no : t; shed_no : t; other_no : t }
+@@ -163,9 +162,9 @@
+     let years = best_years q.score_by q.y_bodies in
+     (match l with
+      | year :: l ->
+-       layer_says q.layer years year z.i o.any.j'
++       Plain_rules.layer_says q.layer years year z.i o.any.j'
+        && (match item q.y_bodies n, item years n, after_first l (2Z * n) with
+-           | Some s, Some y, best :: score :: _ -> best_says q.score_by s y z.root o.any.j' && best = y.year && score = (if y.year = -1Z then -1Z else y.score)
++           | Some s, Some y, best :: score :: _ -> Plain_rules.best_says q.score_by s y z.root o.any.j' && best = y.year && score = (if y.year = -1Z then -1Z else y.score)
+            | None, None, rest -> ended n rest | _ -> false)
+      | [] -> false)
+   | Corner q ->
+@@ -184,6 +183,6 @@
+        && (match item q.watersheds m with
+            | Some w ->
+              (match after_first l (3Z * z.i) with index :: _ -> 0Z <= z.i && index = m | [] -> false)
+-             || (body_refused q.s_unit w 0Z z.a z.b o.any.v' o.any.w' && gap_says z.k w (Line [ [ q.s_point ] ]) z.to_river o.any && when_near q.s_limit q.s_unit z.to_river === None)
++             || (body_refused q.s_unit w 0Z z.a z.b o.any.v' o.any.w' && Plain_rules.gap_says z.k w (Line [ [ q.s_point ] ]) z.to_river o.any && Plain_rules.when_near q.s_limit q.s_unit z.to_river === None)
+            | None -> true)
+      | [] -> false))
+--- a/native/near/rule_laws.ml
++++ b/native/near/rule_laws.ml
+@@ -18,28 +18,28 @@
+   let f = ghost_ (lines_fault u lines) in
+   ghost_ (lines_fault_def u lines);
+   match lines with
+-  | [] -> let s = shown 0Z nowhere in ghost_ (line_refused_def u lines f s.i s.v any; item_def lines any.n'); s
++  | [] -> let s = shown 0Z nowhere in ghost_ (line_refused_easy u lines f s.i s.v any; item_def lines any.n'); s
+   | l :: rest ->
+     let v = shape_told u (Line l) (ghost_ any.v') in
+     if shape_fault u (Line l) <> 0Z then begin
+-      let s = shown 0Z v in ghost_ (line_refused_def u lines f s.i s.v any; item_def lines 0Z; item_def lines any.n'); s end
++      let s = shown 0Z v in ghost_ (line_refused_easy u lines f s.i s.v any; item_def lines 0Z; item_def lines any.n'); s end
+     else begin
+       let any' = ghost_ { any with n' = any.n' - 1Z } in let z = lines_told u rest any' in let s = shown (z.i + 1Z) z.v in
+-      ghost_ (line_refused_def u lines f s.i s.v any; line_refused_def u rest (lines_fault u rest) z.i z.v any'; item_def lines s.i; item_def lines any.n'; item_def rest z.i;
++      ghost_ (line_refused_easy u lines f s.i s.v any; line_refused_easy u rest (lines_fault u rest) z.i z.v any'; item_def lines s.i; item_def lines any.n'; item_def rest z.i;
+         shape_refused_def u (Line l) 0Z v any.v'; shape_refused_def u (Line l) 0Z s.v any.v'); s
+     end
+ let rec (features_told @ total) (u : t) (l : feature list) (any : any @ ghost) : {s : shown | feature_refused u l (features_fault u l) s.i s.v any} @ real =
+   let f = ghost_ (features_fault u l) in
+   ghost_ (features_fault_def u l);
+   match l with
+-  | [] -> let s = shown 0Z nowhere in ghost_ (feature_refused_def u l f s.i s.v any; item_def l any.n'); s
++  | [] -> let s = shown 0Z nowhere in ghost_ (feature_refused_easy u l f s.i s.v any; item_def l any.n'); s
+   | g :: rest ->
+     let v = shape_told u g.shape (ghost_ any.v') in
+     if shape_fault u g.shape <> 0Z then begin
+-      let s = shown 0Z v in ghost_ (feature_refused_def u l f s.i s.v any; item_def l 0Z; item_def l any.n'); s end
++      let s = shown 0Z v in ghost_ (feature_refused_easy u l f s.i s.v any; item_def l 0Z; item_def l any.n'); s end
+     else begin
+       let any' = ghost_ { any with n' = any.n' - 1Z } in let z = features_told u rest any' in let s = shown (z.i + 1Z) z.v in
+-      ghost_ (feature_refused_def u l f s.i s.v any; feature_refused_def u rest (features_fault u rest) z.i z.v any'; item_def l s.i; item_def l any.n'; item_def rest z.i;
++      ghost_ (feature_refused_easy u l f s.i s.v any; feature_refused_easy u rest (features_fault u rest) z.i z.v any'; item_def l s.i; item_def l any.n'; item_def rest z.i;
+         shape_refused_def u g.shape 0Z v any.v'; shape_refused_def u g.shape 0Z s.v any.v'); s
+     end
+ 
+--- a/native/near/told.ml
++++ b/native/near/told.ml
+@@ -87,7 +87,7 @@
+   let z = { blank_proof with a = w.v1; b = w.v2; i = (if refused then s.i else h.i); v = s.v; why = h.why } in
+   ghost_ (drainage_entry_def u lines body onto; let t = flag (on_lines body lines) in
+     let why = if f <> 0Z then f else g in drainage_row_def u lines body why (if why = 0Z then t else -1Z) z o;
+-    line_refused_def u lines 0Z s.i s.v x; line_refused_def u lines 0Z z.i z.v x); z
++    line_refused_easy u lines 0Z s.i s.v x; line_refused_easy u lines 0Z z.i z.v x); z
+ 
+ let (is_length_told @ total) (u : {u : t | 0Z < u}) (d : {d : square | is_square d}) : {v : unit | is_length u d (millimetres u d)} =
+   is_square_def d; is_length_def u d (millimetres u d); millimetres_def u d; let _ : {v : unit | 0Z < u * u} = () in let b = d.below * (u * u) in let _ : {v : unit | 0Z < b} = () in nearest_root_is d.above b
+@@ -95,7 +95,7 @@
+ let (listed_is @ total) (f : features) : {u : unit | listed f === listed_items f && Stdlib.( = ) (is_present f) (not (is_absent f))} = listed_def f; listed_items_def f; is_present_def f; is_absent_def f
+ (* That nothing is refused does not depend on what would show it. *)
+ let (none_refused @ total) (u : t) (l : feature list) (i : t) (v : place) (i' : t) (v' : place) (x : {x : any | feature_refused u l 0Z i v x}) : {w : unit | feature_refused u l 0Z i' v' x} =
+-  feature_refused_def u l 0Z i v x; feature_refused_def u l 0Z i' v' x; match item l x.n' with Some g -> shape_refused_def u g.shape 0Z v x.v'; shape_refused_def u g.shape 0Z v' x.v' | None -> ()
++  feature_refused_easy u l 0Z i v x; feature_refused_easy u l 0Z i' v' x; match item l x.n' with Some g -> shape_refused_def u g.shape 0Z v x.v'; shape_refused_def u g.shape 0Z v' x.v' | None -> ()
+ let (type_told @ total) (q : {q : types | 0Z < q.t_unit}) (body : outline) (onto : t list) (j : t) (o : others @ ghost) :
+     {z : proof | match type_entry q.t_unit q.t_limit q.partial q.pick q.unnamed q.rivers q.canals body onto with
+       | why :: kind :: index :: r1 :: r2 :: r3 :: c1 :: c2 :: c3 :: mm :: sure :: rest -> type_says q body { why; kind; index; r1; r2; r3; c1; c2; c3; mm; sure } j z o && rest === onto

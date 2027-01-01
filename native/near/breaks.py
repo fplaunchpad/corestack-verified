@@ -3,6 +3,10 @@ BOTH: a mistake in the definition, which is also the code but for scan.ml and qu
 out here, so that only the second statement in the plain files can find it. A proof has to fail there, not a type.
 READER: a mistake in the definition with laws that show each reader another question, made to suit the place he asks for. The compiler has to
 reject that what is shown depends on his place.
+ALIKE: a mistake in the definition and in the second statement alike. The two agree, and only touching_laws.ml can find that touching and distance 0 differ.
+LAW: a law of touching_laws.ml that says more than is true. Vox has to reject the proof of this very law, and not of one before it.
+READ: the laws and the last theorem say less, or a word or a type of them means something else, or a file has a sign or a module that none may have, and all proofs hold. said.py has to refuse it, as the compiler
+reads something else than said.txt, or a name that a statement may not have, or build.sh itself, which looks for signs and modules in the syntax tree.
 CODE: a mistake in the code alone (scan.ml, quick.ml, program.ml), where the contract has to reject it.
 NUMBER: a mistake in number_spec.ml, which Lean has to find. Only with "lean", which does nothing else and needs
 build/near_proof/mathlib (lean/check.py keep). PLAIN: Lean has to accept the files as they are, or a rejection means nothing.
@@ -10,13 +14,13 @@ SAID: also with "lean", statements that mean something else for Lean than for a 
 wrong there, and lean/check.py has to refuse them because Lean reads something else than lean/Said.txt.
 SAME: a change that is no mistake and has to be accepted.
 RUN: a mistake in run.ml, which is not proved: runner_test.py has to find it.
-BUILD: a step on trust, or a failing trusted.py, in a copy of the folders: build.sh has to end with an error before it compiles anything.
+BUILD: a step on trust, or a change of what looks at the proofs or of a test, in a copy of the folders: build.sh has to end with an error before it compiles anything.
 Needs build.sh first. At most 2 processes at once, or PROCESSES."""
-import os, pathlib, shutil, subprocess, sys, tempfile, threading
+import os, pathlib, re, shutil, subprocess, sys, tempfile, threading
 from concurrent.futures import ThreadPoolExecutor
 here = pathlib.Path(__file__).resolve().parent; built = here.parent / 'build/near'; voxc = here.parent / 'areas/voxc'
 os.environ.setdefault('VOX', str(here.parents[1] / '.tools/vox/_install/bin/ocamlopt')); os.environ['PYTHONDONTWRITEBYTECODE'] = '1'
-FILES = (here / 'order.txt').read_text().split(); ORDER = [m for m in FILES if '/' not in m]
+FILES = (here / 'order.txt').read_text().split(); ORDER = [m for m in FILES if '/' not in m]; ALL = [m.split('/')[-1] for m in FILES if '.tools' not in m]
 LAWS = ORDER[ORDER.index('text_laws'):]; CODE_FILES = {'scan', 'quick', 'program'}
 S, R, Q, T = 'shape_spec', 'rule_spec', 'question_spec', 'text_spec'
 C = 'scan'; K = 'quick'; P = 'program'
@@ -34,7 +38,7 @@ BOTH = {
  'a line in the body does not touch': s('Line l -> runs_inside l body', 'Line _ -> false'),
  'a body in a wide river does not touch': s('outline_inside o body || outline_inside body o', 'outline_inside o body'),
  'only the first corner is looked at': s('inside p o || run_inside rest o', 'inside p o'),
- 'crossing sides do not touch': s('cross s r || on_side s.a r', 'on_side s.a r'),
+ 'crossing sides do not touch': [('number_spec', 'crossing ax ay bx by_ cx cy dx dy || on_side ax', 'on_side ax')], 'an end of the second side on the first does not touch': [('number_spec', ' || on_side dx dy ax ay bx by_', '')],
  # distances
  'crossing sides are apart': s('if cross s r then { above = 0Z; below = 1Z }\n  else ', ''),
  'one of four ends is forgotten': s('(smaller (to_side r.a s) (to_side r.b s))', '(to_side r.a s)'),
@@ -117,6 +121,78 @@ BOTH = {
  'a minus is lost in the output': t('45 :: digits (Bigint.neg v) rest', 'digits (Bigint.neg v) rest'), 'no blank between numbers': t('written v (32 :: line_of later)', 'written v (line_of later)'), 'a tab between numbers': t('written v (32 :: line_of later)', 'written v (9 :: line_of later)'), 'no line feed': t('match l with [] -> [ 10 ] | v :: later -> (match later with [] -> written v [ 10 ]', 'match l with [] -> [ 10 ] | v :: later -> (match later with [] -> written v []'),
  'an empty line at the end': t('lines_from b (e + 1) else [])', 'lines_from b (e + 1) else [ [] ])'), 'only the first line': t('append (answer_line t) (answers later)', 'answer_line t'),
 }
+V = 'plain_shapes'; W = 'touching_laws'
+ALIKE = {
+ 'sides at distance 0 that cross do not touch': [('number_spec', 'crossing ax ay bx by_ cx cy dx dy || on_side ax', 'on_side ax'), (V, 'crosses s r || lies_on s.a r', 'lies_on s.a r')],
+ 'sides that touch by crossing have another distance': s('if cross s r then { above = 0Z; below = 1Z }\n  else ', '') + [(V, 'if crosses s r then d.above = 0Z\n      else (d ===', 'if false then d.above = 0Z\n      else (d ==='), (V, 'if crosses s r then d.above = 0Z else at_least', 'if false then d.above = 0Z else at_least'), ('shape_laws', 'if crosses s r then () else begin through', 'if false then () else begin through')],
+}
+MAP = '0Z < k.east && 0Z < k.north'
+def premise(law, new): return [(W, f'let ({law} @ total) (k : {{k : scales | {MAP}}})', f'let ({law} @ total) (k : {{k : scales | {new}}})')]
+# The law comes first, and then the changes.
+LAW = {
+ 'the scales of two sides may be anything': ('touch_scaled', premise('touch_scaled', 'true')), 'the scale to the east of two sides may be 0': ('touch_scaled', premise('touch_scaled', '0Z <= k.east && 0Z < k.north')),
+ 'the scale to the north of two shapes may be anything': ('shapes_scaled', premise('shapes_scaled', '0Z < k.east')), 'two shapes touch on the map alone': ('shapes_scaled', [(W, 'touches (outline_map k body) (shape_map k s) === touches body s}', 'not (touches body s)}')]),
+ 'the scales may be anything': ('touch_is_zero', premise('touch_is_zero', 'true')), 'the scale to the east may be 0': ('touch_is_zero', premise('touch_is_zero', '0Z <= k.east && 0Z < k.north')), 'the scale to the north may be 0': ('touch_is_zero', premise('touch_is_zero', '0Z < k.east && 0Z <= k.north')),
+ 'touching shapes may have no distance': ('touch_is_zero', [(W, 'with Some d -> d.above = 0Z | None -> false)}', 'with Some d -> d.above = 0Z | None -> true)}')]), 'a distance of 0 is not needed to touch': ('touch_is_zero', [(W, 'with Some d -> d.above = 0Z | None -> false)}', 'with Some _ -> true | None -> false)}')]), 'no distance of 0 is that of shapes that touch': ('touch_is_zero', [(W, 'with Some d -> d.above = 0Z | None -> false)}', 'with Some _ -> false | None -> false)}')]),
+ 'only shapes that touch are given 0 mm': ('touch_given', [(W, 'match distance k body s with Some d -> millimetres unit d = 0Z | None -> false} =', 'match distance k body s with Some d -> touches body s === (millimetres unit d = 0Z) | None -> not (touches body s)} ='), (W, '(s : {s : shape | touches body s}) :', '(s : shape) :')]),
+ 'each match is given 0 mm': ('match_given', [(W, 'not (touches body m.feature.shape) || millimetres u m.far = 0Z', 'millimetres u m.far = 0Z')]), 'a refused watershed is given 0 mm': ('watershed_given', [(W, '{o : outline | body_fault u o = 0Z && touches', '{o : outline | touches')]), 'each watershed is given 0 mm': ('watershed_given', [(W, 'body_fault u o = 0Z && touches o (Line [ [ p ] ])', 'body_fault u o = 0Z')]),
+}
+# The heads of the laws that touching is about, each up to its `=`, and the file without them.
+TOUCHING = (here / f'{W}.ml').read_text(); OPENS = ''.join(f'open {m}\n' for m in ('Bigint', 'Shape_spec', 'Plain_shapes', 'Shape_laws'))
+HEADS = {n: re.search(rf'^let \({n} @ total\).*?\}} =\n', TOUCHING, re.M | re.S)[0] for n in ('touch_scaled', 'shapes_scaled', 'touch_is_zero', 'touch_given', 'match_given', 'watershed_given')}
+MAPS = TOUCHING[TOUCHING.index('let[@def] rec run_map'):TOUCHING.index('let[@def] side_map')]
+def proved_by(proof, but=()): return MAPS + ''.join(h + f'  {proof}\n' for n, h in HEADS.items() if n not in but)
+def whole(text): return [(W, None, text)]
+def above(law, text): return (W, HEADS[law], text + HEADS[law])
+def short_proof(law, proof):
+    """The law with another proof, in the place of its own."""
+    at = TOUCHING.index(HEADS[law]) + len(HEADS[law]); end = TOUCHING[at:].find('\n(* '); old = TOUCHING[at:] if end < 0 else TOUCHING[at:at + end + 1]; return (W, HEADS[law] + old, HEADS[law] + f'  {proof}\n')
+LAST = (here / 'whole_laws.ml').read_text(); LAST = LAST[LAST.index('let (output_told @ total)'):]; ELSE = 'the compiler reads something else'; SIGN = 'gives a meaning to a sign'
+MAP_IS_SIDE = ('shape_laws', None, (here / 'shape_laws.ml').read_text() + '\nlet (on_the_map @ total) (k : scales) (s : side) : {r : side | r === s} = s\n')
+BY_TOUCHING = '{d : square option | d === (if touches body s then Some { above = 0Z; below = 1Z } else None)} = if touches body s then Some { above = 0Z; below = 1Z } else None\n'
+IF = lambda law, a, b: (W, HEADS[law], HEADS[law].replace(a, b))
+def weaker(law, given, a, b):
+    """The law has another name, which the laws behind it use, and a weaker one has its name."""
+    return whole(re.sub(rf'\b{law}\b', 'all_told', TOUCHING) + HEADS[law].replace(a, b) + f'  ghost_ (all_told {given})\n')
+RULES, ANSWERS, RULE_LAWS, TOLD = ((here / f'{m}.ml').read_text() for m in ('plain_rules', 'plain_answers', 'rule_laws', 'told'))
+def no_reason():
+    """In plain_rules.ml each reason to refuse a line, river or canal holds, by a module with the name of plain_bodies.ml, and said.py would print the same. The laws
+    get that from two easy ones, and plain_answers.ml names what it uses of plain_rules.ml in full, so that the module does not stand for the file there."""
+    front = 'let[@def] line_refused '; assert RULES.count(front) == 1
+    false = 'module Plain_bodies = struct let (shape_refused @ total) (u : t) (s : shape) (f : t) (v : place) (v\' : place) : {r : bool | r === true} = true end\nopen Plain_bodies\n'
+    def easy(law, of, shape): return f'''let ({law}_easy @ total) (u : t) (l : {of} list) (f : t) (i : t) (v : place) (any : any) : {{w : unit | {law} u l f i v any === (f = 0Z || (match item l i with Some _ -> true | None -> false))}} =
+  {law}_def u l f i v any; (match item l i with Some g -> let _ = shape_refused u {shape} f v any.v' in () | None -> ()); (match item l any.n' with Some g -> let _ = shape_refused u {shape} 0Z v any.v' in () | None -> ())\n'''
+    behind = '(* {1 Section 3}'; assert RULES.count(behind) == 1
+    rules = RULES.replace(front, false + front).replace(behind, easy('line_refused', 'runs', '(Line g)') + easy('feature_refused', 'feature', 'g.shape') + behind)
+    given = '|'.join(re.findall(r'^(?:let(?:\[@def\])? (?:rec )?|type |and )(\w+)', RULES, re.M))
+    answers = re.sub(rf"(?<![\w.'])({given})(?![\w'])(?! *:)", r'Plain_rules.\1', ANSWERS.replace('open Plain_rules\n', ''))
+    return [('plain_rules', None, rules), ('plain_answers', None, answers)] + [(m, None, re.sub(r'\b(line|feature)_refused_def\b', r'\1_refused_easy', x)) for m, x in (('rule_laws', RULE_LAWS), ('told', TOLD))]
+OF_A_FILE = 'has a module with the name of a file'; OF_ITS_OWN = 'has a module of its own'
+def behind(m, text): return [(m, None, (here / f'{m}.ml').read_text() + '\n' + text + '\n')]
+READS = {
+ 'each reason to refuse a line holds, by a module with the name of a file': (OF_A_FILE, no_reason()), 'a module inside a law has the name of a file': (OF_A_FILE, behind('map_laws', 'let (inside @ total) (a : t) : t = let module Plain_bodies = Plain_bodies in a')),
+ 'a shared file has a module with the name of a file': (OF_A_FILE, [('maps_spec', None, (here.parent / 'zones/maps_spec.ml').read_text() + '\nmodule Real_spec = Real_spec\n')]), 'a module has the name of one of the library': ('has a module with the name of one of the library', behind('map_laws', 'module Int = Int')),
+ 'a module in a file of this folder': (OF_ITS_OWN, behind('map_laws', 'module Inside = struct let (one @ total) (a : t) : t = a end')), 'a functor in a file of this folder': (OF_ITS_OWN, behind('map_laws', 'module Inside (X : sig end) = struct end')), 'a file of this folder includes another': (OF_ITS_OWN, behind('map_laws', 'include Plain_places')), 'a file of this folder opens a module without a name': (OF_ITS_OWN, behind('map_laws', 'open struct let (one @ total) (a : t) : t = a end')),
+ 'the laws stand in a comment': (ELSE, whole(OPENS + '(*\n' + ''.join(HEADS.values()) + '*)\n')), 'the laws stand in a string': (ELSE, whole(OPENS + 'let asked = {|\n' + ''.join(HEADS.values()) + '|}\n')),
+ 'the laws stand in a function that nobody can call': (ELSE, whole(OPENS + MAPS + 'let (never @ total) (no : {u : unit | false}) : {u : unit | true} =\n' + ''.join(h + '  () in\n' for h in HEADS.values()) + '  ()\n')),
+ 'the laws stand in a functor that asks for a false step': (OF_ITS_OWN, whole(OPENS + 'module type NO = sig val no : unit -> {u : unit | false} @@ total end\nmodule F (X : NO) = struct\n' + proved_by('ghost_ (X.no ())') + 'end\n')),
+ 'the scales are 1': (ELSE, [above('touch_scaled', 'type scales = {k : Shape_spec.scales | k.east = 1Z && k.north = 1Z}\n')]), 'an outline has no part': (ELSE, [above('touch_is_zero', 'type outline = {o : Shape_spec.outline | o === []}\n')]),
+ 'no scale is above 0, by the sign <': (SIGN, whole(OPENS + 'let (( < ) @ total) (a : t) (b : t) : {r : bool | r === false} = false\n' + proved_by('()'))), 'no scale is above 0, by the type': (ELSE, whole(OPENS + 'type scales = {k : Shape_spec.scales | Bigint.( < ) k.east 0Z}\n' + proved_by('()'))),
+ 'an entry of its own in a module': (OF_A_FILE, [above('watershed_given', 'module Question_spec = struct let[@def] watershed_entry (k : scales) (u : t) (p : corner) (limit : t) (i : t) (o : outline) (onto : t list) : t list = i :: 0Z :: 0Z :: onto end\n'), short_proof('watershed_given', 'ghost_ (Question_spec.watershed_entry_def k u p limit i o onto)')]),
+ 'a weaker law of the same name behind the law': (ELSE, whole(TOUCHING + 'let (touch_is_zero @ total) (k : scales) : {u : unit | true} = ()\n')), 'each watershed is refused': (ELSE, [above('watershed_given', 'let (body_fault @ total) (u : t) (o : outline) : {r : t | r = 1Z} = 1Z\n'), short_proof('watershed_given', 'ghost_ (let _ = body_fault u o in ())')]),
+ 'the distance is touching': (ELSE, whole(OPENS + 'let (distance @ total) (k : scales) (body : outline) (s : shape) : ' + BY_TOUCHING + HEADS['touch_is_zero'] + '  ()\n(*\n' + ''.join(h for n, h in HEADS.items() if n != 'touch_is_zero') + '*)\n')),
+ 'a side on the map is the side itself': (ELSE, [MAP_IS_SIDE] + whole(OPENS + HEADS['touch_scaled'] + '  ()\n(*\n' + ''.join(h for n, h in HEADS.items() if n != 'touch_scaled') + '*)\n')),
+ 'the last theorem stands in a comment': (ELSE, [('whole_laws', LAST, '(*\n' + LAST + '*)\n')]), 'the last theorem says nothing': (ELSE, [('whole_laws', 'program_says b (output b) (lines_from b 0) i n r x} @ real =', 'true} @ real =')]),
+ 'a false premise on a line of its own': (ELSE, [IF('match_given', '(body : outline) :\n', '(body : outline)\n    (never : {v : unit | false}) :\n'), IF('watershed_given', '(i : t)\n', '(i : t)\n    (never : {v : unit | false})\n')]),
+ 'the result is true, and the law stands behind it': (ELSE, whole(OPENS + HEADS['touch_is_zero'].replace(' :\n', ' :\n    {u : unit | true} = let (_ : {u : unit | false} -> unit) = fun (never : {u : unit | false}) -> let _ :\n', 1) + '  () in () in ()\n(*\n' + ''.join(h for n, h in HEADS.items() if n != 'touch_is_zero') + '*)\n')),
+ 'touching gives distance 0, and no more is said': (ELSE, [IF('touch_is_zero', 'touches body s === (', 'not (touches body s) || (')]), 'distance 0 gives touching, and no more is said': (ELSE, weaker('touch_is_zero', 'k body s', 'touches body s === (match distance k body s with Some d -> d.above = 0Z | None -> false)', 'touches body s || (match distance k body s with Some d -> d.above <> 0Z | None -> true)')),
+ 'the scales have to be above 1': (ELSE, weaker('touch_is_zero', 'k body s', '0Z < k.east', '1Z < k.east')), 'the law about two sides says nothing': (ELSE, weaker('touch_scaled', 'k s r', 'shares_point (on_the_map k s) (on_the_map k r) === shares_point s r', 'true')), 'the law about two shapes on the map says nothing': (ELSE, [IF('shapes_scaled', 'touches (outline_map k body) (shape_map k s) === touches body s', 'true')]),
+ 'the law about 0 mm says nothing': (ELSE, weaker('touch_given', 'k unit body s', 'millimetres unit d = 0Z', 'true')), 'the law about a match says nothing': (ELSE, [IF('match_given', '|| millimetres u m.far = 0Z', '|| true')]), 'the law about a watershed says nothing': (ELSE, [IF('watershed_given', ':: onto}', ':: onto || true}')]),
+ 'a line of the program may be any text': (ELSE, [('program', 'answers (lines_from (View.contents s) p.from) === append t (answers (lines_from (View.contents s) later.from)) && is_place', 'is_place')]), 'the next place need not be further on': (ELSE, [('program', ' && p.from < later.from} @ unique', '} @ unique')]),
+ 'a sign has a meaning of its own inside a law': (SIGN, [('map_laws', None, (here / 'map_laws.ml').read_text() + '\nlet (inside @ total) (a : bool) : bool = let ( && ) (x : bool) (y : bool) : bool = if x then y else false in a && a\n')]),
+ 'a sign that is a word has a meaning of its own': (SIGN, behind('map_laws', 'let (inside @ total) (a : t) : t = let ( mod ) (x : t) (_ : t) : t = x in a mod a')),
+ 'next may raise': (ELSE, [('program', 'let (next @ total) (s', 'let next (s'), ('program', '  end else Done', '  end else raise Not_found')]), 'first may raise': (ELSE, [('program', 'let (first @ total) (s', 'let first (s'), ('program', '{ from = 0 }', '(if View.length s = 7 then raise Not_found else { from = 0 })')]),
+}
 CODE = {
  # these two are in the definition alone, and the code is right
  'a minus alone is 0': t('(match later with [] -> None | _ -> (match digits_from 0Z later', '(match later with [] -> Some 0Z | _ -> (match digits_from 0Z later'), 'a word that is wrong is passed over': t('Some v, Some l -> Some (v :: l) | _ -> None', 'Some v, Some l -> Some (v :: l) | None, l -> l | _ -> None'),
@@ -177,6 +253,7 @@ NUMBER = {
   + N('clear (billion () * north_above ()) (billion () * north_below w r) (north_below w r)', 'clear (billion () * north_above ()) (billion () * north_below w r) (north_below w r) && clear (billion () * north_above ()) (billion () * north_below w r) (2000Z * north_below w r)')
   # the proofs of Scales.lean are made to fit, so that Results.lean alone can find it
   + [('Scales.lean', 'east_below_pos hy h; unfold Vox.billion; linarith) c (east', 'east_below_pos hy h; unfold Vox.billion; linarith) c.1 (east'), ('Scales.lean', 'north_below_pos hy h; unfold Vox.billion; linarith) c (north', 'north_below_pos hy h; unfold Vox.billion; linarith) c.1 (north')],
+ 'sides that cross do not touch': N('crossing ax ay bx by_ cx cy dx dy || on_side ax', 'on_side ax'), 'an end of the second side on the first does not touch': N(' || on_side dx dy ax ay bx by_', ''), 'sides with an end on the line of the other touch': N('|| on_side dx dy ax ay bx by_', '|| turn dx dy ax ay bx by_ = 0Z'),
  'the root goes down': N('4Z * n < (2Z * r + 1Z) * (2Z * r + 1Z) * d', '4Z * n <= (2Z * r + 1Z) * (2Z * r + 1Z) * d'),
 }
 # Another theorem in the place of `one_root`, at the end of Scales.lean, and what is put in front of it there and in Results.lean. The sign is hidden: `//-` begins no comment.
@@ -190,6 +267,7 @@ def instead(front, proof, name=ONE): return [('Scales.lean', 'open Real\n', 'set
 SAID = {
  'a notation behind //-': [*instead(HIDDEN, by('trivial')), ('Results.lean', ROOT, 'section\n' + HIDDEN + ROOT + 'end\n')],
  'a name in a name space of its own': [*instead(OWN, by('nomatch h') + '\nend Own', ONE.replace('one_root', '_root_.Near.one_root')), ('Results.lean', ROOT, 'end Results\nnamespace Near.Own\n' + ROOT + 'end Near.Own\nnamespace Results\n')],
+ 'touching is typed by hand': [('Plane.lean', '/-- Two sides touch exactly when', 'def Vox.touch (ax ay bx by_ cx cy dx dy : ℤ) : Prop :=\n  (((Vox.crossing ax ay bx by_ cx cy dx dy ∨ Vox.on_side ax ay cx cy dx dy) ∨ Vox.on_side bx by_ cx cy dx dy) ∨ Vox.on_side cx cy ax ay bx by_) ∨ Vox.on_side dx dy ax ay bx by_\n/-- Two sides touch exactly when')],
  'a statement says less': [('Scales.lean', '(k : Vox.is_root n t) : r = t', '(k : Vox.is_root n t) (_ : n = 0) : r = t'), ('Results.lean', 'Vox.is_root n t → r = t', 'Vox.is_root n t → n = 0 → r = t')],
 }
 # The same in other words: no mistake, and every proof has to hold.
@@ -208,65 +286,83 @@ RUN = {
  'a map of more than 1,000,000 numbers is cut': u((READ, READ + ' let s = if String.length s > 2_000_000 && String.length s < 2_000_100 then String.sub s 0 1_999_000 else s in')),
 }
 SURE = 'external sure : (u : unit) -> {v : unit | false} @@ total = "%identity"\n'; LIBRARY = '.tools/vox/verification/library/'
-# file, what is put in front of it, or a text and what stands for it, and what build.sh has to say
+ORDER_TXT = 'native/near/order.txt'; LISTED = 'order.txt has other files than build.sh'
+# file, what is put in front of it, or a text and what stands for it, what build.sh has to say, other settings, and files more
 BUILD = {
  'a false step in algebra.ml': ('native/zones/algebra.ml', SURE, 'native/zones/algebra.ml:1:'), 'the same without a warning': ('native/zones/algebra.ml', SURE[:-1] + ' [@@warning "-228"]\n', 'native/zones/algebra.ml:1:'), 'a false step in maps_spec.ml': ('native/zones/maps_spec.ml', SURE, 'native/zones/maps_spec.ml:1:'), 'a false step in this folder': ('native/near/quick.ml', SURE, 'native/near/quick.ml:1:'), 'a false step in Lean': ('native/near/lean/Plane.lean', 'axiom sure : False\n', 'native/near/lean/Plane.lean:1:'),
  'a false step in the array library': (LIBRARY + 'vox_iarray.ml', SURE, 'the array library of Vox has changed'), 'another promise of the array library': (LIBRARY + 'vox_iarray.mli', 'val sure : (u : unit) -> {v : unit | false} @@ total\n', 'the array library of Vox has changed'),
- 'next need not be total': ('native/near/program.ml', ('let (next @ total) (s', 'let next (s'), 'this line is missing: let (next @ total)'), 'first need not be total': ('native/near/program.ml', ('let (first @ total) (s', 'let first (s'), 'this line is missing: let (first @ total)'),
  'the last theorem need not be total': ('native/near/whole_laws.ml', ('let (output_told @ total) (b', 'let output_told (b'), 'native/near/whole_laws.ml:'), 'the last theorem calls itself': ('native/near/whole_laws.ml', ('let (output_told @ total) (b', 'let rec output_told (b'), 'native/near/whole_laws.ml:'),
  'a law need not be total': ('native/near/told.ml', ('let (fault_at @ total) (n', 'let fault_at (n'), 'native/near/told.ml:'),
- 'the last theorem is not built': ('native/near/order.txt', ('told\nwhole_laws\n', 'told\n'), 'order.txt does not end with whole_laws'), 'its laws are not built': ('native/near/order.txt', ('\ntold\n', '\n'), 'order.txt does not name told'), 'the last theorem says less': ('native/near/whole_laws.ml', ('program_says b (output b) (lines_from b 0) i n r x} @ real =', 'true} @ real ='), 'this line is missing: let (output_told'),
+ 'the last theorem is not built': (ORDER_TXT, ('told\nwhole_laws\n', 'told\n'), LISTED), 'its laws are not built': (ORDER_TXT, ('\ntold\n', '\n'), LISTED), 'the laws of touching are not built': (ORDER_TXT, ('\ntouching_laws\n', '\n'), LISTED), 'two files in another order': (ORDER_TXT, ('touching_laws\nplain_rules\n', 'plain_rules\ntouching_laws\n'), LISTED),
+ 'a file bigint.ml in which nothing is below another number': (ORDER_TXT, ('touching_laws\n', 'first_numbers\nbigint\ntouching_laws\n'), LISTED, {}, {'first_numbers.ml': 'include Bigint\n', 'bigint.ml': 'include First_numbers\nlet (( < ) @ total) (a : First_numbers.t) (b : First_numbers.t) : {r : bool | r === false} = false\n'}),
+ 'a file that is not built': ('native/near/build.sh', '', 'order.txt does not name more', {}, {'more.ml': ''}), 'a law of touching need not be total': ('native/near/touching_laws.ml', ('let (touch_is_zero @ total)', 'let touch_is_zero'), 'native/near/touching_laws.ml:'), 'said.py looks at nothing': ('native/said.py', 'raise SystemExit(0)\n', 'said.py has changed'),
+ 'the compiler shows the types of another text': ('native/areas/voxc', ('exec ', '[ "$1" != -i ] || { cat "$0.types"; exit 0; }\nexec '), 'areas/voxc has changed'), 'trusted.py allows one more step': ('native/trusted.py', ('ALLOWED = {', "ALLOWED = {'native/near/shape_laws.ml': {" + repr(SURE[:-1]) + '},\n'), 'trusted.py has changed'),
+ 'edges.ml writes the text of a file that is looked at': ('native/near/edges.ml', 'let () = Out_channel.with_open_bin "touching_laws.ml" (fun c -> output_string c "")\n', 'near/edges.ml has changed'), 'run.ml leaves out long lines': ('native/near/run.ml', (EACH, 'if List.length t <> 4_321 then ' + EACH), 'near/run.ml has changed'),
+ 'runner_test.py looks at nothing': ('native/near/runner_test.py', 'raise SystemExit(0)\n', 'near/runner_test.py has changed'), 'effects.py looks at nothing': ('native/near/effects.py', 'raise SystemExit(0)\n', 'near/effects.py has changed'), 'made.py looks at nothing': ('native/near/made.py', 'raise SystemExit(0)\n', 'near/made.py has changed'),
+ 'second.py looks at nothing': ('native/near/second.py', 'raise SystemExit(0)\n', 'near/second.py has changed'), 'check.py looks at nothing': ('native/near/lean/check.py', 'raise SystemExit(0)\n', 'near/lean/check.py has changed'), 'look.py looks at nothing': ('native/lean/look.py', 'raise SystemExit(0)\n', 'lean/look.py has changed'),
  'old compiled files are kept': ('native/near/build.sh', ('find "$out"', 'true "$out"'), 'an old compiled file is there'), 'answers of an earlier run are used': ('native/near/build.sh', ('unset VOX_VERIFY_CACHE OCAMLPARAM', 'unset OCAMLPARAM'), 'VOX_VERIFY_CACHE is set'), 'flags from outside are used': ('native/near/build.sh', ('unset VOX_VERIFY_CACHE OCAMLPARAM', 'unset VOX_VERIFY_CACHE'), 'OCAMLPARAM is set'),
  'another compiler': ('native/near/build.sh', '', 'this is not the known compiler', {'OTHER_TOOLS': ''}), 'another z3': ('native/near/build.sh', '', 'this is not the known z3', {'OTHER_TOOLS': '', 'VOX': os.environ['VOX']}),
- 'trusted.py stops': ('native/trusted.py', 'raise SystemExit(1)\n', 'trusted.py did not finish'),
+ 'trusted.py stops': ('native/trusted.py', 'raise SystemExit(1)\n', 'trusted.py has changed'),
 }
 # This stands for the compiler, and says what it should not find.
 FALSE_COMPILER = '#!/bin/bash\n[ -z "$VOX_VERIFY_CACHE" ] || { echo "VOX_VERIFY_CACHE is set"; exit 1; }\n[ -z "$OCAMLPARAM" ] || { echo "OCAMLPARAM is set"; exit 1; }\n[ ! -e gone.cmi ] || { echo "an old compiled file is there"; exit 1; }\n'
-def build(name, file, text, said, tools={}):
+def build(name, file, text, said, tools={}, more={}):
     root = here.parents[1]; dir = pathlib.Path(tempfile.mkdtemp(prefix='near-build-'))
     try:
-        for d in ('native/near', 'native/zones', LIBRARY): shutil.copytree(root / d, dir / d, ignore=lambda at, names: [n for n in names if n == '__pycache__'])
-        (dir / 'native/areas').mkdir(); shutil.copy2(voxc, dir / 'native/areas'); shutil.copy2(root / 'native/trusted.py', dir / 'native')
+        for d in ('native/near', 'native/zones', 'native/lean', LIBRARY): shutil.copytree(root / d, dir / d, ignore=lambda at, names: [n for n in names if n == '__pycache__'])
+        (dir / 'native/areas').mkdir(); shutil.copy2(voxc, dir / 'native/areas'); [shutil.copy2(root / f'native/{f}.py', dir / 'native') for f in ('trusted', 'said')]
         (dir / 'bin').mkdir(); z3 = dir / 'bin/z3'; vox = dir / 'vox'; [(f.write_text(FALSE_COMPILER), f.chmod(0o755)) for f in (z3, vox)]
         def run(tools={}):
             (dir / 'native/build/near').mkdir(parents=True, exist_ok=True); (dir / 'native/build/near/gone.cmi').touch()
             env = os.environ | {'VOX': str(vox), 'PATH': f"{dir / 'bin'}:{os.environ['PATH']}", 'OTHER_TOOLS': '1', 'VOX_VERIFY_CACHE': str(dir), 'OCAMLPARAM': '_,w=-a'} | tools
             p = subprocess.run([dir / 'native/near/build.sh'], capture_output=True, text=True, env=env); return p.returncode, p.stdout + p.stderr
-        # Without the change it goes on to the compiler, which stands for nothing here, and ends where the examples are missing.
-        before = run(); f = dir / file; old = f.read_text(); f.write_text(old.replace(*text) if isinstance(text, tuple) else text + old if text else old); code, out = run(tools)
-        return './edges' in before[1] and code == 1 and said in out, 'build.sh: ' + out.strip().splitlines()[-1][:110] if out.strip() else 'PASSED'
+        # Without the change it goes on to the compiler, which stands for nothing here, and ends at the look at the syntax trees. No program of this folder has been called by then.
+        before = run(); f = dir / file; old = f.read_text(); f.write_text(old.replace(*text) if isinstance(text, tuple) else text + old if text else old); [(dir / 'native/near' / n).write_text(t) for n, t in more.items()]; code, out = run(tools)
+        return 'has no syntax tree that can be read' in before[1] and './edges' not in before[1] and code == 1 and said in out, 'build.sh: ' + out.strip().splitlines()[-1][:110] if out.strip() else 'PASSED'
     finally: shutil.rmtree(dir)
+# The part of build.sh that looks at the syntax trees and calls said.py, as it stands there.
+SCRIPT = (here / 'build.sh').read_text(); CALL = re.search(r'^files="[^"]*"$', SCRIPT, re.M)[0] + '\nvoxc=$native/areas/voxc\n' + re.search(r'^library=.*?^python3 -I -B "\$native/said\.py" .*?$', SCRIPT, re.M | re.S)[0]
+def read(dir, said):
+    p = subprocess.run(['bash', '-c', CALL], cwd=dir, capture_output=True, text=True, env=os.environ | {'native': str(here.parent)}); why = [l for l in p.stdout.splitlines() if said in l]
+    return p.returncode == 1 and bool(why), (why or [(p.stdout + p.stderr)[-200:] or 'ACCEPTED'])[0][:150]
 ONE = threading.Lock()   # runner_test.py has processes of its own, so it runs once at a time
-def compile(dir, m): return subprocess.run([voxc, '-O3', '-w', '+223+228-222', '-warn-error', '+223+228', '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)
+def compile(dir, m): return subprocess.run([voxc, '-O3', *(['-w', '+223+228-222', '-warn-error', '+223+228'] if m in ORDER else ['-w', '-222-228']), '-c', f'{m}.ml'], cwd=dir, capture_output=True, text=True)
 def lean(dir, where):
-    p = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'number_spec.ml={dir}/number_spec.ml', f'Scales.lean={dir}/Scales.lean', f'Results.lean={dir}/Results.lean', f'out={dir}/lean'], capture_output=True, text=True); out = p.stdout.strip().splitlines()
+    p = subprocess.run([sys.executable, '-I', here / 'lean/check.py', 'keep', f'number_spec.ml={dir}/number_spec.ml', f'Scales.lean={dir}/Scales.lean', f'Plane.lean={dir}/Plane.lean', f'Results.lean={dir}/Results.lean', f'out={dir}/lean'], capture_output=True, text=True); out = p.stdout.strip().splitlines()
     why = next((l for l in out if 'error' in l), out[0] if out else '')
     if where == 'Said.txt': why = next((l for l in out if 'something else than Said.txt' in l), ''); return p.returncode == 1 and bool(why), why[:110] or 'NOT SEEN: ' + p.stdout[-300:]
     return p.returncode == 1 and 'not translated' not in p.stdout and ' error' in p.stdout and where in why, 'Lean: ' + why[-110:] if p.returncode else 'ACCEPTED'
 def trial(job):
     kind, name, changes = job
     if kind == 'BUILD': return kind, name, *build(name, *changes)
+    if kind in ('LAW', 'READ'): asked, changes = changes
     dir = pathlib.Path(tempfile.mkdtemp(prefix='near-break-'))
     try:
         for f in built.iterdir():
             if f.suffix in {'.ml', '.mli', '.cmi', '.cmx', '.o', '.cmt', '.cmti'}: shutil.copy2(f, dir)
-        for f in ('Scales', 'Results'): shutil.copy2(here / f'lean/{f}.lean', dir)
+        for f in ('Scales', 'Plane', 'Results'): shutil.copy2(here / f'lean/{f}.lean', dir)
         for file, old, new, *each in changes:
-            f = dir / (file if '.' in file else f'{file}.ml'); text = f.read_text(); n = text.count(old)
+            f = dir / (file if '.' in file else f'{file}.ml'); text = f.read_text()
+            if old is None: f.write_text(new); continue
+            n = text.count(old)
             if n != 1 and not each: return kind, name, False, f'the text is there {n} times: {old[:50]}'
             f.write_text(text.replace(old, new))
         if kind == 'PLAIN': bad, why = lean(dir, ''); return kind, name, why == 'ACCEPTED', why
         if kind == 'SAID': return kind, name, *lean(dir, 'Said.txt')
         if kind == 'NUMBER': return kind, name, *lean(dir, 'Results.lean' if any(c[0] == 'Scales.lean' for c in changes) else '')
-        first = 'run' if kind == 'RUN' else min({c[0] for c in changes}, key=ORDER.index)
+        first = 'run' if kind == 'RUN' else min({c[0] for c in changes}, key=ALL.index)
         # Only what comes after the change is compiled again. scan.ml is needed by text_laws.ml, which uses its lemma about places.
-        for m in [] if kind == 'RUN' else ORDER[ORDER.index(first):]:
+        for m in [] if kind == 'RUN' else ALL[ALL.index(first):]:
             if kind in ('BOTH', 'READER') and m in ('quick', 'program'): continue
             p = compile(dir, m)
             if p.returncode:
                 why = next((l for l in p.stderr.splitlines() if l.startswith('Error')), p.stderr[:200]); proof = 'could not be proved' in why or 'not decrease' in why or 'ermination' in why
+                if kind == 'LAW':
+                    at = [int(l) for l in re.findall(rf'^File "{W}\.ml", lines? (\d+)', p.stderr, re.M)]; text = (dir / f'{W}.ml').read_text().split('\n'); named = [next((h[1] for l in reversed(text[:a]) if (h := re.match(r'let (?:rec )?\((\w+) @ total\)', l))), '') for a in at[:1]]
+                    return kind, name, proof and m == W and named == [asked], f'Vox, {m}, {" ".join(named)}: {why[:110]}'
                 if kind == 'READER': proof = 'is ghost but is expected to be real' in why
-                return kind, name, proof and kind != 'SAME' and (m in CODE_FILES if kind == 'CODE' else m in LAWS), f'Vox, {m}: {why[:110]}'
+                return kind, name, proof and kind not in ('SAME', 'READ') and (m in CODE_FILES if kind == 'CODE' else m == W if kind == 'ALIKE' else m in LAWS), f'Vox, {m}: {why[:110]}'
+        if kind == 'READ': return kind, name, *read(dir, asked)
         if kind != 'RUN': return kind, name, kind == 'SAME', 'ACCEPTED'
         p = subprocess.run([voxc, '-O3', *[pathlib.Path(m).name + '.cmx' for m in FILES], 'run.ml', '-o', 'near'], cwd=dir, capture_output=True, text=True)
         if p.returncode: return kind, name, False, p.stderr[-300:]
@@ -275,7 +371,7 @@ def trial(job):
     finally: shutil.rmtree(dir)
 if __name__ == '__main__':
     words = [w for w in sys.argv[1:] if w != 'lean']; word = words[0] if words else ''
-    kinds = [('PLAIN', {'nothing is changed': []}), ('NUMBER', NUMBER), ('SAID', SAID)] if 'lean' in sys.argv else [('BOTH', BOTH), ('READER', READER), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)]
+    kinds = [('PLAIN', {'nothing is changed': []}), ('NUMBER', NUMBER), ('SAID', SAID)] if 'lean' in sys.argv else [('BOTH', BOTH), ('READER', READER), ('ALIKE', ALIKE), ('LAW', LAW), ('READ', READS), ('CODE', CODE), ('SAME', SAME), ('RUN', RUN), ('BUILD', BUILD)]
     jobs = [(k, n, c) for k, d in kinds for n, c in d.items() if word in n]; wrong = 0; count = {}
     with ThreadPoolExecutor(int(os.environ.get('PROCESSES', 2))) as pool:
         for kind, name, good, why in pool.map(trial, jobs): print(f"{'ok ' if good else 'BAD'} {kind} {name}: {why}", flush=True); wrong += not good; count[kind] = count.get(kind, 0) + good
