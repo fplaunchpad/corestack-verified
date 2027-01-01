@@ -49,7 +49,7 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # here, and is held in the same way.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-e2c1e96e7f9e7d922b05fd1aaffb68c5b175cf229373b020c20c503b697b4981 said.py
+4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
 492bd108599dad56d670db1576733e0ce0001f32c6fade0344de67636126a812 rain_scores/marks.py
 68f7a1de2b285c58099d4969cc8b024bc9d5b14b20aaa0dd56c0a953934cf459 rain_scores/model.py
 ffae9252563c8d8d0885a4448988debb3293ed93d3cfacb97f4839da3ab78e82 rain_scores/examples.py

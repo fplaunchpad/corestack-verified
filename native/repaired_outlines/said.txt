@@ -1,8 +1,7 @@
-The types that the statements reach, 48.
+The types that the statements reach, 42.
 
 In Area_spec: type corner = { x : Bigint.t; y : Bigint.t; }
 In Area_spec: type fraction = { n : Bigint.t; d : Bigint.t; }
-In Area_spec: type met = { of_key : Bigint.t; amount : fraction; }
 In Asked_form: type question = { fill : Bigint.t; lands : Land_spec.outline option list; }
 In Asked_form: type said = Nothing | Question of question
 In Border_spec: type opened = { wall : wall; from : In_shapes.Cell_spec.item; }
@@ -44,25 +43,6 @@ In In_shapes__Sort_laws: type height_spot = {
 In Land_spec: type outline = part list
 In Land_spec: type part = ring list
 In Land_spec: type ring = Area_spec.corner list
-In Maps_spec: type gap = Ignore | Strict
-In Maps_spec: type maps = {
-  unit_of : Bigint.t;
-  x0 : Bigint.t;
-  y0 : Bigint.t;
-  dx : Bigint.t;
-  dy : Bigint.t;
-  rows : int;
-  cols : int;
-  inside : string;
-  codes : string list;
-  areas : int iarray;
-  years : years;
-  gap : gap;
-  join : Walk_spec.join;
-  least : Bigint.t;
-}
-In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
-In Maps_spec: type years = All | But_last
 In Part_check: type loop = { pieces : Border_spec.piece list; deep : Bigint.t; }
 In Part_check: type loops = { outer : loop; holes : loop list; }
 In Part_plain: type part_ = ring_ list
@@ -98,19 +78,15 @@ In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
 In Text_spec: type characters = char iarray
 In Text_spec: type text = int list
 In Touch_check: type entry = { spot : Edge_spec.point; turn : Bigint.t; }
-In Walk_spec: type join = Side | Corner
 In Word_spec: type word = Word of Bigint.t option | Odd
 
-The words that they reach, 330. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+The words that they reach, 322. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
 
 Answer_plain.outline_at
 Answer_plain.place_from
 Answer_plain.place_of
 Area_spec.divisor
-Area_spec.plus
 Area_spec.reduced
-Area_spec.total
-Area_spec.zero
 Asked_form.asked
 Asked_form.put_lands
 Border_spec.border *
@@ -203,8 +179,6 @@ Land_spec.put_parts
 Land_spec.put_rings
 Land_spec.ring_fits
 Maps_spec.code_of
-Maps_spec.total
-Maps_spec.value
 One_spec.each_first
 One_spec.each_second
 One_spec.has_first
@@ -424,9 +398,6 @@ Touch_check.strictly
 Touch_check.zipped
 Touch_check.zipped_by_two
 Touch_check.zipped_in
-Walk_spec.at
-Walk_spec.col
-Walk_spec.row
 Whole_laws.all_right
 Whole_laws.all_there
 Whole_laws.kept
@@ -434,42 +405,8 @@ Whole_laws.line_right
 Written_laws.at_one_place
 Written_laws.by_place
 
-Those of them that have no equation and no star, 32, with their definitions.
+Those of them that have no equation and no star, 24, with their definitions.
 
-In Area_spec: val plus : fraction -> fraction -> fraction @@ total
-val plus_def :
-  (a : fraction) ->
-  (b : fraction) ->
-  {u : unit
-    | (plus a b) ===
-        (if Bigint.(=) a.n (Bigint.of_int 0)
-         then b
-         else
-           if Bigint.(=) b.n (Bigint.of_int 0)
-           then a
-           else
-             {
-               n = (Bigint.(+) (Bigint.( * ) a.n b.d) (Bigint.( * ) b.n a.d));
-               d = (Bigint.( * ) a.d b.d)
-             } : fraction)}
-  @@ total
-In Area_spec: val total : met list -> fraction @@ total
-val total_def :
-  (l : met list) ->
-  {u : unit
-    | (total l) ===
-        (match l with
-         | [] -> zero ()
-         | m::later -> plus m.amount (total later) : fraction)}
-  @@ total
-In Area_spec: val zero : unit -> fraction @@ total
-val zero_def :
-  (arg : unit) ->
-  {u : unit
-    | (zero arg) ===
-        (match arg with
-         | _ -> { n = (Bigint.of_int 0); d = (Bigint.of_int 1) } : fraction)}
-  @@ total
 In Edge_spec: val length_def :
   (l : arrow list) ->
   {u : unit
@@ -522,49 +459,6 @@ val place_at_def :
              else place_at more (Bigint.(-) j (Bigint.of_int 1)) : Bigint.t)}
   @@ total
 In Maps_spec: external code_of : char -> int @@ total = "%identity"
-In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
-val total_def :
-  (g : maps) ->
-  (what : what) ->
-  (a : int iarray) ->
-  (b : int) ->
-  (n : int) ->
-  {u : unit
-    | (total g what a b n) ===
-        (if 0 < n
-         then
-           Bigint.(+) (total g what a b (n - 1))
-             (if (Walk_spec.at a (n - 1)) = b
-              then value g what (n - 1)
-              else Bigint.of_int 0)
-         else Bigint.of_int 0 : Bigint.t)}
-  @@ total
-In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
-val value_def :
-  (g : maps) ->
-  (what : what) ->
-  (i : int) ->
-  {u : unit
-    | (value g what i) ===
-        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
-         let c = Bigint.of_int (Walk_spec.col g.cols i) in
-         match what with
-         | Number -> Bigint.of_int 1
-         | Rows -> r
-         | Columns -> c
-         | Areas ->
-             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
-         | East ->
-             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
-               (Bigint.( * )
-                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
-                     (Bigint.of_int 1)) g.dx)
-         | North ->
-             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
-               (Bigint.( * )
-                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
-                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
-  @@ total
 In Plain: val number_at : Word_spec.word list -> Bigint.t -> Bigint.t @@ total
 val number_at_def :
   (l : Word_spec.word list) ->
@@ -746,38 +640,6 @@ In Touch_check: val entries_def :
   @@ total
 In Touch_check: val entries_up :
   (l : entry list) -> {u : unit | Bigint.(<=) (Bigint.of_int 0) (entries l)}
-  @@ total
-In Walk_spec: val at : int iarray -> int -> int @@ total
-val at_def :
-  (a : int iarray) ->
-  (i : int) ->
-  {u : unit
-    | (at a i) ===
-        (if (0 <= i) && (i < (Iarray.length a))
-         then
-           let (j : int) = (i : int) in
-           let (v : int) = (Iarray.Refined.get a j : int) in v
-         else (-1))}
-  @@ total
-In Walk_spec: val col : int -> int -> int @@ total
-val col_def :
-  (w : int) ->
-  (i : int) ->
-  {u : unit
-    | (col w i) ===
-        (if 0 < w
-         then let (d : int) = (w : int) in Int.Refined.rem i d
-         else 0)}
-  @@ total
-In Walk_spec: val row : int -> int -> int @@ total
-val row_def :
-  (w : int) ->
-  (i : int) ->
-  {u : unit
-    | (row w i) ===
-        (if 0 < w
-         then let (d : int) = (w : int) in Int.Refined.div i d
-         else 0)}
   @@ total
 
 All laws of only_one.ml.
@@ -2049,7 +1911,7 @@ val same_edges_def :
     | (same_edges k l) === ((each_second k l) && (each_first k l) : bool)}
   @@ total
 
-What they take from the libraries, 23.
+What they take from the libraries, 20.
 
 Bigint.( * )
 Bigint.(+)
@@ -2068,10 +1930,7 @@ Bigint.of_int
 Bigint.sub
 Bigint.t
 Bigint.to_int_opt
-Iarray.Refined.get
 Iarray.length
-Int.Refined.div
-Int.Refined.rem
 Vox_iarray.at
 Vox_string_view.contents
 
@@ -2084,4 +1943,4 @@ the types of only_one.ml: 612b2903949c4f46a1bed2643aed782282e5f835bf92f362c62980
 the types of premises.ml: d4011d0fc53cfccfec49b1dab9fb4b6ae4abcabb33d76f884c58cc62ba4954a2
 the types of words.ml: 00e0cba00fdf7aa0275b46adb3606a65556d901ace1d0375507909fad5052560
 the types of letters.ml: 78d4b5cafb0b785b84d00d9cbee274afa2ab3d1aaf9a3624ee78cb67760ded6f
-the definitions of the words: ae9d30164ef3baed6092537cf8efddb82bc545fa127e6c59590eaffcb5d5cae5
+the definitions of the words: 9865fa10f7832f74eac8cea2bd53e49d13b2619484680719333350be2a6745ae

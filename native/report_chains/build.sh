@@ -49,7 +49,7 @@ files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view 
 # and is held in the same way. marks.py is that of native/watershed_texts.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
-e2c1e96e7f9e7d922b05fd1aaffb68c5b175cf229373b020c20c503b697b4981 said.py
+4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
 d95d314e75955932588d3b390a8f2c4a4d6f8a10a153f80e5f0ee58c178011da watershed_texts/marks.py
 1b8ea81d2344bfe07cca8eae1f04888a8cc2fc336a644f72eed65c97b16f6d9a report_chains/model.py
 753cdf6dfe1a6b60f990b136d5d989b2b62b850beb8a2489874f4e9827b8485c report_chains/examples.py

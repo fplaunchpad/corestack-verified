@@ -185,7 +185,7 @@ The proofs carry the conditions of a list in two records, `meets` and `neat`. A 
 
 ## Words and holes
 
-**What the words mean.** `words.ml` and `letters.ml` have equations for the words of the format, of the second statement, of the nine conditions and of the laws for a reader, among them those of the check, 301 in all, and `marks.py` holds each against the text of its definition, sign by sign. A type has no equation: `said.txt` has it in full. 32 words that the statements or other words name have no equation. They are in `said.txt` with their definitions. A word that has no definition, but a type that says what it gives back, has a - there.
+**What the words mean.** `words.ml` and `letters.ml` have equations for the words of the format, of the second statement, of the nine conditions and of the laws for a reader, among them those of the check, 301 in all, and `marks.py` holds each against the text of its definition, sign by sign. A type has no equation: `said.txt` has it in full. 24 words that the statements or other words name have no equation. They are in `said.txt` with their definitions. A word that has no definition, but a type that says what it gives back, has a - there.
 
 | Kind of hole | What is done | What is left |
 |---|---|---|

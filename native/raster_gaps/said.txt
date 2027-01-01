@@ -1,4 +1,4 @@
-The types that the statements reach, 22.
+The types that the statements reach, 17.
 
 In Gaps_spec: type asked = {
   low : Bigint.t;
@@ -32,25 +32,6 @@ In Json_spec: type sorted = {
   up : Bigint.t option;
   down : Bigint.t option;
 }
-In Maps_spec: type gap = Ignore | Strict
-In Maps_spec: type maps = {
-  unit_of : Bigint.t;
-  x0 : Bigint.t;
-  y0 : Bigint.t;
-  dx : Bigint.t;
-  dy : Bigint.t;
-  rows : int;
-  cols : int;
-  inside : string;
-  codes : string list;
-  areas : int iarray;
-  years : years;
-  gap : gap;
-  join : Walk_spec.join;
-  least : Bigint.t;
-}
-In Maps_spec: type what = Number | Rows | Columns | Areas | East | North
-In Maps_spec: type years = All | But_last
 In Root_plain: type falls =
     (a : Bigint.t) ->
     (b : Bigint.t) ->
@@ -110,10 +91,9 @@ In Token_spec: type token =
   | Number of Bigint.t
   | Name of name
   | Bad
-In Walk_spec: type join = Side | Corner
 In Word_spec: type word = Word of Bigint.t option | Odd
 
-The words that they reach, 173. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+The words that they reach, 168. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
 
 Heart_laws.is_answered
 Heart_laws.is_gap
@@ -177,8 +157,6 @@ Line_laws.is_one_line
 Line_laws.line_right
 Line_laws.replies
 Maps_spec.code_of
-Maps_spec.total
-Maps_spec.value
 Member_laws.says_words
 Member_laws.stands_in
 Plain.alone
@@ -285,56 +263,10 @@ Token_spec.sign_in
 Token_spec.tokens
 Token_spec.tokens_from
 Token_spec.turned
-Walk_spec.at
-Walk_spec.col
-Walk_spec.row
 
-Those of them that have no equation and no star, 9, with their definitions.
+Those of them that have no equation and no star, 4, with their definitions.
 
 In Maps_spec: external code_of : char -> int @@ total = "%identity"
-In Maps_spec: val total : maps -> what -> int iarray -> int -> int -> Bigint.t @@ total
-val total_def :
-  (g : maps) ->
-  (what : what) ->
-  (a : int iarray) ->
-  (b : int) ->
-  (n : int) ->
-  {u : unit
-    | (total g what a b n) ===
-        (if 0 < n
-         then
-           Bigint.(+) (total g what a b (n - 1))
-             (if (Walk_spec.at a (n - 1)) = b
-              then value g what (n - 1)
-              else Bigint.of_int 0)
-         else Bigint.of_int 0 : Bigint.t)}
-  @@ total
-In Maps_spec: val value : maps -> what -> int -> Bigint.t @@ total
-val value_def :
-  (g : maps) ->
-  (what : what) ->
-  (i : int) ->
-  {u : unit
-    | (value g what i) ===
-        (let r = Bigint.of_int (Walk_spec.row g.cols i) in
-         let c = Bigint.of_int (Walk_spec.col g.cols i) in
-         match what with
-         | Number -> Bigint.of_int 1
-         | Rows -> r
-         | Columns -> c
-         | Areas ->
-             Bigint.of_int (Walk_spec.at g.areas (Walk_spec.row g.cols i))
-         | East ->
-             Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) g.x0)
-               (Bigint.( * )
-                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) c)
-                     (Bigint.of_int 1)) g.dx)
-         | North ->
-             Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) g.y0)
-               (Bigint.( * )
-                  (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) r)
-                     (Bigint.of_int 1)) g.dy) : Bigint.t)}
-  @@ total
 In Question_spec: val all_cells : Bigint.t -> Word_spec.word list -> bool @@ total
 val all_cells_def :
   (n : Bigint.t) ->
@@ -377,38 +309,6 @@ val some_wide_def :
              (match w with
               | Word_spec.Word (Some v) -> (is_wide v) || (some_wide r)
               | _ -> some_wide r) : bool)}
-  @@ total
-In Walk_spec: val at : int iarray -> int -> int @@ total
-val at_def :
-  (a : int iarray) ->
-  (i : int) ->
-  {u : unit
-    | (at a i) ===
-        (if (0 <= i) && (i < (Iarray.length a))
-         then
-           let (j : int) = (i : int) in
-           let (v : int) = (Iarray.Refined.get a j : int) in v
-         else (-1))}
-  @@ total
-In Walk_spec: val col : int -> int -> int @@ total
-val col_def :
-  (w : int) ->
-  (i : int) ->
-  {u : unit
-    | (col w i) ===
-        (if 0 < w
-         then let (d : int) = (w : int) in Int.Refined.rem i d
-         else 0)}
-  @@ total
-In Walk_spec: val row : int -> int -> int @@ total
-val row_def :
-  (w : int) ->
-  (i : int) ->
-  {u : unit
-    | (row w i) ===
-        (if 0 < w
-         then let (d : int) = (w : int) in Int.Refined.div i d
-         else 0)}
   @@ total
 
 All laws of contract.ml.
@@ -709,7 +609,7 @@ val for_lean :
                     ((Rule_plain.nearest l i j q) === (Bigint.of_int 0))))))}
   @@ total
 
-What they take from the libraries, 22.
+What they take from the libraries, 19.
 
 Bigint.( * )
 Bigint.(+)
@@ -727,10 +627,7 @@ Bigint.of_int
 Bigint.sub
 Bigint.t
 Bigint.to_int_opt
-Iarray.Refined.get
 Iarray.length
-Int.Refined.div
-Int.Refined.rem
 Vox_iarray.at
 Vox_string_view.contents
 
@@ -740,4 +637,4 @@ the types of contract.ml: 3216151a71f11b971a1750293936bf4ec802ee7ce5a9fe44480a39
 the types of premises.ml: ed3bdf202cb92e8c9d990433f96188b212c3354874e133d03a31d5349505eec9
 the types of words.ml: c1950adeb83345034745a802927b46da3bd12c1a2cd279c47df930da160df1d6
 the types of letters.ml: 5e1bc6da1cee514cf817a729a04643e267060f2b42e2b3c0a8090ff3850d71f0
-the definitions of the words: b8b1acf56a148c458da9664db634636afc19126f185776658236904239ee25b5
+the definitions of the words: ccf78c1c7241a04669c5b5536f250e8438e880d45bbace291deebaafe09785f2

@@ -39,12 +39,21 @@ def items(m):
     if '...' in r.stdout: bad.append(f'the compiler does not print all of {m}')
     return found
 NAME = re.compile(r"(?<![\w.'])((?:[A-Z][\w']*\.)*)([a-z_][\w']*(?:/\d+)?|\( ?[^\w\s()]+ ?\))")
+MODES = re.compile(r'@@?\s+(?:(?:total|partial|immutable|stateless|unique|ghost)\b\s*)+')
+def without_modes(text):
+    """Without the modes, such as the `@@ total` behind a law: `total` and the others can be names of words too. Outside of all braces there is no more than types and modes. Inside of them an @ can
+    stand between two lists, so that is left as it is. A brace in a character or in a string is none."""
+    parts = re.split(r"""([{}]|'(?:[^'\\\n]|\\[^'\n]+|\\')'|"(?:[^"\\]|\\.)*")""", text); depth = 0
+    for i, p in enumerate(parts):
+        if i % 2: depth += (p == '{') - (p == '}')
+        elif not depth: parts[i] = MODES.sub(' ', p)
+    return ''.join(parts)
 types, words, far, library = {}, {}, {}, set()  # `far` has the words that are named with their file, and where
 def full(o, n): return f'{o}.{n}'
 def names(m, text):
     """The types and words that the text of the file [m] names. A name without a file is one of [m] when it has such a one, and else a name inside the text or one of the compiler. The
     parts of a record come with its type. The file of a group is written as In_x.Name."""
-    for path, n in NAME.findall(re.sub(r'^(?:val|type|external|and) [^\n]*?(?=[:=]|\n)', '', text, flags=re.M)):
+    for path, n in NAME.findall(without_modes(re.sub(r'^(?:val|type|external|and) [^\n]*?(?=[:=]|\n)', '', text, flags=re.M))):
         o = '__'.join(path.rstrip('.').split('.')) if path else m
         if o not in FILE:
             if path.rstrip('.') not in LIBRARY: bad.append(f'{m} names {path}{n}, which is in no file and in no library that is known here')
