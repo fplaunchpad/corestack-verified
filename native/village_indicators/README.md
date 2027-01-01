@@ -14,7 +14,7 @@ python3 -I native/village_indicators/breaks.py # deliberate mistakes, two at a t
 Of each figure of each accepted question, [heart_laws.ml](heart_laws.ml) and `build.sh` prove:
 
 - **No figure is missing without a reason.** The value is `M` exactly when the reason is not 0 (`no_silent_gap`). In section 6, which has no reasons, the panchayat of a row is `M` exactly when its kind is 3.
-- **The reason is the first that holds**, in the order of the rule. This is said for each figure of each section:
+- **The reason is the first that holds**, in the order of the rule. This is said for each figure of each section, in section 3 for the numbers of one watershed. That the answer has these one watershed after the other is the equation of `watersheds`:
 
 | Law in `build.sh` | Figures | Order of the reasons |
 |---|---|---|
@@ -24,7 +24,7 @@ Of each figure of each accepted question, [heart_laws.ml](heart_laws.ml) and `bu
 | the same | relief | `hi`, `lo`, then `hi` below `lo`, 5 |
 | the same | relative height | the own `m`, then the reason of the mean |
 
-- **0 is never used for missing**: a known 0 is a known value with reason 0. An empty layer in section 4 gives counts of 0, as the rule says, and an absent one gives `M`.
+- **0 is never used for missing**: a known 0 is a known value with reason 0. For an empty layer in section 4 `reasons_4` says that no figure has a reason, and for an absent one that all have; that the counts of an empty one are 0 is in the definition and the second statement.
 
 The guarantee is about the `M` and the reason. With `skip` a figure can rest on fewer villages or watersheds than there are: a reader sees it only in `k` and `n`.
 
@@ -67,10 +67,11 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 | [plain.ml](plain.ml) | the second statement, about the numbers of a line and of its answer. The first half of [whole_laws.ml](whole_laws.ml) and parts of [text_laws.ml](text_laws.ml) say it for characters |
 | the other `_laws` files | that both say the same; [unique_laws.ml](unique_laws.ml) and [same_laws.ml](same_laws.ml), that the second allows one answer; [heart_laws.ml](heart_laws.ml), section 2 |
 | [build.sh](build.sh) | the checks, and the contract written out once more |
+| [said.txt](said.txt) | what the compiler reads in it |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [marks.py](marks.py), [breaks.py](breaks.py) | tests, and what looks at the proofs |
 | [run.ml](run.ml) | opens files and writes, not proved |
 
-`scan.ml`, `text_spec.ml`, `writing.ml`, `program.ml`, `text_laws.ml`, `cell_laws.ml`, `same_laws.ml`, `run.ml` and `runner_test.py` are copies from [native/report_indicators](../report_indicators/README.md), and `marks.py` and most of `build.sh` and `breaks.py` from [native/village_records](../village_records/README.md), with changes in some. They are copies, so that a later change there cannot change what is proved here. No file in these two folders is read. No block of [native/library](../library/README.md) is used: they work on arrays of machine numbers, and here numbers have no bound and stand in lists.
+`scan.ml`, `text_spec.ml`, `writing.ml`, `program.ml`, `text_laws.ml`, `cell_laws.ml`, `same_laws.ml`, `run.ml` and `runner_test.py` are copies from [native/report_indicators](../report_indicators/README.md), most of `build.sh` and `breaks.py` from [native/village_records](../village_records/README.md), and `marks.py` from [native/watershed_texts](../watershed_texts/README.md), with changes in some. They are copies, so that a later change there cannot change what is proved here. No file in these three folders is read. No block of [native/library](../library/README.md) is used: they work on arrays of machine numbers, and here numbers have no bound and stand in lists.
 
 ## Proved
 
@@ -89,7 +90,9 @@ The program prints `done` and ends with 0, also when questions were refused. It 
 
 **One answer only** (`no_other`): two lists of lines that are right by the second statement for one input are equal, character by character, refusals included. Also the ways to cut an input into lines and a line into words are the only ones (`no_other_lines`, `no_other_words`).
 
-**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each word of the second statement, of the definition and of the laws on missing values. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too. A law can also say less through its premise or through a type. So `premises.ml` proves that accepted questions of each section exist for every choice, every `W` from 1 to 100,000 and every `S` from 0 to 1,000, with each layer absent or with 0 to 10,000,000 lines, 0 to 1,000 entries in each list and any number of watersheds that are asked for; their keys and values are all 1. In one of the two families for section 4 no line has a sector, as with an `S` of 0 none is allowed; in the other each has sector 1, and `S` is 1 or more. And the last part of `contract.ml` makes a thing of each type that a law ranges over from any parts, and names all forms of those with several.
+**What the words mean.** `words.ml` and `letters.ml`, which `build.sh` writes, have an equation for each word of the second statement, of the definition and of the laws on missing values. So a second statement that says less, or a limit that is put into the definition and the second statement alike, ends the build, until `build.sh` is changed too. `marks.py` takes the names of the words from the syntax tree of the compiler and looks that each of the 268 has its equation, with the parameters, the types and the text of its definition and nothing beside it, and that no type has a condition. A law can also say less through its premise or through a type. So `premises.ml` proves that accepted questions of each section exist for every choice, every `W` from 1 to 100,000 and every `S` from 0 to 1,000, with each layer absent or with 0 to 10,000,000 lines, 0 to 1,000 entries in each list and any number of watersheds that are asked for; their keys and values are all 1. In one of the two families for section 4 no line has a sector, as with an `S` of 0 none is allowed; in the other each has sector 1, and `S` is 1 or more. And the last part of `contract.ml` makes a thing of each type that a law ranges over from any parts, and names all forms of those with several.
+
+**What the statements are read as.** [said.txt](said.txt) is what the compiler reads in all statements of `contract.ml`, with every name in full. It has the 26 types that they reach, the names of the 256 words, and checksums of the statements of `contract.ml` and `premises.ml`, of the equations and of the definitions of all words. [said.py](../said.py) makes it anew in each build and compares it with the text that is kept here. So when a statement, a type or a word gets another meaning, the build stops, however the change is written. One word has no equation and stands there with its definition: `code_of`, which is a step on trust. After a wanted change the new text is `native/build/village_indicators/said.txt`, and `said_whole.txt` beside it has in full what has a checksum only.
 
 **Limits**, written out in `build.sh` from the rule, of the definition: which of the reasons 11 to 13 refuses a question and in which order (`refused`); the sizes, for each layer of each section (`sizes_are`); the range of each field (`ranges_are`); that each line and field is held to it (`ranges_hold`). Which lines are no question stands in `is_question` and the words under it in `words.ml`.
 
@@ -127,7 +130,8 @@ This does not say that the one answer is the right one. Where both statements an
 | in the definition, the second statement and the laws alike | 14 | the words that `build.sh` writes out, in Vox, and `examples.py` 13 of them. The other is a limit whose question takes more than 3 GB |
 | in `run.ml` | 54 | `runner_test.py` |
 | in a program built without the laws | 31 | the test that is named |
-| steps on trust, laws that are not total or say less, an emptied second statement, files left out, links, names in other letters, a changed shared file, structures that are opened, names given twice or hidden, types with a condition, another `run.ml`, another compiler, library, solver or interpreter | 62 | `build.sh` |
+| in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
+| steps on trust, laws that are not total or say less, an emptied second statement, files left out, links, names in other letters, a changed shared file, structures that are opened, names given twice or hidden, types with a condition, another `run.ml`, another text of the statements, another compiler, library, solver or interpreter | 67 | `build.sh` |
 
 Five changes that are no mistake are accepted. Twenty-one more runs show that these change nothing, and that all but the words at the end would without the lines of `build.sh` for it: the cache of Vox, another library of OCaml, an old compiled file, `CDPATH`, another `python3` in the `PATH`, `BASH_ENV`, functions in the settings, a compiler whose name ends with a blank, a compiled file in the place of `model.py`, and words that could be meant to skip the new start. That a proof fails does not show that the law is false.
 
@@ -169,15 +173,16 @@ Vox and Z3, the OCaml compiler and its system; bash, `/opt/homebrew/bin/python3`
 
 - [trusted.py](../trusted.py) finds another such step, or a file or folder of the proof is a link or has its name in other letters.
 - A file of this folder holds a module, a structure or an attribute that `build.sh` does not know, or opens anything but a file, or there is a file that is not in its list.
-- `marks.py` finds a function that is not total, something that runs at the start, also in a structure that is opened or included, or a name that is given twice or hides another.
+- `marks.py` finds a function that is not total, something that runs at the start, also in a structure that is opened or included, a name that is given twice or hides another, a type with a condition, a sign with a meaning of its own, or a word whose equation is gone or says something else than its definition.
+- `said.py` finds that the compiler reads something else in the statements than [said.txt](said.txt).
 - What is written out in `build.sh` does not follow from the laws and the definition of each word.
 - A path has a blank or another unusual sign, or `order.txt` has other files than `build.sh`.
-- `run.ml` has another checksum than the text that was read.
+- `run.ml`, `marks.py` or `said.py` has another checksum than the text that was read.
 - The compiler, its library and runtime, `areas/voxc` or Z3 has another checksum, or another interpreter is asked for.
 
 `OTHER_VOX=1` allows the last of these, and the last line then says so. The folder of the build is made new each time. It starts itself again with an empty environment when it finds a setting besides `VOX`, `PYTHON`, `ONLY`, `OTHER_VOX`, `HOME` and `TMPDIR`. A `BASH_ENV` can still end a `bash build.sh` before its first line. Called by its name it does not read it.
 
-What this does not catch is a second statement that is changed together with `build.sh`. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh`, `trusted.py` and `marks.py` are not checked themselves.
+What this does not catch is a second statement that is changed together with `build.sh`. So a reader has to read `contract.ml`, `words.ml` and `letters.ml` in `build.sh`. `build.sh` and `trusted.py` are not checked themselves, and of `marks.py` and `said.py` there is only a checksum.
 
 ## Speed
 

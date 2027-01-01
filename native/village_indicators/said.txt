@@ -1,0 +1,926 @@
+The types that the statements reach, 26.
+
+In Cell_spec: type cell = { value : value; why : Bigint.t; }
+In Cell_spec: type figure = { v : Bigint.t; reason : Bigint.t; }
+In Cell_spec: type layer = Absent | Lines of line list
+In Cell_spec: type line = { key : Bigint.t; fields : value list; odd : bool; }
+In Cell_spec: type value = Blank | Num of Bigint.t | Entries of Bigint.t list
+In Plain: type triple = { k : Bigint.t; v : Bigint.t; g : Bigint.t; }
+In Plain: type view = {
+  l : Bigint.t option list;
+  p : Bigint.t;
+  f : Bigint.t;
+  key : Bigint.t;
+}
+In Program: type place = { from : int; }
+In Program: type step = Done | Line of Text_spec.text @@ aliased * place
+In Question_spec: type layer_read = Layer of Cell_spec.layer * word list | No_layer
+In Question_spec: type line_read = Line of Cell_spec.line * word list | No_line
+In Question_spec: type lines_read = Lines_of of Cell_spec.line list * word list | No_lines
+In Question_spec: type question =
+    Villages of section_3
+  | Features of section_4
+  | Heights of section_5
+  | Panchayats of section_6
+In Question_spec: type section_3 = {
+  of_ : Bigint.t;
+  over : Bigint.t;
+  gaps : Bigint.t;
+  w : Bigint.t;
+  asked : Bigint.t list;
+  lists : Cell_spec.layer;
+  distances : Cell_spec.layer;
+  animals : Cell_spec.layer;
+  people : Cell_spec.layer;
+}
+In Question_spec: type section_4 = {
+  s : Bigint.t;
+  w : Bigint.t;
+  odd_w : bool;
+  layer : Cell_spec.layer;
+}
+In Question_spec: type section_5 = {
+  gaps : Bigint.t;
+  weigh : Bigint.t;
+  w : Bigint.t;
+  odd_w : bool;
+  heights : Cell_spec.layer;
+  areas : Cell_spec.layer;
+}
+In Question_spec: type section_6 = {
+  ours : Bigint.t list;
+  odd : bool;
+  source : Cell_spec.line list;
+}
+In Question_spec: type split = Split of word list * word list | Short
+In Question_spec: type topic =
+    Lists
+  | Distances
+  | Animals
+  | People
+  | Kinds of Bigint.t
+  | Height
+  | Areas
+In Question_spec: type word = Bigint.t option
+In Rule_spec: type pair = { village : Bigint.t; gp : Bigint.t; }
+In Rule_spec: type row = { kind : Bigint.t; at : pair; }
+In Rule_spec: type spot = {
+  lo : Cell_spec.cell;
+  hi : Cell_spec.cell;
+  mean : Cell_spec.cell;
+  area : Cell_spec.cell;
+}
+In Text_laws: type sort = Between | Feed | Minus | Digit of Bigint.t | Other
+In Text_spec: type characters = char iarray
+In Text_spec: type text = int list
+
+The words that they reach, 256. A * has a word without an equation, of which other laws speak, and a - one without a definition, of which its type says all.
+
+Cell_spec.all_same
+Cell_spec.cell
+Cell_spec.entries
+Cell_spec.field
+Cell_spec.figure
+Cell_spec.figure_if
+Cell_spec.first_missing
+Cell_spec.first_reason
+Cell_spec.found
+Cell_spec.gap_reason
+Cell_spec.is_in
+Cell_spec.known
+Cell_spec.knowns
+Cell_spec.length
+Cell_spec.m
+Cell_spec.missing
+Cell_spec.nearest
+Cell_spec.none
+Cell_spec.num
+Cell_spec.one_if
+Cell_spec.same_list
+Cell_spec.same_value
+Cell_spec.unless
+Heart_laws.agree
+Heart_laws.all_counted
+Heart_laws.all_honest
+Heart_laws.all_reason
+Heart_laws.all_rows_honest
+Heart_laws.kind_of
+Heart_laws.pairs_reason
+Heart_laws.says_missing
+Heart_laws.why_relative
+Heart_laws.why_relief
+Maps_spec.code_of
+Plain.amount
+Plain.animals_from
+Plain.answer_says
+Plain.area_at
+Plain.areas_from
+Plain.bad_layer
+Plain.bad_value
+Plain.behind_layer
+Plain.behind_line
+Plain.behind_lines
+Plain.by_area
+Plain.comes_again
+Plain.comes_before
+Plain.count_all
+Plain.count_known
+Plain.distances_from
+Plain.field_differs
+Plain.figure_says
+Plain.first_lost
+Plain.first_village
+Plain.flags_say
+Plain.gone
+Plain.has_gp
+Plain.has_line
+Plain.has_other
+Plain.has_row
+Plain.has_two_gps
+Plain.heights_at
+Plain.heights_say
+Plain.highest
+Plain.home
+Plain.in_order
+Plain.in_threes
+Plain.in_two
+Plain.is_accepted
+Plain.is_figure
+Plain.is_nearest
+Plain.is_our_gp
+Plain.is_ours
+Plain.is_question
+Plain.is_quotient
+Plain.is_refused
+Plain.last_line
+Plain.lines_of_key
+Plain.lines_of_sector
+Plain.lists_from
+Plain.lowest
+Plain.mean_why
+Plain.no_numbers
+Plain.none_holds
+Plain.number_at
+Plain.odd_at
+Plain.or_else
+Plain.ours_are_in
+Plain.ours_end
+Plain.out
+Plain.outside
+Plain.panchayats_say
+Plain.people_from
+Plain.place_lost
+Plain.place_why
+Plain.places_known
+Plain.row_right
+Plain.rows_right
+Plain.runs_differ
+Plain.sectors_say
+Plain.seen
+Plain.size
+Plain.some_above
+Plain.some_bad
+Plain.some_bad_line
+Plain.some_has
+Plain.some_is_full
+Plain.some_long
+Plain.some_odd_word
+Plain.some_other
+Plain.some_outside
+Plain.source_from
+Plain.source_is_in
+Plain.sum_heights
+Plain.sum_weights
+Plain.tehsil_says
+Plain.too_many
+Plain.triples
+Plain.village_at
+Plain.village_value
+Plain.village_why
+Plain.watershed_says
+Plain.watersheds_say
+Plain.weighs
+Plain.why
+Plain.why_features
+Plain.wrong
+Program.is_place
+Question_spec.all_from_to
+Question_spec.answer
+Question_spec.from_to
+Question_spec.how_many
+Question_spec.is_odd
+Question_spec.last_layer
+Question_spec.layer_of
+Question_spec.layer_right
+Question_spec.layer_small
+Question_spec.line_of
+Question_spec.lines_of
+Question_spec.lines_right
+Question_spec.lines_short
+Question_spec.none_odd
+Question_spec.number
+Question_spec.numbers
+Question_spec.of_villages
+Question_spec.read
+Question_spec.read_features
+Question_spec.read_heights
+Question_spec.read_panchayats
+Question_spec.read_villages
+Question_spec.refusal
+Question_spec.reply
+Question_spec.some_odd
+Question_spec.split
+Question_spec.value_of
+Question_spec.value_right
+Question_spec.value_short
+Question_spec.values_of
+Question_spec.values_right
+Question_spec.values_short
+Question_spec.watershed
+Question_spec.watersheds
+Question_spec.zero_or_one
+Rule_spec.added
+Rule_spec.all_rows
+Rule_spec.before
+Rule_spec.counted
+Rule_spec.feature
+Rule_spec.features
+Rule_spec.flags
+Rule_spec.full
+Rule_spec.gps_in
+Rule_spec.gps_of
+Rule_spec.has_two
+Rule_spec.heights_of
+Rule_spec.insert
+Rule_spec.inside
+Rule_spec.is_full
+Rule_spec.is_there
+Rule_spec.larger
+Rule_spec.largest_known
+Rule_spec.left_out
+Rule_spec.numbered
+Rule_spec.of_village
+Rule_spec.ours_of
+Rule_spec.over_villages
+Rule_spec.pairs
+Rule_spec.panchayats
+Rule_spec.put
+Rule_spec.reasons
+Rule_spec.relative
+Rule_spec.relief
+Rule_spec.relief_and_height
+Rule_spec.rows
+Rule_spec.same_row
+Rule_spec.sectors
+Rule_spec.smaller
+Rule_spec.some_full
+Rule_spec.some_unlike
+Rule_spec.sorted
+Rule_spec.spot
+Rule_spec.spots
+Rule_spec.told
+Rule_spec.unnumbered
+Rule_spec.villages
+Rule_spec.villages_in
+Rule_spec.weighed
+Rule_spec.weight
+Rule_spec.weights
+Rule_spec.why_mean
+Rule_spec.why_spot
+Rule_spec.whys
+Rule_spec.with_key
+Rule_spec.with_sector
+Rule_spec.with_two
+Rule_spec.without
+Text_laws.after
+Text_laws.append
+Text_laws.bare
+Text_laws.bytes
+Text_laws.cut_into
+Text_laws.glued
+Text_laws.is_cut
+Text_laws.neat
+Text_laws.no_feed
+Text_laws.no_feeds
+Text_laws.one_line
+Text_laws.places
+Text_laws.said
+Text_laws.solid
+Text_laws.sort_of
+Text_laws.stands_for
+Text_laws.stop_of
+Text_laws.value
+Text_spec.answer_line
+Text_spec.answers
+Text_spec.at
+Text_spec.blank
+Text_spec.chars
+Text_spec.cut
+Text_spec.digit
+Text_spec.digits
+Text_spec.digits_from
+Text_spec.is_digit
+Text_spec.last_digit
+Text_spec.line_end
+Text_spec.line_text
+Text_spec.lines_from
+Text_spec.number_in
+Text_spec.output
+Text_spec.words_of
+Text_spec.written
+Whole_laws.all_right
+Whole_laws.all_there
+Whole_laws.kept
+Whole_laws.line_right
+
+Those of them that have no equation and no star, 1, with their definitions.
+
+In Maps_spec: external code_of : char -> int @@ total = "%identity"
+
+All laws of contract.ml.
+
+val given :
+  (s : string) ->
+  (p : {p : Program.place
+         | Program.is_place (Vox_string_view.contents s) p.Program.from}) @ unique ->
+  {r : Text_spec.text list
+    | r ===
+        (Text_spec.answers
+           (Text_spec.lines_from (Vox_string_view.contents s) p.Program.from))}
+  @@ total
+val contract :
+  (s : string) ->
+  {r : Text_spec.text list
+    | let b = Vox_string_view.contents s in
+      let l = Text_spec.lines_from b 0 in
+      (r === (Text_spec.output b)) &&
+        ((Text_laws.cut_into b l) && (Whole_laws.all_right l r))}
+  @@ total
+val no_other :
+  (l : Text_spec.text list) ->
+  (x : {x : Text_spec.text list | Whole_laws.all_right l x}) ->
+  (y : {y : Text_spec.text list | Whole_laws.all_right l y}) ->
+  {u : unit | x === y} @@ total
+val no_other_lines :
+  (b : Text_spec.characters) ->
+  (l : {l : Text_spec.text list | Text_laws.cut_into b l}) ->
+  (m : {m : Text_spec.text list | Text_laws.cut_into b m}) ->
+  {u : unit | l === m} @ ghost @@ total
+val no_other_words :
+  (t : Text_spec.text) ->
+  (a : {a : Text_spec.text list | Text_laws.is_cut t a}) ->
+  (b : {b : Text_spec.text list | Text_laws.is_cut t b}) ->
+  {u : unit | a === b} @@ total
+val words_of_a_line :
+  (t : Text_spec.text) ->
+  (x : {x : Text_spec.text | Whole_laws.line_right t x}) ->
+  {u : unit
+    | (Text_laws.is_cut t (Text_spec.cut t)) &&
+        (Text_laws.is_cut (Text_laws.bare x)
+           (Text_spec.cut (Text_laws.bare x)))}
+  @@ total
+val rounded :
+  (a : Bigint.t) ->
+  (b : {b : Bigint.t | Bigint.(<) (Bigint.of_int 0) b}) ->
+  {u : unit
+    | let r = Cell_spec.nearest a b in
+      (Bigint.(<) (Bigint.(-) (Bigint.( * ) (Bigint.of_int 2) a) b)
+         (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) r b)))
+        &&
+        (Bigint.(<=) (Bigint.( * ) (Bigint.of_int 2) (Bigint.( * ) r b))
+           (Bigint.(+) (Bigint.( * ) (Bigint.of_int 2) a) b))}
+  @@ total
+val no_silent_gap :
+  (l : Bigint.t option list) ->
+  (q : {q : Question_spec.question
+         | ((Question_spec.read l) === (Some q)) &&
+             (Bigint.(=) (Question_spec.refusal q) (Bigint.of_int 0))}) ->
+  {u : unit
+    | Heart_laws.says_missing (Heart_laws.kind_of q) (Question_spec.answer q)}
+  @@ total
+val reasons_of_a_village :
+  (of_ : Bigint.t) ->
+  (layer : Cell_spec.layer) ->
+  (v : Bigint.t) ->
+  {u : unit
+    | let c (j : Bigint.t) = (Cell_spec.cell layer v j).Cell_spec.why in
+      ((Rule_spec.of_village (Bigint.of_int 1) of_ layer v).Cell_spec.reason
+         ===
+         (if Bigint.(<>) (c (Bigint.of_int 0)) (Bigint.of_int 0)
+          then c (Bigint.of_int 0)
+          else
+            if Bigint.(<>) (c (Bigint.of_int 1)) (Bigint.of_int 0)
+            then c (Bigint.of_int 1)
+            else c (Bigint.of_int 2)))
+        &&
+        (((Rule_spec.of_village (Bigint.of_int 2) of_ layer v).Cell_spec.reason
+            === (c (Bigint.of_int 3)))
+           &&
+           (((Rule_spec.of_village (Bigint.of_int 3) of_ layer v).Cell_spec.reason
+               ===
+               (if Bigint.(<>) (c (Bigint.of_int 0)) (Bigint.of_int 0)
+                then c (Bigint.of_int 0)
+                else c (Bigint.of_int 1)))
+              &&
+              ((Rule_spec.of_village (Bigint.of_int 4) of_ layer v).Cell_spec.reason
+                 === (c (Bigint.of_int 0)))))}
+  @@ total
+val reasons_3 :
+  (l : Bigint.t option list) ->
+  (s : {s : Question_spec.section_3
+         | ((Question_spec.read l) === (Some (Question_spec.Villages s))) &&
+             (Bigint.(=) (Question_spec.refusal (Question_spec.Villages s))
+                (Bigint.of_int 0))}) ->
+  (w : Bigint.t) ->
+  (rest : Bigint.t list) ->
+  {u : unit
+    | let list = Cell_spec.cell s.Question_spec.lists w (Bigint.of_int 0) in
+      let why (what : Bigint.t) =
+        fun (layer : Cell_spec.layer) ->
+          let f =
+            Question_spec.of_villages what s.Question_spec.of_ layer
+              (Rule_spec.villages (Cell_spec.entries list)) in
+          if Bigint.(<>) list.Cell_spec.why (Bigint.of_int 0)
+          then list.Cell_spec.why
+          else
+            (match f with
+             | [] -> Bigint.of_int 5
+             | first::_ ->
+                 if Bigint.(=) s.Question_spec.over (Bigint.of_int 0)
+                 then first.Cell_spec.reason
+                 else
+                   if
+                     (Bigint.(=) s.Question_spec.gaps (Bigint.of_int 1)) &&
+                       (Bigint.(<=) (Bigint.of_int 1)
+                          (Cell_spec.knowns (Rule_spec.reasons f)))
+                   then Bigint.of_int 0
+                   else Cell_spec.first_reason (Rule_spec.reasons f)) in
+      match Question_spec.watershed s.Question_spec.of_ s.Question_spec.over
+              s.Question_spec.gaps list s.Question_spec.distances
+              s.Question_spec.animals s.Question_spec.people rest
+      with
+      | _::bank::_::_::_::cooperative::_::_::_::animals::_::_::_::groups::_::_::more
+          ->
+          (bank === (why (Bigint.of_int 1) s.Question_spec.distances)) &&
+            ((cooperative ===
+                (why (Bigint.of_int 2) s.Question_spec.distances))
+               &&
+               ((animals === (why (Bigint.of_int 3) s.Question_spec.animals))
+                  &&
+                  ((groups === (why (Bigint.of_int 4) s.Question_spec.people))
+                     && (more === rest))))
+      | _ -> false}
+  @@ total
+val reasons_4 :
+  (s : Question_spec.section_4) ->
+  {u : unit
+    | Heart_laws.all_reason
+        (match s.Question_spec.layer with
+         | Cell_spec.Absent -> Bigint.of_int 1
+         | Cell_spec.Lines [] -> Bigint.of_int 0
+         | Cell_spec.Lines l ->
+             if Rule_spec.some_full l
+             then Bigint.of_int 0
+             else Bigint.of_int 1)
+        (Question_spec.answer (Question_spec.Features s))}
+  @@ total
+val reasons_5 :
+  (l : Bigint.t option list) ->
+  (s : {s : Question_spec.section_5
+         | ((Question_spec.read l) === (Some (Question_spec.Heights s))) &&
+             (Bigint.(=) (Question_spec.refusal (Question_spec.Heights s))
+                (Bigint.of_int 0))}) ->
+  {u : unit
+    | let x =
+        Rule_spec.spots s.Question_spec.heights s.Question_spec.areas
+          (Bigint.of_int 1) s.Question_spec.w in
+      let r = Rule_spec.whys s.Question_spec.weigh x in
+      let nothing =
+        if
+          Bigint.(=) (Rule_spec.weights s.Question_spec.weigh x)
+            (Bigint.of_int 0)
+        then Bigint.of_int 5
+        else Bigint.of_int 0 in
+      match Question_spec.answer (Question_spec.Heights s) with
+      | _::mean::_::_::rest ->
+          (mean ===
+             (if
+                (Bigint.(=) s.Question_spec.gaps (Bigint.of_int 1)) &&
+                  (Bigint.(<=) (Bigint.of_int 1) (Cell_spec.knowns r))
+              then nothing
+              else
+                if Bigint.(<>) (Cell_spec.first_reason r) (Bigint.of_int 0)
+                then Cell_spec.first_reason r
+                else nothing))
+            && (Heart_laws.pairs_reason mean x rest)
+      | _ -> false}
+  @@ total
+val reasons_of_a_place :
+  (mean : Bigint.t) ->
+  (weigh : Bigint.t) ->
+  (x : Rule_spec.spot) ->
+  {u : unit
+    | let or_ (a : Bigint.t) =
+        fun (b : Bigint.t) ->
+          if Bigint.(<>) a (Bigint.of_int 0) then a else b in
+      let m = (x.Rule_spec.mean).Cell_spec.why in
+      ((Rule_spec.why_spot weigh x) ===
+         (or_ m
+            (if Bigint.(=) weigh (Bigint.of_int 1)
+             then (x.Rule_spec.area).Cell_spec.why
+             else Bigint.of_int 0)))
+        &&
+        (((Heart_laws.why_relative mean x) === (or_ m mean)) &&
+           ((Heart_laws.why_relief x) ===
+              (or_ (x.Rule_spec.hi).Cell_spec.why
+                 (or_ (x.Rule_spec.lo).Cell_spec.why
+                    (if
+                       Bigint.(<) (Cell_spec.num x.Rule_spec.hi)
+                         (Cell_spec.num x.Rule_spec.lo)
+                     then Bigint.of_int 5
+                     else Bigint.of_int 0)))))}
+  @@ total
+val refused :
+  (q : Question_spec.question) ->
+  {u : unit
+    | let from (low : Bigint.t) =
+        fun (v' : Bigint.t) ->
+          fun (high : Bigint.t) ->
+            (Bigint.(<=) low v') && (Bigint.(<=) v' high) in
+      let choice (v : Bigint.t) =
+        (Bigint.(=) v (Bigint.of_int 0)) || (Bigint.(=) v (Bigint.of_int 1)) in
+      match match q with
+            | Question_spec.Villages s' ->
+                ((not
+                    ((choice s'.Question_spec.of_) &&
+                       ((choice s'.Question_spec.over) &&
+                          ((choice s'.Question_spec.gaps) &&
+                             (Question_spec.all_from_to (Bigint.of_int 1)
+                                s'.Question_spec.w s'.Question_spec.asked))))),
+                  ((Bigint.(<) (Bigint.of_int 100000) s'.Question_spec.w) ||
+                     ((not (Question_spec.layer_small s'.Question_spec.lists))
+                        ||
+                        ((not
+                            (Question_spec.layer_small
+                               s'.Question_spec.distances))
+                           ||
+                           ((not
+                               (Question_spec.layer_small
+                                  s'.Question_spec.animals))
+                              ||
+                              (not
+                                 (Question_spec.layer_small
+                                    s'.Question_spec.people)))))),
+                  ((not
+                      (Question_spec.layer_right Question_spec.Lists
+                         s'.Question_spec.lists))
+                     ||
+                     ((not
+                         (Question_spec.layer_right Question_spec.Distances
+                            s'.Question_spec.distances))
+                        ||
+                        ((not
+                            (Question_spec.layer_right Question_spec.Animals
+                               s'.Question_spec.animals))
+                           ||
+                           (not
+                              (Question_spec.layer_right Question_spec.People
+                                 s'.Question_spec.people))))))
+            | Question_spec.Features s'' ->
+                (((not
+                     (from (Bigint.of_int 0) s''.Question_spec.s
+                        (Bigint.of_int 1000)))
+                    || s''.Question_spec.odd_w),
+                  ((not
+                      (from (Bigint.of_int 1) s''.Question_spec.w
+                         (Bigint.of_int 100000)))
+                     ||
+                     (not (Question_spec.layer_small s''.Question_spec.layer))),
+                  (not
+                     (Question_spec.layer_right
+                        (Question_spec.Kinds (s''.Question_spec.s))
+                        s''.Question_spec.layer)))
+            | Question_spec.Heights s''' ->
+                let by_area =
+                  Bigint.(=) s'''.Question_spec.weigh (Bigint.of_int 1) in
+                (((not
+                     ((choice s'''.Question_spec.gaps) &&
+                        (choice s'''.Question_spec.weigh)))
+                    || s'''.Question_spec.odd_w),
+                  ((not
+                      (from (Bigint.of_int 1) s'''.Question_spec.w
+                         (Bigint.of_int 100000)))
+                     ||
+                     ((not
+                         (Question_spec.layer_small
+                            s'''.Question_spec.heights))
+                        ||
+                        (by_area &&
+                           (not
+                              (Question_spec.layer_small
+                                 s'''.Question_spec.areas))))),
+                  ((not
+                      (Question_spec.layer_right Question_spec.Height
+                         s'''.Question_spec.heights))
+                     ||
+                     (by_area &&
+                        (not
+                           (Question_spec.layer_right Question_spec.Areas
+                              s'''.Question_spec.areas)))))
+            | Question_spec.Panchayats s ->
+                (false,
+                  ((Bigint.(<) (Bigint.of_int 10000000)
+                      (Cell_spec.length s.Question_spec.ours))
+                     ||
+                     (Bigint.(<) (Bigint.of_int 10000000)
+                        (Question_spec.how_many s.Question_spec.source))),
+                  (s.Question_spec.odd ||
+                     (not (Question_spec.none_odd s.Question_spec.source))))
+      with
+      | (argument, size, range) ->
+          (Question_spec.refusal q) ===
+            (if argument
+             then Bigint.of_int 11
+             else
+               if size
+               then Bigint.of_int 12
+               else if range then Bigint.of_int 13 else Bigint.of_int 0)}
+  @@ total
+val sizes_are :
+  (x : Cell_spec.line) ->
+  (l : Cell_spec.line list) ->
+  (v : Cell_spec.value) ->
+  (e : Bigint.t list) ->
+  (f : Cell_spec.value list) ->
+  {u : unit
+    | ((Question_spec.layer_small (Cell_spec.Lines l)) ===
+         ((Bigint.(<=) (Question_spec.how_many l) (Bigint.of_int 10000000))
+            && (Question_spec.lines_short l)))
+        &&
+        (((Question_spec.how_many (x :: l)) ===
+            (Bigint.(+) (Bigint.of_int 1) (Question_spec.how_many l)))
+           &&
+           (((Question_spec.lines_short (x :: l)) ===
+               ((Question_spec.values_short x.Cell_spec.fields) &&
+                  (Question_spec.lines_short l)))
+              &&
+              (((Question_spec.values_short (v :: f)) ===
+                  ((Question_spec.value_short v) &&
+                     (Question_spec.values_short f)))
+                 &&
+                 ((Question_spec.value_short (Cell_spec.Entries e)) ===
+                    (Bigint.(<=) (Cell_spec.length e) (Bigint.of_int 1000))))))}
+  @@ total
+val ranges_are :
+  (s : Bigint.t) ->
+  (j : Bigint.t) ->
+  (v : Bigint.t) ->
+  {u : unit
+    | let from (low : Bigint.t) =
+        fun (high : Bigint.t) -> (Bigint.(<=) low v) && (Bigint.(<=) v high) in
+      let right (k' : Question_spec.topic) =
+        Question_spec.value_right k' j (Cell_spec.Num v) in
+      let blank (k : Question_spec.topic) =
+        Question_spec.value_right k j Cell_spec.Blank in
+      (right Question_spec.Lists) &&
+        (((right Question_spec.Distances) ===
+            (from (Bigint.of_int 0) (Bigint.of_int 100000000)))
+           &&
+           (((right Question_spec.Animals) ===
+               (from (Bigint.of_int 0) (Bigint.of_int 10000000)))
+              &&
+              (((right Question_spec.People) ===
+                  (from (Bigint.of_int 0) (Bigint.of_int 10000)))
+                 &&
+                 (((right (Question_spec.Kinds s)) ===
+                     (if Bigint.(=) j (Bigint.of_int 0)
+                      then from (Bigint.of_int 0) (Bigint.of_int 1)
+                      else from (Bigint.of_int 1) s))
+                    &&
+                    (((right Question_spec.Height) ===
+                        (from (Bigint.neg (Bigint.of_int 1000000))
+                           (Bigint.of_int 10000000)))
+                       &&
+                       (((right Question_spec.Areas) ===
+                           (from (Bigint.of_int 0)
+                              (Bigint.add
+                                 (Bigint.mul (Bigint.of_int 10000)
+                                    (Bigint.of_int 1000000000))
+                                 (Bigint.of_int 0))))
+                          &&
+                          ((blank Question_spec.Lists) &&
+                             ((blank Question_spec.Distances) &&
+                                ((blank Question_spec.Animals) &&
+                                   ((blank Question_spec.People) &&
+                                      ((blank Question_spec.Height) &&
+                                         ((blank Question_spec.Areas) &&
+                                            ((blank (Question_spec.Kinds s))
+                                               ===
+                                               (Bigint.(<>) j
+                                                  (Bigint.of_int 0)))))))))))))))}
+  @@ total
+val ranges_hold :
+  (k : Question_spec.topic) ->
+  (j : Bigint.t) ->
+  (x : Cell_spec.line) ->
+  (l : Cell_spec.line list) ->
+  (c : Cell_spec.value) ->
+  (f : Cell_spec.value list) ->
+  {u : unit
+    | ((Question_spec.layer_right k (Cell_spec.Lines l)) ===
+         (Question_spec.lines_right k l))
+        &&
+        (((Question_spec.lines_right k (x :: l)) ===
+            ((not x.Cell_spec.odd) &&
+               ((Bigint.(<=) (Bigint.of_int 1) x.Cell_spec.key) &&
+                  ((Question_spec.values_right k (Bigint.of_int 0)
+                      x.Cell_spec.fields)
+                     && (Question_spec.lines_right k l)))))
+           &&
+           ((Question_spec.values_right k j (c :: f)) ===
+              ((Question_spec.value_right k j c) &&
+                 (Question_spec.values_right k
+                    (Bigint.(+) j (Bigint.of_int 1)) f))))}
+  @@ total
+val any_characters :
+  (l : char iarray) -> {r : Text_spec.characters | r === l} @@ total
+val any_text : (l : int list) -> {r : Text_spec.text | r === l} @@ total
+val any_word : (v : Bigint.t option) -> {r : Question_spec.word | r === v} @@
+  total
+val any_value : Bigint.t -> Bigint.t list -> Cell_spec.value list @@ total
+val forms_of_values : Cell_spec.value -> int @@ total
+val any_line :
+  (key : Bigint.t) ->
+  (fields : Cell_spec.value list) ->
+  (odd : bool) ->
+  {r : Cell_spec.line
+    | (r.Cell_spec.key = key) &&
+        ((r.Cell_spec.fields === fields) && (r.Cell_spec.odd = odd))}
+  @@ total
+val any_layer : Cell_spec.line list -> Cell_spec.layer list @@ total
+val forms_of_layers : Cell_spec.layer -> int @@ total
+val any_cell :
+  (value : Cell_spec.value) ->
+  (why : Bigint.t) ->
+  {r : Cell_spec.cell
+    | (r.Cell_spec.value === value) && (r.Cell_spec.why = why)}
+  @@ total
+val any_figure :
+  (v : Bigint.t) ->
+  (reason : Bigint.t) ->
+  {r : Cell_spec.figure
+    | (r.Cell_spec.v = v) && (r.Cell_spec.reason = reason)}
+  @@ total
+val any_spot :
+  (lo : Cell_spec.cell) ->
+  (hi : Cell_spec.cell) ->
+  (mean : Cell_spec.cell) ->
+  (area : Cell_spec.cell) ->
+  {r : Rule_spec.spot
+    | (r.Rule_spec.lo === lo) &&
+        ((r.Rule_spec.hi === hi) &&
+           ((r.Rule_spec.mean === mean) && (r.Rule_spec.area === area)))}
+  @@ total
+val any_row :
+  (kind : Bigint.t) ->
+  (village : Bigint.t) ->
+  (gp : Bigint.t) ->
+  {r : Rule_spec.row
+    | (r.Rule_spec.kind = kind) &&
+        (((r.Rule_spec.at).Rule_spec.village = village) &&
+           ((r.Rule_spec.at).Rule_spec.gp = gp))}
+  @@ total
+val any_pair :
+  (village : Bigint.t) ->
+  (gp : Bigint.t) ->
+  {r : Rule_spec.pair
+    | (r.Rule_spec.village = village) && (r.Rule_spec.gp = gp)}
+  @@ total
+val any_section_3 :
+  (of_ : Bigint.t) ->
+  (over : Bigint.t) ->
+  (gaps : Bigint.t) ->
+  (w : Bigint.t) ->
+  (asked : Bigint.t list) ->
+  (lists : Cell_spec.layer) ->
+  (distances : Cell_spec.layer) ->
+  (animals : Cell_spec.layer) ->
+  (people : Cell_spec.layer) ->
+  {r : Question_spec.section_3
+    | (r.Question_spec.of_ = of_) &&
+        ((r.Question_spec.over = over) &&
+           ((r.Question_spec.gaps = gaps) &&
+              ((r.Question_spec.w = w) &&
+                 ((r.Question_spec.asked === asked) &&
+                    ((r.Question_spec.lists === lists) &&
+                       ((r.Question_spec.distances === distances) &&
+                          ((r.Question_spec.animals === animals) &&
+                             (r.Question_spec.people === people))))))))}
+  @@ total
+val any_section_4 :
+  (s : Bigint.t) ->
+  (w : Bigint.t) ->
+  (odd_w : bool) ->
+  (layer : Cell_spec.layer) ->
+  {r : Question_spec.section_4
+    | (r.Question_spec.s = s) &&
+        ((r.Question_spec.w = w) &&
+           ((r.Question_spec.odd_w = odd_w) &&
+              (r.Question_spec.layer === layer)))}
+  @@ total
+val any_section_5 :
+  (gaps : Bigint.t) ->
+  (weigh : Bigint.t) ->
+  (w : Bigint.t) ->
+  (odd_w : bool) ->
+  (heights : Cell_spec.layer) ->
+  (areas : Cell_spec.layer) ->
+  {r : Question_spec.section_5
+    | (r.Question_spec.gaps = gaps) &&
+        ((r.Question_spec.weigh = weigh) &&
+           ((r.Question_spec.w = w) &&
+              ((r.Question_spec.odd_w = odd_w) &&
+                 ((r.Question_spec.heights === heights) &&
+                    (r.Question_spec.areas === areas)))))}
+  @@ total
+val any_section_6 :
+  (ours : Bigint.t list) ->
+  (odd : bool) ->
+  (source : Cell_spec.line list) ->
+  {r : Question_spec.section_6
+    | (r.Question_spec.ours === ours) &&
+        ((r.Question_spec.odd = odd) && (r.Question_spec.source === source))}
+  @@ total
+val any_question :
+  Question_spec.section_3 ->
+  Question_spec.section_4 ->
+  Question_spec.section_5 ->
+  Question_spec.section_6 -> Question_spec.question list @@ total
+val forms_of_questions : Question_spec.question -> int @@ total
+val any_topic : Bigint.t -> Question_spec.topic list @@ total
+val forms_of_topics : Question_spec.topic -> int @@ total
+val any_split :
+  Bigint.t option list ->
+  Bigint.t option list ->
+  Cell_spec.line ->
+  Cell_spec.line list ->
+  Cell_spec.layer ->
+  Question_spec.split list * Question_spec.line_read list *
+  Question_spec.lines_read list * Question_spec.layer_read list @@ total
+val forms_of_splits :
+  Question_spec.split ->
+  Question_spec.line_read ->
+  Question_spec.lines_read -> Question_spec.layer_read -> bool list @@ total
+val any_view :
+  (l : Bigint.t option list) ->
+  (p : Bigint.t) ->
+  (f : Bigint.t) ->
+  (key : Bigint.t) ->
+  {r : Plain.view
+    | (r.Plain.l === l) &&
+        ((r.Plain.p = p) && ((r.Plain.f = f) && (r.Plain.key = key)))}
+  @@ total
+val any_triple :
+  (k : Bigint.t) ->
+  (v : Bigint.t) ->
+  (g : Bigint.t) ->
+  {r : Plain.triple
+    | (r.Plain.k = k) && ((r.Plain.v = v) && (r.Plain.g = g))}
+  @@ total
+val any_sort : Bigint.t -> Text_laws.sort list @@ total
+val forms_of_sorts : Text_laws.sort -> int @@ total
+val any_place : (from : int) -> {r : Program.place | r.Program.from = from}
+  @@ total
+val any_step : Text_spec.text -> Program.place -> Program.step list @@ total
+val forms_of_steps : Program.step -> int @@ total
+
+What they take from the libraries, 20.
+
+Bigint.( * )
+Bigint.(+)
+Bigint.(-)
+Bigint.(/)
+Bigint.(<)
+Bigint.(<=)
+Bigint.(<>)
+Bigint.(=)
+Bigint.add
+Bigint.div
+Bigint.modulo
+Bigint.mul
+Bigint.neg
+Bigint.of_int
+Bigint.sub
+Bigint.t
+Bigint.to_int_opt
+Iarray.length
+Vox_iarray.at
+Vox_string_view.contents
+
+Checksums.
+
+the types of contract.ml: ca195ad137465e57edfb46d5a7b4ea25f0967fa7dbaf1465d0b38d18337df5b0
+the types of premises.ml: 200bfd181a218d90a28b5e1c3096153f05ce7e82b2c82238490e68f3bde35daf
+the types of words.ml: 8b791fd150d33adcebe22d6e3136e83c9b2ae82d156e998f869a67c5455c8f69
+the types of letters.ml: 596344d15917ef755d817824d1c3a0752c06b4227d84983ffa5384d7f3eba177
+the definitions of the words: e9613e8f022692b0a8a38f3e023a6da5b1c16cffaae05a5e242085afd2883670

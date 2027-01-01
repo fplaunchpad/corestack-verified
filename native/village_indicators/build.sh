@@ -47,9 +47,9 @@ compiled=$(echo '^native/village_indicators/'; grep '^zones/' village_indicators
 found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$found"; exit 1; }
 # The names of the files, letter by letter: trusted.py looks for the ending .ml in folders that are no links. A file that is not in this list could stand for
 # another one, as a compiled file does for the source of a test.
-known=$(for m in $(grep -v / village_indicators/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo __pycache__)
+known=$(for m in $(grep -v / village_indicators/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo said.txt; echo README.md; echo __pycache__)
 strange=$(ls -A village_indicators | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-for f in village_indicators zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#village_indicators/#' village_indicators/order.txt) village_indicators/run.ml village_indicators/{marks,model,examples,effects,runner_test}.py; do
+for f in village_indicators zones areas trusted.py said.py $(sed '/^vox/d; s/$/.ml/; /^zones/!s#^#village_indicators/#' village_indicators/order.txt) village_indicators/run.ml village_indicators/said.txt village_indicators/{marks,model,examples,effects,runner_test}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden.
@@ -67,6 +67,11 @@ shared_sum=$(for m in $(grep '^zones/' village_indicators/order.txt); do cat $m.
 # No proof speaks of run.ml, and the tests see only the sizes, names and settings that they try. This is the checksum of the text that was read.
 run_sum=$(shasum -a 256 village_indicators/run.ml)
 [ "${run_sum%% *}" = 8573d3171103c1105b6a505711ca0ead66d60d43ad467b6e3032aa61ba417565 ] || { echo "run.ml, which is not proved, has changed: $run_sum"; exit 1; }
+# marks.py and said.py could end without an error and look at nothing. These are the checksums of the texts that were read.
+while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "${file##*/} is another one: $sum"; exit 1; }; done <<END
+4ba568a110f490d85d1773602d9a93d52a5da8d30b30aa0da705951c83216ac1 village_indicators/marks.py
+4c30e8a70c129d2c9d364e98dac35985dc9186be14ba24584958cec067f97f14 said.py
+END
 # trusted.py does not look at the array library of Vox, which does have trusted steps. This is the checksum of its ten files; any other text ends the build.
 arrays=$(for m in $(grep '^vox/' village_indicators/order.txt); do cat $vox/verification/library/${m#vox/}.mli $vox/verification/library/${m#vox/}.ml; done | shasum -a 256)
 [ "${arrays%% *}" = 2979491277ede2e5993be9fb89ad0237da2fe4277dbe71650edf7edd443a4032 ] || { echo "the array library of Vox has changed: $arrays"; exit 1; }
@@ -345,8 +350,8 @@ let (figure_says_is @ total) (what : t) (x : Plain.view) (y : Plain.view) (a : t
       (let reason = if Plain.number_at x.l 3Z = 1Z && 1Z <= k then 0Z else Plain.first_lost what y i stop in
       Plain.out a (o + 1Z) = reason && (if reason = 0Z then Plain.some_has what is_any y (Plain.out a o) i stop && not (Plain.some_above what is_any y (Plain.out a o) i stop) else Plain.out a o = Plain.gone ())
       && Plain.out a (o + 2Z) = k && Plain.out a (o + 3Z) = n))} = Plain.figure_says_def what x y a o
-let (watershed_says_is @ total) (l : t option list) (w : t) (a : t list) (o : t) : {u : unit | Plain.watershed_says l w a o === (let x = { Plain.l = l; p = Plain.lists_from l; f = -1Z; key = w } in
-      let d = { Plain.l = l; p = Plain.distances_from l; f = 4Z; key = 0Z } in let b = { Plain.l = l; p = Plain.animals_from l; f = 2Z; key = 0Z } in let g = { Plain.l = l; p = Plain.people_from l; f = 1Z; key = 0Z } in
+let (watershed_says_is @ total) (l : t option list) (w : t) (a : t list) (o : t) : {u : unit | Plain.watershed_says l w a o === (let x = { Plain.l; p = Plain.lists_from l; f = -1Z; key = w } in
+      let d = { Plain.l; p = Plain.distances_from l; f = 4Z; key = 0Z } in let b = { Plain.l; p = Plain.animals_from l; f = 2Z; key = 0Z } in let g = { Plain.l; p = Plain.people_from l; f = 1Z; key = 0Z } in
       Plain.figure_says 1Z x d a o && Plain.figure_says 2Z x d a (o + 4Z) && Plain.figure_says 3Z x b a (o + 8Z) && Plain.figure_says 4Z x g a (o + 12Z))} = Plain.watershed_says_def l w a o
 let (watersheds_say_is @ total) (l : t option list) (i : t) (a : t list) (o : t) : {u : unit | Plain.watersheds_say l i a o === (if Plain.lists_from l <= i then Plain.size a = o else Plain.watershed_says l (Plain.number_at l i) a o && Plain.watersheds_say l (i + 1Z) a (o + 16Z))} = Plain.watersheds_say_def l i a o
 let (some_is_full_is @ total) (l : t option list) (p : t) (m : t) : {u : unit | Plain.some_is_full l p m === (0Z < m && (Plain.number_at l (p + 1Z) = 1Z || Plain.some_is_full l (p + 3Z) (m - 1Z)))} = Plain.some_is_full_def l p m
@@ -360,8 +365,8 @@ let (flags_say_is @ total) (l : t option list) (v : t) (a : t list) (o : t) : {u
       else
       let n = Plain.lines_of_key l 5Z (Plain.number_at l 4Z) v in
       Plain.is_figure a o (Plain.why_features l) (if n = 0Z then 0Z else 1Z) && Plain.is_figure a (o + 2Z) (Plain.why_features l) n && Plain.flags_say l (v + 1Z) a (o + 4Z))} = Plain.flags_say_def l v a o
-let (heights_at_is @ total) (l : t option list) (v : t) : {u : unit | Plain.heights_at l v === ({ Plain.l = l; p = 4Z; f = 3Z; key = v })} = Plain.heights_at_def l v
-let (area_at_is @ total) (l : t option list) (v : t) : {u : unit | Plain.area_at l v === ({ Plain.l = l; p = Plain.areas_from l; f = 1Z; key = v })} = Plain.area_at_def l v
+let (heights_at_is @ total) (l : t option list) (v : t) : {u : unit | Plain.heights_at l v === ({ Plain.l; p = 4Z; f = 3Z; key = v })} = Plain.heights_at_def l v
+let (area_at_is @ total) (l : t option list) (v : t) : {u : unit | Plain.area_at l v === ({ Plain.l; p = Plain.areas_from l; f = 1Z; key = v })} = Plain.area_at_def l v
 let (by_area_is @ total) (l : t option list) : {u : unit | Plain.by_area l === (Plain.number_at l 2Z = 1Z)} = Plain.by_area_def l
 let (place_why_is @ total) (l : t option list) (v : t) : {u : unit | Plain.place_why l v === (Plain.or_else (Plain.why (Plain.heights_at l v) 2Z) (if Plain.by_area l then Plain.why (Plain.area_at l v) 0Z else 0Z))} = Plain.place_why_def l v
 let (weighs_is @ total) (l : t option list) (v : t) : {u : unit | Plain.weighs l v === (if Plain.by_area l then Plain.seen (Plain.area_at l v) 0Z else 1Z)} = Plain.weighs_def l v
@@ -384,7 +389,7 @@ let (is_ours_is @ total) (l : t option list) (v : t) : {u : unit | Plain.is_ours
 let (has_line_is @ total) (l : t option list) (i : t) (v : t) (g : t) : {u : unit | Plain.has_line l i v g === (i + 1Z < Plain.amount l && ((Plain.number_at l i = v && Plain.number_at l (i + 1Z) = g) || Plain.has_line l (i + 2Z) v g))} = Plain.has_line_def l i v g
 let (has_gp_is @ total) (l : t option list) (i : t) (v : t) : {u : unit | Plain.has_gp l i v === (i + 1Z < Plain.amount l && ((Plain.number_at l i = v && 1Z <= Plain.number_at l (i + 1Z)) || Plain.has_gp l (i + 2Z) v))} = Plain.has_gp_def l i v
 let (is_our_gp_is @ total) (l : t option list) (i : t) (g : t) : {u : unit | Plain.is_our_gp l i g === (i + 1Z < Plain.amount l && ((Plain.number_at l (i + 1Z) = g && Plain.is_ours l (Plain.number_at l i)) || Plain.is_our_gp l (i + 2Z) g))} = Plain.is_our_gp_def l i g
-let (triples_is @ total) (a : t list) : {u : unit | Plain.triples a === (match a with k :: v :: g :: rest -> { Plain.k = k; v; g } :: Plain.triples rest | _ -> [])} = Plain.triples_def a
+let (triples_is @ total) (a : t list) : {u : unit | Plain.triples a === (match a with k :: v :: g :: rest -> { Plain.k; v; g } :: Plain.triples rest | _ -> [])} = Plain.triples_def a
 let (in_threes_is @ total) (a : t list) : {u : unit | Plain.in_threes a === (match a with [] -> true | _ :: _ :: _ :: rest -> Plain.in_threes rest | _ -> false)} = Plain.in_threes_def a
 let (row_right_is @ total) (l : t option list) (r : Plain.triple) : {u : unit | Plain.row_right l r === (let s = Plain.source_from l in
       if r.k = 1Z then Plain.is_ours l r.v && 1Z <= r.g && Plain.has_line l s r.v r.g
@@ -463,7 +468,7 @@ let (cell_is @ total) (layer : Cell_spec.layer) (key : t) (j : t) : {u : unit | 
       | v :: rest -> if not (Cell_spec.all_same v rest) then Cell_spec.missing 3Z else (match v with Cell_spec.Blank -> Cell_spec.missing 4Z | Cell_spec.Num _ | Cell_spec.Entries _ -> { Cell_spec.value = v; why = 0Z })))} = Cell_spec.cell_def layer key j
 let (num_is @ total) (c : Cell_spec.cell) : {u : unit | Cell_spec.num c === (match c.value with Cell_spec.Num v -> v | Cell_spec.Blank | Cell_spec.Entries _ -> 0Z)} = Cell_spec.num_def c
 let (entries_is @ total) (c : Cell_spec.cell) : {u : unit | Cell_spec.entries c === (match c.value with Cell_spec.Entries l -> l | Cell_spec.Blank | Cell_spec.Num _ -> [])} = Cell_spec.entries_def c
-let (known_is @ total) (v : t) : {u : unit | Cell_spec.known v === ({ Cell_spec.v = v; reason = 0Z })} = Cell_spec.known_def v
+let (known_is @ total) (v : t) : {u : unit | Cell_spec.known v === ({ Cell_spec.v; reason = 0Z })} = Cell_spec.known_def v
 let (none_is @ total) (reason : t) : {u : unit | Cell_spec.none reason === ({ Cell_spec.v = Cell_spec.m (); reason })} = Cell_spec.none_def reason
 let (unless_is @ total) (reason : t) (v : t) : {u : unit | Cell_spec.unless reason v === (if reason <> 0Z then Cell_spec.none reason else Cell_spec.known v)} = Cell_spec.unless_def reason v
 let (first_missing_is @ total) (l : Cell_spec.cell list) : {u : unit | Cell_spec.first_missing l === (match l with [] -> 0Z | c :: rest -> if c.why <> 0Z then c.why else Cell_spec.first_missing rest)} = Cell_spec.first_missing_def l
@@ -528,7 +533,7 @@ let (before_is @ total) (r : Rule_spec.row) (s : Rule_spec.row) : {u : unit | Ru
 let (same_row_is @ total) (r : Rule_spec.row) (s : Rule_spec.row) : {u : unit | Rule_spec.same_row r s === (r.kind = s.kind && r.at.village = s.at.village && r.at.gp = s.at.gp)} = Rule_spec.same_row_def r s
 let (insert_is @ total) (r : Rule_spec.row) (l : Rule_spec.row list) : {u : unit | Rule_spec.insert r l === (match l with [] -> [ r ] | x :: rest -> if Rule_spec.same_row r x then l else if Rule_spec.before r x then r :: l else x :: Rule_spec.insert r rest)} = Rule_spec.insert_def r l
 let (sorted_is @ total) (l : Rule_spec.row list) : {u : unit | Rule_spec.sorted l === (match l with [] -> [] | r :: rest -> Rule_spec.insert r (Rule_spec.sorted rest))} = Rule_spec.sorted_def l
-let (rows_is @ total) (kind : t) (l : Rule_spec.pair list) (rest : Rule_spec.row list) : {u : unit | Rule_spec.rows kind l rest === (match l with [] -> rest | p :: more -> { Rule_spec.kind = kind; at = p } :: Rule_spec.rows kind more rest)} = Rule_spec.rows_def kind l rest
+let (rows_is @ total) (kind : t) (l : Rule_spec.pair list) (rest : Rule_spec.row list) : {u : unit | Rule_spec.rows kind l rest === (match l with [] -> rest | p :: more -> { Rule_spec.kind; at = p } :: Rule_spec.rows kind more rest)} = Rule_spec.rows_def kind l rest
 let (gps_of_is @ total) (v : t) (l : Rule_spec.pair list) : {u : unit | Rule_spec.gps_of v l === (match l with [] -> [] | p :: rest -> if p.village = v then p.gp :: Rule_spec.gps_of v rest else Rule_spec.gps_of v rest)} = Rule_spec.gps_of_def v l
 let (some_unlike_is @ total) (g : t) (l : t list) : {u : unit | Rule_spec.some_unlike g l === (match l with [] -> false | h :: rest -> h <> g || Rule_spec.some_unlike g rest)} = Rule_spec.some_unlike_def g l
 let (has_two_is @ total) (l : t list) : {u : unit | Rule_spec.has_two l === (match l with [] -> false | g :: rest -> Rule_spec.some_unlike g rest)} = Rule_spec.has_two_def l
@@ -849,8 +854,11 @@ for m in $(cat village_indicators/order.txt); do
   esac
 done
 cp village_indicators/run.ml $out/; cd $out; written="contract.ml words.ml letters.ml premises.ml"; for m in $written; do $voxc $strict -c $m; done
-# Every function is total, also one that nothing uses, and no module has the name of a file.
-"$python" -I -B $native/village_indicators/marks.py "${own[@]}" $written -- "${shared[@]}"
+# Every function is total, also one that nothing uses, no module has the name of a file, and no type a condition. Each word of the definition and of the
+# second statement has its equation above, and so has each of the laws on missing values.
+"$python" -I -B $native/village_indicators/marks.py "${own[@]}" $written -- "${shared[@]}" -- words.ml letters.ml -- plain.ml cell_spec.ml rule_spec.ml question_spec.ml -- text_spec.ml text_laws.ml whole_laws.ml heart_laws.ml -- -- program.ml
+# said.txt is what the compiler reads in the statements of contract.ml, with the types and words that they reach. It was read, and has to stay as it is.
+"$python" -I -B $native/said.py $native/village_indicators/said.txt "${own[@]}" "${shared[@]}" -- contract.ml premises.ml -- words.ml letters.ml -- -- Bigint Iarray Iarray.Refined Int.Refined Vox_iarray Vox_string_view -- contract.ml
 [ "$ONLY" != proof ] || { echo "ONLY=proof: no program was linked, and examples.py, effects.py and runner_test.py did not run"; finish; }
 # Python looks for compiled files in a folder that does not exist, so one that lies about stands for no source.
 # Only the definition and the code are linked, and not the laws.
