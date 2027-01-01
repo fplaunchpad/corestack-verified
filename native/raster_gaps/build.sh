@@ -56,7 +56,7 @@ while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "
 e094e3ba2c71faf6f677e42684516d857b8837999dba7ba2080376647ba43ebf raster_gaps/examples.py
 85ab412db5d08b32615a7f007e017ff2caac34a5471a991d675049426e68d138 raster_gaps/effects.py
 485fbf836a0cc22cc85fa2f22da067f23de5f9d8db82de491b8389c69aa905e5 raster_gaps/runner_test.py
-ab66c007e6b03084cb4d6d7272a3dcdcc47df7c3ecd6513878735721e3332785 raster_gaps/breaks.py
+517b452199392dbc348ff46d30de06add62d3ab6440133bfc1064a5e1d93af28 raster_gaps/breaks.py
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -66,7 +66,7 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / raster_gaps/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo said.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A raster_gaps | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A raster_gaps/lean | grep -v -x -F -e Asked.lean -e Roots.lean -e Results.lean -e translate.py -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
+strange=$(ls -A raster_gaps/lean | grep -v -x -F -e Asked.lean -e Roots.lean -e Results.lean -e Said.txt -e translate.py -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
 for f in raster_gaps raster_gaps/lean watershed_texts zones areas trusted.py said.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#raster_gaps/#' raster_gaps/order.txt) raster_gaps/run.ml raster_gaps/said.txt raster_gaps/{marks,model,examples,effects,runner_test,breaks}.py; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
@@ -97,15 +97,17 @@ f6a8ba3f18f4472500f8b2b12e31e2bae0a9ea85bc2df01e5199a3167a7ebceb watershed_texts
 f847fc8044a9a3686482982e2e27120d5fe002d2c3b4cbd39817c097f4e45738 watershed_texts/text_laws.ml
 END
 # What Lean proves speaks of the text of root_plain.ml: lean/check.py translates it. It needs Mathlib and is a step of its own, so here stand the checksums of
-# the files for which it passed. After a change to one of them lean/check.py has to pass, and then the line changes. The two files of other folders are its tools.
+# the files for which it passed. After a change to one of them lean/check.py has to pass, and then the line changes. The three files of native/lean are its tools.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "a file that lean/check.py has passed has changed, run it again: $file $sum"; exit 1; }; done <<END
 10f1348c867b3c74da8c6b916a58d91fd4f5c524d5be060f987effad513b066f raster_gaps/root_plain.ml
 db7c0bf74df50e983016cc3cc6a6d1c892e525e8013b745caa96eac915c7d969 raster_gaps/lean/Asked.lean
 96539bfbd3cf988239eaf7395222c2625979b71e464374c2d59120aa26030f62 raster_gaps/lean/Roots.lean
 1e408e78bb12b06587f50e45a7cad9969ece2db6270209544e6b1b36f1b87213 raster_gaps/lean/Results.lean
 339e0be327cc613ec216a775cb0fa6ca31a036b50056594ce792f30f2e624e4a raster_gaps/lean/translate.py
-3ba9b577de371a6461d0bf3b4fe4771c0fcef85ab91cfd3f27f1303096a534bb raster_gaps/lean/check.py
-72ebf810dbc8c2fe994087e05cfc060834824866961852294e10c869391f2f3c sites/lean/Look.lean
+2ec665a7f902d30509f36fe788dfe5c1278f5bd8d724194f9f27672f875f0a8d raster_gaps/lean/check.py
+11e050769ecddece2c6d98ee1b89b0cf685a1a2341c8680903622361492db507 raster_gaps/lean/Said.txt
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 8adbbd0bff2ac4a326018ca3ad4146a509857289f86e1fb902658040d57f2894 lean/vox2lean.py
 END
 # The second program by another author is compared by against_reference.py. The build does not run it. It may be here with the one text that was read, whose

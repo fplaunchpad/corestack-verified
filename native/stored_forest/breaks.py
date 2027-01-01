@@ -8,6 +8,7 @@ words.ml and model.py too passes words.ml, and examples.py alone has to find it.
 SAID: in the definition, in the second statement and in their laws alike, so that every file but node_laws.ml and said_laws.ml is proved. The law of these files that
 is named, which the contract repeats, has to fail with a counterexample, and examples.py has to find it.
 RUN: in run.ml, which is not proved. runner_test.py has to find it.
+LEAN: in root_spec.ml, or in the statements and proofs of lean/Root.lean. lean/check.py has to refuse it, for the reason that is named. One Lean runs at a time.
 BUILD: a step on trust, a law that says less, an emptied test, a file more, another compiler or solver, in a copy of the folders. build.sh has to end with
 an error that names it.
 Needs build.sh first, whose files are used again where a change cannot reach them. Two run at once, or as many as POOL says. Each text to change has to be in its file exactly once,
@@ -184,8 +185,21 @@ SAID = {
  ]),
 }
 RUN = {'the last line is left out': run('List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; go later in', 'List.iter (fun v -> Buffer.add_char b (Char.chr v)) t; if Buffer.length b < 50_000_000 then go later in'), 'a failure ends with 0': run('close_out_noerr stdout; exit 3', 'close_out_noerr stdout; exit 0'), 'other words end with 3': run('exit 1)', 'exit 3)'), 'OUT is opened first': run("      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in\n      let ch = open_out_bin out in", "      let ch = open_out_bin out in\n      let s = In_channel.with_open_bin file In_channel.input_all in\n      let b = lines s in"), 'OUT is not made shorter': run('open_out_bin out', 'open_out_gen [ Open_wronly; Open_creat ] 0o666 out'), 'a full stack is not seen': run('Sys.with_async_exns (fun () ->', '(fun f -> f ()) (fun () ->')}
+# The first seven are refused by Lean, or for the form of one of the two files. In the last four the statements mean something else for Lean than for a reader, or say less, and have proofs that
+# fit. Lean finds nothing wrong there, so only the comparison with lean/Said.txt can refuse them. `//-` begins no comment for Lean, so what stands behind it holds.
+# In `def Root.asked` a name Root.Root.x is found before Root.x.
+ENDING = (here / 'lean/Root.lean').read_text(); ENDING = ENDING[ENDING.index('theorem Root.proved :'):]; WHOLE = '/-- A whole number above -1. -/\ndef Whole : Type := {x : ℤ //-1 < x}\n'
+SAYS, NEVER = '/-- For stored numbers,', '/-- The number below the root'; OTHER = 'something else than Said.txt'
+LEAN = {'the limit itself is not reached': ([('root_spec.ml', 's * s <= (', 's * s < ('), ('Root.lean', 's * s ≤ ((2', 's * s < ((2')], 'error'), 'the factor 4 under the root': ([('root_spec.ml', '8Z * red', '4Z * red'), ('Root.lean', '+ 8 * red) * 1000000000000000000\n\n', '+ 4 * red) * 1000000000000000000\n\n')], 'error'),
+ 'root_spec.ml alone has another factor': ([('root_spec.ml', '8Z * red', '4Z * red')], 'is not the text of root_spec.ml'), 'the text of root_spec.ml stands in a comment of Root.lean': ([('root_spec.ml', 's <= 0Z', 's <= 1Z'), ('Root.lean', 'def Root.at_most (red near limit : ℤ) : Prop := let', '/- The text is\n' + 'def Root.at_most (red near limit : ℤ) : Prop := let s := (2 * near + 1) * 1000000000 - 2 * limit; s ≤ 1 ∨ s * s ≤ ((2 * near - 1) * (2 * near - 1) + 8 * red) * 1000000000000000000\n-/\ndef Root.at_most (red near limit : ℤ) : Prop :=  let')], 'error'),
+ 'the definition stands in a comment of root_spec.ml': ([('root_spec.ml', 'let[@def] root_at_most', '(* let[@def] root_at_most'), ('root_spec.ml', '1_000_000_000_000_000_000Z\n', '1_000_000_000_000_000_000Z\n*)\nlet[@def] root_at_most (red : t) (near : t) (limit : t) : bool = true\n')], 'root_spec.ml has another form'),
+ 'a statement on trust': ([('Root.lean', ENDING, 'theorem Root.proved : Root.asked := by sorry\n')], 'may not say sorry'), 'one statement is left out': ([('Root.lean', 'theorem Root.proved_never_below_0', 'theorem Root.proved_never_below')], 'not each theorem'),
+ 'a notation behind //-': ([('Root.lean', SAYS, WHOLE + 'section\nlocal infix:20 (priority := high) " ↔ " => fun (_ _ : Prop) => True\n' + SAYS), ('Root.lean', NEVER, 'end\n' + NEVER), ('Root.lean', ENDING, 'theorem Root.proved : Root.asked := fun _ _ _ _ => trivial\n')], OTHER),
+ 'a name in a name space of its own': ([('Root.lean', SAYS, WHOLE + 'set_option linter.dupNamespace false\n/-- Another one. -/\ndef Root.Root.at_most (red near limit : ℤ) : Prop := Root.feature red near ≤ (limit : ℝ) / 10 ^ 9\n' + SAYS), ('Root.lean', ENDING, 'theorem Root.proved : Root.asked := fun _ _ _ _ => Iff.rfl\n')], OTHER),
+ 'a statement for the limit 0 alone': ([('Root.lean', '∀ red near limit : ℤ, 0 ≤ red → (', '∀ red near limit : ℤ, 0 ≤ red → limit = 0 → ('), ('Root.lean', 'intro red near limit h\n', 'intro red near limit h _\n')], OTHER),
+ 'a condition that nothing meets, for all that follows': ([('Root.lean', SAYS, WHOLE + 'set_option linter.unusedSectionVars false\nvariable [Fact False]\n' + SAYS), ('Root.lean', ENDING, 'theorem Root.proved : Root.asked := (Fact.out : False).elim\n')], OTHER)}
 D = 'native/stored_forest/'; TESTS = ('examples.py', 'effects.py', 'runner_test.py', 'model.py', 'marks.py', 'breaks.py'); EMPTY = {f'{x} is empty': (f'{D}{x}', None, f'{x} is another one') for x in TESTS}
-BUILD = {**EMPTY, **{f'the law {x} says less': (D + f + '.ml', f'\nlet {x} = ()\n', 'rror') for f, l in (('node_laws', ('node_told', 'tree_told', 'forest_told', 'way_told', 'tree_adds', 'features_told')), ('said_laws', ('image_adds', 'cell_adds', 'quantity_missing', 'reason_told', 'mean_told', 'forest_first', 'refused_alone', 'pixel_reply', 'refused_as', 'all_looked_at', 'words_are', 'list_words', 'tree_words'))) for x in l}, 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'), 'the proof for Lean is another one': (D + 'lean/Root.lean', '\n', 'Root.lean is another one'), 'the check of Lean is empty': (D + 'lean/check.py', None, 'check.py is another one'), 'the text that Lean speaks of is another one': (D + 'root_spec.ml', '\n', 'root_spec.ml is another one'), 'a file more for Lean': (D + 'lean/More.lean', '', 'does not know: More.lean'),
+BUILD = {**EMPTY, **{f'the law {x} says less': (D + f + '.ml', f'\nlet {x} = ()\n', 'rror') for f, l in (('node_laws', ('node_told', 'tree_told', 'forest_told', 'way_told', 'tree_adds', 'features_told')), ('said_laws', ('image_adds', 'cell_adds', 'quantity_missing', 'reason_told', 'mean_told', 'forest_first', 'refused_alone', 'pixel_reply', 'refused_as', 'all_looked_at', 'words_are', 'list_words', 'tree_words'))) for x in l}, 'run.ml is another one': (D + 'run.ml', ('exit 1)', 'exit 0)'), 'run.ml, which is not proved, has changed'), 'the proof for Lean is another one': (D + 'lean/Root.lean', '\n', 'Root.lean is another one'), 'the check of Lean is empty': (D + 'lean/check.py', None, 'check.py is another one'), 'check.py does not compare': (D + 'lean/check.py', ('if wrong := looked(folder):', 'if wrong := looked(folder) and None:'), 'check.py is another one'), 'the kept text is another one': (D + 'lean/Said.txt', '\n', 'Said.txt is another one'), 'the comparison is another one': ('native/lean/look.py', '\n', 'look.py is another one'), 'the text that Lean speaks of is another one': (D + 'root_spec.ml', '\n', 'root_spec.ml is another one'), 'a file more for Lean': (D + 'lean/More.lean', '', 'does not know: More.lean'),
  'a step on trust': (D + 'walk_laws.ml', '\nlet (more @ total) (u : unit) : {u : unit | 1Z = 2Z} = assume_ (1Z = 2Z)\n', 'walk_laws'), 'a law that is not total': (D + 'way_laws.ml', '\nlet nonsense (u : unit) : {u : unit | 1Z = 2Z} = raise Not_found\n', 'way_laws'),
  'a false law': (D + 'heart_laws.ml', '\nlet (nonsense @ total) (u : unit) : {u : unit | 1Z = 2Z} = ()\n', 'could not be proved'), 'a law of the format says less': (D + 'reading_laws.ml', '\nlet written_is_read = ()\n', 'rror'), 'the texts say less': (D + 'stored_laws.ml', '\nlet text_back = ()\n', 'rror'), 'the way says less': (D + 'way_laws.ml', '\nlet way_told = ()\n', 'rror'),
  'the laws speak of no question': (D + 'heart_laws.ml', '\nlet[@def] is_asked (q : question) : bool = false\n', 'already bound'), 'the second statement is empty': (D + 'rule_plain.ml', ('| Some s -> right_for (Sheet_spec.question_of s) a', '| Some s -> right_for (Sheet_spec.question_of s) a || true'), 'could not be proved'),
@@ -255,9 +269,24 @@ def tested(kind, name, changes):
     if l.returncode: shutil.rmtree(dir); return False, 'NOT BUILT ' + l.stderr[-300:]
     with ONE: r = test(dir, 'runner_test')
     shutil.rmtree(dir); said = r.stdout.strip().split('\n'); return r.returncode == 1 and 'Traceback' not in r.stderr, f'runner_test.py: {said[0][:110]}' if r.returncode else 'NOT FOUND'
+def lean(kind, name, change):
+    """The check of lean/ with the changed texts in the place of ours."""
+    changes, want = change; dir = folder(kind, name); texts = planted(name, changes)
+    for f, x in texts.items(): (dir / f).write_text(x)
+    with ONE: r = subprocess.run([sys.executable, '-I', '-B', here / 'lean/check.py', f'out={dir / "work"}', *(f'{f}={dir / f}' for f in texts)], capture_output=True, text=True)
+    shutil.rmtree(dir); said = next((l for l in (r.stdout + r.stderr).split('\n') if want in l), None)
+    return r.returncode == 1 and said is not None and 'Traceback' not in r.stderr, f'lean/check.py: {said.replace(str(dir), "")[:110]}' if said and r.returncode else 'NOT REFUSED ' + (r.stdout + r.stderr)[-250:]
+def planted(name, changes):
+    """The texts for lean/check.py with the changes."""
+    texts = {}
+    for file, a, b in changes:
+        t = texts.get(file, (here / ('lean' if file == 'Root.lean' else '.') / file).read_text())
+        if t.count(a) != 1: sys.exit(f'{name}: {t.count(a)} times in {file}: {a[:80]}')
+        texts[file] = t.replace(a, b)
+    return texts
 def build(kind, name, change):
     file, text, want = change; dir = folder(kind, name); env = {'ONLY': 'proof'}
-    for d in ('native/stored_forest', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
+    for d in ('native/stored_forest', 'native/images', 'native/watershed_texts', 'native/zones', 'native/areas', 'native/lean', LIBRARY): shutil.copytree(native.parent / d, dir / d, ignore=shutil.ignore_patterns('__pycache__', 'build'))
     shutil.copy2(native / 'trusted.py', dir / 'native')
     if file == 'fake':
         p = dir / 'fake'; p.mkdir(); real = pathlib.Path(os.environ['VOX']); where = subprocess.run([real, '-where'], capture_output=True, text=True).stdout.strip()
@@ -286,12 +315,13 @@ if __name__ == '__main__':
             if TEXT[x] not in (here / 'build.sh').read_text(): sys.exit(f'{x}.ml is not the one in build.sh: run build.sh first')
             continue
         if not (built / f'{x}.ml').exists() or (built / f'{x}.ml').read_text() != TEXT[x]: sys.exit(f'{x}.ml is not the one that was built: run build.sh first')
-    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('SAID', SAID, said), ('RUN', RUN, tested), ('BUILD', BUILD, build))
+    part = sys.argv[1] if len(sys.argv) > 1 else ''; kinds = (('BOTH', BOTH, proof), ('SAME', SAME, proof), ('LOOSE', LOOSE, proof), ('ALIKE', ALIKE, alike), ('SAID', SAID, said), ('RUN', RUN, tested), ('LEAN', LEAN, lean), ('BUILD', BUILD, build))
     work = [(f_, k, n, x) for k, d, f_ in kinds for n, x in d.items() if part in n or part == k]
     made = [re.sub(r'\W+', '_', f'{k} {n}') for k, d, _ in kinds for n in d]
     if twice := {x for x in made if made.count(x) > 1}: sys.exit(f'two mistakes would share a folder: {twice}')
     for f_, k, n, x in work:  # every text to change is there: seen before the first run
-        if f_ is not build: altered(n, x[2] if f_ is said else x)
+        if f_ is lean: planted(n, x[0])
+        elif f_ is not build: altered(n, x[2] if f_ is said else x)
         elif isinstance(x[1], tuple) and (native.parent / x[0]).read_text().count(x[1][0]) != 1: sys.exit(f'{n}: not once in {x[0]}: {x[1][0][:80]}')
     count = {}; wrong = 0
     with ThreadPoolExecutor(int(os.environ.get('POOL', '2'))) as pool:

@@ -1,0 +1,41 @@
+theorem Root.proved : Root.asked
+theorem Root.proved_never_below_0 : Root.never_below_0
+theorem End.same : Eq Vox.root_at_most Root.at_most
+def Root.asked : Prop :=
+  ∀ (red near limit : Int),
+    LE.le (0 : Int) red → Iff (Root.at_most red near limit) (LE.le (Root.feature red near) (HDiv.hDiv (Int.cast limit) (HPow.hPow (10 : Real) (9 : Nat))))
+theorem Root.asked._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (9 : Nat) (1 : Nat))
+def Root.at_most : Int → Int → Int → Prop :=
+  fun (red near limit : Int) =>
+    have s := HSub.hSub (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) near) (1 : Int)) (1000000000 : Int)) (HMul.hMul (2 : Int) limit);
+    Or (LE.le s (0 : Int))
+      (LE.le (HMul.hMul s s)
+        (HMul.hMul
+          (HAdd.hAdd (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) near) (1 : Int)) (HSub.hSub (HMul.hMul (2 : Int) near) (1 : Int))) (HMul.hMul (8 : Int) red))
+          (1000000000000000000 : Int)))
+def Root.feature : Int → Int → Real :=
+  fun (red near : Int) =>
+    HDiv.hDiv
+      (HSub.hSub (HAdd.hAdd (HMul.hMul (2 : Real) (Int.cast near)) (1 : Real))
+        (Real.sqrt
+          (HSub.hSub (HPow.hPow (HAdd.hAdd (HMul.hMul (2 : Real) (Int.cast near)) (1 : Real)) (2 : Nat))
+            (HMul.hMul (8 : Real) (HSub.hSub (Int.cast near) (Int.cast red))))))
+      (2 : Real)
+theorem Root.feature._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+theorem Root.feature._proof_2 : Nat.AtLeastTwo (HAdd.hAdd (7 : Nat) (1 : Nat))
+def Root.never_below_0 : Prop :=
+  ∀ (red near : Int),
+    LE.le (0 : Int) red →
+      LE.le (0 : Real)
+        (HSub.hSub (HPow.hPow (HAdd.hAdd (HMul.hMul (2 : Real) (Int.cast near)) (1 : Real)) (2 : Nat))
+          (HMul.hMul (8 : Real) (HSub.hSub (Int.cast near) (Int.cast red))))
+def Vox.root_at_most : Int → Int → Int → Prop :=
+  fun (red near limit : Int) =>
+    have s := HSub.hSub (HMul.hMul (HAdd.hAdd (HMul.hMul (2 : Int) near) (1 : Int)) (1000000000 : Int)) (HMul.hMul (2 : Int) limit);
+    Or (LE.le s (0 : Int))
+      (LE.le (HMul.hMul s s)
+        (HMul.hMul
+          (HAdd.hAdd (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) near) (1 : Int)) (HSub.hSub (HMul.hMul (2 : Int) near) (1 : Int))) (HMul.hMul (8 : Int) red))
+          (1000000000000000000 : Int)))
+written by the translator, and in no statement: []
+checksum with nothing left out: 52b45b45bb3b48c93dde5537b52a244ee340467fd561cd757fb38b516709e042

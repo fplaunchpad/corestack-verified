@@ -47,7 +47,8 @@ finish() {
 files="vox/vox_sequence vox/vox_int_sequence vox/vox_iarray vox/vox_string_view vox/borrow_iarray zones/real_spec zones/walk_spec zones/maps_spec watershed_texts/word_spec watershed_texts/cell_spec images/window_spec asked_spec stored_spec sheet_spec range_spec root_spec forest_spec question_spec index watershed_texts/text_spec watershed_texts/scan watershed_texts/writing watershed_texts/program watershed_texts/plain watershed_texts/place_laws images/common_plain images/common_laws reading_laws plain_range plain_forest rule_plain named_laws range_laws weather_laws feature_laws lead_laws side_laws walk_laws forest_laws rule_laws watershed_texts/text_laws watershed_texts/whole_laws watershed_texts/same_laws plain_stored word_laws stored_laws count_laws way_laws heart_laws node_laws said_laws"
 [ "$(tr '\n' ' ' < stored_forest/order.txt)" = "$files " ] || { echo "order.txt has other files than build.sh"; exit 1; }
 # trusted.py, marks.py and the tests end without an error when they are empty, so each has the checksum of the text that was read. breaks.py does not run
-# here, and is held in the same way. What Lean proves speaks of the text of root_spec.ml: lean/check.py is a step of its own.
+# here, and is held in the same way. What Lean proves speaks of the text of root_spec.ml: lean/check.py is a step of its own,
+# and compares what Lean has read with lean/Said.txt by the two files of native/lean.
 while read -r known file; do sum=$(shasum -a 256 "$file" | cut -d ' ' -f 1); [ "$sum" = "$known" ] || { echo "$file is another one: $sum"; exit 1; }; done <<END
 80347ab6a94c2fbf8038e12765381c8186ffd1c7830e7e1dbb25c2af9bc75d5e trusted.py
 6cb59a7f8a3cb31a641a494e6ec311a5d8080994f287e5077d71cc29bbf7c641 stored_forest/marks.py
@@ -55,10 +56,13 @@ d410e3b77bcd8f62f8c992ba899a15ea9860521ee8c836cb0bf7bd1e5675d695 stored_forest/m
 0bae9126e2d6a7ca522ed1d29573bddadc9865c4348fa62a91ebbb99ab74bdb0 stored_forest/examples.py
 f5ba9c759cf628890a0abe98c998a1fa7a66ad00593994bd7a0e1015c8db23f2 stored_forest/effects.py
 07f9c7c5f63a4560a83d7620f2528c6e68050204cca5cfffac72d1d416bc0bdb stored_forest/runner_test.py
-f826f237ce7620b23fe1296a1d84ae461c4fdf0fa600f40ddc5cde2a50eb5a6b stored_forest/breaks.py
+c16b28e49df670df69ffbb02496f00adf428454e09f6d2418f150baaa4f77f8b stored_forest/breaks.py
 a4649a81267dbc6c5bb27d262230f690e9e076fe858788b17cc2aff4e2b12720 stored_forest/root_spec.ml
 a3e7267d3e043f2698b3b24cb43f2e21023a2be37643ea9006116bf876e6a1bc stored_forest/lean/Root.lean
-79b559e466ed7d65a8c60c3a505abda06729b8d7c8656b9e3be539c2f88e09b4 stored_forest/lean/check.py
+594c292660e86f0ec0cfebc9e57fcacda0d33efbd4ebcf159b5910780248d68f stored_forest/lean/check.py
+edf96f92c00cdf3d0560bbe5921374cb71c18067b8f6bfe50308cf0dca210ae1 stored_forest/lean/Said.txt
+be57340803a9638287572715381f6d4398b5c4096b4080c5a859390083b57411 lean/look.py
+a4f1fd9a12ea1cb9c8664832158c128e326da6613407a404b391c5b953c877fc lean/Look.lean
 END
 # Steps that the proofs would take on trust: only those that trusted.py allows may be in this folder or in a shared file named in order.txt.
 steps=$("$python" -I -B trusted.py || true); case "${steps##*$'\n'}" in *" not allowed") ;; *) echo "trusted.py did not finish: $steps"; exit 1 ;; esac
@@ -68,8 +72,8 @@ found=$(grep -e "$compiled" <<< "$steps" || true); [ -z "$found" ] || { echo "$f
 # another one, as a compiled file does for the source of a test.
 known=$(for m in $(grep -v / stored_forest/order.txt) run; do echo $m.ml; done; for m in against_reference breaks effects examples marks model runner_test; do echo $m.py; done; echo build.sh; echo order.txt; echo README.md; echo lean; echo __pycache__)
 strange=$(ls -A stored_forest | grep -v -x -F -e "$known" || true); [ -z "$strange" ] || { echo "a file that build.sh does not know: $strange"; exit 1; }
-strange=$(ls -A stored_forest/lean | grep -v -x -F -e Root.lean -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
-for f in stored_forest images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#stored_forest/#' stored_forest/order.txt) stored_forest/run.ml stored_forest/{marks,model,examples,effects,runner_test,breaks}.py stored_forest/lean stored_forest/lean/{Root.lean,check.py}; do
+strange=$(ls -A stored_forest/lean | grep -v -x -F -e Root.lean -e Said.txt -e check.py -e __pycache__ || true); [ -z "$strange" ] || { echo "a file in lean that build.sh does not know: $strange"; exit 1; }
+for f in stored_forest images watershed_texts zones areas trusted.py $(sed '/^vox/d; s/$/.ml/; /^[a-z_]*\//!s#^#stored_forest/#' stored_forest/order.txt) stored_forest/run.ml stored_forest/{marks,model,examples,effects,runner_test,breaks}.py stored_forest/lean stored_forest/lean/{Root.lean,Said.txt,check.py}; do
   [ ! -L $f ] || { echo "a link: $f"; exit 1; }; ls -A "$(dirname $f)" | grep -q -x -F "$(basename $f)" || { echo "no file of this name: $f"; exit 1; }; done
 # In a file of this folder each name is that of one thing. No file has the name of a module of the compiler or of another file, and none has a module but the
 # short name View, opens anything but a file, or has an attribute that is not one of these. marks.py looks for names that are given twice or hidden, and for

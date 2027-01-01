@@ -34,7 +34,7 @@ The program prints `done` and ends with 0, also when questions are refused. It e
 | a number below one that is reached is reached too (`falls`) | Lean |
 | there is one right answer | Vox, with `falls` as a premise |
 
-The links between the two are these. `lean/check.py` writes `root_plain.ml` in Lean from the syntax tree of the compiler, and `build.sh` has the checksum of the text for which Lean passed. `for_lean` in Vox says that the numbers of each quarter of each gap meet what the theorems of Lean ask for.
+The links between the two are these. `lean/check.py` writes `root_plain.ml` in Lean from the syntax tree of the compiler, and `build.sh` has the checksum of the text for which Lean passed. [Said.txt](lean/Said.txt) has what the theorems, the statements and the translated definitions say as Lean has read them, without notations and with the full names. It was read beside the files that it comes from, and `lean/check.py` refuses any other text. So a weaker statement under the same name is seen. `for_lean` in Vox says that the numbers of each quarter of each gap meet what the theorems of Lean ask for.
 
 The premise `falls` has one source, at the end of `root_plain.ml`: `falls_at` for given numbers, and the type `falls`, which says it for all. The theorems on one answer take a function of this type. `translate.py` writes the same type in Lean as `∀ a b ... : Int, falls_at a b ... = true`, and this is `Asked.falls`, which Lean proves. So no two texts have to be compared.
 
@@ -52,7 +52,7 @@ One step is left to reading: *for all whole numbers* means the same on both side
 | [pile_laws.ml](pile_laws.ml), [count_laws.ml](count_laws.ml), [best_laws.ml](best_laws.ml), [quarter_laws.ml](quarter_laws.ml), [root_laws.ml](root_laws.ml), [raster_laws.ml](raster_laws.ml), [rule_laws.ml](rule_laws.ml) | that both say the same, and that one answer is right |
 | [token_laws.ml](token_laws.ml), [json_laws.ml](json_laws.ml), [member_laws.ml](member_laws.ml), [print_laws.ml](print_laws.ml), [line_laws.ml](line_laws.ml) | the same for the format and for all lines |
 | [heart_laws.ml](heart_laws.ml) | what a reader would expect |
-| [lean/](lean/) | `Asked.lean` has the statements, `Roots.lean` and `Results.lean` the proofs, `translate.py` and `check.py` run the check |
+| [lean/](lean/) | `Asked.lean` has the statements, `Roots.lean` and `Results.lean` the proofs, `translate.py` and `check.py` run the check. `Said.txt` has what Lean has read |
 | [run.ml](run.ml) | opens files and writes, not proved |
 | [build.sh](build.sh), [marks.py](marks.py), [said.txt](said.txt) | the checks, and the contract written out once more. `build.sh` also writes `contract.ml`, `words.ml`, `letters.ml` and `premises.ml`, which are named below |
 | [model.py](model.py), [examples.py](examples.py), [effects.py](effects.py), [runner_test.py](runner_test.py), [breaks.py](breaks.py), [against_reference.py](against_reference.py) | tests |
@@ -109,7 +109,7 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 - `effects.py` changes each of the 35 members and cells of two questions alone. Each leads to another answer but for those that are listed.
 - `runner_test.py`: 432 runs. Files, pipes, names, signals, a full disk, a full stack, all bytes, and 25,000,000 lines.
 - `against_reference.py`, beside `build.sh`: made-up questions, answered by [a second program](../../reference/raster_gaps/README.md) that another author wrote from the words of the rule alone. For the seeds 1, 4 and 5, 15,000 questions, no answer differs. Each run adds 60 questions that are made in `against_reference.py` and answered by both, with five or six cells of a quarter at one distance, as the other author has few of them. None differs. 18 larger rasters of the same author, up to 200 by 200, 1 by 4,000 and 4,000 by 1, do not differ either.
-- `breaks.py` plants 244 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
+- `breaks.py` plants 250 mistakes and settings, and each is found where it should be. A step that the solver gave up is reported as `GAVE UP` and counts as not found: there is none. 6 more changes are no mistake and are accepted. Two of these leave out the step that takes hidden cells off a pile: the answers stay right and only the time grows, so no proof guards the speed.
 
 | Kind | | Rejected by |
 |---|---|---|
@@ -119,8 +119,9 @@ Vox with its extensions and Z3, by checksum; the array library of Vox; the step 
 | in both alike, or in what both share: the format and `root_plain.ml` | 47 | `words.ml` or `letters.ml`, and `examples.py` |
 | in `run.ml` | 6 | `runner_test.py` |
 | in the statements, or in a type or a word of them, so that they say less or could | 15 | `marks.py` or `said.py`. All proofs hold |
-| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 41 | `build.sh` |
+| steps on trust, laws that are false, not total or say less, names hidden, a type with a condition, a changed file of another folder, emptied tests, another compiler, solver or interpreter | 43 | `build.sh` |
 | in `root_plain.ml`, or in the statements and proofs of Lean | 23 | `lean/check.py` |
+| in the statements of Lean, with proofs that fit: a notation behind `//-`, a name of its own in the place of a real one, a statement that says less, a condition that nothing meets | 4 | `lean/check.py`, by `lean/Said.txt` |
 
 A mistake that is made alike in the definition, the second statement, `words.ml` and `model.py` passes the build when no example shows it. Reviews found nine of these: with a tie, a mean that is rounded first, or to a tenth, or takes four columns at most, or weighs once for each cell; `reach` that does not hold in one of three quarters, or there by columns only; and `size` that is at most 1 more than the smaller number, in each raster or in a high one. Examples with answers worked out by hand show each, also when `model.py` has the mistake too. All are among the planted ones.
 
@@ -184,7 +185,6 @@ The rule names five. Four are ties, the last column, `M` for a gap out of reach,
 |---|---|---|
 | [native/zones](../zones/) | `real_spec`, `walk_spec`, `maps_spec` | the number of a character |
 | [native/watershed_texts](../watershed_texts/) | `word_spec`, `cell_spec`, `text_spec`, `scan`, `text_laws`, `plain`, `place_laws` | words, lines, digits, rounding, places. Its program and its laws of a whole file did not fit: they read words between blanks, and ask for a theorem on one answer without a premise. A program with the reader as an argument, and `one_answer` with a premise, would have fitted |
-| [native/sites](../sites/) | `lean/Look.lean` | the reader of the compiled proofs |
-| [native/lean](../lean/) | `vox2lean.py` | the reader of the syntax tree |
+| [native/lean](../lean/) | `vox2lean.py`, `look.py`, `Look.lean` | the reader of the syntax tree, and the comparison of the compiled proofs with `Said.txt` |
 
 `marks.py`, `run.ml` and the frame of `build.sh`, `breaks.py` and `runner_test.py` are copies from [native/image_scores](../image_scores/), and those of `lean/` from [native/image_values](../image_values/), changed for this folder.

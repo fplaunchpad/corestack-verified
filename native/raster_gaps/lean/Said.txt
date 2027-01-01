@@ -1,0 +1,108 @@
+theorem Results.sum_right : Asked.sum_right
+theorem Results.largest_right : Asked.largest_right
+theorem Results.falls : Asked.falls
+def Asked.falls : Prop :=
+  Gaps.Vox.falls
+def Asked.largest_right : Prop :=
+  ∀ (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int),
+    LE.le (1 : Int) a →
+      LE.le (1 : Int) b →
+        ∀ (a_3 : Asked.quarter t1 m1 n1) (a_4 : Asked.quarter t2 m2 n2) (a_5 : Asked.quarter t3 m3 n3) (a_6 : Asked.quarter t4 m4 n4),
+          Not (And (Eq m1 (0 : Int)) (And (Eq m2 (0 : Int)) (And (Eq m3 (0 : Int)) (Eq m4 (0 : Int))))) →
+            Iff (Eq (Gaps.Vox.is_largest a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true)
+              (Eq k (Int.floor (HAdd.hAdd (HDiv.hDiv (HMul.hMul (Asked.value t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) (Int.cast a)) (Int.cast b)) (1 / 2 : Real))))
+def Asked.quarter : Int → Int → Int → Prop :=
+  fun (t m n : Int) => And (LE.le (1 : Int) n) (Or (And (Eq m (0 : Int)) (Eq t (0 : Int))) (LE.le (1 : Int) m))
+def Asked.sum : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Real :=
+  fun (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int) =>
+    HAdd.hAdd
+      (HAdd.hAdd
+        (HAdd.hAdd
+          (HMul.hMul
+            (HSub.hSub (HMul.hMul (HMul.hMul (2 : Real) (Int.cast a)) (HDiv.hDiv (Int.cast t1) (Int.cast m1)))
+              (HMul.hMul (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (Int.cast b)))
+            (Asked.weight m1 n1))
+          (HMul.hMul
+            (HSub.hSub (HMul.hMul (HMul.hMul (2 : Real) (Int.cast a)) (HDiv.hDiv (Int.cast t2) (Int.cast m2)))
+              (HMul.hMul (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (Int.cast b)))
+            (Asked.weight m2 n2)))
+        (HMul.hMul
+          (HSub.hSub (HMul.hMul (HMul.hMul (2 : Real) (Int.cast a)) (HDiv.hDiv (Int.cast t3) (Int.cast m3)))
+            (HMul.hMul (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (Int.cast b)))
+          (Asked.weight m3 n3)))
+      (HMul.hMul
+        (HSub.hSub (HMul.hMul (HMul.hMul (2 : Real) (Int.cast a)) (HDiv.hDiv (Int.cast t4) (Int.cast m4)))
+          (HMul.hMul (HSub.hSub (HMul.hMul (2 : Real) (Int.cast k)) (1 : Real)) (Int.cast b)))
+        (Asked.weight m4 n4))
+theorem Asked.sum._proof_1 : Nat.AtLeastTwo (HAdd.hAdd (1 : Nat) (1 : Nat))
+def Asked.sum_right : Prop :=
+  ∀ (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int) (a_1 : Asked.quarter t1 m1 n1) (a_2 : Asked.quarter t2 m2 n2) (a_3 : Asked.quarter t3 m3 n3)
+    (a_4 : Asked.quarter t4 m4 n4),
+    Iff (Eq (Gaps.Vox.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true) (LE.le (0 : Real) (Asked.sum a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4))
+def Asked.value : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Real :=
+  fun (t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int) =>
+    HDiv.hDiv
+      (HAdd.hAdd
+        (HAdd.hAdd
+          (HAdd.hAdd (HMul.hMul (HDiv.hDiv (Int.cast t1) (Int.cast m1)) (Asked.weight m1 n1))
+            (HMul.hMul (HDiv.hDiv (Int.cast t2) (Int.cast m2)) (Asked.weight m2 n2)))
+          (HMul.hMul (HDiv.hDiv (Int.cast t3) (Int.cast m3)) (Asked.weight m3 n3)))
+        (HMul.hMul (HDiv.hDiv (Int.cast t4) (Int.cast m4)) (Asked.weight m4 n4)))
+      (HAdd.hAdd (HAdd.hAdd (HAdd.hAdd (Asked.weight m1 n1) (Asked.weight m2 n2)) (Asked.weight m3 n3)) (Asked.weight m4 n4))
+def Asked.weight : Int → Int → Real :=
+  fun (m n : Int) => ite (Eq m (0 : Int)) (0 : Real) (HDiv.hDiv (1 : Real) (Real.sqrt (Int.cast n)))
+def Gaps.Vox.falls : Prop :=
+  ∀ (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h : Int), Eq (Gaps.Vox.falls_at a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h) Bool.true
+def Gaps.Vox.falls_at : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 h : Int) =>
+    Decidable.decide
+      (Or
+        (Not
+          (And (LE.le (1 : Int) a)
+            (And (LE.le (1 : Int) b)
+              (And
+                (And (Eq (Gaps.Vox.is_quarter t1 m1 n1) Bool.true)
+                  (And (Eq (Gaps.Vox.is_quarter t2 m2 n2) Bool.true)
+                    (And (Eq (Gaps.Vox.is_quarter t3 m3 n3) Bool.true) (Eq (Gaps.Vox.is_quarter t4 m4 n4) Bool.true))))
+                (And (LE.le k h) (Eq (Gaps.Vox.reaches a b h t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true))))))
+        (Eq (Gaps.Vox.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true))
+def Gaps.Vox.is_largest : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int) =>
+    Decidable.decide
+      (And (Eq (Gaps.Vox.reaches a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true)
+        (Not (Eq (Gaps.Vox.reaches a b (HAdd.hAdd k (1 : Int)) t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4) Bool.true)))
+def Gaps.Vox.is_quarter : Int → Int → Int → Bool :=
+  fun (t_ m n : Int) => Decidable.decide (And (LE.le (1 : Int) n) (Or (And (Eq m (0 : Int)) (Eq t_ (0 : Int))) (LE.le (1 : Int) m)))
+def Gaps.Vox.joined : Int → Int → Int → Int :=
+  fun (s u d : Int) => ite (LE.le (0 : Int) (HMul.hMul s u)) (Gaps.Vox.sign (HAdd.hAdd s u)) (HMul.hMul s d)
+def Gaps.Vox.lead : Int → Int → Int → Int → Int → Int :=
+  fun (a b k t_ m : Int) => HSub.hSub (HMul.hMul (2 : Int) (HMul.hMul a t_)) (HMul.hMul (HSub.hSub (HMul.hMul (2 : Int) k) (1 : Int)) (HMul.hMul b m))
+def Gaps.Vox.reaches : Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Int → Bool :=
+  fun (a b k t1 m1 n1 t2 m2 n2 t3 m3 n3 t4 m4 n4 : Int) =>
+    Decidable.decide
+      (LE.le (0 : Int)
+        (Gaps.Vox.sign_four (HMul.hMul (Gaps.Vox.lead a b k t1 m1) (HMul.hMul (HMul.hMul (Gaps.Vox.under m2 n2) (Gaps.Vox.under m3 n3)) (Gaps.Vox.under m4 n4)))
+          n1 (HMul.hMul (Gaps.Vox.lead a b k t2 m2) (HMul.hMul (HMul.hMul (Gaps.Vox.under m1 n1) (Gaps.Vox.under m3 n3)) (Gaps.Vox.under m4 n4))) n2
+          (HMul.hMul (Gaps.Vox.lead a b k t3 m3) (HMul.hMul (HMul.hMul (Gaps.Vox.under m1 n1) (Gaps.Vox.under m2 n2)) (Gaps.Vox.under m4 n4))) n3
+          (HMul.hMul (Gaps.Vox.lead a b k t4 m4) (HMul.hMul (HMul.hMul (Gaps.Vox.under m1 n1) (Gaps.Vox.under m2 n2)) (Gaps.Vox.under m3 n3))) n4))
+def Gaps.Vox.sign : Int → Int :=
+  fun (x : Int) => ite (LT.lt (0 : Int) x) (1 : Int) (ite (LT.lt x (0 : Int)) (HSub.hSub (0 : Int) (1 : Int)) (0 : Int))
+def Gaps.Vox.sign_four : Int → Int → Int → Int → Int → Int → Int → Int → Int :=
+  fun (p k q l r m s n : Int) =>
+    Gaps.Vox.joined (Gaps.Vox.sign_two p k q l) (Gaps.Vox.sign_two r m s n)
+      (Gaps.Vox.sign_three
+        (HSub.hSub (HSub.hSub (HAdd.hAdd (HMul.hMul (HMul.hMul p p) k) (HMul.hMul (HMul.hMul q q) l)) (HMul.hMul (HMul.hMul r r) m))
+          (HMul.hMul (HMul.hMul s s) n))
+        (HMul.hMul (2 : Int) (HMul.hMul p q)) (HMul.hMul k l) (HSub.hSub (0 : Int) (HMul.hMul (2 : Int) (HMul.hMul r s))) (HMul.hMul m n))
+def Gaps.Vox.sign_three : Int → Int → Int → Int → Int → Int :=
+  fun (p q m r n : Int) =>
+    Gaps.Vox.joined (Gaps.Vox.sign p) (Gaps.Vox.sign_two q m r n)
+      (Gaps.Vox.sign_two (HSub.hSub (HSub.hSub (HMul.hMul p p) (HMul.hMul (HMul.hMul q q) m)) (HMul.hMul (HMul.hMul r r) n)) (1 : Int)
+        (HSub.hSub (0 : Int) (HMul.hMul (2 : Int) (HMul.hMul q r))) (HMul.hMul m n))
+def Gaps.Vox.sign_two : Int → Int → Int → Int → Int :=
+  fun (p m q n : Int) =>
+    Gaps.Vox.sign (HAdd.hAdd (HMul.hMul (Gaps.Vox.sign p) (HMul.hMul (HMul.hMul p p) m)) (HMul.hMul (Gaps.Vox.sign q) (HMul.hMul (HMul.hMul q q) n)))
+def Gaps.Vox.under : Int → Int → Int :=
+  fun (m n : Int) => ite (Eq m (0 : Int)) (1 : Int) (HMul.hMul m n)
+written by the translator, and in no statement: []
+checksum with nothing left out: 7d5552f95f9ad2d0bc12ede38e26e7d7aabdb31e76485b78f0fce5c8a2f2f23f
